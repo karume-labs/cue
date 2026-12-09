@@ -18,6 +18,8 @@ export const pushToPlayer = (
     season?: number;
     episode?: number;
     queue?: QueueEntry[];
+    /** The user already chose to resume, so the player must not ask again. */
+    resume?: boolean;
   },
 ): void => {
   const extra: Record<string, string> = {};
@@ -27,6 +29,7 @@ export const pushToPlayer = (
   if (params.fileIndex != null) extra.fileIndex = String(params.fileIndex);
   if (params.season != null) extra.season = String(params.season);
   if (params.episode != null) extra.episode = String(params.episode);
+  if (params.resume) extra.resume = "1";
   if (params.queue && params.queue.length > 0) {
     extra.queue = encodeURIComponent(JSON.stringify(params.queue));
   }

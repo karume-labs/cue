@@ -75,6 +75,8 @@ export const usePlaybackResume = ({
     if (resumeMode === "resume" && savedCurrentTime > 0) {
       // Give the player a moment to load the source before seeking.
       const timer = setTimeout(() => {
+        // Tagged so a device test can prove playback started at the saved time.
+        console.info(`[resume] seek ${savedCurrentTime}s (mode=${resumeMode})`);
         state.videoRef.current?.seek(savedCurrentTime);
         resumedSourceRef.current = source;
       }, 500);

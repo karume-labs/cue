@@ -19,7 +19,10 @@ export const PLAYBACK_RATES = [1, 1.25, 1.5, 2];
 // returned setters so each hook owns a single, well-defined slice of the
 // session (cast, subtitles, seeking, episode switching, …) without the screen
 // drilling props between them.
-export const usePlaybackState = (savedCurrentTime: number) => {
+export const usePlaybackState = (
+  savedCurrentTime: number,
+  forceResume = false,
+) => {
   const settingsPlaybackRate = useAppStore(
     (state) => state.settings.playbackRate,
   );
@@ -45,9 +48,15 @@ export const usePlaybackState = (savedCurrentTime: number) => {
 
   // Resume flow: prompt the user when there's meaningful progress, otherwise
   // auto-resume (or start from the beginning for brand-new plays).
-  const [resumeMode, setResumeMode] = useState<ResumeMode>(() =>
-    savedCurrentTime > 30 ? "prompt" : savedCurrentTime > 0 ? "resume" : "none",
-  );
+  const [resumeMode, setResumeMode] = useState<ResumeMode>(() => {
+    // A caller that already asked (Continue Watching) must not prompt twice.
+    if (forceResume && savedCurrentTime > 0) return "resume";
+    return savedCurrentTime > 30
+      ? "prompt"
+      : savedCurrentTime > 0
+        ? "resume"
+        : "none";
+  });
   const [showResumeDialog, setShowResumeDialog] = useState(false);
   const [resumeTimeLabel, setResumeTimeLabel] = useState("");
   const didPromptRef = useRef(false);

@@ -31,6 +31,7 @@ export const usePlayerRoute = () => {
     season,
     episode,
     queue,
+    resume,
   } = useLocalSearchParams<{
     type: string;
     id: string;
@@ -42,6 +43,7 @@ export const usePlayerRoute = () => {
     season?: string;
     episode?: string;
     queue?: string;
+    resume?: string;
   }>();
 
   const mediaType: MediaType =
@@ -141,6 +143,8 @@ export const usePlayerRoute = () => {
   }, [activeSeason, activeEpisodeNum]);
 
   const savedCurrentTime = watchHistory[watchKey]?.currentTime || 0;
+  // Set by entry points that already asked the user (Continue Watching).
+  const forceResume = (Array.isArray(resume) ? resume[0] : resume) === "1";
 
   return {
     mediaType,
@@ -161,6 +165,7 @@ export const usePlayerRoute = () => {
     watchKey,
     episodeSubtitle,
     savedCurrentTime,
+    forceResume,
     switchTarget,
     setSwitchTarget,
     switchFileIndex,

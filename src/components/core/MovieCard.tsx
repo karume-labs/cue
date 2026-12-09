@@ -113,7 +113,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
       });
       return;
     }
-    playEpisode(movie, season, episode, { preferredQuality });
+    playEpisode(movie, season, episode, { preferredQuality, resume: true });
   };
 
   const handleWatch = () => {
@@ -128,7 +128,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
     if (isInProgress) {
       // In-progress movies resume straight into the player, which seeks to the
       // saved position automatically.
-      playMovie(movie, preferredQuality);
+      playMovie(movie, preferredQuality, true);
       return;
     }
     openSources(movie, "stream");

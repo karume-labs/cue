@@ -43,7 +43,7 @@ const PlayerDetailScreen = () => {
     downloadId: route.downloadId,
     activeSeason: route.activeSeason,
   });
-  const state = usePlaybackState(route.savedCurrentTime);
+  const state = usePlaybackState(route.savedCurrentTime, route.forceResume);
   const controls = useControlsVisibility();
   const hud = useGestureHud();
   const subs = useSubtitleSession({

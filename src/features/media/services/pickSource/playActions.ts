@@ -16,7 +16,11 @@ import type { Movie } from "@/types/movie";
 // let the user choose fall back to the sources screen.
 
 // One-tap play for a movie.
-export const playMovie = (movie: Movie, preferredQuality?: string): void => {
+export const playMovie = (
+  movie: Movie,
+  preferredQuality?: string,
+  resume = false,
+): void => {
   const source = resolveMovieSource(movie, preferredQuality);
   if (!source) {
     openSources(movie, "stream");
@@ -26,11 +30,14 @@ export const playMovie = (movie: Movie, preferredQuality?: string): void => {
     mode: "stream",
     magnet: source.magnet ?? magnetFromHash(source.hash, movie.title),
     hash: source.hash,
+    resume,
   });
 };
 
 export interface PlayEpisodeOptions {
   preferredQuality?: string;
+  /** Start at the saved position without a second prompt. */
+  resume?: boolean;
   onLoading?: (loading: boolean) => void;
   /** Called instead of opening the sources screen when no source resolves. */
   onNoSource?: () => void;
@@ -60,6 +67,7 @@ export const playEpisode = async (
         fileIndex: resolved.file?.index,
         season,
         episode,
+        resume: options?.resume,
       });
       return;
     }

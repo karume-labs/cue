@@ -1,0 +1,4 @@
+D1 device test 2026-12-09
+entry: Continue Watching card -> media detail -> Watch S1E1 (saved 259s)
+logcat: [resume] seek 259.333s (mode=resume)
+ui dump: "Resume playback" dialog count = 0

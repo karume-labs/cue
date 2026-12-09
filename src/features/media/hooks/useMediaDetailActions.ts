@@ -75,8 +75,18 @@ export const useMediaDetailActions = ({
     ? `Watch S${nextEpisode.season}E${nextEpisode.episode}`
     : undefined;
 
+  // Saved progress for one episode, so a tap on the primary action resumes
+  // straight to that point instead of asking a second time in the player.
+  const savedTimeFor = (season: number, episode: number): number =>
+    watchHistory[
+      `${mediaId}:s${String(season).padStart(2, "0")}e${String(
+        episode,
+      ).padStart(2, "0")}`
+    ]?.currentTime ?? 0;
+
   const playEpisodeRef = async (season: number, episode: number) => {
     if (movie?.mediaType !== "tv") return;
+    const resume = savedTimeFor(season, episode) > 0;
     const local = findLocalEpisodeDownload(movie, season, episode, downloads);
     if (local) {
       pushToPlayer(movie, {
@@ -84,11 +94,13 @@ export const useMediaDetailActions = ({
         downloadId: local.id,
         season,
         episode,
+        resume,
       });
       return;
     }
     await playEpisode(movie, season, episode, {
       preferredQuality,
+      resume,
       onLoading: (loading) => setLoadingEpisode(loading ? episode : null),
     });
   };
@@ -123,11 +135,13 @@ export const useMediaDetailActions = ({
           downloadId: local.id,
           season: target.season,
           episode: target.episode,
+          resume: savedTimeFor(target.season, target.episode) > 0,
         });
         return;
       }
       await playEpisode(movie, target.season, target.episode, {
         preferredQuality,
+        resume: savedTimeFor(target.season, target.episode) > 0,
         onLoading: (loading) =>
           setLoadingEpisode(loading ? target.episode : null),
       });

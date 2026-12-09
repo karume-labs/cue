@@ -31,6 +31,7 @@ import {
   PermissionSlide,
   type PermissionSlideType,
 } from "@/features/onboarding/components/PermissionSlide";
+import { TmdbKeySlide } from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
 import { PRIMARY } from "@/lib/colors";
 import { requestNotificationPermissions } from "@/services/NotificationService";
@@ -38,9 +39,10 @@ import {
   getCueDirectoryPath,
   setDefaultCueDirectory,
 } from "@/services/StorageLocation";
+import { saveTmdbKey } from "@/services/TmdbKeyStore";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
-type SlideType = "welcome" | "folder" | PermissionSlideType;
+type SlideType = "welcome" | "tmdbKey" | "folder" | PermissionSlideType;
 
 interface OnboardingSlide {
   id: string;
@@ -57,6 +59,14 @@ const BASE_SLIDES: OnboardingSlide[] = [
     description: "",
     type: "welcome",
     icon: Bell,
+  },
+  {
+    id: "tmdbKey",
+    title: "Add your TMDB key.",
+    description:
+      "Cue needs a free TMDB API key to load movie and show info. Get one at themoviedb.org, then paste it here. It is stored encrypted on this device.",
+    type: "tmdbKey",
+    icon: Settings,
   },
   {
     id: "folder",
@@ -153,6 +163,7 @@ const OnboardingScreen: React.FC = () => {
   // dependency (handleNext is declared after the pan responder).
   const handleNextRef = useRef<() => void>(() => {});
   const [busy, setBusy] = useState(false);
+  const [keyValid, setKeyValid] = useState(false);
   const [permissions, setPermissions] = useState<
     Record<PermissionSlideType, boolean>
   >({ notifications: false, writeSettings: false });
@@ -228,6 +239,8 @@ const OnboardingScreen: React.FC = () => {
   // Welcome and folder slides are always ready (free scrolling).
   const isSlideReady = (slide: OnboardingSlide): boolean => {
     switch (slide.type) {
+      case "tmdbKey":
+        return keyValid;
       case "notifications":
         return permissions.notifications;
       case "writeSettings":
@@ -299,6 +312,10 @@ const OnboardingScreen: React.FC = () => {
     setBusy(true);
     try {
       const slide = slides[currentIndex];
+      if (slide.type === "tmdbKey" && !keyValid) {
+        // The key must pass the TMDB check before the user can continue.
+        return;
+      }
       if (slide.type === "notifications") {
         permissionLockRef.current = currentIndex;
         const granted = await requestNotificationPermissions();
@@ -378,6 +395,32 @@ const OnboardingScreen: React.FC = () => {
                   selectedTags={selectedTags}
                   onToggleTag={handleToggleTag}
                   topInset={insets.top}
+                />
+              </View>
+            );
+          }
+          if (item.type === "tmdbKey") {
+            return (
+              <View
+                style={{ width, paddingTop: insets.top + 24 }}
+                className="flex-1 px-8"
+              >
+                <View className="items-center mb-4">
+                  <View className="rounded-md bg-primary/20 items-center justify-center size-20">
+                    <Settings size={40} color={PRIMARY} />
+                  </View>
+                </View>
+                <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
+                  {item.title}
+                </Text>
+                <Text className="text-sm text-muted-foreground text-center leading-5 mb-6">
+                  {item.description}
+                </Text>
+                <TmdbKeySlide
+                  onValidKey={async (key) => {
+                    await saveTmdbKey(key);
+                    setKeyValid(true);
+                  }}
                 />
               </View>
             );

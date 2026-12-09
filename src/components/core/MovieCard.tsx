@@ -47,10 +47,18 @@ interface MovieCardProps {
   resumeTarget?: ResumeTarget;
 }
 
-export const SkeletonCard = () => {
+// The card is a fixed 2:3 poster. A height in pixels is passed where the
+// skeleton sits inside a scrolling container, because `aspect-2/3` collapses
+// to a thin strip there and the rows pile up at the top of the screen.
+export const SkeletonCard = ({ height }: { height?: number }) => {
   return (
     <View className="w-full">
-      <View className="w-full aspect-2/3 rounded-xl bg-muted/40 overflow-hidden justify-end p-2 gap-1.5">
+      <View
+        className={`w-full rounded-xl bg-muted/40 overflow-hidden justify-end p-2 gap-1.5 ${
+          height ? "" : "aspect-2/3"
+        }`}
+        style={height ? { height } : undefined}
+      >
         <Skeleton className="w-4/5 h-3" />
         <Skeleton className="w-3/5 h-3" />
         <View className="flex-row items-center justify-between pt-0.5">

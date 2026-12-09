@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import {
   FlatList,
   ImageBackground,
+  ScrollView,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -25,6 +26,8 @@ interface MediaRowProps {
 }
 
 const CARD_WIDTH = 112;
+// 2:3 poster, in pixels, so the loading row has the same height as the real one.
+const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.5);
 
 const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
   const openPickMenu = usePickMenu();
@@ -98,10 +101,21 @@ const MediaRow = ({ pickIds, title, movies, loading }: MediaRowProps) => {
         {title}
       </Text>
       {loading ? (
-        <View className="flex-row px-4">
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16 }}
+        >
           {skeletons.map((id) => (
-            <View key={id} className="mr-3" style={{ width: CARD_WIDTH }}>
-              <View className="w-full aspect-2/3 rounded-xl bg-muted/40 overflow-hidden justify-end p-2 gap-1.5">
+            <View
+              key={id}
+              className="mr-3"
+              style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
+            >
+              <View
+                className="w-full rounded-xl bg-muted/40 overflow-hidden justify-end p-2 gap-1.5"
+                style={{ height: CARD_HEIGHT }}
+              >
                 <Skeleton className="w-4/5 h-3" />
                 <Skeleton className="w-3/5 h-3" />
                 <View className="flex-row items-center justify-between pt-0.5">
@@ -111,7 +125,7 @@ const MediaRow = ({ pickIds, title, movies, loading }: MediaRowProps) => {
               </View>
             </View>
           ))}
-        </View>
+        </ScrollView>
       ) : (
         <FlatList
           data={movies}

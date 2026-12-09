@@ -1,6 +1,13 @@
 import { AlertCircle } from "lucide-react-native";
 import type { ReactElement, ReactNode } from "react";
-import { FlatList, RefreshControl, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
@@ -50,21 +57,36 @@ const BrowseMoviesGrid = ({
   });
 
   const safeAreaInsets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  // Skeleton cards get an explicit 2:3 height. With `aspect-2/3` alone the
+  // cards collapsed and every row stacked at the top of the screen.
+  const cellWidth = width / 2;
+  const cellHeight = Math.round((cellWidth - 16) * 1.5);
 
   if (isLoading) {
     return (
       <View className="flex-1">
-        {Header}
-        <Text variant="title" className="text-foreground my-4 px-4">
-          Explore
-        </Text>
-        <View className="flex-row flex-wrap px-2">
-          {Array.from({ length: 6 }, (_, i) => i.toString()).map((id) => (
-            <View key={`sk-${id}`} className="w-1/2 p-2">
-              <SkeletonCard />
-            </View>
-          ))}
-        </View>
+        <ScrollView
+          style={{ flex: 1 }}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: safeAreaInsets.bottom + 16 }}
+        >
+          {Header}
+          <Text variant="title" className="text-foreground my-4 px-4">
+            Explore
+          </Text>
+          <View className="flex-row flex-wrap px-2">
+            {Array.from({ length: 6 }, (_, i) => i.toString()).map((id) => (
+              <View
+                key={`sk-${id}`}
+                className="p-2"
+                style={{ width: cellWidth }}
+              >
+                <SkeletonCard height={cellHeight} />
+              </View>
+            ))}
+          </View>
+        </ScrollView>
       </View>
     );
   }
@@ -128,8 +150,12 @@ const BrowseMoviesGrid = ({
         isFetchingNextPage ? (
           <View className="flex-row flex-wrap px-2 my-2">
             {Array.from({ length: 2 }, (_, i) => i.toString()).map((id) => (
-              <View key={`skf-${id}`} className="w-1/2 p-2">
-                <SkeletonCard />
+              <View
+                key={`skf-${id}`}
+                className="p-2"
+                style={{ width: cellWidth }}
+              >
+                <SkeletonCard height={cellHeight} />
               </View>
             ))}
           </View>

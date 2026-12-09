@@ -36,19 +36,27 @@ export const EpisodeRow = memo(
   }: EpisodeRowProps) => (
     <View>
       <View className="flex-row gap-3 py-3 border-b border-border/40">
-        {episode.stillUrl ? (
-          <Image
-            source={{ uri: episode.stillUrl }}
-            className="size-24 rounded-lg bg-muted"
-            resizeMode="cover"
-          />
-        ) : (
-          <View className="size-24 rounded-lg bg-muted items-center justify-center">
-            <Text className="text-muted-foreground text-lg font-bold">
-              {episode.episodeNumber}
+        <View className="size-24">
+          {episode.stillUrl ? (
+            <Image
+              source={{ uri: episode.stillUrl }}
+              className="size-24 rounded-lg bg-muted"
+              resizeMode="cover"
+            />
+          ) : (
+            <View className="size-24 rounded-lg bg-muted items-center justify-center">
+              <Text className="text-muted-foreground text-lg font-bold">
+                {episode.episodeNumber}
+              </Text>
+            </View>
+          )}
+          {/* Episode number on the thumbnail so a long list is easy to scan. */}
+          <View className="absolute top-1 left-1 rounded-md bg-black/75 px-1.5 py-0.5">
+            <Text className="text-white text-[10px] font-bold">
+              E{episode.episodeNumber}
             </Text>
           </View>
-        )}
+        </View>
 
         <View className="flex-1 justify-center">
           <Text className="text-foreground font-bold text-sm">

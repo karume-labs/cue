@@ -4,6 +4,8 @@ import {
   Gauge,
   Highlighter,
   ListVideo,
+  Maximize,
+  Minimize,
   Pause,
   PictureInPicture2,
   Play,
@@ -41,6 +43,9 @@ export interface PlayerControlsProps {
   onClip?: () => void;
   onOpenEpisodes?: () => void;
   onPip?: () => void;
+  /** True when the video fills the screen and crops the edges. */
+  isFill?: boolean;
+  onToggleResize?: () => void;
   onControlsInteract: () => void;
 }
 
@@ -63,6 +68,8 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   onClip,
   onOpenEpisodes,
   onPip,
+  isFill = false,
+  onToggleResize,
   onControlsInteract,
 }) => {
   const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -145,6 +152,21 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
             >
               <Icon as={Highlighter} size={20} className="text-white" />
+            </TouchableOpacity>
+          )}
+          {onToggleResize && (
+            <TouchableOpacity
+              onPress={onToggleResize}
+              accessibilityLabel={
+                isFill ? "Fit video in the screen" : "Fill the screen"
+              }
+              className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+            >
+              <Icon
+                as={isFill ? Minimize : Maximize}
+                size={18}
+                className="text-white"
+              />
             </TouchableOpacity>
           )}
           <TouchableOpacity

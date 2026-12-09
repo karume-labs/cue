@@ -40,6 +40,7 @@ export const useAppStore = create<AppState>()(
         subtitlePrefs: DEFAULT_SUBTITLE_PREFS,
         playbackRate: 1,
         preferredQuality: "1080p",
+        playerFit: "fit",
       },
 
       toggleBookmark: (movie: Movie) =>
@@ -207,6 +208,7 @@ export const useAppStore = create<AppState>()(
           ...state.settings,
           subtitlePrefs: prefs,
           preferredQuality: state.settings?.preferredQuality ?? "1080p",
+          playerFit: state.settings?.playerFit ?? "fit",
         };
         if (version >= 1) {
           return {

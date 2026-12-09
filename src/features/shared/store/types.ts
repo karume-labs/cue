@@ -39,6 +39,8 @@ export interface AppSettings {
   playbackRate: number;
   /** Preferred quality for one-tap play ("2160p" | "1080p" | "720p" | "480p"). */
   preferredQuality: string;
+  /** How the player fits the video: "fit" keeps the frame, "fill" crops it. */
+  playerFit: "fit" | "fill";
 }
 
 export interface WatchHistoryEntry {

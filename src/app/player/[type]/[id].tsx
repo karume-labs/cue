@@ -29,6 +29,7 @@ import { useSubtitleSession } from "@/features/player/hooks/useSubtitleSession";
 import { useUpNext } from "@/features/player/hooks/useUpNext";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { MessageDialog } from "@/features/shared/components/MessageDialog";
+import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
   castSeek,
   castSetMuted,
@@ -52,6 +53,11 @@ const PlayerDetailScreen = () => {
   const state = usePlaybackState(route.savedCurrentTime, route.forceResume);
   const controls = useControlsVisibility();
   const hud = useGestureHud();
+  // Fit/fill is a global player setting: the last choice is saved and used by
+  // every video from then on.
+  const playerFit = useAppStore((st) => st.settings.playerFit ?? "fit");
+  const updateSettings = useAppStore((st) => st.updateSettings);
+
   const subs = useSubtitleSession({
     isLocal: route.isLocal,
     downloadId: route.downloadId,
@@ -189,7 +195,7 @@ const PlayerDetailScreen = () => {
             useTextureView
             source={{ uri: state.videoSource }}
             style={StyleSheet.absoluteFill}
-            resizeMode="contain"
+            resizeMode={playerFit === "fill" ? "cover" : "contain"}
             paused={
               !state.isPlaying || state.isPreparing || state.showResumeDialog
             }
@@ -287,6 +293,12 @@ const PlayerDetailScreen = () => {
         onCycleRate={session.cycleRate}
         onSeek={handleSeek}
         onBack={session.handleBack}
+        isFill={playerFit === "fill"}
+        onToggleResize={() => {
+          const next = playerFit === "fill" ? "fit" : "fill";
+          updateSettings({ playerFit: next });
+          console.log(`[player] fit=${next}`);
+        }}
         onOpenSubtitles={() => {
           state.setIsPlaying(false);
           subtitleSheetRef.current?.present();

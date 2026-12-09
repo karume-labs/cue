@@ -11,7 +11,7 @@ Tracker, plan and proof for the curated picks work. Add only, never delete.
 | J3 | Blending with watch history | FIXED (unverified) | Deterministic slot filler: Light 1 in 8, Standard 1 in 4, Heavy 1 in 2, index 0 skipped; picks ranked by genre match with history, franchise match, row context and priority; hidden, finished, duplicates and 2-per-franchise filtered | `src/features/curated/blend.ts` (pure), `useCurated.ts` (query cache + taste from `watchHistory`) | none yet: no device. `adb devices` empty on 3 attempts (2026-12-09 23:30, 23:50, 2026-12-10 00:00) | 3 |
 | J4 | Settings: level, "Not interested", reset, honest label | IN PROGRESS | Store side is in: `settings.curatedLevel`, `hiddenPicks`, `hidePick`, `unhidePick`, `resetHiddenPicks`. "Cue pick" badge drawn on cards and rail cards. Settings rows for level and reset, and the long-press "Not interested" menu, are not built yet | store only | none | 1 |
 | J5 | Search pushes curated picks | TODO | | | | 0 |
-| J6 | Curated cache preloaded at first launch, cache-first, protected | TODO | | | | 0 |
+| J6 | Curated cache preloaded at first launch, cache-first, protected | FIXED (unverified) | New `tmdb-cache/curated/` folder, one JSON per pick. Preload runs on app start, after a key is saved and after Clear cache; retries with 2 s/8 s/30 s backoff; warms each poster with `Image.prefetch`. Rows read the folder synchronously as query `initialData`, so they paint before any request. `clearTmdbCache` deletes normal entries but keeps `curated/`. Storage screen shows the protected picks line. Logs: `[curated] preload start/done`, `[curated] row ready picks=N ms=` | `src/services/tmdb/curatedCache.ts`, `curatedPreload.ts`, `cache.ts`, `client.ts`, `src/features/curated/useCurated.ts`, `src/app/_layout.tsx`, settings storage + key screens | none: no device. `adb devices` empty on 4 attempts | 2 |
 
 ## Plan
 
@@ -89,6 +89,8 @@ Tracker, plan and proof for the curated picks work. Add only, never delete.
 | Drifters | 68103 | tv | Drifters | 2016 |
 
 ## Session log
+
+- 2026-12-10 00:40 | J6 | Built the protected curated folder, the preload runner (start, key saved, clear cache, backoff), cache-first `initialData`, the storage line and the `[curated]` logs. Lint and typecheck clean | code done; no device for the three tests | next: fresh install, throttled link, airplane mode when the phone is back
 
 - 2026-12-10 00:05 | J3 | Ran the pure module headless (bun) over a synthetic row of 8: Standard gives slots [1,5], Light 1 pick, Heavy asks for 4 slots but the 2-per-franchise cap keeps it to 2, the first slot stays a normal title, hidden picks are dropped, empty history gives an empty taste. Output saved | module semantics confirmed; UI still unverified | docs/evidence/J3/blend-test.txt
 - 2026-12-10 00:05 | J2 | Re-checked the wiring in the tree: Home tricking row + Explore grid, Library "Cue picks" row, all Library Explore rows, detail "More like this" (picks alone make the row appear when TMDB returns no recommendations). Code unchanged since 0c60271 | still unverified on a device | `adb devices` empty, third attempt

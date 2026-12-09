@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { checkTmdbKey } from "@/features/onboarding/components/TmdbKeySlide";
 import { loadTmdbKey, saveTmdbKey } from "@/services/TmdbKeyStore";
+import { preloadCuratedPicks } from "@/services/tmdb/curatedPreload";
 
 // Settings row to view and replace the TMDB key. A new key is saved only
 // after one real TMDB request accepts it.
@@ -32,6 +33,8 @@ const TmdbKeySettings: React.FC = () => {
       return;
     }
     await saveTmdbKey(value.trim());
+    // J6: a valid key is the trigger to fill the curated cache.
+    void preloadCuratedPicks("key saved");
     setHasKey(true);
     setSaved(true);
     setValue("");

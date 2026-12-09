@@ -7,6 +7,8 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { clearTmdbCache, getTmdbCacheBytes } from "@/services/tmdb/cache";
+import { curatedBytes, curatedCount } from "@/services/tmdb/curatedCache";
+import { preloadCuratedPicks } from "@/services/tmdb/curatedPreload";
 
 const calculateSizeMB = (runtime: number) => runtime * 15;
 
@@ -30,6 +32,8 @@ const StorageScreen = () => {
 
   const [cacheBytes, setCacheBytes] = useState(() => getTmdbCacheBytes());
   const cacheMB = cacheBytes / (1024 * 1024);
+  const [pickBytes, setPickBytes] = useState(() => curatedBytes());
+  const pickCount = useState(() => curatedCount())[0];
 
   return (
     <View className="flex-1 bg-background">
@@ -65,8 +69,12 @@ const StorageScreen = () => {
           </View>
           <TouchableOpacity
             onPress={() => {
+              // Keeps `tmdb-cache/curated` and preloads again, so the picks
+              // never go slow or empty after a clear (J6).
               clearTmdbCache();
               setCacheBytes(getTmdbCacheBytes());
+              setPickBytes(curatedBytes());
+              void preloadCuratedPicks("clear cache");
             }}
             className="px-3 py-2 bg-muted rounded-xl"
           >
@@ -74,6 +82,18 @@ const StorageScreen = () => {
               Clear cache
             </Text>
           </TouchableOpacity>
+        </View>
+
+        <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-xl">
+          <View>
+            <Text className="text-sm font-semibold text-foreground">
+              Cue picks (protected)
+            </Text>
+            <Text className="text-xs text-muted-foreground">
+              {pickCount} titles · {(pickBytes / 1024).toFixed(0)} KB · never
+              cleared
+            </Text>
+          </View>
         </View>
 
         <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">

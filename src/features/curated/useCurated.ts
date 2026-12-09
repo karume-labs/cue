@@ -1,6 +1,10 @@
 import { useQueries } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import {
+  curatedKey as curatedFileKey,
+  readCurated,
+} from "@/services/tmdb/curatedCache";
 import { fetchMediaDetail } from "@/services/tmdb/endpoints";
 import type { Movie } from "@/types/movie";
 import {
@@ -28,10 +32,22 @@ export const useCuratedCandidates = (): {
   candidates: CuratedCandidate[];
   isLoading: boolean;
 } => {
+  // Cache-first: the preload writes one file per pick, so the rows paint from
+  // disk before any request runs.
+  const fromDisk = useMemo(
+    () =>
+      CURATED_PICKS.map((pick) =>
+        readCurated<Movie>(curatedFileKey(pick.type, pick.tmdbId)),
+      ),
+    [],
+  );
+
   const results = useQueries({
-    queries: CURATED_PICKS.map((pick) => ({
+    queries: CURATED_PICKS.map((pick, index) => ({
       queryKey: curatedKeys.detail(pick.type, pick.tmdbId),
       queryFn: () => fetchMediaDetail(pick.type, pick.tmdbId),
+      initialData: fromDisk[index] ?? undefined,
+      initialDataUpdatedAt: fromDisk[index] ? Date.now() : undefined,
       staleTime: WEEK_MS,
       gcTime: Infinity,
       retry: 2,
@@ -110,10 +126,18 @@ export { pickKey };
 export const useCuratedPicksRow = (
   limit = 12,
 ): { movies: Movie[]; picks: Set<string> } => {
+  const started = useRef(Date.now());
   const { candidates } = useCuratedCandidates();
   const hiddenList = useAppStore((state) => state.hiddenPicks);
   const taste = useTasteProfile();
   const hiddenKey = hiddenList.join(",");
+
+  useEffect(() => {
+    if (candidates.length === 0) return;
+    console.info(
+      `[curated] row ready picks=${Math.min(candidates.length, limit)} ms=${Date.now() - started.current}`,
+    );
+  }, [candidates.length, limit]);
 
   return useMemo(() => {
     const hidden = new Set(hiddenKey ? hiddenKey.split(",") : []);

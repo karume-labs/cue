@@ -1,6 +1,8 @@
+import { CURATED_PICKS } from "@/features/curated/CuratedPicks";
 import { TMDB_API_BASE_URL } from "@/lib/constants";
 import { loadTmdbKey } from "@/services/TmdbKeyStore";
 import { readCache, writeCache } from "@/services/tmdb/cache";
+import { curatedKey, writeCurated } from "@/services/tmdb/curatedCache";
 
 // Calls that are already in flight, so a refresh is not started twice.
 const inFlight = new Map<string, Promise<unknown>>();
@@ -31,6 +33,11 @@ const fetchFromNetwork = async <T>(
   }
   const data = (await response.json()) as T;
   writeCache(cacheKey, data);
+  // A pick detail seen through any screen also lands in the protected folder.
+  const pick = CURATED_PICKS.find(
+    (entry) => path === `/${entry.type}/${entry.tmdbId}`,
+  );
+  if (pick) writeCurated(curatedKey(pick.type, pick.tmdbId), data);
   return data;
 };
 

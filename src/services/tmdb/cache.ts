@@ -85,10 +85,19 @@ export const getTmdbCacheBytes = (): number => {
   }
 };
 
+// Deletes the normal entries but keeps `curated/`, which is the protected
+// picks folder, so the curated rows never go empty (J6).
 export const clearTmdbCache = (): void => {
   try {
     const dir = cacheDir();
-    if (dir.exists) dir.delete();
+    if (!dir.exists) return;
+    for (const entry of dir.list()) {
+      if (entry instanceof File) {
+        entry.delete();
+      } else if (entry.name !== "curated") {
+        (entry as Directory).delete();
+      }
+    }
   } catch (error) {
     console.warn("[TMDB cache] clear failed", error);
   }

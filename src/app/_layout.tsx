@@ -39,6 +39,7 @@ import { DownloadService } from "@/services/downloads/DownloadManager";
 import { NOTIFICATION_ROUTE_KEY } from "@/services/NotificationService";
 import { measureThroughput } from "@/services/network/throughput";
 import { StreamService } from "@/services/StreamService";
+import { preloadCuratedPicks } from "@/services/tmdb/curatedPreload";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 // Register the background task. expo-task-manager can fire the
@@ -73,6 +74,11 @@ const RootLayout: React.FC = () => {
   const router = useRouter();
   const segments = useSegments() as string[];
   const { hasSeenOnboarding } = useOnboardingStore();
+
+  // J6: fill the curated cache as soon as a TMDB key is available.
+  useEffect(() => {
+    void preloadCuratedPicks("app start");
+  }, []);
 
   useEffect(() => {
     runStartupBackups();

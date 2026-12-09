@@ -1,0 +1,5 @@
+C3 device test 2026-12-09
+BEFORE KILL: /storage/emulated/0/Cue/media/Parks.and.Recreation.S01.1080p.BluRay.x265-KONTRAST = 10M
+after force-stop: media total 16M (streamed torrent dir still on disk)
+after relaunch: media total 6.1M (only .torrent.db remains), dir gone
+logcat: [stream] orphaned stream data cleaned

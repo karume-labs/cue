@@ -362,9 +362,15 @@ const OnboardingScreen: React.FC = () => {
         permissionLockRef.current = currentIndex;
         const SettingsPermission =
           require("~/modules/settings-permission").default;
-        const granted = await SettingsPermission.requestWriteSettings().catch(
-          () => false,
-        );
+        // The system screen has no callback when the user backs out without
+        // toggling, so race the native promise against a timeout. Without this
+        // the flow could wait forever and leave every later tap ignored.
+        const granted = await Promise.race([
+          SettingsPermission.requestWriteSettings().catch(() => false),
+          new Promise<boolean>((resolve) =>
+            setTimeout(() => resolve(false), 120_000),
+          ),
+        ]);
         // Restore scroll position and snap dots back.
         flatListRef.current?.scrollToIndex({
           index: currentIndex,
@@ -376,7 +382,9 @@ const OnboardingScreen: React.FC = () => {
         });
         permissionLockRef.current = null;
         setPermissions((prev) => ({ ...prev, writeSettings: granted }));
-        if (!granted) return;
+        // Brightness gestures are the only feature behind this grant, so a
+        // refusal must not trap the user on the last slide. The player asks
+        // again on the first brightness swipe.
       } else if (slide.type === "folder" && !folderPath) {
         const defaultPath = await setDefaultCueDirectory();
         updateFolderPath(defaultPath);

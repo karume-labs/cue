@@ -116,12 +116,19 @@ const writeBackupFile = async (
       }
     }
     const dir = new Directory(dirUri);
-    if (!dir.exists) {
-      const treeUri = getCueDirectoryUri();
-      if (treeUri) new Directory(treeUri).createDirectory(BACKUPS_DIR_NAME);
+    try {
+      if (!dir.exists) {
+        const treeUri = getCueDirectoryUri();
+        if (treeUri) new Directory(treeUri).createDirectory(BACKUPS_DIR_NAME);
+      }
+      dir.createFile("application/json", BACKUP_FILE_NAME).write(content);
+      return;
+    } catch (error) {
+      // SAF document writes are rejected by expo-file-system on this device
+      // ("child name must be a single path segment"). Fall through to the
+      // native write below so one failing path does not break onboarding.
+      console.warn("[backup] SAF write failed, trying native write", error);
     }
-    dir.createFile("application/json", BACKUP_FILE_NAME).write(content);
-    return;
   }
 
   const ok = await TorrentDaemon.writeTextFile(
@@ -163,7 +170,9 @@ export const exportBackup = async (options?: {
         : `Backup saved as ${BACKUP_FILE_NAME}.`,
     };
   } catch (error) {
-    console.error("Backup export failed:", error);
+    // A failed silent backup must not show a red error screen during
+    // onboarding; the status is visible in Settings > Backup instead.
+    if (!options?.silent) console.error("Backup export failed:", error);
     return { ok: false, text: "Could not save the backup file." };
   }
 };

@@ -1,0 +1,6 @@
+[TMDB] 200 /discover/movie
+[TMDB] 200 /trending/movie/week
+[TMDB] 200 /discover/tv
+[TMDB] 200 /trending/tv/week
+[TMDB] cache hit /discover/movie
+[TMDB] cache hit /discover/tv

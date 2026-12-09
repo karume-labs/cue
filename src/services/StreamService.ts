@@ -120,6 +120,20 @@ class StreamManager {
     }
   }
 
+  // Removes stream data left behind when the app died mid-stream (swiped away,
+  // killed by the system). The daemon must be running first: it knows the
+  // storage folder and holds the list of live streams, so nothing that is
+  // playing and nothing the user downloaded gets deleted.
+  async cleanupOrphanedStreamData() {
+    try {
+      await this.ensureDaemonStarted();
+      await TorrentDaemon.cleanupStreamingDirectories();
+      console.info("[stream] orphaned stream data cleaned");
+    } catch (error) {
+      console.error("Failed to clean orphaned stream data:", error);
+    }
+  }
+
   async cleanupInactiveStreams() {
     try {
       await TorrentDaemon.cleanupStreamingDirectories();

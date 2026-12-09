@@ -80,7 +80,13 @@ class SettingsPermissionModule : Module() {
           pendingPromise = null
           return@launch
         }
-        if (System.currentTimeMillis() >= deadline) return@launch
+        if (System.currentTimeMillis() >= deadline) {
+          // Resolve so the caller never hangs when the user backs out without
+          // granting; the screen is also restored to the app.
+          pendingPromise?.resolve(false)
+          pendingPromise = null
+          return@launch
+        }
         delay(POLL_INTERVAL_MS)
       }
     }

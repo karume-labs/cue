@@ -178,6 +178,9 @@ const PlayerDetailScreen = () => {
       {/* Video source - hidden when casting (TV is the display) */}
       {state.videoSource && !cast.isCasting && (
         <Video
+          // A new key makes a new player when the file inside a pack changes,
+          // so the next episode never reuses the old, ended instance (D2).
+          key={`${route.hash ?? route.mode ?? "src"}:${route.activeFileIndex ?? "auto"}:${state.videoSource}`}
           ref={state.videoRef}
           source={{ uri: state.videoSource }}
           style={StyleSheet.absoluteFill}

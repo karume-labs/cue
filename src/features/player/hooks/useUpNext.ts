@@ -89,6 +89,7 @@ export const useUpNext = (options: UpNextOptions) => {
         const magnetUri = decodeParam(magnet);
         if (magnetUri) {
           setIsSwitchLoading(true);
+          state.setIsPreparing(true);
           try {
             const fileIndex = await resolveEpisodeFileIndex(
               movie,
@@ -111,6 +112,7 @@ export const useUpNext = (options: UpNextOptions) => {
             }
           } catch (error) {
             console.error("Failed to switch episode in pack:", error);
+            state.setIsPreparing(false);
           } finally {
             setIsSwitchLoading(false);
           }
@@ -134,6 +136,7 @@ export const useUpNext = (options: UpNextOptions) => {
       setShowControls,
       setSwitchFileIndex,
       setSwitchTarget,
+      state.setIsPreparing,
     ],
   );
 

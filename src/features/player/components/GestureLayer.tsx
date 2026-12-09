@@ -50,7 +50,6 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
 }) => {
   const [startBrightnessPercent, setStartBrightnessPercent] = useState(50);
   const [startVolumePercent, setStartVolumePercent] = useState(50);
-  const lastSingleTapAt = useRef(0);
   const swipeSideRef = useRef<SwipeSide>("brightness");
 
   useEffect(() => {
@@ -129,44 +128,47 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     })
     .runOnJS(true);
 
-  // Horizontal zones: the outer thirds are seek zones (double tap) and the
-  // middle third is the play/pause zone. A single tap outside the middle only
-  // shows the controls, so controls never pause the video by accident.
-  const singleTap = Gesture.Tap()
-    .numberOfTaps(1)
-    .onEnd((e) => {
-      // Fire immediately. If the previous tap was inside the double-tap window,
-      // this is the second tap of a double-tap (which the doubleTap gesture also
-      // handles), so skip it to avoid toggling twice.
-      const now = Date.now();
-      const isSecondTapOfDouble =
-        now - lastSingleTapAt.current < DOUBLE_TAP_WINDOW_MS;
-      lastSingleTapAt.current = now;
-      if (isSecondTapOfDouble) return;
-      const inMiddle = e.x > width / 3 && e.x < (width * 2) / 3;
-      if (inMiddle) {
-        onCenterTap();
-        return;
-      }
-      onSingleTap();
-    })
-    .runOnJS(true);
+  // Taps are handled with plain touch events. They work even where the
+  // gesture handler taps do not, and one path only, so nothing fires twice.
+  const tapStart = useRef({ x: 0, y: 0, at: 0 });
+  const pendingTap = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const doubleTap = Gesture.Tap()
-    .numberOfTaps(2)
-    .onEnd((e) => {
-      // A double tap in the middle is not a seek; leave it to the centre tap
-      // so it never jumps the video while the user means play/pause.
-      const inMiddle = e.x > width / 3 && e.x < (width * 2) / 3;
-      if (inMiddle) return;
+  const handleTouchStart = (e: {
+    nativeEvent: { pageX: number; pageY: number };
+  }) => {
+    tapStart.current = {
+      x: e.nativeEvent.pageX,
+      y: e.nativeEvent.pageY,
+      at: Date.now(),
+    };
+  };
+
+  const handleTouchEnd = (e: {
+    nativeEvent: { pageX: number; pageY: number };
+  }) => {
+    const dx = Math.abs(e.nativeEvent.pageX - tapStart.current.x);
+    const dy = Math.abs(e.nativeEvent.pageY - tapStart.current.y);
+    const dt = Date.now() - tapStart.current.at;
+    if (dx > 12 || dy > 12 || dt > 300) return;
+    const x = e.nativeEvent.pageX;
+    const inMiddle = x > width / 3 && x < (width * 2) / 3;
+
+    if (pendingTap.current) {
+      clearTimeout(pendingTap.current);
+      pendingTap.current = null;
       onControlsInteract();
-      if (e.x < width / 2) {
-        onDoubleTapLeft();
-      } else {
-        onDoubleTapRight();
-      }
-    })
-    .runOnJS(true);
+      if (inMiddle) return;
+      if (x < width / 2) onDoubleTapLeft();
+      else onDoubleTapRight();
+      return;
+    }
+
+    pendingTap.current = setTimeout(() => {
+      pendingTap.current = null;
+      if (inMiddle) onCenterTap();
+      else onSingleTap();
+    }, DOUBLE_TAP_WINDOW_MS);
+  };
 
   const longPress = Gesture.LongPress()
     .minDuration(350)
@@ -188,15 +190,15 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   // tap still fires immediately instead of waiting ~300ms for the double tap to
   // fail; the timestamp guard above keeps a double-tap's second tap from also
   // toggling the controls.
-  const composed = Gesture.Simultaneous(
-    Gesture.Race(pan, longPress),
-    doubleTap,
-    singleTap,
-  );
+  const composed = Gesture.Simultaneous(Gesture.Race(pan, longPress));
 
   return (
     <GestureDetector gesture={composed}>
-      <View className="absolute inset-0 z-0 bg-transparent" />
+      <View
+        className="absolute inset-0 z-0 bg-transparent"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      />
     </GestureDetector>
   );
 };

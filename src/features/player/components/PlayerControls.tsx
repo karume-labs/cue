@@ -79,8 +79,11 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
 
   return (
     <Animated.View
+      // box-none lets taps fall through to the gesture layer while the controls
+      // are hidden; without it the invisible overlay swallowed every tap (D5).
+      pointerEvents={showControls ? "box-none" : "none"}
       style={{ opacity: fadeAnim }}
-      className="absolute inset-0 justify-between bg-black/40 z-10 pointer-events-box-none"
+      className="absolute inset-0 justify-between bg-black/40 z-10"
     >
       {/* Top Bar */}
       <View

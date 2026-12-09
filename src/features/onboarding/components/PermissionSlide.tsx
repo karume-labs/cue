@@ -3,7 +3,10 @@ import { View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
-export type PermissionSlideType = "notifications" | "writeSettings";
+export type PermissionSlideType =
+  | "notifications"
+  | "writeSettings"
+  | "mediaLibrary";
 
 const PERMISSION_CONTENT: Record<
   PermissionSlideType,
@@ -18,6 +21,11 @@ const PERMISSION_CONTENT: Record<
     why: "The player needs this to adjust brightness when you swipe the left edge of the screen during playback.",
     without: "Without it, brightness gestures won't work while streaming.",
     grantedLabel: "Permission granted",
+  },
+  mediaLibrary: {
+    why: "Export saves clips to a Cue album in your photo library, so you can share them from your phone.",
+    without: "Without it, clips can't be exported to your photo library.",
+    grantedLabel: "Photo library access granted",
   },
 };
 

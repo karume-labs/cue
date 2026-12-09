@@ -1,3 +1,4 @@
+import * as MediaLibrary from "expo-media-library";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
@@ -84,6 +85,13 @@ const BASE_SLIDES: OnboardingSlide[] = [
     type: "notifications",
     icon: Bell,
   },
+  {
+    id: "mediaLibrary",
+    title: "Save your clips.",
+    description: "Export puts your clips in a Cue album in your photo library.",
+    type: "mediaLibrary",
+    icon: FolderOpen,
+  },
 ];
 
 // WRITE_SETTINGS is an Android-only permission (granted from the system
@@ -166,7 +174,7 @@ const OnboardingScreen: React.FC = () => {
   const [keyValid, setKeyValid] = useState(false);
   const [permissions, setPermissions] = useState<
     Record<PermissionSlideType, boolean>
-  >({ notifications: false, writeSettings: false });
+  >({ notifications: false, writeSettings: false, mediaLibrary: false });
   const { completeOnboarding } = useOnboardingStore();
 
   const updateFolderPath = (path: string | null) => {
@@ -188,6 +196,15 @@ const OnboardingScreen: React.FC = () => {
         setPermissions((prev) => ({
           ...prev,
           notifications: status === "granted",
+        }));
+      } catch {
+        // ignore
+      }
+      try {
+        const media = await MediaLibrary.getPermissionsAsync(true);
+        setPermissions((prev) => ({
+          ...prev,
+          mediaLibrary: media.granted,
         }));
       } catch {
         // ignore
@@ -245,6 +262,8 @@ const OnboardingScreen: React.FC = () => {
         return permissions.notifications;
       case "writeSettings":
         return permissions.writeSettings;
+      case "mediaLibrary":
+        return permissions.mediaLibrary;
       default:
         return true;
     }
@@ -331,6 +350,13 @@ const OnboardingScreen: React.FC = () => {
         });
         permissionLockRef.current = null;
         setPermissions((prev) => ({ ...prev, notifications: granted }));
+        if (!granted) return;
+      } else if (slide.type === "mediaLibrary") {
+        const media = await MediaLibrary.requestPermissionsAsync(true).catch(
+          () => null,
+        );
+        const granted = media?.granted === true;
+        setPermissions((prev) => ({ ...prev, mediaLibrary: granted }));
         if (!granted) return;
       } else if (slide.type === "writeSettings") {
         permissionLockRef.current = currentIndex;

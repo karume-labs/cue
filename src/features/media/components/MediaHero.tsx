@@ -33,9 +33,22 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
         resizeMode="cover"
       />
 
+      {/* Many TMDB backdrops carry their own title art. A scrim over the whole
+          image keeps that art from reading as a second title behind the real
+          one, which sits lower on a solid background. */}
+      <View
+        className="absolute left-0 right-0 top-0 bottom-0 bg-background/55"
+        pointerEvents="none"
+      />
+
       <LinearGradient
-        colors={["transparent", "transparent", `${BACKGROUND}B3`, BACKGROUND]}
-        locations={[0, 0.6, 0.9, 1]}
+        colors={[
+          `${BACKGROUND}66`,
+          `${BACKGROUND}99`,
+          `${BACKGROUND}D9`,
+          BACKGROUND,
+        ]}
+        locations={[0, 0.45, 0.78, 1]}
         style={{
           position: "absolute",
           top: 0,

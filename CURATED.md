@@ -95,4 +95,4 @@ Tracker, plan and proof for the curated picks work. Add only, never delete.
 
 ## Other issues spotted (do not fix)
 
-- Media detail page shows the title twice: a large faded title behind the poster and the real title (seen on Breaking Bad).
+- Media detail page shows the title twice: a large faded title behind the poster and the real title (seen on Breaking Bad). FIXED 2026-12-09: the faded title is art inside the TMDB backdrop, so `MediaHero` now lays a 55% background scrim plus a stronger gradient over it. Only the app title is readable.

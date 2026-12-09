@@ -232,18 +232,6 @@ const PlayerDetailScreen = () => {
         show={
           (state.isPreparing || state.isBuffering || stalled) && !cast.isCasting
         }
-        label={
-          state.isPreparing
-            ? "Preparing stream…"
-            : stalled
-              ? "Still buffering…"
-              : "Buffering…"
-        }
-        detail={
-          stalled
-            ? "The connection is slow. Pick a smaller source from Sources."
-            : undefined
-        }
       />
 
       {/* Cast overlay - device name + volume slider */}

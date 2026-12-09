@@ -67,6 +67,26 @@ export const useAppStore = create<AppState>()(
           },
         })),
 
+      setWatched: (
+        key: string,
+        watched: boolean,
+        movie: Movie | undefined,
+        durationSeconds: number,
+      ) =>
+        set((state) => {
+          const next = { ...state.watchHistory };
+          if (watched) {
+            next[key] = {
+              currentTime: Math.max(durationSeconds, 1),
+              movie: movie ?? next[key]?.movie,
+              watched: true,
+            };
+          } else {
+            delete next[key];
+          }
+          return { watchHistory: next };
+        }),
+
       updateDownloadState: (
         movieId: string,
         downloadState: Partial<DownloadState>,

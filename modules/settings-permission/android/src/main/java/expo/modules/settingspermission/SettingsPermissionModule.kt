@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -27,6 +30,25 @@ class SettingsPermissionModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("SettingsPermission")
+
+    // Hides or restores the status and navigation bars (immersive mode). The
+    // player re-applies this whenever the app returns to the foreground, so the
+    // bars do not stay visible after the notification shade closes.
+    Function("setImmersive") { enabled: Boolean ->
+      val activity = appContext.currentActivity ?: return@Function false
+      activity.runOnUiThread {
+        val window = activity.window
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        if (enabled) {
+          controller.hide(WindowInsetsCompat.Type.systemBars())
+          controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else {
+          controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+      }
+      true
+    }
 
     Function("isWriteSettingsGranted") {
       val context = appContext.reactContext ?: return@Function false

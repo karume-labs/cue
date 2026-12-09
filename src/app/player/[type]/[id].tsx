@@ -229,6 +229,7 @@ const PlayerDetailScreen = () => {
 
       <GestureLayer
         onSingleTap={controls.toggleControls}
+        onCenterTap={session.handlePlayPause}
         onDoubleTapLeft={seeks.seekBackward}
         onDoubleTapRight={seeks.seekForward}
         onControlsInteract={controls.interactControls}

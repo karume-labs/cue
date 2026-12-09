@@ -98,9 +98,6 @@ export const usePlaybackSource = ({
 
     return () => {
       cancelled = true;
-      if (mode === "stream" && hash) {
-        StreamService.stopStreaming(hash);
-      }
     };
   }, [
     mode,
@@ -112,4 +109,15 @@ export const usePlaybackSource = ({
     setPlaybackError,
     setVideoSource,
   ]);
+
+  // Stop the torrent only when the player leaves this torrent (hash or mode
+  // change, or screen unmount). Switching to another episode of the same pack
+  // keeps it running: stopping it deleted the data and killed the new stream
+  // that had just started, which left the next episode on a black screen.
+  useEffect(() => {
+    if (mode !== "stream" || !hash) return;
+    return () => {
+      StreamService.stopStreaming(hash).catch(() => {});
+    };
+  }, [mode, hash]);
 };

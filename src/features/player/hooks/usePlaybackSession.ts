@@ -127,29 +127,43 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
         setShowControls(false);
         return;
       }
-      // PIP was dismissed - always stop playback and the daemon stream.
-      saveProgress(currentTimeRef.current);
-      setIsPlaying(false);
-      if (mode === "stream" && hash) {
-        StreamService.stopStreaming(hash).catch(() => {});
-      }
-      // If the app came back to the foreground, leave the player screen so
-      // playback is fully stopped instead of continuing in the app.
-      setTimeout(() => {
-        if (AppState.currentState === "active") {
-          router.back();
-        }
-      }, 400);
+      // Back from PiP: keep playing and show the controls. Stopping the stream
+      // here forced a full restart of the episode, which is what D3 forbids.
+      setIsPlaying(true);
+      setShowControls(true);
     },
-    [mode, hash, saveProgress, setIsPlaying, setShowControls, currentTimeRef],
+    [setIsPlaying, setShowControls],
   );
 
-  // Lock to landscape, hide the status bar and stop the LAN server on leave.
+  // Lock to landscape, hide the status and navigation bars (immersive) and
+  // stop the LAN server on leave. The bars come back after the notification
+  // shade or a PiP round trip, so immersive mode is re-applied every time the
+  // app returns to the foreground.
   useEffect(() => {
     ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
-    StatusBar.setHidden(true);
+    const SettingsPermission = require("~/modules/settings-permission").default;
+
+    const applyImmersive = () => {
+      StatusBar.setHidden(true);
+      try {
+        SettingsPermission.setImmersive?.(true);
+      } catch {
+        // Older native build without the helper: status bar still hides.
+      }
+    };
+
+    applyImmersive();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") applyImmersive();
+    });
 
     return () => {
+      subscription.remove();
+      try {
+        SettingsPermission.setImmersive?.(false);
+      } catch {
+        // ignore
+      }
       ScreenOrientation.unlockAsync();
       StatusBar.setHidden(false);
       stopLanServing().catch(() => {});

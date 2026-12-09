@@ -57,6 +57,7 @@ export const SeasonEpisodesSection = ({
   sortBy,
 }: SeasonEpisodesSectionProps) => {
   const watchHistory = useAppStore((store) => store.watchHistory);
+  const setWatched = useAppStore((store) => store.setWatched);
   const mediaId = movie ? `${movie.mediaType}:${movie.tmdbId}` : null;
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -70,6 +71,20 @@ export const SeasonEpisodesSection = ({
       (episode.runtime > 0 ? episode.runtime : (movie?.runtime ?? 0)) * 60;
     if (runtime <= 0) return undefined;
     return (entry.currentTime / runtime) * 100;
+  };
+
+  const runtimeSecondsFor = (episode: TvEpisode): number =>
+    (episode.runtime > 0 ? episode.runtime : (movie?.runtime ?? 0)) * 60;
+
+  // Finished episodes and episodes marked by hand both count as watched.
+  const isWatched = (episode: TvEpisode): boolean => {
+    if (!mediaId) return false;
+    const entry =
+      watchHistory[watchKeyFor(mediaId, season, episode.episodeNumber)];
+    if (!entry) return false;
+    if (entry.watched) return true;
+    const runtime = runtimeSecondsFor(episode);
+    return runtime > 0 && entry.currentTime / runtime >= 0.95;
   };
 
   const processedEpisodes = useMemo(() => {
@@ -116,8 +131,8 @@ export const SeasonEpisodesSection = ({
   // outside the data array, so surface them here or rows go stale (buttons keep
   // showing the old spinner / progress appears late after leaving the player).
   const extraData = useMemo(
-    () => ({ watchHistory, loadingEpisode }),
-    [watchHistory, loadingEpisode],
+    () => ({ watchHistory, loadingEpisode, mediaId, season }),
+    [watchHistory, loadingEpisode, mediaId, season],
   );
 
   const hasMore = visibleCount < processedEpisodes.length;
@@ -166,6 +181,18 @@ export const SeasonEpisodesSection = ({
           }
           onOpenSources={
             onOpenSources ? () => onOpenSources(episode) : undefined
+          }
+          watched={isWatched(episode)}
+          onToggleWatched={
+            mediaId
+              ? () =>
+                  setWatched(
+                    watchKeyFor(mediaId, season, episode.episodeNumber),
+                    !isWatched(episode),
+                    movie ?? undefined,
+                    runtimeSecondsFor(episode),
+                  )
+              : undefined
           }
         />
       )}

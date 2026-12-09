@@ -44,6 +44,8 @@ export interface AppSettings {
 export interface WatchHistoryEntry {
   currentTime: number;
   movie?: Movie;
+  /** True when the user marked this episode/film as watched by hand. */
+  watched?: boolean;
 }
 
 export interface AppState {
@@ -59,6 +61,13 @@ export interface AppState {
     movieId: string,
     currentTime: number,
     movie?: Movie,
+  ) => void;
+  /** Marks a key watched (moves it to 100%) or unwatched (clears progress). */
+  setWatched: (
+    key: string,
+    watched: boolean,
+    movie: Movie | undefined,
+    durationSeconds: number,
   ) => void;
   updateDownloadState: (movieId: string, state: Partial<DownloadState>) => void;
   removeDownload: (movieId: string) => void;

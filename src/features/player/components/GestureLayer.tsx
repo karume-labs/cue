@@ -21,6 +21,8 @@ type SwipeSide = "brightness" | "volume";
 
 interface GestureLayerProps {
   onSingleTap: () => void;
+  /** Tap in the middle third of the screen (H1: play/pause). */
+  onCenterTap: () => void;
   onDoubleTapLeft: () => void;
   onDoubleTapRight: () => void;
   onControlsInteract: () => void;
@@ -36,6 +38,7 @@ const clamp = (value: number, min: number, max: number) =>
 
 const GestureLayer: React.FC<GestureLayerProps> = ({
   onSingleTap,
+  onCenterTap,
   onDoubleTapLeft,
   onDoubleTapRight,
   onControlsInteract,
@@ -83,6 +86,8 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   }, []);
 
   const pan = Gesture.Pan()
+    // A small movement must stay a tap, not a brightness/volume jump.
+    .minDistance(12)
     .onStart((e) => {
       onControlsInteract();
       const side = e.x < width / 2 ? "brightness" : "volume";
@@ -124,9 +129,12 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     })
     .runOnJS(true);
 
+  // Horizontal zones: the outer thirds are seek zones (double tap) and the
+  // middle third is the play/pause zone. A single tap outside the middle only
+  // shows the controls, so controls never pause the video by accident.
   const singleTap = Gesture.Tap()
     .numberOfTaps(1)
-    .onEnd(() => {
+    .onEnd((e) => {
       // Fire immediately. If the previous tap was inside the double-tap window,
       // this is the second tap of a double-tap (which the doubleTap gesture also
       // handles), so skip it to avoid toggling twice.
@@ -135,6 +143,11 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
         now - lastSingleTapAt.current < DOUBLE_TAP_WINDOW_MS;
       lastSingleTapAt.current = now;
       if (isSecondTapOfDouble) return;
+      const inMiddle = e.x > width / 3 && e.x < (width * 2) / 3;
+      if (inMiddle) {
+        onCenterTap();
+        return;
+      }
       onSingleTap();
     })
     .runOnJS(true);
@@ -142,6 +155,10 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   const doubleTap = Gesture.Tap()
     .numberOfTaps(2)
     .onEnd((e) => {
+      // A double tap in the middle is not a seek; leave it to the centre tap
+      // so it never jumps the video while the user means play/pause.
+      const inMiddle = e.x > width / 3 && e.x < (width * 2) / 3;
+      if (inMiddle) return;
       onControlsInteract();
       if (e.x < width / 2) {
         onDoubleTapLeft();
@@ -152,7 +169,7 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     .runOnJS(true);
 
   const longPress = Gesture.LongPress()
-    .minDuration(300)
+    .minDuration(350)
     .maxDistance(Number.MAX_SAFE_INTEGER)
     .onStart((e) => {
       onLongPressStart(e.x < width / 2 ? "backward" : "forward");

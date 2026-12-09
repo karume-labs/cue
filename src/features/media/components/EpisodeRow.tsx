@@ -1,4 +1,4 @@
-import { Calendar, Download, Play, Sparkles } from "lucide-react-native";
+import { Calendar, Check, Download, Play, Sparkles } from "lucide-react-native";
 import { memo } from "react";
 import { ActivityIndicator, Image, TouchableOpacity, View } from "react-native";
 import { RatingBadge } from "@/components/core/RatingBadge";
@@ -17,6 +17,10 @@ interface EpisodeRowProps {
   onDownload?: () => void;
   /** Explicit source choice for this episode. */
   onOpenSources?: () => void;
+  /** True when the episode is finished or was marked watched by hand. */
+  watched?: boolean;
+  /** Flips the watched state (F1). */
+  onToggleWatched?: () => void;
 }
 
 export const EpisodeRow = memo(
@@ -27,6 +31,8 @@ export const EpisodeRow = memo(
     onPlay,
     onDownload,
     onOpenSources,
+    watched,
+    onToggleWatched,
   }: EpisodeRowProps) => (
     <View>
       <View className="flex-row gap-3 py-3 border-b border-border/40">
@@ -82,6 +88,28 @@ export const EpisodeRow = memo(
               className="size-10 rounded-xl bg-muted border border-border/60 items-center justify-center"
             >
               <Icon as={Sparkles} size={15} className="text-muted-foreground" />
+            </TouchableOpacity>
+          )}
+          {onToggleWatched && (
+            <TouchableOpacity
+              onPress={onToggleWatched}
+              activeOpacity={0.7}
+              accessibilityLabel={
+                watched
+                  ? `Mark episode ${episode.episodeNumber} as unwatched`
+                  : `Mark episode ${episode.episodeNumber} as watched`
+              }
+              className={`size-10 rounded-xl items-center justify-center border ${
+                watched
+                  ? "bg-primary/15 border-primary/40"
+                  : "bg-muted border-border/60"
+              }`}
+            >
+              <Icon
+                as={Check}
+                size={16}
+                className={watched ? "text-primary" : "text-muted-foreground"}
+              />
             </TouchableOpacity>
           )}
           {onDownload && (

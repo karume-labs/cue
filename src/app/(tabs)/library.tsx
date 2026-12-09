@@ -1,12 +1,14 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Search as SearchIcon } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
+import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
+import { ExploreRecommendations } from "@/features/discover/components/ExploreRecommendations";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
@@ -18,6 +20,10 @@ import { DownloadService } from "@/services/downloads/DownloadManager";
 
 const LibraryScreen = () => {
   const { bookmarks, downloads } = useAppStore();
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [segment, setSegment] = useState<"library" | "downloads">(
+    params.tab === "downloads" ? "downloads" : "library",
+  );
   const [refreshing, setRefreshing] = useState(false);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
 
@@ -34,6 +40,10 @@ const LibraryScreen = () => {
     () => applyFilters(bookmarks, filters, downloads),
     [bookmarks, filters, downloads],
   );
+
+  const activeDownloads = Object.values(downloads).filter(
+    (d) => d.state === "downloading" || d.state === "paused",
+  ).length;
 
   return (
     <View className="flex-1 bg-background">
@@ -53,20 +63,62 @@ const LibraryScreen = () => {
             Search movies, shows, anime…
           </Text>
         </TouchableOpacity>
-        <FilterBottomSheetButton onFilterChange={setFilters} />
+        {segment === "library" && (
+          <FilterBottomSheetButton onFilterChange={setFilters} />
+        )}
       </View>
 
-      <BrowseMoviesGrid
-        movies={movies}
-        refreshing={refreshing}
-        onRefresh={handleRefresh}
-        Header={
-          <>
-            <ContinueWatchingCarousel />
-            <PlaylistCarousel />
-          </>
-        }
-      />
+      {/* Library | Downloads segments. Downloads left the bottom bar (I2). */}
+      <View className="flex-row gap-2 px-4 pt-4 pb-2">
+        {(
+          [
+            ["library", "Library"],
+            ["downloads", "Downloads"],
+          ] as const
+        ).map(([value, label]) => {
+          const active = segment === value;
+          return (
+            <TouchableOpacity
+              key={value}
+              onPress={() => setSegment(value)}
+              accessibilityState={active ? { selected: true } : {}}
+              className={`flex-row items-center gap-2 px-4 h-9 rounded-full border ${
+                active
+                  ? "bg-primary/15 border-primary/40"
+                  : "bg-muted/40 border-border/50"
+              }`}
+            >
+              <Text
+                className={`text-sm font-semibold ${
+                  active ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
+                {label}
+              </Text>
+              {value === "downloads" && activeDownloads > 0 && (
+                <View className="size-2 rounded-full bg-primary" />
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      {segment === "downloads" ? (
+        <DownloadsScreen />
+      ) : (
+        <BrowseMoviesGrid
+          movies={movies}
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          Header={
+            <>
+              <ContinueWatchingCarousel />
+              <PlaylistCarousel />
+              <ExploreRecommendations />
+            </>
+          }
+        />
+      )}
     </View>
   );
 };

@@ -1,0 +1,90 @@
+import { create } from "zustand";
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from "zustand/middleware";
+import { storage } from "@/features/shared/store/storage";
+
+// Highlights are saved moments in a video: an episode (or film), a timestamp
+// and a short note. They live in their own persisted store so the Highlights
+// tab can list them without loading the whole watch history.
+
+const zustandStorage: StateStorage = {
+  setItem: (name, value) => storage.set(name, value),
+  getItem: (name) => storage.getString(name) ?? null,
+  removeItem: (name) => storage.remove(name),
+};
+
+export interface Highlight {
+  id: string;
+  mediaId: string;
+  mediaType: "movie" | "tv";
+  tmdbId: number;
+  title: string;
+  season?: number;
+  episode?: number;
+  timeSeconds: number;
+  note: string;
+  createdAt: string;
+  /** Enough of the player route to jump back to the exact moment. */
+  mode?: string;
+  magnet?: string;
+  hash?: string;
+  downloadId?: string;
+  fileIndex?: number;
+}
+
+export interface NewHighlight {
+  mediaId: string;
+  mediaType: "movie" | "tv";
+  tmdbId: number;
+  title: string;
+  season?: number;
+  episode?: number;
+  timeSeconds: number;
+  note: string;
+  mode?: string;
+  magnet?: string;
+  hash?: string;
+  downloadId?: string;
+  fileIndex?: number;
+}
+
+interface HighlightsState {
+  highlights: Highlight[];
+  addHighlight: (highlight: NewHighlight) => Highlight;
+  updateNote: (id: string, note: string) => void;
+  removeHighlight: (id: string) => void;
+}
+
+export const useHighlightsStore = create<HighlightsState>()(
+  persist(
+    (set) => ({
+      highlights: [],
+      addHighlight: (highlight) => {
+        const entry: Highlight = {
+          ...highlight,
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({ highlights: [entry, ...state.highlights] }));
+        return entry;
+      },
+      updateNote: (id, note) =>
+        set((state) => ({
+          highlights: state.highlights.map((item) =>
+            item.id === id ? { ...item, note } : item,
+          ),
+        })),
+      removeHighlight: (id) =>
+        set((state) => ({
+          highlights: state.highlights.filter((item) => item.id !== id),
+        })),
+    }),
+    {
+      name: "highlights-storage",
+      storage: createJSONStorage(() => zustandStorage),
+    },
+  ),
+);

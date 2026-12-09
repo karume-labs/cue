@@ -25,7 +25,7 @@ export const usePlaybackResume = ({
     setResumeTimeLabel,
     didPromptRef,
   } = state;
-  const { watchKey, mediaId, savedCurrentTime } = route;
+  const { watchKey, mediaId, savedCurrentTime, startAtSeconds } = route;
 
   const updateWatchHistory = useAppStore((store) => store.updateWatchHistory);
   // One seek per source/resume decision. The dialog can be open while the
@@ -72,12 +72,16 @@ export const usePlaybackResume = ({
     const source = state.videoSource;
     if (resumedSourceRef.current === source) return;
 
-    if (resumeMode === "resume" && savedCurrentTime > 0) {
+    // A highlight or clip jump wins over the saved position.
+    const target = startAtSeconds > 0 ? startAtSeconds : savedCurrentTime;
+    if (target > 0 && (startAtSeconds > 0 || resumeMode === "resume")) {
       // Give the player a moment to load the source before seeking.
       const timer = setTimeout(() => {
         // Tagged so a device test can prove playback started at the saved time.
-        console.info(`[resume] seek ${savedCurrentTime}s (mode=${resumeMode})`);
-        state.videoRef.current?.seek(savedCurrentTime);
+        console.info(
+          `[resume] seek ${target}s (mode=${startAtSeconds > 0 ? "startAt" : resumeMode})`,
+        );
+        state.videoRef.current?.seek(target);
         resumedSourceRef.current = source;
       }, 500);
       return () => clearTimeout(timer);
@@ -86,7 +90,7 @@ export const usePlaybackResume = ({
       state.videoRef.current?.seek(0);
       resumedSourceRef.current = source;
     }
-  }, [movie, state.videoSource, resumeMode, savedCurrentTime]);
+  }, [movie, state.videoSource, resumeMode, savedCurrentTime, startAtSeconds]);
 
   return { saveProgress };
 };

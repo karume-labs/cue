@@ -32,6 +32,7 @@ export const usePlayerRoute = () => {
     episode,
     queue,
     resume,
+    startAt,
   } = useLocalSearchParams<{
     type: string;
     id: string;
@@ -44,6 +45,7 @@ export const usePlayerRoute = () => {
     episode?: string;
     queue?: string;
     resume?: string;
+    startAt?: string;
   }>();
 
   const mediaType: MediaType =
@@ -145,6 +147,9 @@ export const usePlayerRoute = () => {
   const savedCurrentTime = watchHistory[watchKey]?.currentTime || 0;
   // Set by entry points that already asked the user (Continue Watching).
   const forceResume = (Array.isArray(resume) ? resume[0] : resume) === "1";
+  // Jump to an exact second (used by Highlights and clips).
+  const startAtRaw = Array.isArray(startAt) ? startAt[0] : startAt;
+  const startAtSeconds = startAtRaw ? Number(startAtRaw) : 0;
 
   return {
     mediaType,
@@ -166,6 +171,7 @@ export const usePlayerRoute = () => {
     episodeSubtitle,
     savedCurrentTime,
     forceResume,
+    startAtSeconds,
     switchTarget,
     setSwitchTarget,
     switchFileIndex,

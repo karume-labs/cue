@@ -1,5 +1,5 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Video from "react-native-video";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
@@ -7,6 +7,7 @@ import CastOverlay from "@/features/player/components/CastOverlay";
 import EpisodesSheet from "@/features/player/components/EpisodesSheet";
 import GestureHud from "@/features/player/components/GestureHud";
 import GestureLayer from "@/features/player/components/GestureLayer";
+import { HighlightSheet } from "@/features/player/components/HighlightSheet";
 import PlayerControls from "@/features/player/components/PlayerControls";
 import PlayerSpinnerOverlay from "@/features/player/components/PlayerSpinnerOverlay";
 import PlayerUnavailable from "@/features/player/components/PlayerUnavailable";
@@ -32,6 +33,7 @@ import {
   castSetSubtitles,
   castSetVolume,
 } from "@/services/CastService";
+import { useHighlightsStore } from "@/stores/highlightsStore";
 
 const PlayerDetailScreen = () => {
   const route = usePlayerRoute();
@@ -98,6 +100,8 @@ const PlayerDetailScreen = () => {
     setEmbeddedTracks: subs.setEmbeddedTracks,
   });
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
+  const [highlightOpen, setHighlightOpen] = useState(false);
+  const addHighlight = useHighlightsStore((store) => store.addHighlight);
 
   const { nextEpisode } = upNext;
 
@@ -258,6 +262,10 @@ const PlayerDetailScreen = () => {
           state.setIsPlaying(false);
           subtitleSheetRef.current?.present();
         }}
+        onHighlight={() => {
+          state.setIsPlaying(false);
+          setHighlightOpen(true);
+        }}
         onOpenEpisodes={
           route.mediaType === "tv"
             ? () => {
@@ -298,6 +306,37 @@ const PlayerDetailScreen = () => {
           backgroundOpacity={subs.subtitlePrefs.backgroundOpacity}
         />
       )}
+
+      <HighlightSheet
+        visible={highlightOpen}
+        timeSeconds={state.currentTime}
+        episodeLabel={route.episodeSubtitle}
+        onClose={() => {
+          setHighlightOpen(false);
+          state.setIsPlaying(true);
+        }}
+        onSave={(note) => {
+          if (media.movie) {
+            addHighlight({
+              mediaId: route.mediaId,
+              mediaType: route.mediaType,
+              tmdbId: route.tmdbId,
+              title: media.movie.title,
+              season: route.activeSeason,
+              episode: route.activeEpisodeNum,
+              timeSeconds: state.currentTime,
+              note,
+              mode: route.mode,
+              magnet: route.magnet,
+              hash: route.hash,
+              downloadId: route.downloadId,
+              fileIndex: route.activeFileIndex,
+            });
+          }
+          setHighlightOpen(false);
+          state.setIsPlaying(true);
+        }}
+      />
 
       <SubtitleSheet
         ref={subtitleSheetRef}

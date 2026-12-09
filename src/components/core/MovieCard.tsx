@@ -239,14 +239,17 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
             <TouchableOpacity
               onPress={handleWatch}
               activeOpacity={0.8}
-              className="flex-1 flex-row items-center justify-center gap-1.5 bg-primary rounded-xl py-2.5"
+              className="flex-1 flex-row items-center justify-center gap-1 bg-primary rounded-xl px-1.5 py-2"
             >
               <Icon
                 as={Play}
-                size={14}
+                size={12}
                 className="text-primary-foreground fill-primary-foreground"
               />
-              <Text className="text-primary-foreground font-bold text-xs">
+              <Text
+                numberOfLines={1}
+                className="text-primary-foreground font-bold text-[10px] shrink"
+              >
                 {isOffline
                   ? "Play"
                   : resumeTarget && movie.mediaType === "tv"
@@ -258,9 +261,9 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
             </TouchableOpacity>
 
             {isBusyDownloading ? (
-              <View className="flex-1 flex-row items-center justify-center gap-1.5 bg-muted rounded-xl py-2.5">
+              <View className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-xl px-1.5 py-2">
                 <ActivityIndicator size="small" color={FOREGROUND} />
-                <Text className="text-foreground font-bold text-xs">
+                <Text className="text-foreground font-bold text-[10px]">
                   {Math.round((downloadProgress ?? 0) * 100)}%
                 </Text>
               </View>
@@ -268,16 +271,19 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
               <TouchableOpacity
                 onPress={handleDownload}
                 activeOpacity={0.8}
-                className="flex-1 flex-row items-center justify-center gap-1.5 bg-muted rounded-xl py-2.5"
+                className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-xl px-1.5 py-2"
               >
                 <Icon
                   as={isOffline ? CheckCircle : Download}
-                  size={14}
+                  size={12}
                   className={
                     isOffline ? "text-primary fill-primary" : "text-foreground"
                   }
                 />
-                <Text className="text-foreground font-bold text-xs">
+                <Text
+                  numberOfLines={1}
+                  className="text-foreground font-bold text-[10px] shrink"
+                >
                   {isOffline ? "Saved" : "Download"}
                 </Text>
               </TouchableOpacity>

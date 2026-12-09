@@ -10,10 +10,17 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import MediaRow from "@/components/core/MediaRow";
 import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
+import { pickKey } from "@/features/curated/blend";
+import { matchPicks, relatedPicks } from "@/features/curated/search";
+import {
+  useCuratedCandidates,
+  useCuratedPicksRow,
+} from "@/features/curated/useCurated";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { MUTED_FOREGROUND, PRIMARY } from "@/lib/colors";
 import { searchMulti } from "@/services/tmdb/endpoints";
@@ -41,7 +48,23 @@ const SearchScreen = () => {
     addRecentSearch,
     removeRecentSearch,
     clearRecentSearches,
+    hiddenPicks,
   } = useAppStore();
+  const { candidates } = useCuratedCandidates();
+  const picksRow = useCuratedPicksRow(10);
+
+  // J5: a pick that matches by title or alias goes first, then normal results.
+  const visiblePicks = candidates.filter(
+    (candidate) => !hiddenPicks.includes(pickKey(candidate.pick)),
+  );
+  const matchedPicks = debounced ? matchPicks(visiblePicks, debounced) : [];
+  const pickMovies = matchedPicks.map((candidate) => candidate.movie);
+  const pickIds = new Set(pickMovies.map((movie) => movie.id));
+  const merged = [
+    ...pickMovies,
+    ...results.filter((item) => !pickIds.has(item.id)),
+  ];
+  const fallbackPicks = relatedPicks(visiblePicks, results[0]?.genres ?? []);
 
   const submitSearch = () => {
     if (query.trim()) addRecentSearch(query);
@@ -133,6 +156,15 @@ const SearchScreen = () => {
               </View>
             </>
           )}
+          {picksRow.movies.length > 0 && (
+            <View className="mt-6 -mx-4">
+              <MediaRow
+                title="Cue picks"
+                movies={picksRow.movies}
+                pickIds={picksRow.picks}
+              />
+            </View>
+          )}
           <Text className="text-muted-foreground text-sm mt-6 text-center">
             {recentSearches.length === 0
               ? "Search for a movie, show, or anime to start exploring."
@@ -145,24 +177,38 @@ const SearchScreen = () => {
         </View>
       ) : (
         <FlatList
-          data={results}
+          data={merged}
           keyExtractor={(item) => item.id.toString()}
           numColumns={2}
           renderItem={({ item }) => (
             <View className="w-1/2 p-2">
-              <MovieCard movie={item} />
+              <MovieCard movie={item} isPick={pickIds.has(item.id)} />
             </View>
           )}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
           ListEmptyComponent={
-            <View className="items-center justify-center pt-16 gap-2 px-8">
+            <View className="pt-16 gap-2 px-8">
               <Text className="text-foreground font-bold text-lg text-center">
                 No results for "{debounced}"
               </Text>
               <Text className="text-muted-foreground text-sm text-center">
                 Try a different spelling or a more general title.
               </Text>
+              {fallbackPicks.length > 0 && (
+                <>
+                  <Text className="text-foreground font-bold text-base mt-8">
+                    You might like these instead
+                  </Text>
+                  <View className="flex-row flex-wrap -mx-2">
+                    {fallbackPicks.map((candidate) => (
+                      <View key={candidate.movie.id} className="w-1/2 p-2">
+                        <MovieCard movie={candidate.movie} isPick />
+                      </View>
+                    ))}
+                  </View>
+                </>
+              )}
             </View>
           }
         />

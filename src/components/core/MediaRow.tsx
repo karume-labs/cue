@@ -11,6 +11,7 @@ import { RatingBadge } from "@/components/core/RatingBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import CuePickBadge from "@/features/curated/CuePickBadge";
+import { usePickMenu } from "@/features/curated/usePickMenu";
 import { BACKGROUND } from "@/lib/colors";
 import type { Movie } from "@/types/movie";
 
@@ -25,10 +26,17 @@ interface MediaRowProps {
 const CARD_WIDTH = 112;
 
 const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
+  const openPickMenu = usePickMenu();
   const coverUri = movie.medium_cover_image || movie.small_cover_image;
   return (
     <TouchableOpacity
       onPress={() => router.push(`/media/${movie.mediaType}/${movie.tmdbId}`)}
+      onLongPress={
+        isPick
+          ? () => openPickMenu(movie.title, movie.mediaType, movie.tmdbId)
+          : undefined
+      }
+      delayLongPress={400}
       activeOpacity={0.75}
       style={{ width: CARD_WIDTH }}
       className="mr-3"

@@ -7,6 +7,7 @@ import {
   Maximize,
   Plane,
   RotateCcw,
+  Sparkles,
   Subtitles,
 } from "lucide-react-native";
 import { useRef } from "react";
@@ -26,6 +27,12 @@ import { useOnboardingStore } from "@/stores/onboardingStore";
 
 const QUALITIES = ["2160p", "1080p", "720p", "480p"];
 // Global player fit. Same choice as the button in the player top bar.
+const LEVELS = [
+  { value: "light", label: "Light" },
+  { value: "standard", label: "Standard" },
+  { value: "heavy", label: "Heavy" },
+] as const;
+
 const FITS = [
   { value: "fit", label: "Fit" },
   { value: "fill", label: "Fill" },
@@ -38,6 +45,9 @@ const SettingsScreen = () => {
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const preferredQuality = settings.preferredQuality ?? "1080p";
   const playerFit = settings.playerFit ?? "fit";
+  const curatedLevel = settings.curatedLevel ?? "standard";
+  const hiddenPicks = useAppStore((state) => state.hiddenPicks);
+  const resetHiddenPicks = useAppStore((state) => state.resetHiddenPicks);
 
   const openSubtitlePrefs = () => {
     subtitleSheetRef.current?.present();
@@ -185,6 +195,80 @@ const SettingsScreen = () => {
                 })}
               </View>
             </View>
+          </View>
+        </View>
+
+        <View className="mt-8 px-5">
+          <Text className="text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
+            Discovery
+          </Text>
+          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+            <View className="p-5 gap-3">
+              <View className="flex-row items-center gap-4">
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                  <Icon as={Sparkles} className="text-primary" size={20} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base font-semibold text-foreground">
+                    Cue picks
+                  </Text>
+                  <Text className="text-xs text-muted-foreground">
+                    How often hand-picked titles take a slot in a row
+                  </Text>
+                </View>
+              </View>
+              <View className="flex-row gap-1.5 ml-14">
+                {LEVELS.map((level) => {
+                  const selected = curatedLevel === level.value;
+                  return (
+                    <TouchableOpacity
+                      key={level.value}
+                      onPress={() =>
+                        updateSettings({ curatedLevel: level.value })
+                      }
+                      accessibilityLabel={`Cue picks ${level.label}`}
+                      activeOpacity={0.7}
+                      className={`rounded-xl px-2.5 py-1.5 border ${
+                        selected
+                          ? "bg-primary border-primary"
+                          : "bg-muted/50 border-border/60"
+                      }`}
+                    >
+                      <Text
+                        className={`text-xs font-bold ${
+                          selected
+                            ? "text-primary-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {level.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+            <TouchableOpacity
+              onPress={resetHiddenPicks}
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-5 border-t border-border/10"
+            >
+              <View>
+                <Text className="text-base font-semibold text-foreground">
+                  Reset hidden picks
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                  {hiddenPicks.length === 0
+                    ? "No picks hidden"
+                    : `${hiddenPicks.length} hidden. Tap to show them again.`}
+                </Text>
+              </View>
+              <Icon
+                as={RotateCcw}
+                size={18}
+                className="text-muted-foreground/60"
+              />
+            </TouchableOpacity>
           </View>
         </View>
 

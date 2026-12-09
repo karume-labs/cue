@@ -13,6 +13,7 @@ import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import CuePickBadge from "@/features/curated/CuePickBadge";
+import { usePickMenu } from "@/features/curated/usePickMenu";
 import { findLocalEpisodeDownload } from "@/features/media/services/pickSource/nextEpisode";
 import {
   playEpisode,
@@ -70,6 +71,7 @@ const MovieCard = ({
   resumeTarget,
   isPick,
 }: MovieCardProps) => {
+  const openPickMenu = usePickMenu();
   const { watchHistory, downloads, bookmarks, settings, toggleBookmark } =
     useAppStore();
   const preferredQuality = settings.preferredQuality ?? "1080p";
@@ -170,6 +172,12 @@ const MovieCard = ({
     <TouchableOpacity
       activeOpacity={0.75}
       onPress={openDetail}
+      onLongPress={
+        isPick
+          ? () => openPickMenu(movie.title, movie.mediaType, movie.tmdbId)
+          : undefined
+      }
+      delayLongPress={400}
       className="w-full"
     >
       <ImageBackground

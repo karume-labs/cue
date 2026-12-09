@@ -72,6 +72,9 @@ export const usePlaybackControls = ({
   };
 
   const handleLoad = (data: OnLoadData) => {
+    console.info(
+      `[next] ready duration=${Math.round(data.duration)}s tracks=${data.videoTracks.length}/${data.textTracks?.length ?? 0}`,
+    );
     setDuration(data.duration);
     setEmbeddedTracks(data.textTracks ?? []);
     if (data.videoTracks.length === 0) {

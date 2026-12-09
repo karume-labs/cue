@@ -130,6 +130,7 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
       }
       // Back from PiP: keep playing and show the controls. Stopping the stream
       // here forced a full restart of the episode, which is what D3 forbids.
+      console.info("[pip] returned, keep playing");
       setIsPlaying(true);
       setShowControls(true);
     },
@@ -153,9 +154,13 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
       }
     };
 
+    console.info("[bars] immersive on mount");
     applyImmersive();
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") applyImmersive();
+      if (state === "active") {
+        console.info("[bars] app active, immersive re-applied");
+        applyImmersive();
+      }
     });
 
     return () => {

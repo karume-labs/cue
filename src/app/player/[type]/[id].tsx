@@ -1,5 +1,5 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Video from "react-native-video";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
@@ -57,6 +57,13 @@ const PlayerDetailScreen = () => {
   // every video from then on.
   const playerFit = useAppStore((st) => st.settings.playerFit ?? "fit");
   const updateSettings = useAppStore((st) => st.updateSettings);
+
+  // D2: one key per stream. A new key makes a new player, so the next file in
+  // a pack never reuses the old, ended instance.
+  const videoKey = `${route.hash ?? route.mode ?? "src"}:${route.activeFileIndex ?? "auto"}:${state.videoSource ?? ""}`;
+  useEffect(() => {
+    console.info(`[next] source key=${videoKey.slice(0, 120)}`);
+  }, [videoKey]);
 
   const subs = useSubtitleSession({
     isLocal: route.isLocal,
@@ -187,7 +194,7 @@ const PlayerDetailScreen = () => {
           <Video
             // A new key makes a new player when the file inside a pack changes,
             // so the next episode never reuses the old, ended instance (D2).
-            key={`${route.hash ?? route.mode ?? "src"}:${route.activeFileIndex ?? "auto"}:${state.videoSource}`}
+            key={videoKey}
             ref={state.videoRef}
             // Let taps through: on Android the video surface sat above the
             // gesture layer, so taps on the picture itself did nothing (D5).
@@ -365,6 +372,9 @@ const PlayerDetailScreen = () => {
             setClipExporting(true);
             setClipMessage("Cutting the clip…");
             try {
+              console.info(
+                `[clip] export ${clipStart}s-${clipEnd ?? state.currentTime}s from ${state.videoSource?.slice(0, 60) ?? "none"}`,
+              );
               const result = await exportClip({
                 sourceUri: state.videoSource,
                 startSeconds: clipStart,

@@ -118,7 +118,7 @@ const FilterBottomSheetButton = ({
       <View>
         <Button
           onPress={handleOpenPress}
-          className="bg-card size-12 rounded-md border border-border items-center justify-center"
+          className="bg-card size-12 rounded-xl border border-border items-center justify-center"
         >
           <Icon as={ListFilterIcon} className="text-foreground" size={18} />
         </Button>
@@ -208,7 +208,7 @@ const FilterBottomSheetButton = ({
 
           <TouchableOpacity
             onPress={handleApply}
-            className="bg-primary rounded-md py-5 items-center mt-2"
+            className="bg-primary rounded-xl py-5 items-center mt-2"
           >
             <Text className="text-primary-foreground font-bold text-sm">
               {draftCount > 0

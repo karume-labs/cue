@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import MediaRow from "@/components/core/MediaRow";
 import { Icon } from "@/components/ui/icon";
 import {
@@ -119,7 +120,7 @@ const MediaDetailScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <StatusBar
         translucent
         backgroundColor="transparent"
@@ -128,7 +129,7 @@ const MediaDetailScreen = () => {
 
       <TouchableOpacity
         onPress={() => router.back()}
-        className="absolute top-14 left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
+        className="absolute top-14 left-4 size-10 bg-background/40 items-center justify-center rounded-xl border border-border/10"
         style={{ zIndex: 10 }}
       >
         <Icon as={ChevronLeft} size={20} className="text-foreground" />
@@ -136,7 +137,7 @@ const MediaDetailScreen = () => {
 
       <TouchableOpacity
         onPress={handleToggleBookmark}
-        className={`absolute top-14 right-4 size-10 items-center justify-center rounded-md border ${
+        className={`absolute top-14 right-4 size-10 items-center justify-center rounded-xl border ${
           isBookmarked
             ? "bg-primary/20 border-primary/40"
             : "bg-background/40 border-border/10"
@@ -226,7 +227,7 @@ const MediaDetailScreen = () => {
           }}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

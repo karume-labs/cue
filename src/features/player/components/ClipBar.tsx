@@ -30,7 +30,7 @@ const ClipBar: React.FC<ClipBarProps> = ({
     endSeconds != null ? Math.max(0, endSeconds - startSeconds) : null;
 
   return (
-    <View className="absolute left-3 right-3 top-16 z-50 rounded-md border border-white/20 bg-black/75 px-3 py-2">
+    <View className="absolute left-3 right-3 top-16 z-50 rounded-xl border border-white/20 bg-black/75 px-3 py-2">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
           <Icon as={Scissors} size={14} className="text-white" />
@@ -61,7 +61,7 @@ const ClipBar: React.FC<ClipBarProps> = ({
         <TouchableOpacity
           onPress={onMarkEnd}
           disabled={exporting}
-          className="flex-1 h-8 rounded-md bg-white/15 items-center justify-center"
+          className="flex-1 h-8 rounded-xl bg-white/15 items-center justify-center"
         >
           <Text className="text-white text-xs font-semibold">
             Mark end here
@@ -70,7 +70,7 @@ const ClipBar: React.FC<ClipBarProps> = ({
         <TouchableOpacity
           onPress={onExport}
           disabled={endSeconds == null || exporting}
-          className={`flex-1 h-8 rounded-md items-center justify-center ${
+          className={`flex-1 h-8 rounded-xl items-center justify-center ${
             endSeconds == null || exporting ? "bg-white/10" : "bg-primary"
           }`}
         >

@@ -19,8 +19,8 @@ export const MediaDetailSkeleton = () => {
             style={{ height: HERO_HEIGHT }}
           />
 
-          <Skeleton className="absolute top-14 left-4 size-10 rounded-md" />
-          <Skeleton className="absolute top-14 right-4 size-10 rounded-md" />
+          <Skeleton className="absolute top-14 left-4 size-10 rounded-xl" />
+          <Skeleton className="absolute top-14 right-4 size-10 rounded-xl" />
 
           <View className="absolute bottom-0 left-0 right-0 px-5 pb-6">
             <View className="flex-row items-center gap-2 mb-3">
@@ -31,9 +31,9 @@ export const MediaDetailSkeleton = () => {
             </View>
             <Skeleton className="w-3/4 h-8 mb-3" />
             <View className="flex-row flex-wrap gap-2">
-              <Skeleton className="w-16 h-6 rounded-md" />
-              <Skeleton className="w-20 h-6 rounded-md" />
-              <Skeleton className="w-14 h-6 rounded-md" />
+              <Skeleton className="w-16 h-6 rounded-xl" />
+              <Skeleton className="w-20 h-6 rounded-xl" />
+              <Skeleton className="w-14 h-6 rounded-xl" />
             </View>
           </View>
         </View>

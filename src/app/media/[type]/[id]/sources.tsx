@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Search, X } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -197,12 +198,12 @@ const SourcesScreen = () => {
   const canSelect = mode === "download" && movie?.mediaType === "tv";
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       {/* Header */}
       <View className="flex-row items-center px-4 pt-14 pb-3 gap-3 border-b border-border/40 bg-background">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="size-10 bg-muted items-center justify-center rounded-md border border-border/10"
+          className="size-10 bg-muted items-center justify-center rounded-xl border border-border/10"
         >
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
         </TouchableOpacity>
@@ -221,7 +222,7 @@ const SourcesScreen = () => {
           <TouchableOpacity
             onPress={handleToggleSelectionMode}
             activeOpacity={0.7}
-            className={`px-3 py-1.5 rounded-md border border-border/60 ${
+            className={`px-3 py-1.5 rounded-xl border border-border/60 ${
               selectionMode ? "bg-primary border-primary" : "bg-muted/50"
             }`}
           >
@@ -238,7 +239,7 @@ const SourcesScreen = () => {
 
       {/* Target badge */}
       {target.season != null && (
-        <View className="flex-row items-center justify-between bg-primary/10 border border-primary/20 rounded-md mx-4 mt-3 px-4 py-2.5">
+        <View className="flex-row items-center justify-between bg-primary/10 border border-primary/20 rounded-xl mx-4 mt-3 px-4 py-2.5">
           <Text className="text-primary text-sm font-bold">
             {target.episode != null
               ? `S${target.season}E${target.episode}`
@@ -256,7 +257,7 @@ const SourcesScreen = () => {
 
       {/* Search */}
       {movie && !isLoading && hasTorrents && (
-        <View className="flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-md px-4 mx-4 mt-3">
+        <View className="flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xl px-4 mx-4 mt-3">
           <Icon as={Search} size={15} className="text-muted-foreground/70" />
           <TextInput
             value={query}
@@ -350,7 +351,7 @@ const SourcesScreen = () => {
           }}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

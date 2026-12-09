@@ -15,7 +15,7 @@ const PlayerUnavailable: React.FC<PlayerUnavailableProps> = ({ onBack }) => (
     </Text>
     <TouchableOpacity
       onPress={onBack}
-      className="bg-white/10 rounded-md px-6 py-3"
+      className="bg-white/10 rounded-xl px-6 py-3"
     >
       <Text className="text-white font-semibold">Go back</Text>
     </TouchableOpacity>

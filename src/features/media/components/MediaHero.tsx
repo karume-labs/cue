@@ -67,7 +67,7 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
           {genres.map((genre) => (
             <View
               key={genre}
-              className="bg-muted border border-border rounded-md px-3 py-1"
+              className="bg-muted border border-border rounded-xl px-3 py-1"
             >
               <Text className="text-foreground text-xs font-medium">
                 {genre}

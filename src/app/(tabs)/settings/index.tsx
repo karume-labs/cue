@@ -10,6 +10,7 @@ import {
 } from "lucide-react-native";
 import { useRef } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -36,16 +37,16 @@ const SettingsScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 100 }}
       >
         <View className="mt-2 px-5">
-          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
+          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
             <View className="flex-row items-center justify-between p-5 border-b border-border/10">
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                   <Icon as={Plane} className="text-primary" size={20} />
                 </View>
                 <View>
@@ -69,7 +70,7 @@ const SettingsScreen = () => {
               className="flex-row items-center justify-between p-5"
             >
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-secondary/20 items-center justify-center">
+                <View className="size-10 rounded-xl bg-secondary/20 items-center justify-center">
                   <Icon as={Subtitles} className="text-foreground" size={20} />
                 </View>
                 <View>
@@ -90,7 +91,7 @@ const SettingsScreen = () => {
 
             <View className="p-5 border-t border-border/10 gap-3">
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                   <Icon as={Gauge} className="text-primary" size={20} />
                 </View>
                 <View>
@@ -112,7 +113,7 @@ const SettingsScreen = () => {
                         updateSettings({ preferredQuality: quality })
                       }
                       activeOpacity={0.7}
-                      className={`rounded-md px-2.5 py-1.5 border ${
+                      className={`rounded-xl px-2.5 py-1.5 border ${
                         selected
                           ? "bg-primary border-primary"
                           : "bg-muted/50 border-border/60"
@@ -140,32 +141,32 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md">
+          <View className="bg-card border border-border/50 rounded-xl">
             <DownloadStorage />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md">
+          <View className="bg-card border border-border/50 rounded-xl">
             <BackupManager />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md">
+          <View className="bg-card border border-border/50 rounded-xl">
             <TmdbKeySettings />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
+          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
             <TouchableOpacity
               onPress={resetOnboarding}
               activeOpacity={0.7}
               className="flex-row items-center justify-between p-5"
             >
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-secondary/20 items-center justify-center">
+                <View className="size-10 rounded-xl bg-secondary/20 items-center justify-center">
                   <Icon as={RotateCcw} className="text-foreground" size={20} />
                 </View>
                 <View>
@@ -187,14 +188,14 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
+          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
             <TouchableOpacity
               onPress={() => router.push("/(tabs)/settings/about")}
               activeOpacity={0.7}
               className="flex-row items-center justify-between p-5"
             >
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                   <Icon as={Info} className="text-primary" size={20} />
                 </View>
                 <View>
@@ -217,7 +218,7 @@ const SettingsScreen = () => {
       </ScrollView>
 
       <SubtitlePreferencesSheet ref={subtitleSheetRef} />
-    </View>
+    </SafeAreaView>
   );
 };
 

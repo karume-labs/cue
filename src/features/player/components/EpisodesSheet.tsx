@@ -116,7 +116,7 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
                   key={seasonNum}
                   onPress={() => setActiveSeason(seasonNum)}
                   activeOpacity={0.7}
-                  className={`px-4 py-2 rounded-md border ${
+                  className={`px-4 py-2 rounded-xl border ${
                     selected
                       ? "bg-primary border-primary"
                       : "bg-muted border-border"

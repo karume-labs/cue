@@ -45,7 +45,7 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
             placeholder="What happens here?"
             placeholderTextColor="#A1A1AA"
             multiline
-            className="mt-4 bg-muted border border-border/60 rounded-md px-3 py-2 text-foreground min-h-24"
+            className="mt-4 bg-muted border border-border/60 rounded-xl px-3 py-2 text-foreground min-h-24"
             style={{ textAlignVertical: "top" }}
             accessibilityLabel="Highlight note"
           />
@@ -56,7 +56,7 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
                 setNote("");
                 onClose();
               }}
-              className="px-4 py-2 rounded-md border border-border"
+              className="px-4 py-2 rounded-xl border border-border"
             >
               <Text className="text-foreground text-sm font-semibold">
                 Cancel
@@ -67,7 +67,7 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
                 onSave(note.trim());
                 setNote("");
               }}
-              className="px-4 py-2 rounded-md bg-primary"
+              className="px-4 py-2 rounded-xl bg-primary"
             >
               <Text className="text-primary-foreground text-sm font-bold">
                 Save

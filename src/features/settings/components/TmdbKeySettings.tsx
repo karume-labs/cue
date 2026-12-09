@@ -46,7 +46,7 @@ const TmdbKeySettings: React.FC = () => {
         className="flex-row items-center justify-between"
       >
         <View className="flex-row items-center gap-4">
-          <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+          <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
             <Icon as={KeyRound} className="text-primary" size={20} />
           </View>
           <View>
@@ -90,7 +90,7 @@ const TmdbKeySettings: React.FC = () => {
               onPress={submit}
               disabled={!value.trim()}
               activeOpacity={0.7}
-              className="rounded-md border border-border/60 bg-muted/50 py-3 items-center"
+              className="rounded-xl border border-border/60 bg-muted/50 py-3 items-center"
             >
               <Text className="text-sm font-bold text-foreground">
                 Check and save

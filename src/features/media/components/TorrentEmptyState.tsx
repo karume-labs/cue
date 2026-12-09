@@ -22,7 +22,7 @@ export const TorrentEmptyState = ({
     <TouchableOpacity
       onPress={onAction}
       activeOpacity={0.7}
-      className="flex-row items-center justify-center gap-2 bg-primary rounded-md px-6 py-3.5"
+      className="flex-row items-center justify-center gap-2 bg-primary rounded-xl px-6 py-3.5"
     >
       <Text className="text-primary-foreground font-bold text-sm">
         {actionLabel}

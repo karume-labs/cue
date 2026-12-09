@@ -39,7 +39,7 @@ export const FolderSelectionSlide: React.FC<FolderSelectionSlideProps> = ({
 
   return (
     <View className="w-full">
-      <View className="bg-card border border-border rounded-md p-4 mb-4">
+      <View className="bg-card border border-border rounded-xl p-4 mb-4">
         <Text className="text-sm leading-5 text-muted-foreground">
           Cue keeps everything inside one folder on your device:
         </Text>
@@ -74,7 +74,7 @@ export const FolderSelectionSlide: React.FC<FolderSelectionSlideProps> = ({
         variant={folder ? "secondary" : "outline"}
         onPress={handlePick}
         disabled={busy}
-        className="w-full h-14 rounded-md"
+        className="w-full h-14 rounded-xl"
       >
         {folder && (
           <Icon

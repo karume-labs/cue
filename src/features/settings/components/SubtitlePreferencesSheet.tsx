@@ -69,7 +69,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
           <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">
             Font Size
           </Text>
-          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md">
+          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
             <Button
               onPress={() =>
                 updateSubtitlePrefs({
@@ -169,7 +169,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
         </View>
 
         {/* Preview Section */}
-        <View className="mt-auto items-center justify-center p-6 bg-background/50 border border-border/50 rounded-md">
+        <View className="mt-auto items-center justify-center p-6 bg-background/50 border border-border/50 rounded-xl">
           <Text
             style={{
               fontSize: subtitlePrefs.fontSize,

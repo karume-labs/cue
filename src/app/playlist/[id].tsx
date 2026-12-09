@@ -57,7 +57,7 @@ const PlaylistDetailScreen = () => {
           <TouchableOpacity
             onPress={() => handlePlay(playlist.items, 0)}
             activeOpacity={0.8}
-            className="flex-row items-center justify-center gap-2 bg-primary rounded-md py-3.5"
+            className="flex-row items-center justify-center gap-2 bg-primary rounded-xl py-3.5"
           >
             <Icon
               as={Play}

@@ -98,7 +98,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">
             Track
           </Text>
-          <View className="mb-6 overflow-hidden rounded-md border border-border/50">
+          <View className="mb-6 overflow-hidden rounded-xl border border-border/50">
             {tracks.map((track, index) => {
               const selected = selectedTrackId === track.id;
               return (
@@ -135,7 +135,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">
             Sync Delay
           </Text>
-          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md">
+          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
             <Button
               onPress={() =>
                 onChangeDelay(Math.round((delay - 0.25) * 100) / 100)

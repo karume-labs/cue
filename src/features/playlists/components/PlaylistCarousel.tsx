@@ -24,7 +24,7 @@ const PlaylistCard: React.FC<{ playlist: Playlist }> = ({ playlist }) => {
       {cover ? (
         <ImageBackground
           source={{ uri: cover }}
-          className="h-24 rounded-md overflow-hidden justify-end"
+          className="h-24 rounded-xl overflow-hidden justify-end"
           imageStyle={{ borderRadius: 6 }}
         >
           <View className="bg-black/60 px-2.5 py-1.5 rounded-b-md">
@@ -40,7 +40,7 @@ const PlaylistCard: React.FC<{ playlist: Playlist }> = ({ playlist }) => {
           </View>
         </ImageBackground>
       ) : (
-        <View className="h-24 rounded-md bg-muted/40 items-center justify-center gap-1.5 px-2">
+        <View className="h-24 rounded-xl bg-muted/40 items-center justify-center gap-1.5 px-2">
           <Icon as={ListVideo} size={22} className="text-muted-foreground" />
           <Text
             className="text-foreground text-sm font-semibold text-center"

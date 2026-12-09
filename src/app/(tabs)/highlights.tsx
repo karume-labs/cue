@@ -168,7 +168,7 @@ const HighlightsScreen = () => {
                 {clips.map((clip) => (
                   <View
                     key={clip.id}
-                    className="bg-card border border-border/50 rounded-md p-4"
+                    className="bg-card border border-border/50 rounded-xl p-4"
                   >
                     <View className="flex-row items-center justify-between">
                       <Text className="text-primary text-xs font-semibold">
@@ -181,7 +181,7 @@ const HighlightsScreen = () => {
                       <TouchableOpacity
                         onPress={() => removeClip(clip.id)}
                         accessibilityLabel="Delete clip"
-                        className="px-2 py-1 bg-muted rounded-md"
+                        className="px-2 py-1 bg-muted rounded-xl"
                       >
                         <Icon
                           as={Trash2}
@@ -226,7 +226,7 @@ const HighlightsScreen = () => {
                   {group.items.map((item) => (
                     <View
                       key={item.id}
-                      className="bg-card border border-border/50 rounded-md p-4"
+                      className="bg-card border border-border/50 rounded-xl p-4"
                     >
                       <TouchableOpacity
                         activeOpacity={0.7}
@@ -259,7 +259,7 @@ const HighlightsScreen = () => {
                         <TouchableOpacity
                           onPress={() => removeHighlight(item.id)}
                           accessibilityLabel="Delete highlight"
-                          className="px-3 py-1.5 bg-muted rounded-md"
+                          className="px-3 py-1.5 bg-muted rounded-xl"
                         >
                           <Icon
                             as={Trash2}

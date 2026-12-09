@@ -7,7 +7,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
@@ -21,7 +24,7 @@ const PlaylistsScreen = () => {
   const [pendingDelete, setPendingDelete] = useState<Playlist | null>(null);
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 px-4 pt-6 pb-2">
         <TouchableOpacity onPress={() => router.back()} hitSlop={8}>
           <Icon as={ChevronLeft} size={22} className="text-foreground" />
@@ -66,11 +69,11 @@ const PlaylistsScreen = () => {
               {cover ? (
                 <ImageBackground
                   source={{ uri: cover }}
-                  className="size-16 rounded-md overflow-hidden"
+                  className="size-16 rounded-xl overflow-hidden"
                   imageStyle={{ borderRadius: 6 }}
                 />
               ) : (
-                <View className="size-16 rounded-md bg-muted/40 items-center justify-center">
+                <View className="size-16 rounded-xl bg-muted/40 items-center justify-center">
                   <Icon
                     as={ListVideo}
                     size={20}
@@ -122,7 +125,7 @@ const PlaylistsScreen = () => {
           if (!open) setPendingDelete(null);
         }}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

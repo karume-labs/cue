@@ -88,7 +88,7 @@ const GestureHud = ({
       <GestureDetector gesture={pan}>
         <View
           style={{ width: BAR_WIDTH, height: BAR_HEIGHT }}
-          className="items-center rounded-md bg-black/60 overflow-hidden"
+          className="items-center rounded-xl bg-black/60 overflow-hidden"
         >
           {/* Full-width fill bar using brand color */}
           <View

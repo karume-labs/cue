@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Search as SearchIcon } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
@@ -46,11 +47,11 @@ const LibraryScreen = () => {
   ).length;
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 pt-6 px-4">
         <TouchableOpacity
           onPress={() => router.push("/search")}
-          className="flex-1 flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-md px-4 h-12"
+          className="flex-1 flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xl px-4 h-12"
           accessibilityRole="button"
           accessibilityLabel="Search"
         >
@@ -119,7 +120,7 @@ const LibraryScreen = () => {
           }
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

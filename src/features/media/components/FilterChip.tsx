@@ -11,7 +11,7 @@ export const FilterChip = ({ label, selected, onPress }: FilterChipProps) => (
   <TouchableOpacity
     onPress={onPress}
     activeOpacity={0.7}
-    className={`flex-1 rounded-md py-2 items-center border ${
+    className={`flex-1 rounded-xl py-2 items-center border ${
       selected
         ? "bg-primary/15 border-primary/30"
         : "bg-muted/50 border-border/60"

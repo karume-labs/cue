@@ -440,7 +440,7 @@ const OnboardingScreen: React.FC = () => {
                 className="flex-1 px-8"
               >
                 <View className="items-center mb-4">
-                  <View className="rounded-md bg-primary/20 items-center justify-center size-20">
+                  <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
                     <Settings size={40} color={PRIMARY} />
                   </View>
                 </View>
@@ -466,7 +466,7 @@ const OnboardingScreen: React.FC = () => {
                 className="flex-1 px-8"
               >
                 <View className="items-center mb-4">
-                  <View className="rounded-md bg-primary/20 items-center justify-center size-20">
+                  <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
                     <FolderOpen size={40} color={PRIMARY} />
                   </View>
                 </View>
@@ -487,7 +487,7 @@ const OnboardingScreen: React.FC = () => {
               className="flex-1 px-8"
             >
               <View className="items-center mb-4">
-                <View className="rounded-md bg-primary/20 items-center justify-center size-20">
+                <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
                   <IconComponent size={40} color={PRIMARY} />
                 </View>
               </View>
@@ -523,7 +523,7 @@ const OnboardingScreen: React.FC = () => {
         </View>
 
         <Button
-          className="w-full h-14 rounded-md"
+          className="w-full h-14 rounded-xl"
           disabled={busy}
           onPress={handleNext}
         >

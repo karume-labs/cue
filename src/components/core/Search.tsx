@@ -12,7 +12,7 @@ interface SearchProps {
 const Search = ({ value, onChangeText }: SearchProps) => {
   return (
     <View className="flex-1">
-      <View className="flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-md px-4 h-12">
+      <View className="flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-xl px-4 h-12">
         <Icon as={SearchIcon} className="text-muted-foreground/70" size={16} />
         <Input
           className="flex-1 text-sm text-foreground border-0 shadow-none h-auto py-0 px-0"

@@ -97,7 +97,7 @@ const DownloadStorage = () => {
       <Text className="text-xs text-muted-foreground mb-2">
         Current location
       </Text>
-      <View className="bg-muted/30 border border-border/50 rounded-md px-4 py-3 mb-4">
+      <View className="bg-muted/30 border border-border/50 rounded-xl px-4 py-3 mb-4">
         <Text className="text-sm text-foreground" numberOfLines={2}>
           {cuePath ?? locationLabel}
         </Text>

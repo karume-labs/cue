@@ -25,7 +25,7 @@ export const TagSelectionSlide: React.FC<TagSelectionSlideProps> = ({
   onToggleTag,
 }) => {
   return (
-    <View className="w-full p-4 justify-center items-center border border-border bg-card rounded-md">
+    <View className="w-full p-4 justify-center items-center border border-border bg-card rounded-xl">
       <View className="flex-row flex-wrap justify-center gap-2 w-full">
         {AVAILABLE_TAGS.map((tag) => {
           const isSelected = selectedTags.includes(tag.id);

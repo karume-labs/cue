@@ -33,7 +33,6 @@ const TabLayout: React.FC = () => {
           height: 64,
           paddingTop: 6,
           paddingBottom: 8,
-          position: "absolute",
         },
         sceneStyle: { backgroundColor: BACKGROUND },
       }}

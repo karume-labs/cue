@@ -40,7 +40,7 @@ const ActiveDownloadView = ({ download }: { download: DownloadState }) => (
     </View>
     <TouchableOpacity
       onPress={() => DownloadService.pauseDownload(download.id)}
-      className="flex-row items-center justify-center gap-2 bg-muted rounded-md py-4"
+      className="flex-row items-center justify-center gap-2 bg-muted rounded-xl py-4"
     >
       <Icon as={Pause} size={18} className="text-foreground" />
       <Text className="text-foreground font-bold">Pause</Text>
@@ -64,7 +64,7 @@ const PausedDownloadView = ({ download }: { download: DownloadState }) => (
     </View>
     <TouchableOpacity
       onPress={() => DownloadService.resumeDownload(download.id)}
-      className="flex-row items-center justify-center gap-2 bg-primary rounded-md py-4"
+      className="flex-row items-center justify-center gap-2 bg-primary rounded-xl py-4"
     >
       <Icon
         as={Play}

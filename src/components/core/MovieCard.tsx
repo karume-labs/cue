@@ -45,7 +45,7 @@ interface MovieCardProps {
 export const SkeletonCard = () => {
   return (
     <View className="w-full">
-      <Skeleton className="w-full aspect-2/3 rounded-md" />
+      <Skeleton className="w-full aspect-2/3 rounded-xl" />
     </View>
   );
 };
@@ -155,7 +155,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
     >
       <ImageBackground
         source={coverUri ? { uri: coverUri } : undefined}
-        className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted"
+        className="w-full aspect-2/3 rounded-xl overflow-hidden justify-end bg-muted"
         resizeMode="cover"
       >
         {/* Gradient scrim - must use native LinearGradient, so raw hex values needed */}
@@ -186,7 +186,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
         <TouchableOpacity
           onPress={handleToggleBookmark}
           activeOpacity={0.7}
-          className={`absolute top-2.5 right-2.5 size-9 rounded-md items-center justify-center border ${
+          className={`absolute top-2.5 right-2.5 size-9 rounded-xl items-center justify-center border ${
             isBookmarked
               ? "bg-primary/20 border-primary/40"
               : "bg-black/40 border-border/20"
@@ -239,7 +239,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
             <TouchableOpacity
               onPress={handleWatch}
               activeOpacity={0.8}
-              className="flex-1 flex-row items-center justify-center gap-1.5 bg-primary rounded-md py-2.5"
+              className="flex-1 flex-row items-center justify-center gap-1.5 bg-primary rounded-xl py-2.5"
             >
               <Icon
                 as={Play}
@@ -258,7 +258,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
             </TouchableOpacity>
 
             {isBusyDownloading ? (
-              <View className="flex-1 flex-row items-center justify-center gap-1.5 bg-muted rounded-md py-2.5">
+              <View className="flex-1 flex-row items-center justify-center gap-1.5 bg-muted rounded-xl py-2.5">
                 <ActivityIndicator size="small" color={FOREGROUND} />
                 <Text className="text-foreground font-bold text-xs">
                   {Math.round((downloadProgress ?? 0) * 100)}%
@@ -268,7 +268,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
               <TouchableOpacity
                 onPress={handleDownload}
                 activeOpacity={0.8}
-                className="flex-1 flex-row items-center justify-center gap-1.5 bg-muted rounded-md py-2.5"
+                className="flex-1 flex-row items-center justify-center gap-1.5 bg-muted rounded-xl py-2.5"
               >
                 <Icon
                   as={isOffline ? CheckCircle : Download}

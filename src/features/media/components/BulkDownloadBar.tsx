@@ -35,7 +35,7 @@ export const BulkDownloadBar = ({
     <TouchableOpacity
       onPress={onDownload}
       activeOpacity={0.8}
-      className="flex-row items-center justify-center gap-2 bg-primary rounded-md py-4"
+      className="flex-row items-center justify-center gap-2 bg-primary rounded-xl py-4"
     >
       <Icon as={Download} size={18} className="text-primary-foreground" />
       <Text className="text-primary-foreground font-bold text-sm">

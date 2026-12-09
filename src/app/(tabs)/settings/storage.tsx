@@ -38,7 +38,7 @@ const StorageScreen = () => {
         <View className="flex-row items-center gap-3 px-4 py-3">
           <TouchableOpacity
             onPress={() => router.back()}
-            className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
+            className="size-10 bg-muted/60 items-center justify-center rounded-xl border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </TouchableOpacity>
@@ -54,7 +54,7 @@ const StorageScreen = () => {
         <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           TMDB Cache
         </Text>
-        <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-md">
+        <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-xl">
           <View>
             <Text className="text-sm font-semibold text-foreground">
               Cached movie and show info
@@ -68,7 +68,7 @@ const StorageScreen = () => {
               clearTmdbCache();
               setCacheBytes(getTmdbCacheBytes());
             }}
-            className="px-3 py-2 bg-muted rounded-md"
+            className="px-3 py-2 bg-muted rounded-xl"
           >
             <Text className="text-sm font-semibold text-foreground">
               Clear cache

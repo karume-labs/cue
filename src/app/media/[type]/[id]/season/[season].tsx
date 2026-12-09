@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { StatusBar, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import {
@@ -157,7 +158,7 @@ const EpisodeSeasonScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <StatusBar
         barStyle="light-content"
         backgroundColor="transparent"
@@ -168,7 +169,7 @@ const EpisodeSeasonScreen = () => {
       <View className="flex-row items-center px-4 pt-14 pb-3 gap-3 border-b border-border/40 bg-background">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="size-10 bg-muted items-center justify-center rounded-md border border-border/10"
+          className="size-10 bg-muted items-center justify-center rounded-xl border border-border/10"
         >
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
         </TouchableOpacity>
@@ -224,7 +225,7 @@ const EpisodeSeasonScreen = () => {
           />
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

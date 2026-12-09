@@ -36,7 +36,7 @@ const AboutScreen = () => {
         <View className="flex-row items-center gap-3 px-4 py-3">
           <TouchableOpacity
             onPress={() => router.back()}
-            className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
+            className="size-10 bg-muted/60 items-center justify-center rounded-xl border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </TouchableOpacity>
@@ -66,7 +66,7 @@ const AboutScreen = () => {
         <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           About the App
         </Text>
-        <View className="bg-card border border-border/50 rounded-md p-5 mb-6">
+        <View className="bg-card border border-border/50 rounded-xl p-5 mb-6">
           <Text className="text-sm text-muted-foreground leading-6">
             Cue is a media streaming and download app that lets you discover
             movies and TV shows, stream or download them via torrents, and watch
@@ -77,7 +77,7 @@ const AboutScreen = () => {
         <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Developer
         </Text>
-        <View className="bg-card border border-border/50 rounded-md p-5 mb-6">
+        <View className="bg-card border border-border/50 rounded-xl p-5 mb-6">
           <Text className="text-sm text-muted-foreground leading-6">
             Powered by{" "}
             <Text className="line-through">coffee and sleepless nights</Text>{" "}
@@ -88,14 +88,14 @@ const AboutScreen = () => {
         <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Links
         </Text>
-        <View className="bg-card border border-border/50 rounded-md overflow-hidden">
+        <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
           <TouchableOpacity
             onPress={() => Linking.openURL(PORTFOLIO_URL)}
             activeOpacity={0.7}
             className="flex-row items-center justify-between p-5 border-b border-border/10"
           >
             <View className="flex-row items-center gap-4">
-              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                 <Icon as={Globe} className="text-primary" size={20} />
               </View>
               <View>
@@ -115,7 +115,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5 border-b border-border/10"
           >
             <View className="flex-row items-center gap-4">
-              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                 <GithubIcon color={PRIMARY} size={20} />
               </View>
               <View>
@@ -135,7 +135,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5 border-b border-border/10"
           >
             <View className="flex-row items-center gap-4">
-              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                 <LinkedinIcon color={PRIMARY} size={20} />
               </View>
               <View>
@@ -155,7 +155,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5"
           >
             <View className="flex-row items-center gap-4">
-              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                 <TwitterIcon color={PRIMARY} size={20} />
               </View>
               <View>

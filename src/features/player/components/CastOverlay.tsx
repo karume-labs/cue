@@ -36,7 +36,7 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
         </View>
         <TouchableOpacity
           onPress={onStopCast}
-          className="flex-row items-center gap-1.5 bg-red-500/20 px-3 py-1.5 rounded-md"
+          className="flex-row items-center gap-1.5 bg-red-500/20 px-3 py-1.5 rounded-xl"
         >
           <Icon as={Square} size={12} className="text-red-400 fill-red-400" />
           <Text className="text-red-400 font-bold text-xs">Stop</Text>

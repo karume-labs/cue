@@ -70,7 +70,7 @@ const BackupManager = () => {
         inside your Cue folder, and restore them after a reinstall.
       </Text>
 
-      <View className="bg-background/60 border border-border/40 rounded-md p-4 mb-4">
+      <View className="bg-background/60 border border-border/40 rounded-xl p-4 mb-4">
         <Text className="text-sm font-semibold text-foreground mb-1">
           Automatic daily backup {backupDir ? "on" : "off"}
         </Text>

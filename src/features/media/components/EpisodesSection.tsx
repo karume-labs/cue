@@ -80,7 +80,7 @@ export const EpisodesSection = ({
                 );
               }
             }}
-            className="px-3 py-1.5 bg-muted border border-border/60 rounded-md"
+            className="px-3 py-1.5 bg-muted border border-border/60 rounded-xl"
           >
             <Text className="text-xs font-semibold text-foreground">
               {episodeList.every(

@@ -32,7 +32,7 @@ const MediaCard = ({ movie }: { movie: Movie }) => {
     >
       <ImageBackground
         source={coverUri ? { uri: coverUri } : undefined}
-        className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted"
+        className="w-full aspect-2/3 rounded-xl overflow-hidden justify-end bg-muted"
         resizeMode="cover"
       >
         <LinearGradient
@@ -83,7 +83,7 @@ const MediaRow = ({ title, movies, loading }: MediaRowProps) => {
         <View className="flex-row px-4">
           {skeletons.map((id) => (
             <View key={id} className="mr-3" style={{ width: CARD_WIDTH }}>
-              <Skeleton className="w-full aspect-2/3 rounded-md" />
+              <Skeleton className="w-full aspect-2/3 rounded-xl" />
             </View>
           ))}
         </View>

@@ -6,6 +6,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { TabView } from "react-native-tab-view";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
@@ -161,7 +162,7 @@ const DownloadsScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <TabView
         navigationState={{ index, routes }}
         renderScene={renderScene}
@@ -203,7 +204,7 @@ const DownloadsScreen = () => {
           }}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

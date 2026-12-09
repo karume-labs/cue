@@ -57,7 +57,7 @@ const SearchScreen = () => {
   return (
     <View className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 px-4 pt-4">
-        <View className="flex-1 flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-md px-4 h-12">
+        <View className="flex-1 flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-xl px-4 h-12">
           <Icon
             as={SearchIcon}
             className="text-muted-foreground/70"

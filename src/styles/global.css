@@ -5,7 +5,9 @@
 @import "tw-animate-css"; 
 
 @theme {
-  --radius: 0.75rem;
+  /* Radius scale from the design system: 8 chip, 12 field, 14 button,
+     16 card, 24 sheet. */
+  --radius: 1rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -18,15 +20,16 @@
 
   /* Cue design system tokens (docs/design-system/DesignSystem.dc.html).
      Neutrals: Black, Surface, Raised, Border, Muted text, Light.
-     Accent: Violet (primary). Lavender and Orchid are not used for UI fills. */
+     Accent: Lavender (primary action, active tab, links, progress). Violet is for
+     the light theme only. Orchid is a rare highlight. Midnight tints selections. */
   --color-background: #0a0a0b; /* Black */
   --color-foreground: #ffffff; /* White */
   --color-card: #141416; /* Surface */
   --color-card-foreground: #ffffff;
   --color-popover: #141416; /* Surface */
   --color-popover-foreground: #ffffff;
-  --color-primary: #7c3aed; /* Violet */
-  --color-primary-foreground: #ffffff;
+  --color-primary: #a78bfa; /* Lavender: primary action on the dark theme */
+  --color-primary-foreground: #0a0a0b; /* Black text on lavender */
   --color-secondary: #1f1f23; /* Raised */
   --color-secondary-foreground: #ffffff;
   --color-muted: #1f1f23; /* Raised */
@@ -35,19 +38,21 @@
   --color-accent-foreground: #ffffff;
   --color-destructive: #e5484d;
   --color-border: #2e2e34; /* Border */
+  --color-orchid: #f0abfc; /* Rare highlight, e.g. a New badge */
+  --color-midnight: #1e1038; /* Tinted selected states, banners, logo */
   --color-input: #141416; /* Surface */
-  --color-ring: #7c3aed; /* Violet */
-  --color-chart-1: #7c3aed;
+  --color-ring: #a78bfa; /* Lavender */
+  --color-chart-1: #a78bfa;
   --color-chart-2: #2e2e34;
   --color-chart-3: #f4f4f5; /* Light */
   --color-chart-4: #a1a1aa;
   --color-chart-5: #1f1f23;
   --color-sidebar: #0a0a0b;
   --color-sidebar-foreground: #ffffff;
-  --color-sidebar-primary: #7c3aed;
-  --color-sidebar-primary-foreground: #ffffff;
+  --color-sidebar-primary: #a78bfa;
+  --color-sidebar-primary-foreground: #0a0a0b;
   --color-sidebar-accent: #1f1f23;
   --color-sidebar-accent-foreground: #ffffff;
   --color-sidebar-border: #2e2e34;
-  --color-sidebar-ring: #7c3aed;
+  --color-sidebar-ring: #a78bfa;
 }

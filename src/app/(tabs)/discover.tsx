@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
+import CueLogo from "@/components/core/CueLogo";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
 import MediaRow from "@/components/core/MediaRow";
 import Search from "@/components/core/Search";
@@ -70,6 +71,7 @@ const DiscoverScreen = () => {
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 pt-6 px-4">
+        <CueLogo size={32} />
         <Search value={query} onChangeText={setQuery} />
         <FilterBottomSheetButton onFilterChange={setFilters} />
       </View>

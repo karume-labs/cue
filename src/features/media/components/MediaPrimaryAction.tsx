@@ -128,6 +128,18 @@ export const MediaPrimaryAction = ({
   return (
     <View className="flex-1 flex-row gap-3">
       <TouchableOpacity
+        onPress={onDownloadPress}
+        disabled={isPlayLoading || isDownloadLoading}
+        className="flex-1 flex-row items-center justify-center gap-2 bg-muted rounded-2xl py-4"
+      >
+        {isDownloadLoading ? (
+          <ActivityIndicator size="small" color={FOREGROUND} />
+        ) : (
+          <Icon as={Download} size={20} className="text-foreground" />
+        )}
+        <Text className="text-foreground font-bold text-base">Download</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
         onPress={onPrimaryPlay}
         disabled={isPlayLoading || isDownloadLoading}
         className="flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-2xl py-4"
@@ -144,18 +156,6 @@ export const MediaPrimaryAction = ({
         <Text className="text-primary-foreground font-bold text-base">
           {playLabel ?? "Watch Now"}
         </Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={onDownloadPress}
-        disabled={isPlayLoading || isDownloadLoading}
-        className="flex-1 flex-row items-center justify-center gap-2 bg-muted rounded-2xl py-4"
-      >
-        {isDownloadLoading ? (
-          <ActivityIndicator size="small" color={FOREGROUND} />
-        ) : (
-          <Icon as={Download} size={20} className="text-foreground" />
-        )}
-        <Text className="text-foreground font-bold text-base">Download</Text>
       </TouchableOpacity>
     </View>
   );

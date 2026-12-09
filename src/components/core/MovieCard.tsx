@@ -236,30 +236,6 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
 
           {/* Quick actions */}
           <View className="flex-row gap-2 mt-0.5">
-            <TouchableOpacity
-              onPress={handleWatch}
-              activeOpacity={0.8}
-              className="flex-1 flex-row items-center justify-center gap-1 bg-primary rounded-xl px-1.5 py-2"
-            >
-              <Icon
-                as={Play}
-                size={12}
-                className="text-primary-foreground fill-primary-foreground"
-              />
-              <Text
-                numberOfLines={1}
-                className="text-primary-foreground font-bold text-[10px] shrink"
-              >
-                {isOffline
-                  ? "Play"
-                  : resumeTarget && movie.mediaType === "tv"
-                    ? "Resume"
-                    : isInProgress
-                      ? "Resume"
-                      : "Watch"}
-              </Text>
-            </TouchableOpacity>
-
             {isBusyDownloading ? (
               <View className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-xl px-1.5 py-2">
                 <ActivityIndicator size="small" color={FOREGROUND} />
@@ -288,6 +264,29 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
                 </Text>
               </TouchableOpacity>
             )}
+            <TouchableOpacity
+              onPress={handleWatch}
+              activeOpacity={0.8}
+              className="flex-1 flex-row items-center justify-center gap-1 bg-primary rounded-xl px-1.5 py-2"
+            >
+              <Icon
+                as={Play}
+                size={12}
+                className="text-primary-foreground fill-primary-foreground"
+              />
+              <Text
+                numberOfLines={1}
+                className="text-primary-foreground font-bold text-[10px] shrink"
+              >
+                {isOffline
+                  ? "Play"
+                  : resumeTarget && movie.mediaType === "tv"
+                    ? "Resume"
+                    : isInProgress
+                      ? "Resume"
+                      : "Watch"}
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {isInProgress && (

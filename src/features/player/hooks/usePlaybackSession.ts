@@ -123,6 +123,7 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
 
   const handlePiPStatusChanged = useCallback(
     (data: OnPictureInPictureStatusChangedData) => {
+      console.info(`[pip] active=${data.isActive}`);
       if (data.isActive) {
         setShowControls(false);
         return;

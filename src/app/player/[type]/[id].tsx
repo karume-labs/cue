@@ -177,31 +177,37 @@ const PlayerDetailScreen = () => {
     <View className="flex-1 bg-black">
       {/* Video source - hidden when casting (TV is the display) */}
       {state.videoSource && !cast.isCasting && (
-        <Video
-          // A new key makes a new player when the file inside a pack changes,
-          // so the next episode never reuses the old, ended instance (D2).
-          key={`${route.hash ?? route.mode ?? "src"}:${route.activeFileIndex ?? "auto"}:${state.videoSource}`}
-          ref={state.videoRef}
-          source={{ uri: state.videoSource }}
-          style={StyleSheet.absoluteFill}
-          resizeMode="contain"
-          paused={
-            !state.isPlaying || state.isPreparing || state.showResumeDialog
-          }
-          rate={state.rate}
-          selectedTextTrack={subs.videoTextTrack}
-          subtitleStyle={subtitleStyle}
-          playInBackground
-          enterPictureInPictureOnLeave
-          onPictureInPictureStatusChanged={session.handlePiPStatusChanged}
-          onProgress={session.handleProgress}
-          onLoad={session.handleLoad}
-          onBuffer={session.handleBuffer}
-          onError={session.handleError}
-          onEnd={session.handleEnd}
-          onLoadStart={() => state.setIsBuffering(true)}
-          progressUpdateInterval={1000}
-        />
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Video
+            // A new key makes a new player when the file inside a pack changes,
+            // so the next episode never reuses the old, ended instance (D2).
+            key={`${route.hash ?? route.mode ?? "src"}:${route.activeFileIndex ?? "auto"}:${state.videoSource}`}
+            ref={state.videoRef}
+            // Let taps through: on Android the video surface sat above the
+            // gesture layer, so taps on the picture itself did nothing (D5).
+            pointerEvents="none"
+            useTextureView
+            source={{ uri: state.videoSource }}
+            style={StyleSheet.absoluteFill}
+            resizeMode="contain"
+            paused={
+              !state.isPlaying || state.isPreparing || state.showResumeDialog
+            }
+            rate={state.rate}
+            selectedTextTrack={subs.videoTextTrack}
+            subtitleStyle={subtitleStyle}
+            playInBackground
+            enterPictureInPictureOnLeave
+            onPictureInPictureStatusChanged={session.handlePiPStatusChanged}
+            onProgress={session.handleProgress}
+            onLoad={session.handleLoad}
+            onBuffer={session.handleBuffer}
+            onError={session.handleError}
+            onEnd={session.handleEnd}
+            onLoadStart={() => state.setIsBuffering(true)}
+            progressUpdateInterval={1000}
+          />
+        </View>
       )}
 
       <SeekPill
@@ -426,6 +432,9 @@ const PlayerDetailScreen = () => {
               fileIndex: route.activeFileIndex,
             });
           }
+          console.info(
+            `[highlight] saved at ${Math.floor(state.currentTime)}s "${note}"`,
+          );
           setHighlightOpen(false);
           state.setIsPlaying(true);
         }}

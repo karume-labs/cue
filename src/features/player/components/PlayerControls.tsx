@@ -157,7 +157,10 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
       </View>
 
       {/* Center Play/Pause */}
-      <View className="flex-1 items-center justify-center pointer-events-box-none">
+      <View
+        className="flex-1 items-center justify-center"
+        pointerEvents={showControls ? "box-none" : "none"}
+      >
         {ended ? (
           <TouchableOpacity
             onPress={onReplay}

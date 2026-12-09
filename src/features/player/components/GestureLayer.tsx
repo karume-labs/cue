@@ -1,7 +1,7 @@
 import * as Brightness from "expo-brightness";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Dimensions, Platform, View } from "react-native";
+import { Dimensions, Platform, Pressable, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { VolumeManager } from "react-native-volume-manager";
 import SettingsPermission from "~/modules/settings-permission";
@@ -128,43 +128,39 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     })
     .runOnJS(true);
 
-  // Taps are handled with plain touch events. They work even where the
-  // gesture handler taps do not, and one path only, so nothing fires twice.
-  const tapStart = useRef({ x: 0, y: 0, at: 0 });
+  // Taps use a Pressable: it fires only for real taps (no drag), and one code
+  // path means nothing toggles twice. A tap waits 250 ms so a double tap in
+  // the outer thirds can seek instead.
+  const lastTapAt = useRef(0);
   const pendingTap = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleTouchStart = (e: {
-    nativeEvent: { pageX: number; pageY: number };
-  }) => {
-    tapStart.current = {
-      x: e.nativeEvent.pageX,
-      y: e.nativeEvent.pageY,
-      at: Date.now(),
-    };
-  };
+  const handlePress = (pageX: number) => {
+    const now = Date.now();
+    const inMiddle = pageX > width / 3 && pageX < (width * 2) / 3;
 
-  const handleTouchEnd = (e: {
-    nativeEvent: { pageX: number; pageY: number };
-  }) => {
-    const dx = Math.abs(e.nativeEvent.pageX - tapStart.current.x);
-    const dy = Math.abs(e.nativeEvent.pageY - tapStart.current.y);
-    const dt = Date.now() - tapStart.current.at;
-    if (dx > 12 || dy > 12 || dt > 300) return;
-    const x = e.nativeEvent.pageX;
-    const inMiddle = x > width / 3 && x < (width * 2) / 3;
-
-    if (pendingTap.current) {
-      clearTimeout(pendingTap.current);
-      pendingTap.current = null;
+    if (now - lastTapAt.current < DOUBLE_TAP_WINDOW_MS) {
+      lastTapAt.current = 0;
+      if (pendingTap.current) {
+        clearTimeout(pendingTap.current);
+        pendingTap.current = null;
+      }
       onControlsInteract();
-      if (inMiddle) return;
-      if (x < width / 2) onDoubleTapLeft();
+      if (inMiddle) {
+        console.info("[gesture] double tap center (ignored)");
+        return;
+      }
+      console.info(
+        `[gesture] double tap ${pageX < width / 2 ? "left" : "right"}`,
+      );
+      if (pageX < width / 2) onDoubleTapLeft();
       else onDoubleTapRight();
       return;
     }
 
+    lastTapAt.current = now;
     pendingTap.current = setTimeout(() => {
       pendingTap.current = null;
+      console.info(`[gesture] single tap ${inMiddle ? "center" : "side"}`);
       if (inMiddle) onCenterTap();
       else onSingleTap();
     }, DOUBLE_TAP_WINDOW_MS);
@@ -194,10 +190,9 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
 
   return (
     <GestureDetector gesture={composed}>
-      <View
+      <Pressable
         className="absolute inset-0 z-0 bg-transparent"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        onPress={(event) => handlePress(event.nativeEvent.pageX)}
       />
     </GestureDetector>
   );

@@ -35,6 +35,7 @@ class SettingsPermissionModule : Module() {
     // player re-applies this whenever the app returns to the foreground, so the
     // bars do not stay visible after the notification shade closes.
     Function("setImmersive") { enabled: Boolean ->
+      android.util.Log.i("CueImmersive", "setImmersive(" + enabled + ")")
       val activity = appContext.currentActivity ?: return@Function false
       activity.runOnUiThread {
         val window = activity.window

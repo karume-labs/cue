@@ -1,0 +1,98 @@
+# Cue curated picks
+
+Tracker, plan and proof for the curated picks work. Add only, never delete.
+
+## Tracker
+
+| ID | Item | Status | Root cause / notes | Fix (files / commit) | Retest evidence | Attempts |
+|----|------|--------|--------------------|----------------------|-----------------|----------|
+| J1 | Hardcoded curated list with verified TMDB IDs | VERIFIED | All 35 entries resolve; `missing: 0` in the API dump | `src/features/curated/CuratedPicks.ts` | `docs/evidence/J1/resolved-ids.txt` | 1 |
+| J2 | Picks placed on every discovery surface | TODO | | | | 0 |
+| J3 | Blending with watch history | TODO | | | | 0 |
+| J4 | Settings: level, "Not interested", reset, honest label | TODO | | | | 0 |
+| J5 | Search pushes curated picks | TODO | | | | 0 |
+| J6 | Curated cache preloaded at first launch, cache-first, protected | TODO | | | | 0 |
+
+## Plan
+
+1. **J1** One file holds the picks: TMDB id, type, franchise, aliases, optional "why".
+2. **J3** Blending module (`src/features/curated/blend.ts`) with a deterministic slot filler.
+3. **J2** Wire the blend into: Home rails, Home "Explore" grid, Library Explore, an empty Library, media detail "More like this" (new row, TMDB `/recommendations`), and the search surfaces (J5).
+4. **J4** Settings > Discovery: level (Light/Standard/Heavy), reset hidden; long-press on a pick opens "Not interested" with undo; "Cue pick" star badge on every curated card.
+5. **J5** Search: picks row in the empty state, alias match first while typing, boosted matches in results, genre fallback with "You might like these instead".
+6. **J6** Preload picks into `cue-curated/` in the TMDB cache folder, cache-first rows, stale-while-revalidate, protected from eviction, re-preload after "Clear cache", log time-to-first-render.
+
+## Blending algorithm (J3)
+
+- Each row has `N` visible slots. The level sets the share:
+  - Light: 1 pick per 8 slots (index 1, 9, 17…), minimum 1 when `N >= 8`, else 0.
+  - Standard (default): 1 pick per 4 slots (index 1, 5, 9…), minimum 1.
+  - Heavy: 1 pick per 2 slots (index 1, 3, 5…).
+  Positions are fixed, so the picks are never all first and never absent.
+- Pool per row: picks that fit the row context first (same franchise or shared genre with the row's seed title), then the rest by priority.
+- Pool filters: drop picks hidden with "Not interested", drop picks the user finished (progress ≥ 95 %), drop duplicates already in the row, cap 2 entries per franchise.
+- Score inside the pool (higher first, ties by priority then id):
+  `score = 3*genreMatch(history) + 2*recentActivityMatch + 1*rowContextMatch + priorityBonus`
+  `genreMatch` = share of the pick's genres that appear in the user's top genres; `recentActivityMatch` = 1 when the user watched a title from the same franchise in the last 30 days.
+- No history: every personal term is 0, so the order is plain priority (picks lead).
+- Personalized slots keep the normal TMDB ranking; a pick is removed from that list so no title shows twice.
+- Cost: no network. Uses the cached details and the local watch history only.
+
+## Decisions and assumptions
+
+- **Stack**: the app is React Native (Expo), so the pick file is `src/features/curated/CuratedPicks.ts`, not `CuratedPicks.kt`. Same one-line edit rule.
+- **Transformers**: the 1984 animated series (`tv/4269`) and the seven live-action films (2007, Revenge of the Fallen, Dark of the Moon, Age of Extinction, The Last Knight, Bumblebee, Rise of the Beasts). No other Transformers show or film.
+- **Bleach: Thousand-Year Blood War**: TMDB has no separate show. It is season 2 of `tv/30984`, so the single Bleach entry covers it.
+- **Game of Thrones spin-offs**: only the released ones are in the list: House of the Dragon (`94997`) and A Knight of the Seven Kingdoms (`224372`). No other spin-off has aired.
+- **Ben 10**: 2005 (`4686`), Alien Force (`6040`), Ultimate Alien (`31109`), Omniverse (`46922`), 2016 reboot (`68295`). All five are separate entries.
+- **Explore**: the app has no standalone Explore screen. "Explore" is the discovery grid in Home and Library (`BrowseMoviesGrid`) plus the `ExploreRecommendations` row. Picks go into both.
+- **Title shown**: always the title TMDB returns.
+
+## Resolved IDs
+
+| Pick | TMDB ID | Type | Title as returned by TMDB | Year |
+|------|---------|------|---------------------------|------|
+| Rick and Morty | 60625 | tv | Rick and Morty | 2013 |
+| President Curtis | 296756 | tv | President Curtis | 2026 |
+| The Office (US) | 2316 | tv | The Office | 2005 |
+| Game of Thrones | 1399 | tv | Game of Thrones | 2011 |
+| House of the Dragon | 94997 | tv | House of the Dragon | 2022 |
+| A Knight of the Seven Kingdoms | 224372 | tv | A Knight of the Seven Kingdoms | 2026 |
+| Brooklyn Nine-Nine | 48891 | tv | Brooklyn Nine-Nine | 2013 |
+| The Boys | 76479 | tv | The Boys | 2019 |
+| South Park | 2190 | tv | South Park | 1997 |
+| Parks and Recreation | 8592 | tv | Parks and Recreation | 2009 |
+| Ben 10 (2005) | 4686 | tv | Ben 10 | 2005 |
+| Ben 10: Alien Force | 6040 | tv | Ben 10: Alien Force | 2008 |
+| Ben 10: Ultimate Alien | 31109 | tv | Ben 10: Ultimate Alien | 2010 |
+| Ben 10: Omniverse | 46922 | tv | Ben 10: Omniverse | 2012 |
+| Ben 10 (2016) | 68295 | tv | Ben 10 | 2016 |
+| Rango | 44896 | movie | Rango | 2011 |
+| Coraline | 14836 | movie | Coraline | 2009 |
+| Cars | 920 | movie | Cars | 2006 |
+| Cars 2 | 49013 | movie | Cars 2 | 2011 |
+| Cars 3 | 260514 | movie | Cars 3 | 2017 |
+| The Transformers (1984) | 4269 | tv | The Transformers | 1984 |
+| Transformers (2007) | 1858 | movie | Transformers | 2007 |
+| Transformers: Revenge of the Fallen | 8373 | movie | Transformers: Revenge of the Fallen | 2009 |
+| Transformers: Dark of the Moon | 38356 | movie | Transformers: Dark of the Moon | 2011 |
+| Transformers: Age of Extinction | 91314 | movie | Transformers: Age of Extinction | 2014 |
+| Transformers: The Last Knight | 335988 | movie | Transformers: The Last Knight | 2017 |
+| Bumblebee | 424783 | movie | Bumblebee | 2018 |
+| Transformers: Rise of the Beasts | 667538 | movie | Transformers: Rise of the Beasts | 2023 |
+| JoJo's Bizarre Adventure (2012) | 45790 | tv | JoJo's Bizarre Adventure | 2012 |
+| Naruto | 46260 | tv | Naruto | 2002 |
+| Naruto Shippūden | 31910 | tv | Naruto Shippūden | 2007 |
+| Boruto: Naruto Next Generations | 70881 | tv | Boruto: Naruto Next Generations | 2017 |
+| One Piece (1999) | 37854 | tv | One Piece | 1999 |
+| Bleach (incl. Thousand-Year Blood War) | 30984 | tv | Bleach | 2004 |
+| Drifters | 68103 | tv | Drifters | 2016 |
+
+## Session log
+
+- 2026-12-09 21:45 | J1 | Re-read every id from the file and fetched its title, date and type from TMDB | 35 rows, `missing: 0` | next: J3
+- 2026-12-09 21:35 | J1 | Resolved 35 TMDB ids from the API (search/multi and search/movie) and wrote `src/features/curated/CuratedPicks.ts` | ids match titles and years | next: J3 blending module, then J2 surfaces
+
+## Other issues spotted (do not fix)
+
+- Media detail page shows the title twice: a large faded title behind the poster and the real title (seen on Breaking Bad).

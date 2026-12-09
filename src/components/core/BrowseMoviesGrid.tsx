@@ -21,6 +21,8 @@ interface BrowseMoviesGridProps {
   isFetchingNextPage?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** Ids of the titles that are Cue picks, to draw the label. */
+  pickIds?: Set<string>;
 }
 
 const BrowseMoviesGrid = ({
@@ -34,6 +36,7 @@ const BrowseMoviesGrid = ({
   isFetchingNextPage,
   refreshing,
   onRefresh,
+  pickIds,
 }: BrowseMoviesGridProps) => {
   const { isOfflineMode } = useSettings();
   const { downloads } = useAppStore();
@@ -95,7 +98,7 @@ const BrowseMoviesGrid = ({
       numColumns={2}
       renderItem={({ item }) => (
         <View className="w-1/2 p-2">
-          <MovieCard movie={item} />
+          <MovieCard isPick={pickIds?.has(item.id)} movie={item} />
         </View>
       )}
       showsVerticalScrollIndicator={false}

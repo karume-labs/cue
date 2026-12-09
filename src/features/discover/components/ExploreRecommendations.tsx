@@ -1,6 +1,7 @@
 import { FlatList, View } from "react-native";
 import MovieCard from "@/components/core/MovieCard";
 import { Text } from "@/components/ui/text";
+import { useCuratedRow } from "@/features/curated/useCurated";
 import {
   useRecommendationsQuery,
   useTrendingQuery,
@@ -11,7 +12,15 @@ import type { Movie } from "@/types/movie";
 // "Explore" fills the Library when the user has only a few bookmarks. It shows
 // TMDB titles related to the last thing watched, or to a bookmark, and falls
 // back to trending when the library is empty (L1).
-const Row = ({ title, movies }: { title: string; movies: Movie[] }) => {
+const Row = ({
+  title,
+  movies,
+  pickIds,
+}: {
+  title: string;
+  movies: Movie[];
+  pickIds?: Set<string>;
+}) => {
   if (movies.length === 0) return null;
   return (
     <View className="mb-6">
@@ -26,7 +35,7 @@ const Row = ({ title, movies }: { title: string; movies: Movie[] }) => {
         contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
         renderItem={({ item }) => (
           <View style={{ width: 132 }}>
-            <MovieCard movie={item} />
+            <MovieCard movie={item} isPick={pickIds?.has(item.id)} />
           </View>
         )}
       />
@@ -36,14 +45,23 @@ const Row = ({ title, movies }: { title: string; movies: Movie[] }) => {
 
 const RelatedTo = ({ movie }: { movie: Movie }) => {
   const { data } = useRecommendationsQuery(movie.mediaType, movie.tmdbId);
-  const movies = data ?? [];
-  return <Row title={`Because you watched ${movie.title}`} movies={movies} />;
+  const blended = useCuratedRow(data ?? [], {
+    contextGenres: movie.genres,
+    allowFinished: true,
+  });
+  return (
+    <Row
+      title={`Because you watched ${movie.title}`}
+      movies={blended.items}
+      pickIds={blended.picks}
+    />
+  );
 };
 
 const Trending = () => {
   const { data } = useTrendingQuery();
-  const movies = data ?? [];
-  return <Row title="Explore" movies={movies} />;
+  const blended = useCuratedRow(data ?? []);
+  return <Row title="Explore" movies={blended.items} pickIds={blended.picks} />;
 };
 
 export const ExploreRecommendations = () => {

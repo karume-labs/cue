@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import MediaRow from "@/components/core/MediaRow";
 import { Icon } from "@/components/ui/icon";
+import { useCuratedRow } from "@/features/curated/useCurated";
 import {
   useMovieDetailsQuery,
   useRecommendationsQuery,
@@ -50,6 +51,12 @@ const MediaDetailScreen = () => {
   } = useMovieDetailsQuery(mediaType, tmdbId);
   const { data: recommendations, isLoading: isRecsLoading } =
     useRecommendationsQuery(mediaType, tmdbId);
+
+  // J2: picks that share a genre with this title join "More like this".
+  const moreLikeThis = useCuratedRow(recommendations ?? [], {
+    contextGenres: movie?.genres,
+    allowFinished: true,
+  });
   const { bookmarks, downloads, watchHistory, settings, toggleBookmark } =
     useAppStore();
 
@@ -207,11 +214,12 @@ const MediaDetailScreen = () => {
           )}
         </View>
 
-        {recommendations && recommendations.length > 0 && (
+        {moreLikeThis.items.length > 0 && (
           <View className="mb-8">
             <MediaRow
               title="More Like This"
-              movies={recommendations}
+              movies={moreLikeThis.items}
+              pickIds={moreLikeThis.picks}
               loading={isRecsLoading}
             />
           </View>

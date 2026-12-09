@@ -12,6 +12,7 @@ import { RatingBadge } from "@/components/core/RatingBadge";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import CuePickBadge from "@/features/curated/CuePickBadge";
 import { findLocalEpisodeDownload } from "@/features/media/services/pickSource/nextEpisode";
 import {
   playEpisode,
@@ -38,6 +39,8 @@ interface ResumeTarget {
 interface MovieCardProps {
   movie: Movie;
   onPress?: () => void;
+  /** True for a title Cue picked by hand: draws the "Cue pick" label. */
+  isPick?: boolean;
   /** For in-progress shows: the exact episode to resume directly. */
   resumeTarget?: ResumeTarget;
 }
@@ -61,7 +64,12 @@ export const SkeletonCard = () => {
   );
 };
 
-const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
+const MovieCard = ({
+  movie,
+  onPress,
+  resumeTarget,
+  isPick,
+}: MovieCardProps) => {
   const { watchHistory, downloads, bookmarks, settings, toggleBookmark } =
     useAppStore();
   const preferredQuality = settings.preferredQuality ?? "1080p";
@@ -169,6 +177,11 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
         className="w-full aspect-2/3 rounded-xl overflow-hidden justify-end bg-muted"
         resizeMode="cover"
       >
+        {isPick && (
+          <View className="absolute top-2 left-2 z-10">
+            <CuePickBadge />
+          </View>
+        )}
         {/* Gradient scrim - must use native LinearGradient, so raw hex values needed */}
         <LinearGradient
           colors={["transparent", `${BACKGROUND}CC`, BACKGROUND]}

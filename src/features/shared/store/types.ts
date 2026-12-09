@@ -33,6 +33,8 @@ export const DEFAULT_SUBTITLE_PREFS: SubtitlePreferences = {
   delay: 0,
 };
 
+export type CuratedLevel = "light" | "standard" | "heavy";
+
 export interface AppSettings {
   isOfflineMode: boolean;
   subtitlePrefs: SubtitlePreferences;
@@ -41,6 +43,8 @@ export interface AppSettings {
   preferredQuality: string;
   /** How the player fits the video: "fit" keeps the frame, "fill" crops it. */
   playerFit: "fit" | "fill";
+  /** How often the curated picks take a slot in a row. */
+  curatedLevel: CuratedLevel;
 }
 
 export interface WatchHistoryEntry {
@@ -56,6 +60,8 @@ export interface AppState {
   downloads: Record<string, DownloadState>;
   settings: AppSettings;
   recentSearches: string[];
+  /** Pick keys (`movie:123`) the user marked "Not interested". */
+  hiddenPicks: string[];
   playlists: Playlist[];
 
   toggleBookmark: (movie: Movie) => void;
@@ -74,6 +80,9 @@ export interface AppState {
   updateDownloadState: (movieId: string, state: Partial<DownloadState>) => void;
   removeDownload: (movieId: string) => void;
   updateSettings: (settings: Partial<AppSettings>) => void;
+  hidePick: (key: string) => void;
+  unhidePick: (key: string) => void;
+  resetHiddenPicks: () => void;
   updateSubtitlePrefs: (prefs: Partial<SubtitlePreferences>) => void;
   addRecentSearch: (query: string) => void;
   removeRecentSearch: (query: string) => void;

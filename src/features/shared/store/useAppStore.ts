@@ -35,12 +35,14 @@ export const useAppStore = create<AppState>()(
       downloads: {},
       recentSearches: [],
       playlists: [],
+      hiddenPicks: [],
       settings: {
         isOfflineMode: false,
         subtitlePrefs: DEFAULT_SUBTITLE_PREFS,
         playbackRate: 1,
         preferredQuality: "1080p",
         playerFit: "fit",
+        curatedLevel: "standard",
       },
 
       toggleBookmark: (movie: Movie) =>
@@ -107,6 +109,18 @@ export const useAppStore = create<AppState>()(
           const { [movieId]: _, ...rest } = state.downloads;
           return { downloads: rest };
         }),
+
+      hidePick: (key) =>
+        set((state) => ({
+          hiddenPicks: state.hiddenPicks.includes(key)
+            ? state.hiddenPicks
+            : [...state.hiddenPicks, key],
+        })),
+      unhidePick: (key) =>
+        set((state) => ({
+          hiddenPicks: state.hiddenPicks.filter((k) => k !== key),
+        })),
+      resetHiddenPicks: () => set({ hiddenPicks: [] }),
 
       updateSettings: (settings) =>
         set((state) => ({
@@ -209,6 +223,7 @@ export const useAppStore = create<AppState>()(
           subtitlePrefs: prefs,
           preferredQuality: state.settings?.preferredQuality ?? "1080p",
           playerFit: state.settings?.playerFit ?? "fit",
+          curatedLevel: state.settings?.curatedLevel ?? "standard",
         };
         if (version >= 1) {
           return {

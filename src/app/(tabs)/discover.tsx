@@ -8,6 +8,7 @@ import MediaRow from "@/components/core/MediaRow";
 import Search from "@/components/core/Search";
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
+import { useCuratedRow } from "@/features/curated/useCurated";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
 import {
   useDiscoverMoviesInfiniteQuery,
@@ -68,6 +69,10 @@ const DiscoverScreen = () => {
     [movies, filters, downloads],
   );
 
+  // J2/J3: picks take fixed slots in the grid and in the trending row.
+  const gridBlend = useCuratedRow(filteredMovies);
+  const trendingBlend = useCuratedRow(trendingMovies ?? []);
+
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 pt-6 px-4">
@@ -116,7 +121,7 @@ const DiscoverScreen = () => {
       </ScrollView>
 
       <BrowseMoviesGrid
-        movies={filteredMovies}
+        movies={gridBlend.items}
         isLoading={isLoading}
         isError={isError}
         errorMessage={(error as Error)?.message}
@@ -129,14 +134,16 @@ const DiscoverScreen = () => {
         isFetchingNextPage={isFetchingNextPage}
         refreshing={isRefetching}
         onRefresh={refetch}
+        pickIds={gridBlend.picks}
         Header={
           <>
             <ContinueWatchingCarousel />
             {!debouncedQuery && (
               <MediaRow
                 title="Trending Now"
-                movies={trendingMovies ?? []}
+                movies={trendingBlend.items}
                 loading={isTrendingLoading}
+                pickIds={trendingBlend.picks}
               />
             )}
           </>

@@ -10,6 +10,7 @@ import {
 import { RatingBadge } from "@/components/core/RatingBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import CuePickBadge from "@/features/curated/CuePickBadge";
 import { BACKGROUND } from "@/lib/colors";
 import type { Movie } from "@/types/movie";
 
@@ -17,11 +18,13 @@ interface MediaRowProps {
   title: string;
   movies: Movie[];
   loading?: boolean;
+  /** Ids of the titles that are Cue picks, to draw the label. */
+  pickIds?: Set<string>;
 }
 
 const CARD_WIDTH = 112;
 
-const MediaCard = ({ movie }: { movie: Movie }) => {
+const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
   const coverUri = movie.medium_cover_image || movie.small_cover_image;
   return (
     <TouchableOpacity
@@ -46,6 +49,11 @@ const MediaCard = ({ movie }: { movie: Movie }) => {
             height: "55%",
           }}
         />
+        {isPick && (
+          <View className="absolute top-1.5 left-1.5 z-10">
+            <CuePickBadge compact />
+          </View>
+        )}
         <View className="px-2 pb-2 gap-0.5">
           <Text
             className="text-foreground font-semibold text-xs leading-tight"
@@ -71,7 +79,7 @@ const MediaCard = ({ movie }: { movie: Movie }) => {
   );
 };
 
-const MediaRow = ({ title, movies, loading }: MediaRowProps) => {
+const MediaRow = ({ pickIds, title, movies, loading }: MediaRowProps) => {
   const skeletons = useMemo(() => Array.from({ length: 5 }, (_, i) => i), []);
 
   return (
@@ -101,7 +109,9 @@ const MediaRow = ({ title, movies, loading }: MediaRowProps) => {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 16 }}
-          renderItem={({ item }) => <MediaCard movie={item} />}
+          renderItem={({ item }) => (
+            <MediaCard movie={item} isPick={pickIds?.has(item.id)} />
+          )}
         />
       )}
     </View>

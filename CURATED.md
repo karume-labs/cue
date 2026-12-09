@@ -7,9 +7,9 @@ Tracker, plan and proof for the curated picks work. Add only, never delete.
 | ID | Item | Status | Root cause / notes | Fix (files / commit) | Retest evidence | Attempts |
 |----|------|--------|--------------------|----------------------|-----------------|----------|
 | J1 | Hardcoded curated list with verified TMDB IDs | VERIFIED | All 35 entries resolve; `missing: 0` in the API dump | `src/features/curated/CuratedPicks.ts` | `docs/evidence/J1/resolved-ids.txt` | 1 |
-| J2 | Picks placed on every discovery surface | TODO | | | | 0 |
-| J3 | Blending with watch history | TODO | | | | 0 |
-| J4 | Settings: level, "Not interested", reset, honest label | TODO | | | | 0 |
+| J2 | Picks placed on every discovery surface | FIXED (unverified) | Home: trending row and Explore grid are blended; Library gets a "Cue picks" row; Explore rows in Library blended; detail "More like this" blended, finished picks allowed. Search and empty states still open (J5) | `src/features/curated/useCurated.ts`, `blend.ts`, `CuePickBadge.tsx`, `src/app/(tabs)/discover.tsx`, `library.tsx`, `src/app/media/[type]/[id].tsx`, `ExploreRecommendations.tsx`, `MovieCard.tsx`, `MediaRow.tsx`, `BrowseMoviesGrid.tsx` | none: typecheck only, no device | 1 |
+| J3 | Blending with watch history | FIXED (unverified) | Deterministic slot filler: Light 1 in 8, Standard 1 in 4, Heavy 1 in 2, index 0 skipped; picks ranked by genre match with history, franchise match, row context and priority; hidden, finished, duplicates and 2-per-franchise filtered | `src/features/curated/blend.ts` (pure), `useCurated.ts` (query cache + taste from `watchHistory`) | none: typecheck only, no device | 1 |
+| J4 | Settings: level, "Not interested", reset, honest label | IN PROGRESS | Store side is in: `settings.curatedLevel`, `hiddenPicks`, `hidePick`, `unhidePick`, `resetHiddenPicks`. "Cue pick" badge drawn on cards and rail cards. Settings rows for level and reset, and the long-press "Not interested" menu, are not built yet | store only | none | 1 |
 | J5 | Search pushes curated picks | TODO | | | | 0 |
 | J6 | Curated cache preloaded at first launch, cache-first, protected | TODO | | | | 0 |
 
@@ -89,6 +89,9 @@ Tracker, plan and proof for the curated picks work. Add only, never delete.
 | Drifters | 68103 | tv | Drifters | 2016 |
 
 ## Session log
+
+- 2026-12-09 23:20 | J3 | Wrote the pure blend module and the curated hooks (pick details cached for a week, taste from watch history) | `npx tsc --noEmit` clean | next: wires (J2), then J4 UI
+- 2026-12-09 23:25 | J2 | Blended picks into the Home trending row, the Home Explore grid, a new Library "Cue picks" row, the Library Explore rows and detail "More like this". Added the "Cue pick" badge to grid cards and rail cards | typecheck clean; NOT seen on a device, the phone is not connected | next: J4 settings UI
 
 - 2026-12-09 21:45 | J1 | Re-read every id from the file and fetched its title, date and type from TMDB | 35 rows, `missing: 0` | next: J3
 - 2026-12-09 21:35 | J1 | Resolved 35 TMDB ids from the API (search/multi and search/movie) and wrote `src/features/curated/CuratedPicks.ts` | ids match titles and years | next: J3 blending module, then J2 surfaces

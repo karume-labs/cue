@@ -6,8 +6,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
+import MediaRow from "@/components/core/MediaRow";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { useCuratedPicksRow } from "@/features/curated/useCurated";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
 import { ExploreRecommendations } from "@/features/discover/components/ExploreRecommendations";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
@@ -18,6 +20,14 @@ import {
   type FilterState,
 } from "@/lib/filtering";
 import { DownloadService } from "@/services/downloads/DownloadManager";
+
+// Picks get their own row in Library, above the lists, so hand-picked titles
+// are present even when the user has few bookmarks.
+const CuePicksRow = () => {
+  const { movies, picks } = useCuratedPicksRow(10);
+  if (movies.length === 0) return null;
+  return <MediaRow title="Cue picks" movies={movies} pickIds={picks} />;
+};
 
 const LibraryScreen = () => {
   const { bookmarks, downloads } = useAppStore();
@@ -114,6 +124,7 @@ const LibraryScreen = () => {
           Header={
             <>
               <ContinueWatchingCarousel />
+              <CuePicksRow />
               <PlaylistCarousel />
               <ExploreRecommendations />
             </>

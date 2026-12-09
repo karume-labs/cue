@@ -1,0 +1,133 @@
+import { useQueries } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useAppStore } from "@/features/shared/store/useAppStore";
+import { fetchMediaDetail } from "@/services/tmdb/endpoints";
+import type { Movie } from "@/types/movie";
+import {
+  blendRow,
+  type CuratedCandidate,
+  pickKey,
+  type TasteProfile,
+  tasteFromHistory,
+} from "./blend";
+import { CURATED_PICKS } from "./CuratedPicks";
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+export const curatedKeys = {
+  all: ["curated"] as const,
+  detail: (type: string, tmdbId: number) =>
+    [...curatedKeys.all, "detail", type, tmdbId] as const,
+};
+
+/**
+ * Metadata for every pick, in the order of the list. Each entry is one cheap
+ * TMDB detail call, cached for a week, so the picks cost one request each.
+ */
+export const useCuratedCandidates = (): {
+  candidates: CuratedCandidate[];
+  isLoading: boolean;
+} => {
+  const results = useQueries({
+    queries: CURATED_PICKS.map((pick) => ({
+      queryKey: curatedKeys.detail(pick.type, pick.tmdbId),
+      queryFn: () => fetchMediaDetail(pick.type, pick.tmdbId),
+      staleTime: WEEK_MS,
+      gcTime: Infinity,
+      retry: 2,
+    })),
+  });
+
+  const candidates = useMemo(() => {
+    return CURATED_PICKS.flatMap((pick, index) => {
+      const movie = results[index]?.data;
+      return movie ? [{ pick, movie }] : [];
+    });
+  }, [results]);
+
+  return {
+    candidates,
+    isLoading: results.some((result) => result.isLoading),
+  };
+};
+
+export const useTasteProfile = (): TasteProfile => {
+  const history = useAppStore((state) => state.watchHistory);
+  return useMemo(() => tasteFromHistory(Object.values(history)), [history]);
+};
+
+interface UseCuratedRowOptions {
+  contextGenres?: string[];
+  contextFranchise?: string;
+  allowFinished?: boolean;
+}
+
+/**
+ * Blends the picks into a row with the user's saved level and hidden list.
+ * Cheap: the picks come from the query cache, the taste from the store.
+ */
+export const useCuratedRow = (
+  items: Movie[],
+  options: UseCuratedRowOptions = {},
+): { items: Movie[]; picks: Set<string> } => {
+  const level = useAppStore(
+    (state) => state.settings.curatedLevel ?? "standard",
+  );
+  const hiddenList = useAppStore((state) => state.hiddenPicks);
+  const taste = useTasteProfile();
+  const { candidates } = useCuratedCandidates();
+  const hiddenKey = hiddenList.join(",");
+  const { contextGenres, contextFranchise, allowFinished } = options;
+
+  return useMemo(() => {
+    const hidden = new Set(hiddenKey ? hiddenKey.split(",") : []);
+    return blendRow(items, candidates, {
+      level,
+      hidden,
+      taste,
+      contextGenres,
+      contextFranchise,
+      allowFinished,
+    });
+  }, [
+    items,
+    candidates,
+    level,
+    hiddenKey,
+    taste,
+    contextGenres,
+    contextFranchise,
+    allowFinished,
+  ]);
+};
+
+export { pickKey };
+
+/**
+ * The picks as their own row, hidden and finished ones removed. Used for the
+ * dedicated "Cue picks" row and for empty states.
+ */
+export const useCuratedPicksRow = (
+  limit = 12,
+): { movies: Movie[]; picks: Set<string> } => {
+  const { candidates } = useCuratedCandidates();
+  const hiddenList = useAppStore((state) => state.hiddenPicks);
+  const taste = useTasteProfile();
+  const hiddenKey = hiddenList.join(",");
+
+  return useMemo(() => {
+    const hidden = new Set(hiddenKey ? hiddenKey.split(",") : []);
+    const chosen = candidates
+      .filter(({ pick, movie }) => {
+        const key = pickKey(pick);
+        if (hidden.has(key)) return false;
+        if (taste.finished.has(movie.id)) return false;
+        return true;
+      })
+      .slice(0, limit);
+    return {
+      movies: chosen.map(({ movie }) => movie),
+      picks: new Set(chosen.map(({ pick }) => pickKey(pick))),
+    };
+  }, [candidates, hiddenKey, taste, limit]);
+};

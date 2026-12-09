@@ -28,7 +28,7 @@ const Skeleton: React.FC<
   return (
     <Animated.View
       style={style}
-      className={cn('bg-muted rounded-xl', className)}
+      className={cn('bg-muted-foreground/25 rounded-xl', className)}
       {...props}
     />
   );

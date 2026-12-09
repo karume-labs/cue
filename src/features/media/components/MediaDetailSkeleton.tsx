@@ -4,6 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 const { height } = Dimensions.get("window");
 const HERO_HEIGHT = height * 0.62;
 
+// Placeholders that mirror the real detail page: hero art with the back and
+// bookmark buttons, the title block on the art, the two action buttons
+// (Download left, Watch right), the overview, then three episode rows.
 export const MediaDetailSkeleton = () => {
   return (
     <View className="flex-1 bg-background">
@@ -39,18 +42,45 @@ export const MediaDetailSkeleton = () => {
         </View>
 
         <View className="px-5 pt-6 pb-16">
+          {/* Download (left) and Watch (right), same sizes as the real row */}
           <View className="flex-row gap-3 mb-8">
-            <Skeleton className="flex-1 h-12 rounded-2xl" />
-            <Skeleton className="flex-1 h-12 rounded-2xl" />
+            <Skeleton className="flex-1 h-14 rounded-2xl" />
+            <Skeleton className="flex-1 h-14 rounded-2xl" />
           </View>
 
           <View className="mb-8">
-            <Skeleton className="w-20 h-5 mb-2" />
+            <Skeleton className="w-24 h-5 mb-3" />
             <Skeleton className="w-full h-4 mb-2" />
             <Skeleton className="w-full h-4 mb-2" />
             <Skeleton className="w-4/5 h-4 mb-2" />
             <Skeleton className="w-2/5 h-4" />
           </View>
+
+          {/* Episode list */}
+          <Skeleton className="w-28 h-5 mb-3" />
+          {[0, 1, 2].map((row) => (
+            <View
+              key={`ep-skeleton-${row}`}
+              className="flex-row gap-3 py-3 border-b border-border/40"
+            >
+              <View className="size-24 rounded-lg bg-muted/40 overflow-hidden">
+                <Skeleton className="w-8 h-4 m-1 rounded-md" />
+              </View>
+              <View className="flex-1 justify-center gap-2">
+                <Skeleton className="w-32 h-4" />
+                <View className="flex-row items-center gap-2">
+                  <Skeleton className="w-10 h-3" />
+                  <Skeleton className="w-16 h-3" />
+                </View>
+                <Skeleton className="w-full h-3" />
+              </View>
+              <View className="flex-row items-center gap-1.5">
+                <Skeleton className="size-10 rounded-xl" />
+                <Skeleton className="size-10 rounded-xl" />
+                <Skeleton className="size-10 rounded-xl" />
+              </View>
+            </View>
+          ))}
         </View>
       </ScrollView>
     </View>

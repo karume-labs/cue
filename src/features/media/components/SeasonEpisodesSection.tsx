@@ -1,6 +1,7 @@
 import { FlashList } from "@shopify/flash-list";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
@@ -19,13 +20,26 @@ export const SORT_LABELS: Record<SortKey, string> = {
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
+// Mirrors EpisodeRow: thumbnail with the episode number badge, title, rating
+// and date line, two summary lines and the three round actions.
 const EpisodeRowSkeleton = () => (
-  <View className="flex-row gap-3 py-3 px-5">
-    <View className="size-24 rounded-lg bg-muted" />
+  <View className="flex-row gap-3 py-3 px-5 border-b border-border/40">
+    <View className="size-24 rounded-lg bg-muted/40 overflow-hidden">
+      <Skeleton className="w-8 h-4 m-1 rounded-md" />
+    </View>
     <View className="flex-1 justify-center gap-2">
-      <View className="w-32 h-4 bg-muted rounded" />
-      <View className="w-20 h-3 bg-muted rounded" />
-      <View className="w-full h-3 bg-muted rounded" />
+      <Skeleton className="w-32 h-4" />
+      <View className="flex-row items-center gap-2">
+        <Skeleton className="w-10 h-3" />
+        <Skeleton className="w-16 h-3" />
+      </View>
+      <Skeleton className="w-full h-3" />
+      <Skeleton className="w-3/4 h-3" />
+    </View>
+    <View className="flex-row items-center gap-1.5">
+      <Skeleton className="size-10 rounded-xl" />
+      <Skeleton className="size-10 rounded-xl" />
+      <Skeleton className="size-10 rounded-xl" />
     </View>
   </View>
 );

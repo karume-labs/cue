@@ -99,12 +99,14 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
                   activeOpacity={0.7}
                   className={`flex-row items-center justify-between px-4 py-3.5 ${
                     index > 0 ? "border-t border-border/40" : ""
-                  } ${selected ? "bg-primary/10" : "bg-muted/20"}`}
+                  } ${selected ? "bg-accent" : "bg-muted/20"}`}
                 >
                   <View className="flex-1">
                     <Text
                       className={`text-sm font-medium ${
-                        selected ? "text-primary" : "text-foreground"
+                        selected
+                          ? "text-foreground font-semibold"
+                          : "text-foreground"
                       }`}
                     >
                       {track.label}

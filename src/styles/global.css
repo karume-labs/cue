@@ -100,38 +100,40 @@
     }
 
     @variant light {
-      --color-background: #f4f4f5; /* Light */
+      /* Soft light theme: a grey page under off-white cards. Pure white on
+         white was too bright, and it hid the card edges. */
+      --color-background: #e9e9ee; /* page */
       --color-foreground: #0a0a0b; /* Black */
-      --color-card: #ffffff; /* White */
+      --color-card: #f8f8fa; /* card */
       --color-card-foreground: #0a0a0b;
-      --color-popover: #ffffff;
+      --color-popover: #f8f8fa;
       --color-popover-foreground: #0a0a0b;
       --color-primary: #7c3aed; /* Violet: primary action on the light theme */
       --color-primary-foreground: #ffffff;
-      --color-secondary: #e4e4e7;
+      --color-secondary: #dedee4;
       --color-secondary-foreground: #0a0a0b;
-      --color-muted: #e4e4e7;
-      --color-muted-foreground: #52525b;
-      --color-accent: #e4e4e7;
+      --color-muted: #e2e2e8;
+      --color-muted-foreground: #5b5b66;
+      --color-accent: #dedee4;
       --color-accent-foreground: #0a0a0b;
       --color-destructive: #e5484d;
-      --color-border: #e4e4e7;
+      --color-border: #d3d3db;
       --color-orchid: #f0abfc;
       --color-midnight: #1e1038;
-      --color-input: #ffffff;
+      --color-input: #f8f8fa;
       --color-ring: #7c3aed;
       --color-chart-1: #7c3aed;
-      --color-chart-2: #e4e4e7;
+      --color-chart-2: #dedee4;
       --color-chart-3: #0a0a0b;
-      --color-chart-4: #52525b;
-      --color-chart-5: #e4e4e7;
-      --color-sidebar: #f4f4f5;
+      --color-chart-4: #5b5b66;
+      --color-chart-5: #dedee4;
+      --color-sidebar: #e9e9ee;
       --color-sidebar-foreground: #0a0a0b;
       --color-sidebar-primary: #7c3aed;
       --color-sidebar-primary-foreground: #ffffff;
-      --color-sidebar-accent: #e4e4e7;
+      --color-sidebar-accent: #dedee4;
       --color-sidebar-accent-foreground: #0a0a0b;
-      --color-sidebar-border: #e4e4e7;
+      --color-sidebar-border: #d3d3db;
       --color-sidebar-ring: #7c3aed;
     }
   }

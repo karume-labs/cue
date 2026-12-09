@@ -22,7 +22,9 @@ const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
             'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
             'aria-invalid:ring-destructive/40 aria-invalid:border-destructive'
           ),
-          native: 'placeholder:text-muted-foreground',
+          // The placeholder colour comes from the placeholderTextColor prop.
+          // The class variant did not paint on the light theme.
+          native: '',
         }),
         className
       )}

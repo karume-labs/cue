@@ -1,5 +1,6 @@
 import { SearchIcon, X as XIcon } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
+import { useUniwind } from "uniwind";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { PLACEHOLDER } from "@/lib/colors";
@@ -10,11 +11,15 @@ interface SearchProps {
 }
 
 const Search = ({ value, onChangeText }: SearchProps) => {
+  // A theme switch does not repaint the native placeholder, so the field is
+  // rebuilt when the theme changes.
+  const { theme } = useUniwind();
   return (
     <View className="flex-1">
       <View className="flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-xl px-4 h-12">
         <Icon as={SearchIcon} className="text-muted-foreground/70" size={16} />
         <Input
+          key={theme}
           className="flex-1 text-sm text-foreground border-0 shadow-none h-auto py-0 px-0"
           style={{ backgroundColor: "transparent" }}
           placeholder="Search movies, shows, anime..."

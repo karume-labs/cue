@@ -26,6 +26,8 @@ interface SubtitleSheetProps {
   onToggleEnabled: (enabled: boolean) => void;
   delay: number;
   onChangeDelay: (delay: number) => void;
+  /** Auto-fetch state, e.g. "No subtitles found for this title" (E2). */
+  statusText?: string | null;
 }
 
 const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
@@ -38,6 +40,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
       onToggleEnabled,
       delay,
       onChangeDelay,
+      statusText,
     },
     ref,
   ) => {
@@ -73,9 +76,15 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         >
-          <Text className="text-xl font-bold text-foreground mb-6">
+          <Text className="text-xl font-bold text-foreground mb-2">
             Subtitles
           </Text>
+          {statusText && (
+            <Text className="text-xs text-muted-foreground mb-4">
+              {statusText}
+            </Text>
+          )}
+          {!statusText && <View className="mb-4" />}
 
           <View className="flex-row items-center justify-between mb-6">
             <Text className="text-foreground/80 text-sm">Enabled</Text>

@@ -1,0 +1,7 @@
+{
+  "name": "ClipExporter",
+  "platforms": ["android"],
+  "android": {
+    "modules": ["expo.modules.clipexporter.ClipExporterModule"]
+  }
+}

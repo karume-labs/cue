@@ -8,6 +8,7 @@ import {
   PictureInPicture2,
   Play,
   RotateCcw,
+  Scissors,
   Subtitles,
 } from "lucide-react-native";
 import type React from "react";
@@ -36,6 +37,8 @@ export interface PlayerControlsProps {
   onOpenSubtitles: () => void;
   /** Saves the current moment as a highlight (H1). */
   onHighlight?: () => void;
+  /** Starts clip mode at the current position (G1). */
+  onClip?: () => void;
   onOpenEpisodes?: () => void;
   onPip?: () => void;
   onControlsInteract: () => void;
@@ -57,6 +60,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   onBack,
   onOpenSubtitles,
   onHighlight,
+  onClip,
   onOpenEpisodes,
   onPip,
   onControlsInteract,
@@ -120,6 +124,15 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
             >
               <Icon as={ListVideo} size={20} className="text-white" />
+            </TouchableOpacity>
+          )}
+          {onClip && !ended && (
+            <TouchableOpacity
+              onPress={onClip}
+              accessibilityLabel="Clip this moment"
+              className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+            >
+              <Icon as={Scissors} size={18} className="text-white" />
             </TouchableOpacity>
           )}
           {onHighlight && !ended && (

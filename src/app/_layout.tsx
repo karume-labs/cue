@@ -37,6 +37,7 @@ import {
 } from "@/services/BackgroundTasks";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { NOTIFICATION_ROUTE_KEY } from "@/services/NotificationService";
+import { measureThroughput } from "@/services/network/throughput";
 import { StreamService } from "@/services/StreamService";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
@@ -78,6 +79,7 @@ const RootLayout: React.FC = () => {
     // Clear files left behind by a stream that was cut off by a crash or a
     // swipe-away. Nothing else runs this, so the files would stay forever.
     StreamService.cleanupOrphanedStreamData();
+    void measureThroughput();
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
         DownloadService.reconcileDownloads();

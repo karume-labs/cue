@@ -7,11 +7,23 @@ import {
 import type { SubtitleTrackOption } from "@/features/player/components/SubtitleSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { loadSubtitleCues, type SubtitleCue } from "@/lib/subtitles";
+import {
+  type AutoSubtitle,
+  autoFetchSubtitle,
+} from "@/services/subtitles/autoFetch";
+import type { MediaType } from "@/types/movie";
 import type { PlaybackState } from "./usePlaybackState";
+
+export type SubtitleStatus = "idle" | "loading" | "found" | "none";
 
 interface SubtitleSessionOptions {
   isLocal: boolean;
   downloadId?: string;
+  /** Used to auto-fetch a subtitle (E2). */
+  imdbId?: string;
+  mediaType?: MediaType;
+  season?: number;
+  episode?: number;
   ended: boolean;
   setIsPlaying: PlaybackState["setIsPlaying"];
   interactControls: () => void;
@@ -22,8 +34,17 @@ interface SubtitleSessionOptions {
 // SubtitleOverlay (works on every platform). Cast track selection is synced by
 // the screen, which owns the cast client.
 export const useSubtitleSession = (options: SubtitleSessionOptions) => {
-  const { isLocal, downloadId, ended, setIsPlaying, interactControls } =
-    options;
+  const {
+    isLocal,
+    downloadId,
+    imdbId,
+    mediaType,
+    season,
+    episode,
+    ended,
+    setIsPlaying,
+    interactControls,
+  } = options;
   const settings = useAppStore((state) => state.settings);
   const downloads = useAppStore((state) => state.downloads);
   const updateSubtitlePrefs = useAppStore((state) => state.updateSubtitlePrefs);
@@ -37,17 +58,25 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
   const [embeddedTracks, setEmbeddedTracks] = useState<TextTrack[]>([]);
   const [selectedSubtitleTrack, setSelectedSubtitleTrack] =
     useState<string>("off");
+  const [autoSubtitle, setAutoSubtitle] = useState<AutoSubtitle | null>(null);
+  const [subtitleStatus, setSubtitleStatus] = useState<SubtitleStatus>("idle");
+  // The downloaded sidecar wins; otherwise use the auto-fetched file.
+  const activeSubtitleUri = externalSubtitleUri ?? autoSubtitle?.uri;
 
   const subtitleTracks = useMemo<SubtitleTrackOption[]>(() => {
     const tracks: SubtitleTrackOption[] = [{ id: "off", label: "Off" }];
-    if (externalSubtitleUri) {
+    if (activeSubtitleUri) {
       tracks.push({
         id: "external",
-        label: "External file",
+        label: externalSubtitleUri
+          ? "External file"
+          : `Auto · ${autoSubtitle?.provider ?? "OpenSubtitles"}`,
         detail:
           subtitleCues.length > 0
-            ? `${subtitleCues.length} cues`
-            : "Sidecar subtitle from download",
+            ? `${subtitleCues.length} cues · ${autoSubtitle?.language ?? ""}`.trim()
+            : externalSubtitleUri
+              ? "Sidecar subtitle from download"
+              : "Fetched when playback started",
       });
     }
     embeddedTracks.forEach((track, index) => {
@@ -58,17 +87,23 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
       });
     });
     return tracks;
-  }, [externalSubtitleUri, subtitleCues.length, embeddedTracks]);
+  }, [
+    activeSubtitleUri,
+    externalSubtitleUri,
+    autoSubtitle,
+    subtitleCues.length,
+    embeddedTracks,
+  ]);
 
   // Load an external subtitle file next to a downloaded video and default to
   // it when one exists (embedded-first otherwise).
   useEffect(() => {
     let cancelled = false;
-    if (!externalSubtitleUri) {
+    if (!activeSubtitleUri) {
       setSubtitleCues([]);
       return;
     }
-    loadSubtitleCues(externalSubtitleUri).then((cues) => {
+    loadSubtitleCues(activeSubtitleUri).then((cues) => {
       if (cancelled) return;
       setSubtitleCues(cues);
       if (cues.length > 0) {
@@ -80,7 +115,46 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
     return () => {
       cancelled = true;
     };
-  }, [externalSubtitleUri]);
+  }, [activeSubtitleUri]);
+
+  // Fetch a subtitle for the stream in the device language. On failure the
+  // sheet says so and the user can still pick a track manually.
+  useEffect(() => {
+    let cancelled = false;
+    if (isLocal || externalSubtitleUri || !imdbId || !subtitlePrefs.enabled) {
+      setSubtitleStatus("idle");
+      return;
+    }
+    setSubtitleStatus("loading");
+    const locale =
+      Intl.DateTimeFormat().resolvedOptions().locale?.slice(0, 2) || "en";
+    autoFetchSubtitle({
+      imdbId,
+      type: mediaType ?? "movie",
+      season,
+      episode,
+      language: locale,
+    })
+      .then((found) => {
+        if (cancelled) return;
+        setAutoSubtitle(found);
+        setSubtitleStatus(found ? "found" : "none");
+      })
+      .catch(() => {
+        if (!cancelled) setSubtitleStatus("none");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isLocal,
+    externalSubtitleUri,
+    imdbId,
+    mediaType,
+    season,
+    episode,
+    subtitlePrefs.enabled,
+  ]);
 
   // Auto-select English embedded track when tracks load and nothing is
   // selected yet (or user is still on "off").
@@ -124,5 +198,7 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
     subtitleCues,
     embeddedTracks,
     setEmbeddedTracks,
+    subtitleStatus,
+    autoSubtitle,
   };
 };

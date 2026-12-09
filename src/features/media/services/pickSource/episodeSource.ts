@@ -57,6 +57,7 @@ export const resolveMovieSource = (
       (torrent) => torrent.kind === "movie" || torrent.kind == null,
     ),
     preferredQuality,
+    movie.runtime > 0 ? movie.runtime * 60 : undefined,
   );
 
 // Best playable source for one episode: an exact episode torrent wins, then a
@@ -68,9 +69,11 @@ export const resolveEpisodeSource = async (
   episode: number,
   preferredQuality?: string,
 ): Promise<ResolvedSource | undefined> => {
+  const durationSeconds = movie.runtime > 0 ? movie.runtime * 60 : undefined;
   const bestExact = pickBestTorrent(
     episodeTorrentMatches(movie, season, episode),
     preferredQuality,
+    durationSeconds,
   );
   if (bestExact) return { torrent: bestExact };
 
@@ -78,7 +81,8 @@ export const resolveEpisodeSource = async (
     .filter((torrent) => torrent.kind === "season" || torrent.kind === "series")
     .sort(
       (a, b) =>
-        scoreTorrent(b, preferredQuality) - scoreTorrent(a, preferredQuality),
+        scoreTorrent(b, preferredQuality, durationSeconds) -
+        scoreTorrent(a, preferredQuality, durationSeconds),
     );
 
   for (const pack of packs) {

@@ -1,27 +1,29 @@
 import { router } from "expo-router";
-import { Highlighter, Trash2 } from "lucide-react-native";
-import { useMemo } from "react";
+import { Film, Highlighter, Trash2 } from "lucide-react-native";
+import { useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { formatTime } from "@/lib/format";
+import { useClipsStore } from "@/stores/clipsStore";
 import { type Highlight, useHighlightsStore } from "@/stores/highlightsStore";
 
-// Highlights tab: every saved moment, grouped by title and episode, newest
-// first. Tapping one opens the player at that timestamp; the note can be
-// edited in place and the highlight can be deleted.
+// Highlights tab: saved moments (with notes) and the clips the user cut.
+// Two segments keep the bottom bar at four tabs.
 const HighlightsScreen = () => {
+  const [segment, setSegment] = useState<"highlights" | "clips">("highlights");
   const highlights = useHighlightsStore((store) => store.highlights);
   const removeHighlight = useHighlightsStore((store) => store.removeHighlight);
+  const clips = useClipsStore((store) => store.clips);
+  const removeClip = useClipsStore((store) => store.removeClip);
 
   const groups = useMemo(() => {
     const map = new Map<string, { title: string; items: Highlight[] }>();
     for (const item of highlights) {
-      const key = item.mediaId;
-      const group = map.get(key) ?? { title: item.title, items: [] };
+      const group = map.get(item.mediaId) ?? { title: item.title, items: [] };
       group.items.push(item);
-      map.set(key, group);
+      map.set(item.mediaId, group);
     }
     for (const group of map.values()) {
       group.items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -51,6 +53,11 @@ const HighlightsScreen = () => {
     });
   };
 
+  const episodeLabel = (season?: number, episode?: number) =>
+    season != null && episode != null
+      ? `S${String(season).padStart(2, "0")}E${String(episode).padStart(2, "0")}`
+      : null;
+
   return (
     <View className="flex-1 bg-background">
       <SafeAreaView edges={["top"]} className="flex-1">
@@ -58,26 +65,111 @@ const HighlightsScreen = () => {
           <Text className="text-2xl font-bold text-foreground">Highlights</Text>
         </View>
 
-        {groups.length === 0 ? (
-          <View className="flex-1 items-center justify-center px-10 gap-3">
-            <View className="size-14 rounded-full bg-card border border-border/60 items-center justify-center">
-              <Icon as={Highlighter} size={22} className="text-primary" />
+        <View className="flex-row gap-2 px-5 pb-3">
+          {(
+            [
+              ["highlights", `Highlights (${highlights.length})`],
+              ["clips", `Clips (${clips.length})`],
+            ] as const
+          ).map(([value, label]) => {
+            const active = segment === value;
+            return (
+              <TouchableOpacity
+                key={value}
+                onPress={() => setSegment(value)}
+                accessibilityState={active ? { selected: true } : {}}
+                className={`px-4 h-9 rounded-full border items-center justify-center ${
+                  active
+                    ? "bg-primary/15 border-primary/40"
+                    : "bg-muted/40 border-border/50"
+                }`}
+              >
+                <Text
+                  className={`text-sm font-semibold ${
+                    active ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {segment === "clips" ? (
+            clips.length === 0 ? (
+              <View className="items-center pt-16 gap-3 px-6">
+                <View className="size-14 rounded-full bg-card border border-border/60 items-center justify-center">
+                  <Icon as={Film} size={22} className="text-primary" />
+                </View>
+                <Text className="text-foreground font-bold text-base text-center">
+                  No clips yet
+                </Text>
+                <Text className="text-muted-foreground text-sm text-center leading-5">
+                  In the player, tap the scissors button to start a clip, mark
+                  the end, then export. Clips save to your gallery.
+                </Text>
+              </View>
+            ) : (
+              <View className="gap-2">
+                {clips.map((clip) => (
+                  <View
+                    key={clip.id}
+                    className="bg-card border border-border/50 rounded-md p-4"
+                  >
+                    <View className="flex-row items-center justify-between">
+                      <Text className="text-primary text-xs font-semibold">
+                        {episodeLabel(clip.season, clip.episode)
+                          ? `${episodeLabel(clip.season, clip.episode)} · `
+                          : ""}
+                        {formatTime(clip.startSeconds)} →{" "}
+                        {formatTime(clip.endSeconds)}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => removeClip(clip.id)}
+                        accessibilityLabel="Delete clip"
+                        className="px-2 py-1 bg-muted rounded-md"
+                      >
+                        <Icon
+                          as={Trash2}
+                          size={14}
+                          className="text-muted-foreground"
+                        />
+                      </TouchableOpacity>
+                    </View>
+                    <Text className="text-foreground text-sm mt-2">
+                      {clip.title}
+                    </Text>
+                    <Text className="text-muted-foreground text-[10px] mt-1">
+                      {clip.galleryUri
+                        ? "Saved to gallery"
+                        : "Saved in app storage"}{" "}
+                      · {new Date(clip.createdAt).toLocaleDateString()}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )
+          ) : groups.length === 0 ? (
+            <View className="items-center pt-16 gap-3 px-6">
+              <View className="size-14 rounded-full bg-card border border-border/60 items-center justify-center">
+                <Icon as={Highlighter} size={22} className="text-primary" />
+              </View>
+              <Text className="text-foreground font-bold text-base text-center">
+                No highlights yet
+              </Text>
+              <Text className="text-muted-foreground text-sm text-center leading-5">
+                Open the player and tap the highlight button to save a moment
+                with a short note.
+              </Text>
             </View>
-            <Text className="text-foreground font-bold text-base text-center">
-              No highlights yet
-            </Text>
-            <Text className="text-muted-foreground text-sm text-center leading-5">
-              Open the player and tap the highlight button to save a moment with
-              a short note. It shows up here, grouped by title.
-            </Text>
-          </View>
-        ) : (
-          <ScrollView
-            className="flex-1"
-            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
-            showsVerticalScrollIndicator={false}
-          >
-            {groups.map((group) => (
+          ) : (
+            groups.map((group) => (
               <View key={group.title} className="mb-6">
                 <Text className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                   {group.title}
@@ -95,10 +187,8 @@ const HighlightsScreen = () => {
                       >
                         <View className="flex-row items-center justify-between">
                           <Text className="text-primary text-xs font-semibold">
-                            {item.season != null && item.episode != null
-                              ? `S${String(item.season).padStart(2, "0")}E${String(
-                                  item.episode,
-                                ).padStart(2, "0")} · `
+                            {episodeLabel(item.season, item.episode)
+                              ? `${episodeLabel(item.season, item.episode)} · `
                               : ""}
                             {formatTime(item.timeSeconds)}
                           </Text>
@@ -134,9 +224,9 @@ const HighlightsScreen = () => {
                   ))}
                 </View>
               </View>
-            ))}
-          </ScrollView>
-        )}
+            ))
+          )}
+        </ScrollView>
       </SafeAreaView>
     </View>
   );

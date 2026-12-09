@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import Video from "react-native-video";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
 import CastOverlay from "@/features/player/components/CastOverlay";
+import ClipBar from "@/features/player/components/ClipBar";
 import EpisodesSheet from "@/features/player/components/EpisodesSheet";
 import GestureHud from "@/features/player/components/GestureHud";
 import GestureLayer from "@/features/player/components/GestureLayer";
@@ -23,6 +24,7 @@ import { usePlayerCast } from "@/features/player/hooks/usePlayerCast";
 import { usePlayerMedia } from "@/features/player/hooks/usePlayerMedia";
 import { usePlayerRoute } from "@/features/player/hooks/usePlayerRoute";
 import { useSeekGestures } from "@/features/player/hooks/useSeekGestures";
+import { useStallDetector } from "@/features/player/hooks/useStallDetector";
 import { useSubtitleSession } from "@/features/player/hooks/useSubtitleSession";
 import { useUpNext } from "@/features/player/hooks/useUpNext";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
@@ -33,6 +35,8 @@ import {
   castSetSubtitles,
   castSetVolume,
 } from "@/services/CastService";
+import { exportClip } from "@/services/clips/ClipService";
+import { useClipsStore } from "@/stores/clipsStore";
 import { useHighlightsStore } from "@/stores/highlightsStore";
 
 const PlayerDetailScreen = () => {
@@ -51,6 +55,10 @@ const PlayerDetailScreen = () => {
   const subs = useSubtitleSession({
     isLocal: route.isLocal,
     downloadId: route.downloadId,
+    imdbId: media.movie?.imdb_id,
+    mediaType: route.mediaType,
+    season: route.activeSeason,
+    episode: route.activeEpisodeNum,
     ended: state.ended,
     setIsPlaying: state.setIsPlaying,
     interactControls: controls.interactControls,
@@ -101,6 +109,16 @@ const PlayerDetailScreen = () => {
   });
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const [highlightOpen, setHighlightOpen] = useState(false);
+  const [clipStart, setClipStart] = useState<number | null>(null);
+  const [clipEnd, setClipEnd] = useState<number | null>(null);
+  const [clipExporting, setClipExporting] = useState(false);
+  const [clipMessage, setClipMessage] = useState<string | null>(null);
+  const addClip = useClipsStore((store) => store.addClip);
+  const stalled = useStallDetector({
+    playing: state.isPlaying,
+    isBuffering: state.isBuffering,
+    currentTime: state.currentTime,
+  });
   const addHighlight = useHighlightsStore((store) => store.addHighlight);
 
   const { nextEpisode } = upNext;
@@ -202,7 +220,21 @@ const PlayerDetailScreen = () => {
       )}
 
       <PlayerSpinnerOverlay
-        show={(state.isPreparing || state.isBuffering) && !cast.isCasting}
+        show={
+          (state.isPreparing || state.isBuffering || stalled) && !cast.isCasting
+        }
+        label={
+          state.isPreparing
+            ? "Preparing stream…"
+            : stalled
+              ? "Still buffering…"
+              : "Buffering…"
+        }
+        detail={
+          stalled
+            ? "The connection is slow. Pick a smaller source from Sources."
+            : undefined
+        }
       />
 
       {/* Cast overlay - device name + volume slider */}
@@ -262,6 +294,11 @@ const PlayerDetailScreen = () => {
           state.setIsPlaying(false);
           subtitleSheetRef.current?.present();
         }}
+        onClip={() => {
+          setClipStart(state.currentTime);
+          setClipEnd(null);
+          setClipMessage(null);
+        }}
         onHighlight={() => {
           state.setIsPlaying(false);
           setHighlightOpen(true);
@@ -294,6 +331,59 @@ const PlayerDetailScreen = () => {
       )}
 
       <PlayerSpinnerOverlay show={route.isSwitchLoading} dimmed />
+
+      {clipStart != null && (
+        <ClipBar
+          startSeconds={clipStart}
+          endSeconds={clipEnd}
+          exporting={clipExporting}
+          message={clipMessage}
+          onMarkEnd={() => {
+            if (state.currentTime <= clipStart) {
+              setClipMessage("Move forward first, then mark the end.");
+              return;
+            }
+            setClipEnd(state.currentTime);
+            setClipMessage(null);
+          }}
+          onCancel={() => {
+            setClipStart(null);
+            setClipEnd(null);
+            setClipMessage(null);
+          }}
+          onExport={async () => {
+            if (!state.videoSource || clipEnd == null) return;
+            setClipExporting(true);
+            setClipMessage("Cutting the clip…");
+            try {
+              const result = await exportClip({
+                sourceUri: state.videoSource,
+                startSeconds: clipStart,
+                endSeconds: clipEnd,
+                title: media.movie?.title ?? "clip",
+              });
+              addClip({
+                title: media.movie?.title ?? "clip",
+                season: route.activeSeason,
+                episode: route.activeEpisodeNum,
+                startSeconds: clipStart,
+                endSeconds: clipEnd,
+                path: result.path,
+                galleryUri: result.galleryUri,
+              });
+              setClipMessage(
+                result.galleryUri
+                  ? "Clip saved to your gallery."
+                  : "Clip saved. Gallery save failed.",
+              );
+            } catch (error) {
+              setClipMessage(`Export failed: ${String(error)}`);
+            } finally {
+              setClipExporting(false);
+            }
+          }}
+        />
+      )}
 
       {subs.selectedSubtitleTrack === "external" && (
         <SubtitleOverlay
@@ -340,6 +430,15 @@ const PlayerDetailScreen = () => {
 
       <SubtitleSheet
         ref={subtitleSheetRef}
+        statusText={
+          subs.subtitleStatus === "loading"
+            ? "Looking for a subtitle…"
+            : subs.subtitleStatus === "none"
+              ? "No subtitle found for this title. Pick a track above or add a file."
+              : subs.subtitleStatus === "found"
+                ? `Auto-fetched ${subs.autoSubtitle?.language ?? ""} subtitle.`
+                : null
+        }
         tracks={subs.subtitleTracks}
         selectedTrackId={subs.selectedSubtitleTrack}
         onSelectTrack={handleSelectSubtitleTrack}

@@ -1,11 +1,12 @@
 import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, StatusBar, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { clearTmdbCache, getTmdbCacheBytes } from "@/services/tmdb/cache";
 
 const calculateSizeMB = (runtime: number) => runtime * 15;
 
@@ -27,6 +28,9 @@ const StorageScreen = () => {
 
   const totalSizeMB = movieSizes.reduce((acc, curr) => acc + curr.sizeMB, 0);
 
+  const [cacheBytes, setCacheBytes] = useState(() => getTmdbCacheBytes());
+  const cacheMB = cacheBytes / (1024 * 1024);
+
   return (
     <View className="flex-1 bg-background">
       <StatusBar translucent backgroundColor="transparent" />
@@ -47,6 +51,31 @@ const StorageScreen = () => {
         contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }}
         showsVerticalScrollIndicator={false}
       >
+        <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+          TMDB Cache
+        </Text>
+        <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-md">
+          <View>
+            <Text className="text-sm font-semibold text-foreground">
+              Cached movie and show info
+            </Text>
+            <Text className="text-xs text-muted-foreground">
+              {cacheMB.toFixed(1)} MB
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => {
+              clearTmdbCache();
+              setCacheBytes(getTmdbCacheBytes());
+            }}
+            className="px-3 py-2 bg-muted rounded-md"
+          >
+            <Text className="text-sm font-semibold text-foreground">
+              Clear cache
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Downloads Breakdown
         </Text>

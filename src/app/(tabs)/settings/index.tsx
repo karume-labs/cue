@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Gauge,
   Info,
+  Maximize,
   Plane,
   RotateCcw,
   Subtitles,
@@ -24,6 +25,11 @@ import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 const QUALITIES = ["2160p", "1080p", "720p", "480p"];
+// Global player fit. Same choice as the button in the player top bar.
+const FITS = [
+  { value: "fit", label: "Fit" },
+  { value: "fill", label: "Fill" },
+] as const;
 
 const SettingsScreen = () => {
   const { isOfflineMode, setOfflineMode } = useSettings();
@@ -31,6 +37,7 @@ const SettingsScreen = () => {
   const { settings, updateSettings } = useAppStore();
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const preferredQuality = settings.preferredQuality ?? "1080p";
+  const playerFit = settings.playerFit ?? "fit";
 
   const openSubtitlePrefs = () => {
     subtitleSheetRef.current?.present();
@@ -127,6 +134,51 @@ const SettingsScreen = () => {
                         }`}
                       >
                         {quality}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View className="p-5 border-t border-border/10 gap-3">
+              <View className="flex-row items-center gap-4">
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                  <Icon as={Maximize} className="text-primary" size={20} />
+                </View>
+                <View>
+                  <Text className="text-base font-semibold text-foreground">
+                    Video fit
+                  </Text>
+                  <Text className="text-xs text-muted-foreground">
+                    Fit keeps the whole frame, fill crops the edges
+                  </Text>
+                </View>
+              </View>
+              <View className="flex-row gap-1.5 ml-14">
+                {FITS.map((option) => {
+                  const selected = playerFit === option.value;
+                  return (
+                    <TouchableOpacity
+                      key={option.value}
+                      onPress={() =>
+                        updateSettings({ playerFit: option.value })
+                      }
+                      activeOpacity={0.7}
+                      className={`rounded-xl px-2.5 py-1.5 border ${
+                        selected
+                          ? "bg-primary border-primary"
+                          : "bg-muted/50 border-border/60"
+                      }`}
+                    >
+                      <Text
+                        className={`text-xs font-bold ${
+                          selected
+                            ? "text-primary-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {option.label}
                       </Text>
                     </TouchableOpacity>
                   );

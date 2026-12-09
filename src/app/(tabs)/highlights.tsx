@@ -96,9 +96,57 @@ const HighlightsScreen = () => {
           })}
         </View>
 
+        {(segment === "clips" ? clips.length === 0 : groups.length === 0) && (
+          <View
+            style={{
+              paddingTop: 48,
+              paddingHorizontal: 32,
+              alignItems: "center",
+            }}
+          >
+            <View className="size-14 rounded-full bg-card border border-border/60 items-center justify-center">
+              <Icon
+                as={segment === "clips" ? Film : Highlighter}
+                size={22}
+                className="text-primary"
+              />
+            </View>
+
+            <Text
+              style={{
+                color: "#F4F4F5",
+                fontWeight: "700",
+                fontSize: 16,
+                textAlign: "center",
+                marginTop: 12,
+                width: "100%",
+              }}
+            >
+              {segment === "clips" ? "No clips yet" : "No highlights yet"}
+            </Text>
+            <Text
+              style={{
+                color: "#A1A1AA",
+                fontSize: 13,
+                lineHeight: 20,
+                textAlign: "center",
+                marginTop: 8,
+                width: "100%",
+              }}
+            >
+              {segment === "clips"
+                ? "In the player, tap the scissors button to start a clip, mark the end, then export. Clips save to your gallery."
+                : "Open the player and tap the highlight button to save a moment with a short note."}
+            </Text>
+          </View>
+        )}
+
         <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingBottom: 32,
+          }}
           showsVerticalScrollIndicator={false}
         >
           {segment === "clips" ? (

@@ -102,7 +102,7 @@ const ContinueWatchingCarousel = () => {
 
   return (
     <View className="mb-6">
-      <Text className="text-xl font-bold text-foreground mb-4 px-4">
+      <Text variant="headline" className="text-foreground mb-4 px-4">
         Continue Watching
       </Text>
 

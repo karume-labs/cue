@@ -107,3 +107,20 @@ Tracker, plan and proof for the curated picks work. Add only, never delete.
 ## Other issues spotted (do not fix)
 
 - Media detail page shows the title twice: a large faded title behind the poster and the real title (seen on Breaking Bad). FIXED 2026-12-09: the faded title is art inside the TMDB backdrop, so `MediaHero` now lays a 55% background scrim plus a stronger gradient over it. Only the app title is readable.
+
+## Status addendum, 2026-12-09 night
+
+Changes since the tracker rows above. Rows are not edited; this section is the newer truth.
+
+| ID | New status | What changed | Proof |
+|----|-----------|--------------|-------|
+| J2 | VERIFIED (Library empty state) + FIXED (unverified, onboarding) | Library shows "Your library is empty" with four picks when there are no bookmarks (`LibraryEmpty` in `library.tsx`). The welcome slide shows three picks under "Handpicked for you", hidden until a TMDB key exists. Type scale applied to pick rows and headers | `docs/evidence/B/library-empty-state.png`, `docs/evidence/B/home-type-scale.png` |
+| J3 | FIXED (unverified) | 30-day recency term built: `WatchHistoryEntry.updatedAt`, `tasteFromHistory` -> `recent`, and a +2 score when a title of the pick's franchise was watched in the window. Log `[curated] taste recent=N genres=K` | none: no watch inside the window on the test day (N was 0) |
+| J4 | FIXED (unverified) | Level now also sets how many matching picks lead in search (`searchPickLimit`: Light 1, Standard 2, Heavy all). Level chips are 36 high with radius 18 | Standard seen: `docs/evidence/B/search-standard.png`. Heavy not seen: phone was in use |
+| J5 | VERIFIED | Search for "naruto" puts the two Naruto picks first with the badge, then normal results. A pick with no title in an old cache entry no longer crashes the screen (`normalizeText` guard) | `docs/evidence/B/search-standard.png` |
+| J6 | FIXED (unverified) | 24 h "New episode" state built (`newEpisode.ts`, TMDB `last_episode_to_air`, orchid badge, log `[curated] new episode picks=`). Cache preload ran 35/35 in 5117 ms on cold start | `docs/evidence/B/font-and-new-episode-log.txt` |
+| J1 | VERIFIED | unchanged | `docs/evidence/J1/resolved-ids.txt` |
+
+## Session log (cont.)
+
+- 2026-12-09 20:40 | J2-J6 | Built the type scale and Inter, the 48/14 buttons and 36/18 chips, the 30-day recency term, the level share in search, the 24 h new-episode check, the empty Library state and the onboarding picks preview. Two crashes found on the phone and fixed (missing rating, missing title) | tsc clean; phone pass 20:18-20:36 | stopped at 20:36: the phone was in use (incoming call)

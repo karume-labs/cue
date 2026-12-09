@@ -40,7 +40,9 @@ const AboutScreen = () => {
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </TouchableOpacity>
-          <Text className="text-lg font-bold text-foreground">About</Text>
+          <Text variant="title" className="text-foreground">
+            About
+          </Text>
         </View>
       </SafeAreaView>
 

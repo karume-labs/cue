@@ -99,7 +99,7 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         >
-          <Text className="text-xl font-bold text-foreground mb-4 px-6">
+          <Text variant="headline" className="text-foreground mb-4 px-6">
             Episodes
           </Text>
 

@@ -15,6 +15,7 @@ import {
   tasteFromHistory,
 } from "./blend";
 import { CURATED_PICKS } from "./CuratedPicks";
+import { newEpisodeIds } from "./newEpisode";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -61,6 +62,14 @@ export const useCuratedCandidates = (): {
     });
   }, [results]);
 
+  // J6: the picks whose latest episode is under 24 h old right now.
+  const ready = candidates.length > 0;
+  useEffect(() => {
+    if (!ready) return;
+    const ids = newEpisodeIds(candidates.map(({ movie }) => movie));
+    console.info(`[curated] new episode picks=${ids.length}`);
+  }, [ready, candidates]);
+
   return {
     candidates,
     isLoading: results.some((result) => result.isLoading),
@@ -69,7 +78,19 @@ export const useCuratedCandidates = (): {
 
 export const useTasteProfile = (): TasteProfile => {
   const history = useAppStore((state) => state.watchHistory);
-  return useMemo(() => tasteFromHistory(Object.values(history)), [history]);
+  const taste = useMemo(
+    () => tasteFromHistory(Object.values(history)),
+    [history],
+  );
+
+  // J3: proof for the 30-day recency term.
+  const recent = taste.recent.size;
+  const genres = Object.keys(taste.genres).length;
+  useEffect(() => {
+    console.info(`[curated] taste recent=${recent} genres=${genres}`);
+  }, [recent, genres]);
+
+  return taste;
 };
 
 interface UseCuratedRowOptions {

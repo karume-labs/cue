@@ -1,5 +1,5 @@
 import { AlertCircle } from "lucide-react-native";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { FlatList, RefreshControl, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
@@ -23,6 +23,8 @@ interface BrowseMoviesGridProps {
   onRefresh?: () => void;
   /** Ids of the titles that are Cue picks, to draw the label. */
   pickIds?: Set<string>;
+  /** Shown instead of the default "No titles found" line. */
+  emptyComponent?: ReactElement;
 }
 
 const BrowseMoviesGrid = ({
@@ -37,6 +39,7 @@ const BrowseMoviesGrid = ({
   refreshing,
   onRefresh,
   pickIds,
+  emptyComponent,
 }: BrowseMoviesGridProps) => {
   const { isOfflineMode } = useSettings();
   const { downloads } = useAppStore();
@@ -52,7 +55,7 @@ const BrowseMoviesGrid = ({
     return (
       <View className="flex-1">
         {Header}
-        <Text className="text-xl font-bold text-foreground my-4 px-4">
+        <Text variant="title" className="text-foreground my-4 px-4">
           Explore
         </Text>
         <View className="flex-row flex-wrap px-2">
@@ -116,7 +119,7 @@ const BrowseMoviesGrid = ({
       ListHeaderComponent={
         <View>
           {Header}
-          <Text className="text-xl font-bold text-foreground my-4 px-4">
+          <Text variant="title" className="text-foreground my-4 px-4">
             Explore
           </Text>
         </View>
@@ -133,9 +136,13 @@ const BrowseMoviesGrid = ({
         ) : null
       }
       ListEmptyComponent={
-        <View className="items-center justify-center pt-16 gap-3">
-          <Text className="text-muted-foreground text-sm">No titles found</Text>
-        </View>
+        emptyComponent ?? (
+          <View className="items-center justify-center pt-16 gap-3">
+            <Text variant="body" className="text-muted-foreground">
+              No titles found
+            </Text>
+          </View>
+        )
       }
     />
   );

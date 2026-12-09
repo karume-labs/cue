@@ -26,7 +26,7 @@ const StorageManager = () => {
 
   return (
     <View className="px-5 py-4">
-      <Text className="text-xl font-bold text-foreground mb-4">
+      <Text variant="headline" className="text-foreground mb-4">
         Storage Manager
       </Text>
 

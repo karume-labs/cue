@@ -7,6 +7,7 @@ import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
 import MediaRow from "@/components/core/MediaRow";
+import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useCuratedPicksRow } from "@/features/curated/useCurated";
@@ -27,6 +28,29 @@ const CuePicksRow = () => {
   const { movies, picks } = useCuratedPicksRow(10);
   if (movies.length === 0) return null;
   return <MediaRow title="Cue picks" movies={movies} pickIds={picks} />;
+};
+
+// J2: an empty Library explains itself and offers picks, instead of a bare
+// "No titles found" line.
+const LibraryEmpty = () => {
+  const { movies } = useCuratedPicksRow(4);
+  return (
+    <View className="px-4 pt-2 pb-8">
+      <Text variant="headline" className="text-foreground">
+        Your library is empty
+      </Text>
+      <Text variant="caption" className="mt-1">
+        Bookmark a title to keep it here. These hand-picked titles are a start.
+      </Text>
+      <View className="flex-row flex-wrap -mx-2 mt-2">
+        {movies.map((movie) => (
+          <View key={movie.id} className="w-1/2 p-2">
+            <MovieCard movie={movie} isPick />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
 };
 
 const LibraryScreen = () => {
@@ -93,7 +117,7 @@ const LibraryScreen = () => {
               key={value}
               onPress={() => setSegment(value)}
               accessibilityState={active ? { selected: true } : {}}
-              className={`flex-row items-center gap-2 px-4 h-9 rounded-full border ${
+              className={`flex-row items-center gap-2 px-4 h-9 rounded-[18px] border ${
                 active
                   ? "bg-primary/15 border-primary/40"
                   : "bg-muted/40 border-border/50"
@@ -119,6 +143,7 @@ const LibraryScreen = () => {
       ) : (
         <BrowseMoviesGrid
           movies={movies}
+          emptyComponent={<LibraryEmpty />}
           refreshing={refreshing}
           onRefresh={handleRefresh}
           Header={

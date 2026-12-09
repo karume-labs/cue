@@ -64,6 +64,9 @@ export const detailToMovie = (
     language: detail.original_language ?? "",
     status: detail.status,
     numberOfSeasons: isMovie ? undefined : detail.number_of_seasons,
+    lastEpisodeAir: isMovie
+      ? undefined
+      : (detail.last_episode_to_air?.air_date ?? undefined),
     small_cover_image: posterUrl(detail.poster_path, "small"),
     medium_cover_image: posterUrl(detail.poster_path, "medium"),
     large_cover_image: posterUrl(detail.poster_path, "large"),

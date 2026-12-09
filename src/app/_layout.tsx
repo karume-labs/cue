@@ -1,5 +1,13 @@
 import "@/styles/global.css";
 
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+  useFonts,
+} from "@expo-google-fonts/inter";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 
 import { PortalHost } from "@rn-primitives/portal";
@@ -74,6 +82,19 @@ const RootLayout: React.FC = () => {
   const router = useRouter();
   const segments = useSegments() as string[];
   const { hasSeenOnboarding } = useOnboardingStore();
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+  });
+
+  useEffect(() => {
+    console.info(
+      `[font] Inter loaded=${fontsLoaded} error=${fontError ?? "none"}`,
+    );
+  }, [fontsLoaded, fontError]);
 
   // J6: fill the curated cache as soon as a TMDB key is available.
   useEffect(() => {
@@ -141,13 +162,15 @@ const RootLayout: React.FC = () => {
   // empty array for the root index route (the onboarding screen), so for users
   // who haven't onboarded yet we hide immediately.
   useEffect(() => {
+    // Keep the splash up until Inter is ready, so no screen swaps fonts.
+    if (!fontsLoaded) return;
     if (!hasSeenOnboarding) {
       SplashScreen.hideAsync().catch(() => {});
       return;
     }
     if (segments.length === 0) return;
     SplashScreen.hideAsync().catch(() => {});
-  }, [hasSeenOnboarding, segments]);
+  }, [hasSeenOnboarding, segments, fontsLoaded]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

@@ -66,6 +66,7 @@ export const useAppStore = create<AppState>()(
             [movieId]: {
               currentTime,
               movie: movie ?? state.watchHistory[movieId]?.movie,
+              updatedAt: Date.now(),
             },
           },
         })),
@@ -83,6 +84,7 @@ export const useAppStore = create<AppState>()(
               currentTime: Math.max(durationSeconds, 1),
               movie: movie ?? next[key]?.movie,
               watched: true,
+              updatedAt: Date.now(),
             };
           } else {
             delete next[key];

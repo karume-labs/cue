@@ -12,4 +12,12 @@ const CuePickBadge = ({ compact = false }: { compact?: boolean }) => (
   </View>
 );
 
+// Shown only while the show's latest episode is under 24 h old.
+export const NewEpisodeBadge = ({ compact = false }: { compact?: boolean }) => (
+  <View className="flex-row items-center gap-1 rounded-full bg-midnight/90 border border-orchid/50 px-2 py-0.5 self-start">
+    <Icon as={Sparkles} size={compact ? 9 : 11} className="text-orchid" />
+    <Text className="text-orchid text-[10px] font-semibold">New episode</Text>
+  </View>
+);
+
 export default CuePickBadge;

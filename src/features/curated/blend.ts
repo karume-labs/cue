@@ -31,13 +31,23 @@ export interface TasteProfile {
   franchises: Set<string>;
   /** Keys (`movie:123`) the user has finished. */
   finished: Set<string>;
+  /** Movie ids (`movie:123`) watched in the last 30 days. */
+  recent: Set<string>;
 }
 
 export const emptyTaste = (): TasteProfile => ({
   genres: {},
   franchises: new Set(),
   finished: new Set(),
+  recent: new Set(),
 });
+
+/** The recency window for the watched-franchise term. */
+export const RECENT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** How many matching picks go first in search, for the level. */
+export const searchPickLimit = (level: CuratedLevel): number =>
+  level === "light" ? 1 : level === "standard" ? 2 : Number.POSITIVE_INFINITY;
 
 export interface CuratedCandidate {
   pick: CuratedPick;
@@ -60,6 +70,7 @@ const scoreCandidate = (
   candidate: CuratedCandidate,
   index: number,
   opts: BlendOptions,
+  recentFranchises: Set<string>,
 ): number => {
   const genres = candidate.movie.genres ?? [];
   const watched = opts.taste.genres;
@@ -79,11 +90,21 @@ const scoreCandidate = (
         ? 1
         : 0;
 
+  // Watched a title from this franchise in the last 30 days.
+  const recent =
+    recentFranchises.size > 0 &&
+    candidate.pick.franchise !== undefined &&
+    recentFranchises.has(candidate.pick.franchise)
+      ? 1
+      : 0;
+
   // Priority is a small, always-present term: it decides ties and puts the
   // list order first when the user has no history yet.
   const priority = 1 - index / 100;
 
-  return 3 * genreScore + 2 * franchise + 1 * contextScore + priority;
+  return (
+    3 * genreScore + 2 * franchise + 2 * recent + 1 * contextScore + priority
+  );
 };
 
 /**
@@ -98,6 +119,16 @@ export const blendRow = (
   const picks = new Set<string>();
   const rowIds = new Set(items.map((item) => item.id));
 
+  // Franchises the user watched in the last 30 days. A pick does not carry the
+  // movie ids of its siblings, so the map is built from the whole candidate
+  // list once.
+  const recentFranchises = new Set<string>();
+  for (const candidate of candidates) {
+    if (!candidate.pick.franchise) continue;
+    if (opts.taste.recent.has(candidate.movie.id))
+      recentFranchises.add(candidate.pick.franchise);
+  }
+
   const eligible = candidates
     .map((candidate, index) => ({ candidate, index }))
     .filter(({ candidate }) => {
@@ -108,8 +139,8 @@ export const blendRow = (
     })
     .sort((a, b) => {
       const diff =
-        scoreCandidate(b.candidate, b.index, opts) -
-        scoreCandidate(a.candidate, a.index, opts);
+        scoreCandidate(b.candidate, b.index, opts, recentFranchises) -
+        scoreCandidate(a.candidate, a.index, opts, recentFranchises);
       if (diff !== 0) return diff;
       return a.index - b.index;
     });
@@ -156,12 +187,16 @@ export const blendRow = (
 
 /** Taste from the user's watch history. Cheap: no network. */
 export const tasteFromHistory = (
-  history: { currentTime: number; movie?: Movie }[],
+  history: { currentTime: number; movie?: Movie; updatedAt?: number }[],
+  now: number = Date.now(),
 ): TasteProfile => {
   const taste = emptyTaste();
   for (const entry of history) {
     const movie = entry.movie;
     if (!movie) continue;
+    if (entry.updatedAt && now - entry.updatedAt < RECENT_WINDOW_MS) {
+      taste.recent.add(movie.id);
+    }
     const durationSeconds = (movie.runtime ?? 0) * 60;
     if (
       movie.mediaType === "movie" &&

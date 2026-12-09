@@ -46,7 +46,9 @@ const StorageScreen = () => {
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </TouchableOpacity>
-          <Text className="text-lg font-bold text-foreground">Storage</Text>
+          <Text variant="title" className="text-foreground">
+            Storage
+          </Text>
         </View>
       </SafeAreaView>
 

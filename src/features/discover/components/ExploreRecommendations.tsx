@@ -24,7 +24,7 @@ const Row = ({
   if (movies.length === 0) return null;
   return (
     <View className="mb-6">
-      <Text className="text-lg font-bold text-foreground mb-3 px-4">
+      <Text variant="headline" className="text-foreground mb-3 px-4">
         {title}
       </Text>
       <FlatList

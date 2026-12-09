@@ -147,7 +147,9 @@ const FilterBottomSheetButton = ({
           showsVerticalScrollIndicator={false}
         >
           <View className="flex-row items-center justify-between mb-6 mt-2">
-            <Text className="text-foreground text-lg font-bold">Filters</Text>
+            <Text variant="title" className="text-foreground">
+              Filters
+            </Text>
             <TouchableOpacity onPress={handleReset}>
               <Text className="text-muted-foreground text-sm font-medium">
                 Reset

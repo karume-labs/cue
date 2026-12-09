@@ -62,7 +62,9 @@ const HighlightsScreen = () => {
     <View className="flex-1 bg-background">
       <SafeAreaView edges={["top"]} className="flex-1">
         <View className="px-5 pt-4 pb-2">
-          <Text className="text-2xl font-bold text-foreground">Highlights</Text>
+          <Text variant="title" className="text-foreground">
+            Highlights
+          </Text>
         </View>
 
         <View className="flex-row gap-2 px-5 pb-3">

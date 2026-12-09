@@ -60,6 +60,8 @@ export interface Movie {
   language: string;
   status?: string;
   numberOfSeasons?: number;
+  /** Air date of the latest episode (TV only), as `YYYY-MM-DD`. */
+  lastEpisodeAir?: string;
   small_cover_image: string;
   medium_cover_image: string;
   large_cover_image: string;

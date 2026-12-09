@@ -93,7 +93,9 @@ const DownloadStorage = () => {
 
   return (
     <View className="px-5 py-4">
-      <Text className="text-xl font-bold text-foreground mb-4">Cue Folder</Text>
+      <Text variant="headline" className="text-foreground mb-4">
+        Cue Folder
+      </Text>
       <Text className="text-xs text-muted-foreground mb-2">
         Current location
       </Text>

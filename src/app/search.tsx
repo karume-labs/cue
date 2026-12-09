@@ -15,7 +15,7 @@ import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import { pickKey } from "@/features/curated/blend";
+import { pickKey, searchPickLimit } from "@/features/curated/blend";
 import { matchPicks, relatedPicks } from "@/features/curated/search";
 import {
   useCuratedCandidates,
@@ -50,14 +50,23 @@ const SearchScreen = () => {
     clearRecentSearches,
     hiddenPicks,
   } = useAppStore();
+  const curatedLevel = useAppStore(
+    (state) => state.settings.curatedLevel ?? "standard",
+  );
   const { candidates } = useCuratedCandidates();
   const picksRow = useCuratedPicksRow(10);
 
   // J5: a pick that matches by title or alias goes first, then normal results.
+  // The level sets how many matches lead (Light 1, Standard 2, Heavy all).
   const visiblePicks = candidates.filter(
     (candidate) => !hiddenPicks.includes(pickKey(candidate.pick)),
   );
-  const matchedPicks = debounced ? matchPicks(visiblePicks, debounced) : [];
+  const matchedPicks = debounced
+    ? matchPicks(visiblePicks, debounced).slice(
+        0,
+        searchPickLimit(curatedLevel),
+      )
+    : [];
   const pickMovies = matchedPicks.map((candidate) => candidate.movie);
   const pickIds = new Set(pickMovies.map((movie) => movie.id));
   const merged = [
@@ -120,7 +129,7 @@ const SearchScreen = () => {
           {recentSearches.length > 0 && (
             <>
               <View className="flex-row items-center justify-between mb-3">
-                <Text className="text-foreground font-bold text-sm">
+                <Text variant="headline" className="text-foreground">
                   Recent searches
                 </Text>
                 <TouchableOpacity onPress={clearRecentSearches} hitSlop={8}>
@@ -189,15 +198,18 @@ const SearchScreen = () => {
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
           ListEmptyComponent={
             <View className="pt-16 gap-2 px-8">
-              <Text className="text-foreground font-bold text-lg text-center">
+              <Text variant="title" className="text-foreground text-center">
                 No results for "{debounced}"
               </Text>
-              <Text className="text-muted-foreground text-sm text-center">
+              <Text
+                variant="body"
+                className="text-muted-foreground text-center"
+              >
                 Try a different spelling or a more general title.
               </Text>
               {fallbackPicks.length > 0 && (
                 <>
-                  <Text className="text-foreground font-bold text-base mt-8">
+                  <Text variant="headline" className="text-foreground mt-8">
                     You might like these instead
                   </Text>
                   <View className="flex-row flex-wrap -mx-2">

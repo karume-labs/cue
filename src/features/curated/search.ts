@@ -4,8 +4,8 @@ import type { CuratedCandidate } from "./blend";
 // Matches a typed query against the picks: title, short name and alias.
 // Higher score wins; 0 means no match.
 
-export const normalizeText = (value: string): string =>
-  value
+export const normalizeText = (value: string | undefined | null): string =>
+  (value ?? "")
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -28,11 +28,14 @@ export const pickScore = (
 ): number => {
   const query = normalizeText(rawQuery);
   if (query.length < 2) return 0;
+  // A pick from an older cache file can arrive without a title.
   const title = normalizeText(candidate.movie.title);
   const original = normalizeText(
     candidate.movie.title_english || candidate.movie.title,
   );
-  const aliases = (candidate.pick.aliases ?? []).map(normalizeText);
+  const aliases = (candidate.pick.aliases ?? []).map((alias) =>
+    normalizeText(alias),
+  );
 
   let best = Math.max(scoreOne(title, query), scoreOne(original, query));
   for (const alias of aliases) {

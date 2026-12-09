@@ -16,9 +16,12 @@ export const SynopsisSection = ({ movie }: SynopsisSectionProps) => {
 
   return (
     <View className="mb-8">
-      <Text className="text-base font-bold text-foreground mb-2">Synopsis</Text>
+      <Text variant="headline" className="text-foreground mb-2">
+        Synopsis
+      </Text>
       <Text
-        className="text-muted-foreground text-sm leading-relaxed"
+        variant="body"
+        className="text-muted-foreground"
         numberOfLines={expanded ? undefined : 4}
       >
         {movie.description_full || movie.summary}
@@ -28,7 +31,7 @@ export const SynopsisSection = ({ movie }: SynopsisSectionProps) => {
           onPress={() => setExpanded((prev) => !prev)}
           className="mt-2"
         >
-          <Text className="text-primary font-semibold text-sm">
+          <Text variant="caption" className="text-primary font-semibold">
             {expanded ? "Show less" : "Read more"}
           </Text>
         </TouchableOpacity>

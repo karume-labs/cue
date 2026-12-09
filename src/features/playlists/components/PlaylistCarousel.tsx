@@ -67,7 +67,9 @@ export const PlaylistCarousel: React.FC = () => {
   return (
     <View className="mb-6">
       <View className="flex-row items-center justify-between px-4 mb-4">
-        <Text className="text-xl font-bold text-foreground">Playlists</Text>
+        <Text variant="headline" className="text-foreground">
+          Playlists
+        </Text>
         <TouchableOpacity
           onPress={() => router.push("/playlists")}
           hitSlop={8}

@@ -62,7 +62,7 @@ const BackupManager = () => {
 
   return (
     <View className="px-5 py-4">
-      <Text className="text-xl font-bold text-foreground mb-4">
+      <Text variant="headline" className="text-foreground mb-4">
         Backup & Restore
       </Text>
       <Text className="text-xs text-muted-foreground mb-4">

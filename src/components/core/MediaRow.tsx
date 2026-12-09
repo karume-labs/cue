@@ -10,7 +10,8 @@ import {
 import { RatingBadge } from "@/components/core/RatingBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import CuePickBadge from "@/features/curated/CuePickBadge";
+import CuePickBadge, { NewEpisodeBadge } from "@/features/curated/CuePickBadge";
+import { isNewEpisode } from "@/features/curated/newEpisode";
 import { usePickMenu } from "@/features/curated/usePickMenu";
 import { BACKGROUND } from "@/lib/colors";
 import type { Movie } from "@/types/movie";
@@ -57,9 +58,10 @@ const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
             height: "55%",
           }}
         />
-        {isPick && (
-          <View className="absolute top-1.5 left-1.5 z-10">
-            <CuePickBadge compact />
+        {(isPick || isNewEpisode(movie)) && (
+          <View className="absolute top-1.5 left-1.5 z-10 flex-row flex-wrap gap-1 max-w-[92%]">
+            {isPick && <CuePickBadge compact />}
+            {isNewEpisode(movie) && <NewEpisodeBadge compact />}
           </View>
         )}
         <View className="px-2 pb-2 gap-0.5">
@@ -92,7 +94,7 @@ const MediaRow = ({ pickIds, title, movies, loading }: MediaRowProps) => {
 
   return (
     <View className="mb-6">
-      <Text className="text-lg font-bold text-foreground px-4 mb-3">
+      <Text variant="headline" className="text-foreground px-4 mb-3">
         {title}
       </Text>
       {loading ? (

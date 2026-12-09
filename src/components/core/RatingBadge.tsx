@@ -4,10 +4,14 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
 interface RatingBadgeProps {
-  rating: number;
+  rating?: number;
 }
 
 export const RatingBadge = ({ rating }: RatingBadgeProps) => {
+  // A title from an old cache entry can arrive without a rating. Draw nothing
+  // instead of crashing the whole card.
+  if (typeof rating !== "number" || !Number.isFinite(rating)) return null;
+
   return (
     <Badge
       variant="outline"

@@ -1,12 +1,15 @@
 import { cn } from '@/lib/utils';
+import { interStyle } from '@/lib/typography';
 import * as Slot from '@rn-primitives/slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 import { Platform, Text as RNText, type Role } from 'react-native';
 
+// Type scale from the design system: display 32/38, title 22/28,
+// headline 17/24, body 15/22, caption 13/18. Body is the default.
 const textVariants = cva(
   cn(
-    'text-foreground text-base',
+    'text-foreground text-[15px] leading-[22px]',
     Platform.select({
       web: 'select-text',
     })
@@ -15,6 +18,11 @@ const textVariants = cva(
     variants: {
       variant: {
         default: '',
+        display: 'text-[32px] leading-[38px] font-bold tracking-tight',
+        title: 'text-[22px] leading-[28px] font-semibold tracking-tight',
+        headline: 'text-[17px] leading-[24px] font-semibold',
+        body: 'text-[15px] leading-[22px]',
+        caption: 'text-[13px] leading-[18px] text-muted-foreground',
         h1: cn(
           'text-center text-4xl font-extrabold tracking-tight',
           Platform.select({ web: 'scroll-m-20 text-balance' })
@@ -47,6 +55,9 @@ type TextVariantProps = VariantProps<typeof textVariants>;
 type TextVariant = NonNullable<TextVariantProps['variant']>;
 
 const ROLE: Partial<Record<TextVariant, Role>> = {
+  display: 'heading',
+  title: 'heading',
+  headline: 'heading',
   h1: 'heading',
   h2: 'heading',
   h3: 'heading',
@@ -56,6 +67,9 @@ const ROLE: Partial<Record<TextVariant, Role>> = {
 };
 
 const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
+  display: '1',
+  title: '2',
+  headline: '3',
   h1: '1',
   h2: '2',
   h3: '3',
@@ -70,12 +84,14 @@ const Text: React.FC<
     React.RefAttributes<RNText> & {
       asChild?: boolean;
     }
-> = ({ className, asChild = false, variant = 'default', ...props }) => {
+> = ({ className, asChild = false, variant = 'default', style, ...props }) => {
   const textClass = React.useContext(TextClassContext);
   const Component = asChild ? Slot.Text : RNText;
+  const classes = cn(textVariants({ variant }), textClass, className);
   return (
     <Component
-      className={cn(textVariants({ variant }), textClass, className)}
+      className={classes}
+      style={interStyle(classes, style)}
       role={variant ? ROLE[variant] : undefined}
       aria-level={variant ? ARIA_LEVEL[variant] : undefined}
       {...props}

@@ -130,7 +130,7 @@ const SettingsScreen = () => {
                         updateSettings({ preferredQuality: quality })
                       }
                       activeOpacity={0.7}
-                      className={`rounded-xl px-2.5 py-1.5 border ${
+                      className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
                         selected
                           ? "bg-primary border-primary"
                           : "bg-muted/50 border-border/60"
@@ -175,7 +175,7 @@ const SettingsScreen = () => {
                         updateSettings({ playerFit: option.value })
                       }
                       activeOpacity={0.7}
-                      className={`rounded-xl px-2.5 py-1.5 border ${
+                      className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
                         selected
                           ? "bg-primary border-primary"
                           : "bg-muted/50 border-border/60"
@@ -228,7 +228,7 @@ const SettingsScreen = () => {
                       }
                       accessibilityLabel={`Cue picks ${level.label}`}
                       activeOpacity={0.7}
-                      className={`rounded-xl px-2.5 py-1.5 border ${
+                      className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
                         selected
                           ? "bg-primary border-primary"
                           : "bg-muted/50 border-border/60"

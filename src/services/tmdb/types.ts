@@ -46,6 +46,12 @@ export interface TMDBMovieDetail {
   status?: string;
   original_language?: string;
   number_of_seasons?: number;
+  /** Latest aired episode. Used for the 24 h "New episode" state. */
+  last_episode_to_air?: {
+    air_date?: string;
+    season_number?: number;
+    episode_number?: number;
+  };
   external_ids?: { imdb_id?: string | null };
 }
 

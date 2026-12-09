@@ -29,7 +29,9 @@ const PlaylistsScreen = () => {
         <TouchableOpacity onPress={() => router.back()} hitSlop={8}>
           <Icon as={ChevronLeft} size={22} className="text-foreground" />
         </TouchableOpacity>
-        <Text className="text-foreground text-lg font-bold">Playlists</Text>
+        <Text variant="title" className="text-foreground">
+          Playlists
+        </Text>
       </View>
 
       <FlatList

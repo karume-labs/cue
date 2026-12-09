@@ -12,7 +12,8 @@ import { RatingBadge } from "@/components/core/RatingBadge";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import CuePickBadge from "@/features/curated/CuePickBadge";
+import CuePickBadge, { NewEpisodeBadge } from "@/features/curated/CuePickBadge";
+import { isNewEpisode } from "@/features/curated/newEpisode";
 import { usePickMenu } from "@/features/curated/usePickMenu";
 import { findLocalEpisodeDownload } from "@/features/media/services/pickSource/nextEpisode";
 import {
@@ -185,9 +186,10 @@ const MovieCard = ({
         className="w-full aspect-2/3 rounded-xl overflow-hidden justify-end bg-muted"
         resizeMode="cover"
       >
-        {isPick && (
-          <View className="absolute top-2 left-2 z-10">
-            <CuePickBadge />
+        {(isPick || isNewEpisode(movie)) && (
+          <View className="absolute top-2 left-2 z-10 flex-row flex-wrap gap-1 max-w-[80%]">
+            {isPick && <CuePickBadge />}
+            {isNewEpisode(movie) && <NewEpisodeBadge />}
           </View>
         )}
         {/* Gradient scrim - must use native LinearGradient, so raw hex values needed */}
@@ -236,7 +238,7 @@ const MovieCard = ({
         {/* Content */}
         <View className="px-3 pb-3 gap-1.5">
           <Text
-            className="text-foreground font-bold text-sm leading-tight"
+            className="text-foreground font-semibold text-[13px] leading-[18px]"
             style={{
               height: 36,
               // textShadow* are native-only style props, no class equivalent

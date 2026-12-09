@@ -52,6 +52,8 @@ export interface WatchHistoryEntry {
   movie?: Movie;
   /** True when the user marked this episode/film as watched by hand. */
   watched?: boolean;
+  /** Last time the entry changed. Used for the 30-day recency term. */
+  updatedAt?: number;
 }
 
 export interface AppState {

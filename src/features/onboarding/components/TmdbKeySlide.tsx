@@ -1,6 +1,6 @@
 import type React from "react";
 import { useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Linking, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
@@ -35,6 +35,16 @@ export async function checkTmdbKey(key: string): Promise<KeyCheck> {
   }
 }
 
+export const TMDB_API_SETTINGS_URL = "https://www.themoviedb.org/settings/api";
+
+const KEY_STEPS = [
+  "Make a free account at themoviedb.org and confirm your email.",
+  "Open your account Settings, then click API in the left menu.",
+  "Click 'Request an API key' and choose Developer.",
+  "Accept the terms. Fill in the short form. Any website URL is fine, and a personal project is fine too.",
+  "Copy the key shown as 'API Key' (not the Read Access Token) and paste it below.",
+];
+
 interface TmdbKeySlideProps {
   onValidKey: (key: string) => void;
 }
@@ -59,6 +69,21 @@ export const TmdbKeySlide: React.FC<TmdbKeySlideProps> = ({ onValidKey }) => {
 
   return (
     <View className="gap-3">
+      <View className="gap-1">
+        <Text className="font-semibold">How to get a key</Text>
+        {KEY_STEPS.map((step, index) => (
+          <Text key={step} className="text-sm text-muted-foreground">
+            {index + 1}. {step}
+          </Text>
+        ))}
+        <Button
+          variant="link"
+          className="self-start px-0"
+          onPress={() => Linking.openURL(TMDB_API_SETTINGS_URL)}
+        >
+          <Text>Open themoviedb.org API page</Text>
+        </Button>
+      </View>
       <Input
         value={value}
         onChangeText={(text) => {

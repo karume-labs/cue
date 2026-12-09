@@ -124,3 +124,6 @@ Changes since the tracker rows above. Rows are not edited; this section is the n
 ## Session log (cont.)
 
 - 2026-12-09 20:40 | J2-J6 | Built the type scale and Inter, the 48/14 buttons and 36/18 chips, the 30-day recency term, the level share in search, the 24 h new-episode check, the empty Library state and the onboarding picks preview. Two crashes found on the phone and fixed (missing rating, missing title) | tsc clean; phone pass 20:18-20:36 | stopped at 20:36: the phone was in use (incoming call)
+
+- 2026-12-09 20:59 | J4 | Level share in search confirmed on the phone: Heavy gives three leading picks for "naruto", Standard gives two | `docs/evidence/B/search-heavy.png`, `docs/evidence/B/level-heavy-settings.png` | J4 now VERIFIED for the search share; the level chips in Settings were also seen working
+- 2026-12-09 20:59 | J2/H1 | Playback checks stopped early: the stream for Breaking Bad returned no sources and then failed with a torrent metadata timeout, and taps on the video picture stay unreliable (D5). H1 saved state not confirmed | `docs/evidence/B/sources-empty.png`, `docs/evidence/B/player-highlight-sheet.png` | next session: retry with a title that has peers

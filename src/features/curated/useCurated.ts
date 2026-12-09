@@ -62,13 +62,18 @@ export const useCuratedCandidates = (): {
     });
   }, [results]);
 
-  // J6: the picks whose latest episode is under 24 h old right now.
-  const ready = candidates.length > 0;
+  // J6: the picks whose latest episode is under 24 h old right now. The key
+  // keeps the log to one line per new set of picks, not one per render.
+  const newEpisodeKey = candidates
+    .map(({ movie }) => movie.lastEpisodeAir ?? "")
+    .join("|");
+  const newEpisodeCount = newEpisodeIds(
+    candidates.map(({ movie }) => movie),
+  ).length;
   useEffect(() => {
-    if (!ready) return;
-    const ids = newEpisodeIds(candidates.map(({ movie }) => movie));
-    console.info(`[curated] new episode picks=${ids.length}`);
-  }, [ready, candidates]);
+    if (!newEpisodeKey) return;
+    console.info(`[curated] new episode picks=${newEpisodeCount}`);
+  }, [newEpisodeKey, newEpisodeCount]);
 
   return {
     candidates,

@@ -10,7 +10,7 @@ import { TouchableOpacity, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
-import { BORDER, FOREGROUND, POPOVER } from "@/lib/colors";
+import { useThemeColors } from "@/lib/useThemeColors";
 
 const SUBTITLE_COLORS = [
   { name: "White", hex: "#FFFFFF" },
@@ -29,6 +29,7 @@ const BACKGROUND_OPACITIES = [
 
 const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
   const { subtitlePrefs, updateSubtitlePrefs } = useSettings();
+  const colors = useThemeColors();
 
   const snapPoints = useMemo(() => ["50%"], []);
 
@@ -49,8 +50,8 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
       ref={ref}
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: POPOVER /* --color-popover */ }}
-      handleIndicatorStyle={{ backgroundColor: BORDER /* --color-border */ }}
+      backgroundStyle={{ backgroundColor: colors.popover }}
+      handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose
     >
       <BottomSheetScrollView
@@ -81,7 +82,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
               className="size-12 border-border/50"
             >
               {/* Minus/Plus from lucide-react-native require a raw color prop */}
-              <Minus size={20} color={FOREGROUND} />
+              <Minus size={20} color={colors.foreground} />
             </Button>
 
             <View className="items-center">
@@ -103,7 +104,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
               size="icon"
               className="size-12 border-border/50"
             >
-              <Plus size={20} color={FOREGROUND} />
+              <Plus size={20} color={colors.foreground} />
             </Button>
           </View>
         </View>

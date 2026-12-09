@@ -22,10 +22,12 @@ import {
   useCuratedPicksRow,
 } from "@/features/curated/useCurated";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { MUTED_FOREGROUND, PRIMARY } from "@/lib/colors";
+import { PLACEHOLDER } from "@/lib/colors";
+import { useThemeColors } from "@/lib/useThemeColors";
 import { searchMulti } from "@/services/tmdb/endpoints";
 
 const SearchScreen = () => {
+  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -99,7 +101,7 @@ const SearchScreen = () => {
             className="flex-1 text-sm text-foreground border-0 shadow-none h-auto py-0 px-0"
             style={{ backgroundColor: "transparent" }}
             placeholder="Search movies, shows, anime..."
-            placeholderTextColor={MUTED_FOREGROUND}
+            placeholderTextColor={PLACEHOLDER}
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={submitSearch}
@@ -182,7 +184,7 @@ const SearchScreen = () => {
         </ScrollView>
       ) : isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={PRIMARY} />
+          <ActivityIndicator color={colors.primary} />
         </View>
       ) : (
         <FlatList

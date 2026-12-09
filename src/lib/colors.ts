@@ -12,3 +12,6 @@ export const PRIMARY = "#A78BFA"; // Lavender: primary action on the dark theme
 export const ORCHID = "#F0ABFC"; // Rare highlight, e.g. a New badge
 export const MIDNIGHT = "#1E1038"; // Tinted selected states, banners, logo
 export const NOTIFICATION = "#e5484d"; // --color-notification
+// Text-field hint. One neutral grey for both themes, because a theme-switched
+// placeholderTextColor does not repaint the native placeholder.
+export const PLACEHOLDER = "#8A8A93";

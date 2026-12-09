@@ -45,7 +45,11 @@ export interface AppSettings {
   playerFit: "fit" | "fill";
   /** How often the curated picks take a slot in a row. */
   curatedLevel: CuratedLevel;
+  /** App colour theme. The player and its sheets stay dark in both. */
+  theme: ThemeMode;
 }
+
+export type ThemeMode = "light" | "dark";
 
 export interface WatchHistoryEntry {
   currentTime: number;

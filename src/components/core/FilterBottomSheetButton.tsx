@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
-import { BORDER, POPOVER } from "@/lib/colors";
 import {
   activeFilterCount,
   DEFAULT_FILTERS,
@@ -20,6 +19,7 @@ import {
   type FilterState,
   type SortOption,
 } from "@/lib/filtering";
+import { useThemeColors } from "@/lib/useThemeColors";
 
 // Raw hex values for native-only props - must match global.css
 
@@ -57,6 +57,7 @@ interface FilterBottomSheetButtonProps {
 const FilterBottomSheetButton = ({
   onFilterChange,
 }: FilterBottomSheetButtonProps) => {
+  const colors = useThemeColors();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => ["75%"], []);
 
@@ -137,9 +138,9 @@ const FilterBottomSheetButton = ({
         enablePanDownToClose
         index={0}
         backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: POPOVER /* --color-popover */ }}
+        backgroundStyle={{ backgroundColor: colors.popover }}
         handleIndicatorStyle={{
-          backgroundColor: BORDER /* --color-border */,
+          backgroundColor: colors.border,
         }}
       >
         <BottomSheetScrollView

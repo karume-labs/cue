@@ -5,10 +5,12 @@ import {
   Gauge,
   Info,
   Maximize,
+  Moon,
   Plane,
   RotateCcw,
   Sparkles,
   Subtitles,
+  Sun,
 } from "lucide-react-native";
 import { useRef } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
@@ -38,6 +40,11 @@ const FITS = [
   { value: "fill", label: "Fill" },
 ] as const;
 
+const THEMES = [
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+] as const;
+
 const SettingsScreen = () => {
   const { isOfflineMode, setOfflineMode } = useSettings();
   const { resetOnboarding } = useOnboardingStore();
@@ -46,6 +53,7 @@ const SettingsScreen = () => {
   const preferredQuality = settings.preferredQuality ?? "1080p";
   const playerFit = settings.playerFit ?? "fit";
   const curatedLevel = settings.curatedLevel ?? "standard";
+  const theme = settings.theme ?? "dark";
   const hiddenPicks = useAppStore((state) => state.hiddenPicks);
   const resetHiddenPicks = useAppStore((state) => state.resetHiddenPicks);
 
@@ -174,6 +182,61 @@ const SettingsScreen = () => {
                       onPress={() =>
                         updateSettings({ playerFit: option.value })
                       }
+                      activeOpacity={0.7}
+                      className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
+                        selected
+                          ? "bg-primary border-primary"
+                          : "bg-muted/50 border-border/60"
+                      }`}
+                    >
+                      <Text
+                        className={`text-xs font-bold ${
+                          selected
+                            ? "text-primary-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {option.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <View className="mt-8 px-5">
+          <Text className="text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
+            Appearance
+          </Text>
+          <View className="bg-card border border-border/50 rounded-xl">
+            <View className="p-5 gap-3">
+              <View className="flex-row items-center gap-4">
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                  <Icon
+                    as={theme === "light" ? Sun : Moon}
+                    className="text-primary"
+                    size={20}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base font-semibold text-foreground">
+                    Theme
+                  </Text>
+                  <Text className="text-xs text-muted-foreground">
+                    The player stays dark in both themes
+                  </Text>
+                </View>
+              </View>
+              <View className="flex-row gap-1.5 ml-14">
+                {THEMES.map((option) => {
+                  const selected = theme === option.value;
+                  return (
+                    <TouchableOpacity
+                      key={option.value}
+                      onPress={() => updateSettings({ theme: option.value })}
+                      accessibilityLabel={`Theme ${option.label}`}
                       activeOpacity={0.7}
                       className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
                         selected

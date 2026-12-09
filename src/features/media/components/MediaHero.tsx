@@ -2,7 +2,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Dimensions, Image, View } from "react-native";
 import { RatingBadge } from "@/components/core/RatingBadge";
 import { Text } from "@/components/ui/text";
-import { BACKGROUND } from "@/lib/colors";
 import type { Movie } from "@/types/movie";
 
 const { width, height } = Dimensions.get("window");
@@ -13,6 +12,9 @@ interface MediaHeroProps {
 }
 
 // Backdrop, scrim, and the title/rating/genre block.
+// The hero stays dark in both themes: the light theme would wash out the
+// backdrop, and a background-coloured scrim would lighten the title art inside
+// the image instead of hiding it. The text block therefore uses fixed white.
 export const MediaHero = ({ movie }: MediaHeroProps) => {
   const releaseYear = movie.year ? movie.year.toString() : "";
   const runtimeFormatted =
@@ -37,17 +39,12 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
           image keeps that art from reading as a second title behind the real
           one, which sits lower on a solid background. */}
       <View
-        className="absolute left-0 right-0 top-0 bottom-0 bg-background/55"
+        className="absolute left-0 right-0 top-0 bottom-0 bg-black/60"
         pointerEvents="none"
       />
 
       <LinearGradient
-        colors={[
-          `${BACKGROUND}66`,
-          `${BACKGROUND}99`,
-          `${BACKGROUND}D9`,
-          BACKGROUND,
-        ]}
+        colors={["#0A0A0B00", "#0A0A0BAA", "#0A0A0BE6", "#0A0A0B"]}
         locations={[0, 0.45, 0.78, 1]}
         style={{
           position: "absolute",
@@ -64,13 +61,13 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
       >
         <View className="flex-row items-center gap-2 mb-3">
           <RatingBadge rating={movie.rating} />
-          <Text className="text-foreground/50 text-xs">{releaseYear}</Text>
-          <Text className="text-foreground/30 text-xs">•</Text>
-          <Text className="text-foreground/50 text-xs">{runtimeFormatted}</Text>
+          <Text className="text-white/50 text-xs">{releaseYear}</Text>
+          <Text className="text-white/30 text-xs">•</Text>
+          <Text className="text-white/50 text-xs">{runtimeFormatted}</Text>
         </View>
 
         <Text
-          className="text-foreground font-bold mb-3"
+          className="text-white font-bold mb-3"
           style={{ fontSize: 28, lineHeight: 34 }}
         >
           {movie.title}
@@ -80,11 +77,9 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
           {genres.map((genre) => (
             <View
               key={genre}
-              className="bg-muted border border-border rounded-xl px-3 py-1"
+              className="bg-white/10 border border-white/20 rounded-xl px-3 py-1"
             >
-              <Text className="text-foreground text-xs font-medium">
-                {genre}
-              </Text>
+              <Text className="text-white text-xs font-medium">{genre}</Text>
             </View>
           ))}
         </View>

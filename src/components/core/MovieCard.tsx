@@ -230,7 +230,7 @@ const MovieCard = ({
             as={Bookmark}
             size={16}
             className={
-              isBookmarked ? "text-primary fill-primary" : "text-foreground"
+              isBookmarked ? "text-primary fill-primary" : "text-white"
             }
           />
         </TouchableOpacity>
@@ -238,7 +238,7 @@ const MovieCard = ({
         {/* Content */}
         <View className="px-3 pb-3 gap-1.5">
           <Text
-            className="text-foreground font-semibold text-[13px] leading-[18px]"
+            className="text-white font-semibold text-[13px] leading-[18px]"
             style={{
               height: 36,
               // textShadow* are native-only style props, no class equivalent
@@ -253,12 +253,12 @@ const MovieCard = ({
 
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-1.5">
-              <Text className="text-foreground/80 text-[10px] font-medium">
+              <Text className="text-white/80 text-[10px] font-medium">
                 {releaseYear}
               </Text>
               {movie.runtime > 0 && (
                 <>
-                  <Text className="text-foreground/40 text-[10px]">•</Text>
+                  <Text className="text-white/40 text-[10px]">•</Text>
                   <Text className="text-foreground/80 text-[10px] font-medium">
                     {Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m
                   </Text>

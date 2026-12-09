@@ -5,7 +5,7 @@ import { Text } from "@/components/ui/text";
 import CuePickBadge from "@/features/curated/CuePickBadge";
 import { useCuratedPicksRow } from "@/features/curated/useCurated";
 import { TagSelectionSlide } from "@/features/onboarding/components/TagSelectionSlide";
-import { PRIMARY } from "@/lib/colors";
+import { useThemeColors } from "@/lib/useThemeColors";
 
 const FEATURES = [
   { icon: Film, label: "Discover your next favorite film" },
@@ -30,6 +30,7 @@ export const WelcomeSlide: React.FC<WelcomeSlideProps> = ({
   // J2: a first look at the picks. Empty until a TMDB key is saved, so the
   // block stays hidden on a fresh install.
   const { movies: picks } = useCuratedPicksRow(3);
+  const colors = useThemeColors();
 
   return (
     <ScrollView
@@ -43,7 +44,7 @@ export const WelcomeSlide: React.FC<WelcomeSlideProps> = ({
     >
       <View className="items-center mb-5">
         <View className="rounded-xl bg-primary/20 items-center justify-center size-20 mb-4">
-          <Clapperboard size={40} color={PRIMARY} />
+          <Clapperboard size={40} color={colors.primary} />
         </View>
         <Text variant="display" className="text-foreground text-center mb-2">
           Welcome to Cue

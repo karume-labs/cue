@@ -2,31 +2,25 @@ import { Tabs } from "expo-router";
 import { Compass, Highlighter, Library, Settings } from "lucide-react-native";
 import type React from "react";
 import { Icon } from "@/components/ui/icon";
-import {
-  BACKGROUND,
-  BORDER,
-  CARD,
-  FOREGROUND,
-  MUTED_FOREGROUND,
-  PRIMARY,
-} from "@/lib/colors";
+import { useThemeColors } from "@/lib/useThemeColors";
 
 // Four tabs: Home, Library, Highlights, Settings. Downloads moved inside the
 // Library screen and Highlights took its slot (I1-I3). The bar uses the design
 // tokens only: card surface, rounded top corners, violet active tint and a
 // label on every tab.
 const TabLayout: React.FC = () => {
+  const colors = useThemeColors();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: true,
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
-        tabBarActiveTintColor: PRIMARY,
-        tabBarInactiveTintColor: MUTED_FOREGROUND,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.mutedForeground,
         tabBarStyle: {
-          backgroundColor: CARD,
-          borderTopColor: BORDER,
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
           borderTopWidth: 1,
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
@@ -34,7 +28,7 @@ const TabLayout: React.FC = () => {
           paddingTop: 6,
           paddingBottom: 8,
         },
-        sceneStyle: { backgroundColor: BACKGROUND },
+        sceneStyle: { backgroundColor: colors.background },
       }}
     >
       <Tabs.Screen

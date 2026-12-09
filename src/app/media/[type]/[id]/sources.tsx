@@ -15,7 +15,7 @@ import { useTorrentSourceList } from "@/features/media/hooks/useTorrentSourceLis
 import { pushToPlayer } from "@/features/media/services/pickSource/routeBuilder";
 import { TORRENT_FILTERS } from "@/features/media/utils/torrentGroups";
 import { MessageDialog } from "@/features/shared/components/MessageDialog";
-import { MUTED_FOREGROUND } from "@/lib/colors";
+import { PLACEHOLDER } from "@/lib/colors";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import type { MovieTorrent } from "@/types/movie";
@@ -263,7 +263,7 @@ const SourcesScreen = () => {
             value={query}
             onChangeText={setQuery}
             placeholder="Search by title, quality, size…"
-            placeholderTextColor={MUTED_FOREGROUND}
+            placeholderTextColor={PLACEHOLDER}
             autoCapitalize="none"
             autoCorrect={false}
             className="flex-1 text-foreground text-sm py-2.5"

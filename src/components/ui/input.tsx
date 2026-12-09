@@ -22,7 +22,7 @@ const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
             'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
             'aria-invalid:ring-destructive/40 aria-invalid:border-destructive'
           ),
-          native: 'placeholder:text-muted-foreground/50',
+          native: 'placeholder:text-muted-foreground',
         }),
         className
       )}

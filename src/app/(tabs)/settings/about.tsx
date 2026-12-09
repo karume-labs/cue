@@ -17,16 +17,16 @@ import {
 } from "@/components/ui/brand-icons";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { PRIMARY } from "@/lib/colors";
-
 import {
   GITHUB_URL,
   LINKEDIN_URL,
   PORTFOLIO_URL,
   TWITTER_URL,
 } from "@/lib/constants";
+import { useThemeColors } from "@/lib/useThemeColors";
 
 const AboutScreen = () => {
+  const colors = useThemeColors();
   const version = Constants.expoConfig?.version ?? "1.0.0";
 
   return (
@@ -118,7 +118,7 @@ const AboutScreen = () => {
           >
             <View className="flex-row items-center gap-4">
               <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
-                <GithubIcon color={PRIMARY} size={20} />
+                <GithubIcon color={colors.primary} size={20} />
               </View>
               <View>
                 <Text className="text-base font-semibold text-foreground">
@@ -138,7 +138,7 @@ const AboutScreen = () => {
           >
             <View className="flex-row items-center gap-4">
               <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
-                <LinkedinIcon color={PRIMARY} size={20} />
+                <LinkedinIcon color={colors.primary} size={20} />
               </View>
               <View>
                 <Text className="text-base font-semibold text-foreground">
@@ -158,7 +158,7 @@ const AboutScreen = () => {
           >
             <View className="flex-row items-center gap-4">
               <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
-                <TwitterIcon color={PRIMARY} size={20} />
+                <TwitterIcon color={colors.primary} size={20} />
               </View>
               <View>
                 <Text className="text-base font-semibold text-foreground">

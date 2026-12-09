@@ -1,8 +1,9 @@
 import { Stack } from "expo-router";
 import type React from "react";
-import { BACKGROUND, FOREGROUND } from "@/lib/colors";
+import { useThemeColors } from "@/lib/useThemeColors";
 
 const SettingsLayout: React.FC = () => {
+  const colors = useThemeColors();
   return (
     <Stack>
       <Stack.Screen
@@ -10,9 +11,9 @@ const SettingsLayout: React.FC = () => {
         options={{
           headerTitle: "Settings",
           headerShown: true,
-          headerStyle: { backgroundColor: BACKGROUND },
+          headerStyle: { backgroundColor: colors.background },
           headerShadowVisible: false,
-          headerTintColor: FOREGROUND,
+          headerTintColor: colors.foreground,
         }}
       />
       <Stack.Screen

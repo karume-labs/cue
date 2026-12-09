@@ -23,22 +23,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as Notifications from "expo-notifications";
 import {
   DarkTheme,
+  DefaultTheme,
   type Theme,
   ThemeProvider,
   useRouter,
   useSegments,
 } from "expo-router";
 import type React from "react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { AppState } from "react-native";
-import {
-  BACKGROUND,
-  BORDER,
-  CARD,
-  FOREGROUND,
-  NOTIFICATION,
-  PRIMARY,
-} from "@/lib/colors";
+import { Uniwind } from "uniwind";
+import { useAppStore } from "@/features/shared/store/useAppStore";
+import { useThemeColors } from "@/lib/useThemeColors";
 import {
   registerBackgroundTasks,
   runStartupBackups,
@@ -64,24 +60,33 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const queryClient = new QueryClient();
 
-// NAV_THEME - colors must match --color-* vars in global.css.
-// The app is dark-only, so a single theme is used regardless of OS scheme.
-const NAV_THEME: Theme = {
-  ...DarkTheme,
-  colors: {
-    background: BACKGROUND, // --color-background
-    card: CARD, // --color-card
-    text: FOREGROUND, // --color-foreground
-    border: BORDER, // --color-border
-    primary: PRIMARY, // --color-primary
-    notification: NOTIFICATION,
-  },
-};
+// Set the saved theme before the first render. Applying it in an effect made the
+// first pass lay out text with the wrong theme, and chip labels stayed clipped
+// until the next re-measure. The store hydrates from MMKV synchronously.
+const savedTheme = useAppStore.getState().settings?.theme ?? "dark";
+Uniwind.setTheme(savedTheme);
 
 const RootLayout: React.FC = () => {
   const router = useRouter();
   const segments = useSegments() as string[];
   const { hasSeenOnboarding } = useOnboardingStore();
+  const theme = useAppStore((state) => state.settings.theme ?? "dark");
+  const colors = useThemeColors();
+  const navTheme: Theme = useMemo(() => {
+    const base = theme === "light" ? DefaultTheme : DarkTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        background: colors.background,
+        card: colors.card,
+        text: colors.foreground,
+        border: colors.border,
+        primary: colors.primary,
+        notification: colors.notification,
+      },
+    };
+  }, [theme, colors]);
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -95,6 +100,12 @@ const RootLayout: React.FC = () => {
       `[font] Inter loaded=${fontsLoaded} error=${fontError ?? "none"}`,
     );
   }, [fontsLoaded, fontError]);
+
+  // Theme choice: the same value drives the CSS variables and the native chrome.
+  useEffect(() => {
+    Uniwind.setTheme(theme);
+    console.info(`[theme] applied ${theme}`);
+  }, [theme]);
 
   // J6: fill the curated cache as soon as a TMDB key is available.
   useEffect(() => {
@@ -176,9 +187,9 @@ const RootLayout: React.FC = () => {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <SettingsProvider>
-          <StatusBar style="light" />
+          <StatusBar style={theme === "light" ? "dark" : "light"} />
           <BottomSheetModalProvider>
-            <ThemeProvider value={NAV_THEME}>
+            <ThemeProvider value={navTheme}>
               <Stack>
                 <Stack.Protected guard={hasSeenOnboarding}>
                   <Stack.Screen

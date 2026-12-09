@@ -66,7 +66,7 @@ const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
         )}
         <View className="px-2 pb-2 gap-0.5">
           <Text
-            className="text-foreground font-semibold text-xs leading-tight"
+            className="text-white font-semibold text-xs leading-tight"
             numberOfLines={2}
             style={{
               height: 30,
@@ -78,7 +78,7 @@ const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
             {movie.title}
           </Text>
           <View className="flex-row items-center justify-between">
-            <Text className="text-foreground/70 text-[10px] font-medium">
+            <Text className="text-white/70 text-[10px] font-medium">
               {movie.year ? movie.year.toString() : ""}
             </Text>
             <RatingBadge rating={movie.rating} />

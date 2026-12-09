@@ -34,7 +34,7 @@ import {
 } from "@/features/onboarding/components/PermissionSlide";
 import { TmdbKeySlide } from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
-import { PRIMARY } from "@/lib/colors";
+import { useThemeColors } from "@/lib/useThemeColors";
 import { requestNotificationPermissions } from "@/services/NotificationService";
 import {
   getCueDirectoryPath,
@@ -116,7 +116,7 @@ const PaginatorDot: React.FC<PaginatorDotProps> = ({
   scrollX,
   width,
 }) => {
-  const primaryColor = PRIMARY;
+  const primaryColor = useThemeColors().primary;
 
   const dotStyle = useAnimatedStyle(() => {
     const inputRange = [
@@ -154,6 +154,7 @@ const PaginatorDot: React.FC<PaginatorDotProps> = ({
 };
 
 const OnboardingScreen: React.FC = () => {
+  const colors = useThemeColors();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -441,7 +442,7 @@ const OnboardingScreen: React.FC = () => {
               >
                 <View className="items-center mb-4">
                   <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
-                    <Settings size={40} color={PRIMARY} />
+                    <Settings size={40} color={colors.primary} />
                   </View>
                 </View>
                 <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
@@ -467,7 +468,7 @@ const OnboardingScreen: React.FC = () => {
               >
                 <View className="items-center mb-4">
                   <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
-                    <FolderOpen size={40} color={PRIMARY} />
+                    <FolderOpen size={40} color={colors.primary} />
                   </View>
                 </View>
                 <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
@@ -488,7 +489,7 @@ const OnboardingScreen: React.FC = () => {
             >
               <View className="items-center mb-4">
                 <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
-                  <IconComponent size={40} color={PRIMARY} />
+                  <IconComponent size={40} color={colors.primary} />
                 </View>
               </View>
               <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">

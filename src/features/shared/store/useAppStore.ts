@@ -43,6 +43,7 @@ export const useAppStore = create<AppState>()(
         preferredQuality: "1080p",
         playerFit: "fit",
         curatedLevel: "standard",
+        theme: "dark",
       },
 
       toggleBookmark: (movie: Movie) =>

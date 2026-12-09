@@ -2,7 +2,7 @@ import { SearchIcon, X as XIcon } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import { MUTED_FOREGROUND } from "@/lib/colors";
+import { PLACEHOLDER } from "@/lib/colors";
 
 interface SearchProps {
   value?: string;
@@ -18,7 +18,7 @@ const Search = ({ value, onChangeText }: SearchProps) => {
           className="flex-1 text-sm text-foreground border-0 shadow-none h-auto py-0 px-0"
           style={{ backgroundColor: "transparent" }}
           placeholder="Search movies, shows, anime..."
-          placeholderTextColor={MUTED_FOREGROUND}
+          placeholderTextColor={PLACEHOLDER}
           value={value}
           onChangeText={onChangeText}
           autoCapitalize="none"

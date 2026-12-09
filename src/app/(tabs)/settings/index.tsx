@@ -17,6 +17,7 @@ import BackupManager from "@/features/settings/components/BackupManager";
 import DownloadStorage from "@/features/settings/components/DownloadStorage";
 import StorageManager from "@/features/settings/components/StorageManager";
 import SubtitlePreferencesSheet from "@/features/settings/components/SubtitlePreferencesSheet";
+import TmdbKeySettings from "@/features/settings/components/TmdbKeySettings";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useOnboardingStore } from "@/stores/onboardingStore";
@@ -147,6 +148,12 @@ const SettingsScreen = () => {
         <View className="mt-8 px-5">
           <View className="bg-card border border-border/50 rounded-md">
             <BackupManager />
+          </View>
+        </View>
+
+        <View className="mt-8 px-5">
+          <View className="bg-card border border-border/50 rounded-md">
+            <TmdbKeySettings />
           </View>
         </View>
 

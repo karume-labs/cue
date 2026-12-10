@@ -1,0 +1,12 @@
+---
+import LegalDoc from "@/components/LegalDoc.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Terms of Service"
+  description="The terms for using Cue: it is a player, you supply the sources, and you are responsible for what you choose to play."
+  breadcrumbs={[{ name: "Terms of Service", item: "/terms" }]}
+>
+  <LegalDoc doc="TERMS" />
+</BaseLayout>

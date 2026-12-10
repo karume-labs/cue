@@ -1,0 +1,46 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+
+<BaseLayout
+  title="Blog"
+  description="Guides for Cue: how the app works, how to save phone storage, and how the features came to be."
+  breadcrumbs={[{ name: "Blog", item: "/blog" }]}
+>
+  <section class="mx-auto max-w-3xl px-6 py-16" data-animate>
+    <p class="text-sm uppercase tracking-widest text-primary">Blog</p>
+    <h1 class="mt-4 font-display text-4xl font-extrabold tracking-tight">
+      Guides and notes
+    </h1>
+    <p class="mt-4 text-lg text-muted-foreground">
+      Short, practical writing about the app: how to start, how to keep it
+      light on the phone, and why it is built the way it is.
+    </p>
+
+    <ul class="mt-12 divide-y divide-border border-t border-border">
+      {
+        posts.map((post) => (
+          <li class="py-8">
+            <a href={`/blog/${post.id}`} class="group block">
+              <p class="text-xs uppercase tracking-widest text-muted-foreground">
+                {post.data.date.toISOString().slice(0, 10)} · {post.data.readingTime}
+              </p>
+              <h2 class="mt-2 text-2xl font-semibold text-foreground group-hover:text-primary">
+                {post.data.title}
+              </h2>
+              <p class="mt-2 leading-relaxed text-muted-foreground">
+                {post.data.description}
+              </p>
+              <span class="mt-3 inline-block text-sm text-primary">Read it</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

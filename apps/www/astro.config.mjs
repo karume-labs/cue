@@ -1,0 +1,22 @@
+// @ts-check
+
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "astro/config";
+
+// https://astro.build/config
+export default defineConfig({
+  // The deployed origin. Every canonical/OG URL and the sitemap derive from
+  // this value, so it must stay in sync with SITE_URL in src/lib/constants.ts.
+  site: "https://cue.karume.one",
+  server: {
+    port: 4321,
+  },
+  vite: {
+    plugins: [tailwindcss()],
+    server: {
+      // The legal markdown lives at the repo root in docs/. Let the dev server
+      // read files outside apps/www so one copy renders on the site.
+      fs: { allow: ["../.."] },
+    },
+  },
+});

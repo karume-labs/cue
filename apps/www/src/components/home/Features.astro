@@ -1,0 +1,59 @@
+---
+// What the app actually does, in the order a person meets it. Every claim here
+// is a screen that exists in apps/mobile.
+const FEATURES = [
+  {
+    title: "Find a source, then play",
+    body: "Search a title, see the sources that exist for it, and tap one. Cue streams the file while it arrives, so there is no wait for a full download.",
+  },
+  {
+    title: "A library that stays yours",
+    body: "Bookmarks, watch history, playlists and downloads live on the phone. No account, no sync server, nothing to log back into.",
+  },
+  {
+    title: "Downloads that keep the source",
+    body: "Save a film or a whole season, then watch it with no connection. Storage use is shown per title so you can clear what you finished.",
+  },
+  {
+    title: "Clips",
+    body: "Mark the start and the end of a good moment and Cue cuts that short clip for you. Each clip gets a still picked from inside the marked range, so the card is readable at a glance.",
+  },
+  {
+    title: "Cues",
+    body: "Cue's own handpicked shelf. Short, opinionated rows that show what is worth watching, and a Highlighter for the moments you saved from your own shows.",
+  },
+  {
+    title: "Advanced search",
+    body: "An optional on-device model that understands what you mean: \"funny cop show\", \"anime where the hero is a pirate\". Off by default, 80 MB, and deleted the moment you turn it off.",
+  },
+];
+---
+
+<section id="features" class="border-t border-border" data-animate>
+  <div class="mx-auto max-w-5xl px-6 py-20">
+    <h2 class="font-display text-3xl font-bold text-foreground">
+      What it does
+    </h2>
+    <p class="mt-3 max-w-2xl text-muted-foreground">
+      A player with a memory: it keeps what you chose, what you watched and what
+      you kept.
+    </p>
+    <div
+      class="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3"
+      data-stagger
+    >
+      {
+        FEATURES.map((feature) => (
+          <div class="bg-card p-8">
+            <h3 class="text-lg font-semibold text-foreground">
+              {feature.title}
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {feature.body}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

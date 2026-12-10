@@ -1,0 +1,40 @@
+---
+import { NAV_ITEMS, SITE_NAME } from "@/lib/constants";
+---
+
+<!-- Sticky top navigation. Flat canvas plus a hairline rule, no gradients. -->
+<header
+  class="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur"
+>
+  <nav
+    class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4"
+    aria-label="Primary"
+  >
+    <a href="/" class="flex items-center gap-3">
+      <img
+        src="/logo.png"
+        alt=""
+        width="32"
+        height="32"
+        class="rounded-md border border-border"
+      />
+      <span class="font-display text-xl font-bold tracking-tight">
+        {SITE_NAME}
+      </span>
+    </a>
+    <ul class="flex flex-wrap items-center gap-6">
+      {
+        NAV_ITEMS.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

@@ -12,7 +12,9 @@
       "!node_modules",
       "!dist",
       "!build",
-      "!src/components/ui/*"
+      "!apps/mobile/src/components/ui/*",
+      "!docs/design-system",
+      "!apps/www/src/**/*.astro"
     ]
   },
   "formatter": {
@@ -45,7 +47,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/components/ui/**"],
+      "includes": ["apps/mobile/src/components/ui/**"],
       "linter": {
         "enabled": false
       },

@@ -1,0 +1,116 @@
+<!doctype html>
+<!--
+  The source of the two share cards in public/: og.png (1200x630, what Open
+  Graph and Facebook ask for) and twitter.png (1200x600, what X's
+  summary_large_image asks for - the same card 30px shorter).
+
+  To make them again: serve this directory, open `/og.html` for the Open Graph
+  one and `/og.html?h=600` for the Twitter one, screenshot the card, and crop
+  the capture to 1200x<h> before saving it over the file in public/. The card
+  is the only thing on the page, so the crop is always from the top-left
+  corner. This file is not a route and is never built - it exists so the PNGs
+  can be regenerated from the brand tokens instead of guessed at.
+
+  Colours and the font stacks are copied from src/styles/global.css on
+  purpose. The site loads no webfonts, so `Rye` and `Inter` fall back here
+  exactly as they do on the landing page: the card and the page should not
+  disagree about what the brand looks like.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pennywise - Open Graph image</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #0d0d0d;
+      }
+
+      .card {
+        width: 1200px;
+        height: 630px;
+        display: flex;
+        align-items: center;
+        gap: 56px;
+        padding: 0 88px;
+        background: #0d0d0d;
+        /* Flat, not a gradient: the repo forbids them, and a hairline keeps
+           the card from bleeding into a dark feed background. */
+        border: 2px solid #2a251f;
+      }
+
+      /* The mark is a 256px square whose coin only covers the middle 190px,
+         so the ring is drawn on a wrapper and the artwork is scaled up inside
+         it. Bordered directly, the gap between coin and ring reads as a
+         mistake rather than a halo. */
+      .mark {
+        width: 240px;
+        height: 240px;
+        flex: none;
+        overflow: hidden;
+        border-radius: 50%;
+        border: 2px solid #2a251f;
+      }
+
+      .mark img {
+        width: 318px;
+        height: 318px;
+        margin: -41px;
+        display: block;
+      }
+
+      .copy {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .name {
+        font: 500 26px/1 "Inter", ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: #d38b4f;
+      }
+
+      .tagline {
+        max-width: 720px;
+        margin-top: 26px;
+        font: 400 64px/1.15 "Rye", "Inter", ui-serif, Georgia, serif;
+        color: #ede3ce;
+      }
+
+      .meta {
+        margin-top: 30px;
+        font: 400 25px/1.4 "Inter", ui-sans-serif, system-ui, sans-serif;
+        color: #a89e8b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="mark">
+        <img
+          src="public/logo.png"
+          alt="Pennywise: a copper coin engraved with a grinning clown"
+        />
+      </div>
+      <div class="copy">
+        <p class="name">Pennywise</p>
+        <p class="tagline">Your money, understood - on your device.</p>
+        <p class="meta">Android · works offline · no sign-up</p>
+      </div>
+    </div>
+    <script>
+      // `?h=600` shortens the card for the Twitter crop. Without it the card
+      // keeps the 630px Open Graph height from the stylesheet.
+      const height = new URLSearchParams(location.search).get("h");
+      if (height) {
+        document.querySelector(".card").style.height = `${height}px`;
+      }
+    </script>
+  </body>
+</html>

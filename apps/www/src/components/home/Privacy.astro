@@ -1,0 +1,53 @@
+---
+// The product claim, stated as an inventory: what is on the device and stays
+// there. Kept specific on purpose - "we care about privacy" is not a claim.
+const NEVER_LEAVES = [
+  {
+    title: "Your library",
+    body: "Bookmarks, history, playlists and downloads are stored on the phone. There is no account to log into and no server holding a copy.",
+  },
+  {
+    title: "Your sources",
+    body: "Cue connects to the peers in the source you give it. The connection is between your phone and those peers, not through us.",
+  },
+  {
+    title: "Your clips and notes",
+    body: "Clips are cut on the phone. Highlight notes stay in the app's own storage.",
+  },
+  {
+    title: "Your searches",
+    body: "The optional Advanced search model runs on the phone. Your typing is never sent anywhere for matching.",
+  },
+];
+---
+
+<section id="privacy" class="border-t border-border bg-card" data-animate>
+  <div class="mx-auto max-w-5xl px-6 py-20">
+    <h2 class="font-display text-3xl font-bold text-foreground">
+      What stays on your phone
+    </h2>
+    <dl class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2" data-stagger>
+      {
+        NEVER_LEAVES.map((item) => (
+          <div>
+            <dt class="font-semibold text-foreground">{item.title}</dt>
+            <dd class="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {item.body}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+      Two things do go online, and only when they have to: the public metadata
+      lookup (TMDB) that draws a poster and an episode list, and the source you
+      chose to play.
+      <a
+        href="/privacy"
+        class="text-primary underline underline-offset-2 hover:text-orchid"
+      >
+        Read the full privacy policy.
+      </a>
+    </p>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+---
+import LegalDoc from "@/components/LegalDoc.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="Cue keeps your library, history, downloads and clips on your phone. Read exactly what is stored, what leaves the device, and what never does."
+  breadcrumbs={[{ name: "Privacy Policy", item: "/privacy" }]}
+>
+  <LegalDoc doc="PRIVACY" />
+</BaseLayout>

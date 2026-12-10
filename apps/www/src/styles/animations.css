@@ -1,0 +1,68 @@
+/*
+ * Scroll-in reveals, the CSS answer to seiyuu's framer-motion FadeIn: fade
+ * and rise once when a block enters the viewport, then stay put. Grid items
+ * under a [data-stagger] container animate together with a small per-child
+ * delay so cards do not pop in as one slab. The observer script in BaseLayout
+ * only ever adds .is-visible, so nothing re-triggers on scroll back.
+ */
+[data-animate],
+[data-stagger] > * {
+  opacity: 0;
+}
+
+[data-animate].is-visible {
+  animation: fade-in-up 0.6s cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
+}
+
+[data-stagger].is-visible > * {
+  animation: fade-in-up 0.6s cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
+}
+
+[data-stagger].is-visible > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+[data-stagger].is-visible > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+[data-stagger].is-visible > *:nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+[data-stagger].is-visible > *:nth-child(5) {
+  animation-delay: 0.32s;
+}
+
+[data-stagger].is-visible > *:nth-child(6) {
+  animation-delay: 0.4s;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Reduced motion: show everything immediately and drop the smooth scrolling
+ * entirely. The observer still adds .is-visible (harmless here), but these
+ * rules guarantee nothing starts hidden or slides.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-animate],
+  [data-stagger] > * {
+    opacity: 1;
+    animation: none;
+  }
+}

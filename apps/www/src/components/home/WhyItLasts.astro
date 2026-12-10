@@ -1,0 +1,57 @@
+---
+// The honest version of "it will never go down". No promises about a company:
+// the point is that there is no Cue service that could be switched off.
+const REASONS = [
+  {
+    title: "There is no Cue server to switch off",
+    body: "The app talks to the sources you choose and to a public metadata API. Nothing you watch passes through a Cue machine, so there is no hosting bill that can end the app and no account that can be closed.",
+  },
+  {
+    title: "The app runs on your phone",
+    body: "Your library, downloads, history and clips are local files. They keep working when the phone is offline, when this site is down, and when a source goes away.",
+  },
+  {
+    title: "Sources come from many places",
+    body: "Cue does not keep a catalogue. If one source disappears, the same title usually still has others, and you can add your own at any time.",
+  },
+  {
+    title: "The code is public",
+    body: "The repository is on GitHub. If this build ever stopped being published, the code to build another one is not locked away.",
+  },
+];
+---
+
+<section id="why-it-lasts" class="border-t border-border bg-card" data-animate>
+  <div class="mx-auto max-w-5xl px-6 py-20">
+    <p class="text-sm uppercase tracking-widest text-primary">
+      Why it keeps working
+    </p>
+    <h2 class="mt-4 font-display text-3xl font-bold text-foreground">
+      Nothing to take down
+    </h2>
+    <p class="mt-3 max-w-2xl text-muted-foreground">
+      Most apps like this end when a site is shut down. Cue has no site.
+    </p>
+    <div class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2" data-stagger>
+      {
+        REASONS.map((reason) => (
+          <div>
+            <h3 class="font-semibold text-foreground">{reason.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {reason.body}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+      The long answer, including what the app does and does not do with a
+      torrent, is in
+      <a
+        href="/blog/getting-started"
+        class="text-primary underline underline-offset-2 hover:text-orchid"
+        >Getting started with Cue</a
+      >.
+    </p>
+  </div>
+</section>

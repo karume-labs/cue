@@ -1,0 +1,75 @@
+---
+import { SOCIAL_LINKS } from "@/lib/socials";
+
+const WRITING = [
+  "Hi. I build software for a living and this app is the one I wanted for myself. I watch a lot of anime and a lot of films, and every app that could play them was either a catalogue I did not want, a subscription I did not need, or a website that disappeared.",
+  "So Cue is a player, not a shop. It does the small things well: it remembers, it downloads, it clips, and it stays out of the way. When I am not building it, I am probably watching something on it.",
+];
+---
+
+<section
+  id="developer"
+  class="border-t border-border bg-background"
+  data-animate
+>
+  <div class="mx-auto max-w-5xl px-6 py-20">
+    <h2 class="font-display text-3xl font-bold text-foreground">
+      Behind the app
+    </h2>
+    <div class="mt-10 grid gap-8 md:grid-cols-2" data-stagger>
+      <div
+        class="border border-border bg-card p-6 transition-colors duration-300 hover:border-muted-foreground sm:p-8"
+      >
+        <div
+          class="mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-md border border-border"
+        >
+          <img
+            src="/daniel-karume.webp"
+            alt="Daniel Karume"
+            class="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-105"
+            loading="lazy"
+          />
+        </div>
+        <div class="mt-6 text-center">
+          <p class="font-semibold tracking-wide text-foreground">KARUME</p>
+          <p class="mt-1 text-sm uppercase tracking-wide text-muted-foreground">
+            Software Engineer & Maker of Cue
+          </p>
+          <ul class="mt-5 flex flex-wrap justify-center gap-3">
+            {
+              SOCIAL_LINKS.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    class="inline-block rounded-md border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:border-muted-foreground hover:bg-muted"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div
+        class="flex flex-col justify-center gap-6 border border-border bg-card p-6 sm:p-8"
+      >
+        {
+          WRITING.map((paragraph) => (
+            <p class="leading-relaxed text-muted-foreground">{paragraph}</p>
+          ))
+        }
+        <div class="border-t border-border pt-6">
+          <blockquote class="border-l-2 border-primary pl-4">
+            <p class="text-sm italic text-foreground">
+              "I just never thought I couldn't."
+            </p>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

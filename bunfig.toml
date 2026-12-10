@@ -1,0 +1,8 @@
+# Bun installs workspaces with an isolated (pnpm-style) layout by default, which
+# hides every dependency behind a symlink in node_modules/.bun/ and leaves only
+# each package's direct deps in its own node_modules/. Metro resolves from a
+# flat tree and follows those links badly, so `expo start` breaks.
+# Force the hoisted linker: every dependency lands in the root node_modules/,
+# which is what the app, its patches and metro.config.js expect.
+[install]
+linker = "hoisted"

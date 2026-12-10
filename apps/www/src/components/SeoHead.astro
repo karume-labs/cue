@@ -1,0 +1,59 @@
+---
+import ShareMeta from "@/components/ShareMeta.astro";
+import { SITE_NAME } from "@/lib/constants";
+import type { Faq } from "@/lib/faqs";
+import {
+  AUTHOR,
+  type Breadcrumb,
+  buildStructuredData,
+  SITE_KEYWORDS,
+} from "@/lib/seo";
+
+interface Props {
+  title: string;
+  description: string;
+  breadcrumbs?: Breadcrumb[];
+  faq?: Faq[];
+}
+
+const { title, description, breadcrumbs = [], faq = [] } = Astro.props;
+
+// Canonical + Open Graph URLs derive from `Astro.site`, fed by the deployed
+// origin in astro.config.mjs, so one value governs every absolute URL this
+// site publishes. That config always sets `site`, so passing it straight to
+// the URL constructor is deliberate: if it were ever removed the build should
+// fail loudly rather than silently emit a relative canonical.
+//
+// Directory-format builds hand back `/privacy/`, while the internal links and
+// sitemap write `/privacy`. Canonicalising to the extensionless form keeps
+// those three from disagreeing about which URL is the real one.
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const canonical = new URL(pathname, Astro.site);
+const structuredData = buildStructuredData({ breadcrumbs, faq });
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={SITE_KEYWORDS.join(", ")} />
+<meta name="author" content={AUTHOR} />
+<meta name="creator" content={SITE_NAME} />
+<meta name="publisher" content={SITE_NAME} />
+<meta name="format-detection" content="telephone=no,address=no,email=no" />
+<meta
+  name="robots"
+  content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+/>
+<link rel="canonical" href={canonical} />
+<ShareMeta title={title} description={description} canonical={canonical} />
+<meta name="theme-color" content="#0a0a0b" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={JSON.stringify(structuredData)}
+></script>

@@ -1,0 +1,47 @@
+---
+/**
+ * How a page looks when someone shares it, and nothing else.
+ *
+ * Split out of the layout because it is the one block with two sizes to keep
+ * straight: Open Graph asks for 1200x630, X's `summary_large_image` for
+ * 1200x600, and the two files in `public/` are rendered from `og.html` at
+ * exactly those sizes (see the comment there for how to make them again).
+ *
+ * The width/height pairs are declared rather than left to the scraper: one
+ * that knows the aspect ratio does not have to fetch the image first to lay
+ * the preview out, which is the difference between a card that appears with
+ * the text and one that pops in after it.
+ */
+import { SITE_NAME } from "@/lib/constants";
+import { LOCALE, OG_IMAGE_ALT, TWITTER_HANDLE } from "@/lib/seo";
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: URL;
+}
+
+const { title, description, canonical } = Astro.props;
+---
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonical} />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content={LOCALE} />
+<meta property="og:image" content={new URL("og.png", Astro.site)} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={OG_IMAGE_ALT} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:site" content={TWITTER_HANDLE} />
+<meta name="twitter:creator" content={TWITTER_HANDLE} />
+<meta name="twitter:image" content={new URL("twitter.png", Astro.site)} />
+<meta name="twitter:image:type" content="image/png" />
+<meta name="twitter:image:width" content="1200" />
+<meta name="twitter:image:height" content="600" />
+<meta name="twitter:image:alt" content={OG_IMAGE_ALT} />

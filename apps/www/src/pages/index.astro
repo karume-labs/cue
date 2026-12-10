@@ -1,0 +1,27 @@
+---
+import BlogTeaser from "@/components/home/BlogTeaser.astro";
+import Cta from "@/components/home/Cta.astro";
+import Developer from "@/components/home/Developer.astro";
+import Faq from "@/components/home/Faq.astro";
+import Features from "@/components/home/Features.astro";
+import GetTheApp from "@/components/home/GetTheApp.astro";
+import Hero from "@/components/home/Hero.astro";
+import HowItWorks from "@/components/home/HowItWorks.astro";
+import Privacy from "@/components/home/Privacy.astro";
+import WhyItLasts from "@/components/home/WhyItLasts.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { FAQS } from "@/lib/faqs";
+---
+
+<BaseLayout faq={FAQS}>
+  <Hero />
+  <GetTheApp />
+  <Features />
+  <HowItWorks />
+  <WhyItLasts />
+  <Privacy />
+  <BlogTeaser />
+  <Faq />
+  <Developer />
+  <Cta />
+</BaseLayout>

@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from "astro:content";
+
+interface Props {
+  /** Which legal doc to render: "privacy", "terms" or "copyright". */
+  doc: "PRIVACY" | "TERMS" | "COPYRIGHT";
+}
+
+// Astro's glob loader derives the entry id from the filename; match
+// case-insensitively so the lookup does not depend on the loader's casing.
+const { doc } = Astro.props;
+const entries = await getCollection("legal");
+const entry = entries.find((e) => e.id.toUpperCase() === doc);
+
+if (!entry) {
+  throw new Error(
+    `Legal doc "${doc}" not found. Expected docs/${doc}.md to be present.`,
+  );
+}
+
+const { Content } = await render(entry);
+
+// Mirrors the BreadcrumbList emitted by SeoHead: Google requires the trail in
+// structured data to be visible on the page, so the two are derived together.
+const LABELS: Record<Props["doc"], string> = {
+  PRIVACY: "Privacy Policy",
+  TERMS: "Terms of Service",
+  COPYRIGHT: "Copyright Notice",
+};
+const label = LABELS[doc];
+---
+
+<div class="mx-auto max-w-3xl px-6 py-16">
+  <nav aria-label="Breadcrumb" class="mb-8 text-sm text-muted-foreground">
+    <ol class="flex items-center gap-2">
+      <li>
+        <a href="/" class="transition-colors hover:text-foreground">Home</a>
+      </li>
+      <li aria-hidden="true">/</li>
+      <li>
+        <span aria-current="page" class="text-foreground">{label}</span>
+      </li>
+    </ol>
+  </nav>
+  <div class="prose-doc">
+    <Content />
+  </div>
+</div>

@@ -1,0 +1,52 @@
+---
+const STEPS = [
+  {
+    title: "You bring the source",
+    body: "A magnet link, a torrent link, or a result the app finds for the title you searched. Cue never comes with media of its own.",
+  },
+  {
+    title: "Cue fetches and plays",
+    body: "The file is fetched from the peers in that source and played while it arrives. You can also download it first and watch later.",
+  },
+  {
+    title: "It remembers",
+    body: "Where you stopped, what you watched, what you bookmarked, what you downloaded. All of it on the phone, none of it on a server.",
+  },
+  {
+    title: "You keep the moments",
+    body: "Clip a scene, save a highlight, or pick up a Cue's shelf. The app is yours to file.",
+  },
+];
+---
+
+<section id="how-it-works" class="border-t border-border" data-animate>
+  <div class="mx-auto max-w-5xl px-6 py-20">
+    <h2 class="font-display text-3xl font-bold text-foreground">
+      How it works
+    </h2>
+    <ol class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+      {
+        STEPS.map((step, i) => (
+          <li>
+            <span class="font-display text-2xl font-bold text-primary">
+              {i + 1}
+            </span>
+            <h3 class="mt-3 font-semibold text-foreground">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {step.body}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+      Read the long version, including why the app can keep working when a site
+      disappears and why it is not a website, in
+      <a
+        href="/blog/getting-started"
+        class="text-primary underline underline-offset-2 hover:text-orchid"
+        >Getting started with Cue</a
+      >.
+    </p>
+  </div>
+</section>

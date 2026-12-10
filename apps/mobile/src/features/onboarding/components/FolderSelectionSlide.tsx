@@ -76,7 +76,7 @@ export const FolderSelectionSlide: React.FC<FolderSelectionSlideProps> = ({
         variant={folder ? "secondary" : "outline"}
         onPress={handlePick}
         disabled={busy}
-        className="w-full h-12 rounded-md"
+        className="w-full min-h-12 py-3 rounded-md"
       >
         {folder && (
           <Icon

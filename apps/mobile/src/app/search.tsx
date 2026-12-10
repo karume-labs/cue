@@ -146,7 +146,7 @@ const SearchScreen = () => {
                   <TouchableOpacity
                     key={recent}
                     onPress={() => selectRecent(recent)}
-                    className="h-9 flex-row items-center gap-1.5 bg-card border border-border/60 rounded-xs pl-3 pr-2"
+                    className="min-h-9 flex-row items-center gap-1.5 bg-card border border-border/60 rounded-xs pl-3 pr-2"
                   >
                     <Icon
                       as={Clock}

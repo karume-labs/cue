@@ -84,6 +84,7 @@
     "react-native-google-cast": "^4.9.1",
     "react-native-keyboard-controller": "1.21.9",
     "react-native-mmkv": "^4.3.2",
+    "react-native-nitro-modules": "0.36.5",
     "react-native-pager-view": "8.0.2",
     "react-native-palette": "1.2.3",
     "react-native-reanimated": "4.5.1",

@@ -42,11 +42,12 @@ const buttonVariants = cva(
         link: '',
       },
       size: {
-        // 48 high with radius 14, from the design system.
-        default: cn('h-12 px-5', Platform.select({ web: 'has-[>svg]:px-4' })),
-        sm: cn('h-12 gap-2 px-4', Platform.select({ web: 'has-[>svg]:px-3' })),
-        lg: cn('h-12 px-6', Platform.select({ web: 'has-[>svg]:px-4' })),
-        icon: 'h-12 w-12',
+        // 48 minimum with radius 14, from the design system. A minimum, not a fixed
+        // height: the label grows with the system font size and must not clip.
+        default: cn('min-h-12 px-5', Platform.select({ web: 'has-[>svg]:px-4' })),
+        sm: cn('min-h-12 gap-2 px-4', Platform.select({ web: 'has-[>svg]:px-3' })),
+        lg: cn('min-h-12 px-6', Platform.select({ web: 'has-[>svg]:px-4' })),
+        icon: 'min-h-12 w-12',
       },
     },
     defaultVariants: {

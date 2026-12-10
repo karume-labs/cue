@@ -225,7 +225,7 @@ const SourcesScreen = () => {
           <TouchableOpacity
             onPress={handleToggleSelectionMode}
             activeOpacity={0.7}
-            className={`h-9 px-4 justify-center rounded-xs border border-border/60 ${selectionMode ? "bg-primary border-primary" : "bg-muted/50"}`}
+            className={`min-h-9 px-4 justify-center rounded-xs border border-border/60 ${selectionMode ? "bg-primary border-primary" : "bg-muted/50"}`}
           >
             <Text
               className={`text-[13px] leading-[18px] font-bold ${selectionMode ? "text-primary-foreground" : "text-foreground"}`}

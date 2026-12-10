@@ -123,7 +123,7 @@ const LibraryScreen = () => {
               key={value}
               onPress={() => setSegment(value)}
               accessibilityState={active ? { selected: true } : {}}
-              className={`flex-row items-center gap-2 px-4 h-9 rounded-xs border ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
+              className={`flex-row items-center gap-2 px-4 min-h-9 rounded-xs border ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
             >
               <Text
                 className={`text-[15px] leading-[22px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}

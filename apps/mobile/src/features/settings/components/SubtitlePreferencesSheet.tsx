@@ -146,7 +146,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
                     updateSubtitlePrefs({ backgroundOpacity: bg.value })
                   }
                   activeOpacity={0.7}
-                  className={`h-9 px-4 justify-center rounded-xs border ${selected ? "bg-primary border-primary" : "bg-card border-border/50"}`}
+                  className={`min-h-9 px-4 justify-center rounded-xs border ${selected ? "bg-primary border-primary" : "bg-card border-border/50"}`}
                 >
                   <Text
                     className={`text-[15px] leading-[22px] ${selected ? "text-primary-foreground" : "text-foreground"}`}

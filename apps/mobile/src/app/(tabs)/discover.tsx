@@ -105,7 +105,7 @@ const DiscoverScreen = () => {
               key={chip.id}
               asChild
               variant={selected ? "default" : "outline"}
-              className={`h-9 rounded-xs px-4 justify-center ${selected ? "bg-primary border-primary" : "bg-card border-border/50"}`}
+              className={`min-h-9 rounded-xs px-4 justify-center ${selected ? "bg-primary border-primary" : "bg-card border-border/50"}`}
             >
               <TouchableOpacity
                 onPress={() =>

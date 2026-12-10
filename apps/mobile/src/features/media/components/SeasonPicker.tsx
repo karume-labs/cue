@@ -29,7 +29,7 @@ export const SeasonPicker = ({
             accessibilityLabel={`Season ${season}`}
             accessibilityState={{ selected }}
             activeOpacity={0.7}
-            className={`h-9 px-4 rounded-xs border items-center justify-center ${selected ? "bg-primary border-primary" : "bg-muted border-border"}`}
+            className={`min-h-9 px-4 rounded-xs border items-center justify-center ${selected ? "bg-primary border-primary" : "bg-muted border-border"}`}
           >
             <Text
               className={`text-[15px] leading-[22px] font-semibold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}

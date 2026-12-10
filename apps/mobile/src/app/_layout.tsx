@@ -315,7 +315,13 @@ const RootLayout: React.FC = () => {
         <SettingsProvider>
           <StatusBar style={theme === "light" ? "dark" : "light"} />
           <BottomSheetModalProvider>
-            <ThemeProvider value={navTheme}>{screens}</ThemeProvider>
+            <ThemeProvider value={navTheme}>
+              {/* Screens mount only once Inter is registered. Mounting them
+                  before that measured every string in the fallback font and
+                  painted it in Inter: headings lost their tops and chip labels
+                  lost their last letters. The splash still covers this wait. */}
+              {fontsLoaded || fontError ? screens : null}
+            </ThemeProvider>
           </BottomSheetModalProvider>
           <PortalHost />
         </SettingsProvider>

@@ -7,7 +7,9 @@ import { Platform, View, ViewProps } from 'react-native';
 
 const badgeVariants = cva(
   cn(
-    'border-border group shrink-0 flex-row items-center justify-center gap-1 overflow-hidden rounded-xs border px-2 py-0.5',
+    // No overflow-hidden: a badge is sized by its text, and clipping it hid the
+    // last letters when the font was measured before it loaded.
+    'border-border group shrink-0 flex-row items-center justify-center gap-1 rounded-xs border px-2 py-0.5',
     Platform.select({
       web: 'focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/40 aria-invalid:border-destructive w-fit whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] [&>svg]:pointer-events-none [&>svg]:size-3',
     })

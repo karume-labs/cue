@@ -256,8 +256,8 @@ const Chip = ({
       variant={selected ? "default" : "outline"}
       className={
         selected
-          ? "h-9 px-4 rounded-xs"
-          : "h-9 px-4 rounded-xs border-border/50"
+          ? "min-h-9 px-4 rounded-xs"
+          : "min-h-9 px-4 rounded-xs border-border/50"
       }
     >
       <Text className="text-[15px] leading-[22px]">{label}</Text>

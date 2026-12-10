@@ -172,6 +172,9 @@ const OnboardingScreen: React.FC = () => {
   // dependency (handleNext is declared after the pan responder).
   const handleNextRef = useRef<() => void>(() => {});
   const [busy, setBusy] = useState(false);
+  // True after a tap on Next while a permission is still missing: the button
+  // must answer, so it points the user at the grant button on the slide.
+  const [lockedHint, setLockedHint] = useState(false);
   const [keyValid, setKeyValid] = useState(false);
   const [permissions, setPermissions] = useState<
     Record<PermissionSlideType, boolean>
@@ -244,6 +247,7 @@ const OnboardingScreen: React.FC = () => {
       ) {
         previousIndexRef.current = viewableItems[0].index;
         setCurrentIndex(viewableItems[0].index);
+        setLockedHint(false);
       }
     },
   ).current;
@@ -375,6 +379,7 @@ const OnboardingScreen: React.FC = () => {
     });
     permissionLockRef.current = null;
     setPermissions((prev) => ({ ...prev, notifications: granted }));
+    if (granted) setLockedHint(false);
     return granted;
   }, [currentIndex, width, scrollX]);
 
@@ -384,6 +389,7 @@ const OnboardingScreen: React.FC = () => {
     );
     const granted = media?.granted === true;
     setPermissions((prev) => ({ ...prev, mediaLibrary: granted }));
+    if (granted) setLockedHint(false);
     return granted;
   }, []);
 
@@ -393,6 +399,17 @@ const OnboardingScreen: React.FC = () => {
   // creates the default Cue folder when the user didn't pick one.
   const handleNext = async () => {
     if (busy) return;
+    // A permission slide that is still waiting for its grant cannot move on.
+    // Say so where the user is looking, instead of leaving the tap silent.
+    const blocked =
+      (slides[currentIndex].type === "notifications" &&
+        !permissions.notifications) ||
+      (slides[currentIndex].type === "mediaLibrary" &&
+        !permissions.mediaLibrary);
+    if (blocked) {
+      setLockedHint(true);
+      return;
+    }
     setBusy(true);
     try {
       const slide = slides[currentIndex];
@@ -542,6 +559,18 @@ const OnboardingScreen: React.FC = () => {
               width={width}
             />
           ))}
+        </View>
+
+        {/* Space is kept for the hint so the button does not jump. */}
+        <View className="min-h-6 justify-center px-1">
+          {lockedHint && (
+            <Text
+              className="text-[13px] leading-[18px] text-muted-foreground text-center"
+              accessibilityLiveRegion="polite"
+            >
+              Tap the button on this slide first, then press Next.
+            </Text>
+          )}
         </View>
 
         <Button

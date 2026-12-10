@@ -302,6 +302,10 @@ const RootLayout: React.FC = () => {
           options={{
             headerShown: false,
             presentation: "fullScreenModal",
+            // A fade instead of the modal slide: the window also turns back to
+            // portrait on exit, and sliding a landscape page down while it
+            // rotates is what looked like jitter.
+            animation: "fade",
           }}
         />
       </Stack>

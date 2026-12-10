@@ -16,6 +16,10 @@ import type { PlaybackState } from "./usePlaybackState";
 import type { PlayerCastState } from "./usePlayerCast";
 import type { PlayerRoute } from "./usePlayerRoute";
 
+// Time for the window to start turning back to portrait before the player pops.
+// Short on purpose: the player fades out while it happens.
+const EXIT_ROTATE_MS = 160;
+
 interface PlaybackSessionOptions {
   route: PlayerRoute;
   movie: Movie | undefined;
@@ -69,7 +73,30 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     setEmbeddedTracks,
   });
 
+  // Puts the window back to the app's normal portrait layout with the system
+  // bars on. The player calls this before it pops, so the screen underneath is
+  // laid out once, in portrait, instead of appearing in landscape and then
+  // rotating and re-laying out (that re-layout was the jitter on exit).
+  const restoreWindow = useCallback(() => {
+    try {
+      const SettingsPermission =
+        require("~/modules/settings-permission").default;
+      SettingsPermission.setImmersive?.(false);
+    } catch {
+      // Older native build without the helper: the status bar still returns.
+    }
+    StatusBar.setHidden(false);
+    ScreenOrientation.lockAsync(
+      ScreenOrientation.OrientationLock.PORTRAIT_UP,
+    ).catch(() => {});
+  }, []);
+
+  // A second tap during the short exit delay must not pop twice.
+  const exitingRef = useRef(false);
+
   const handleBack = useCallback(() => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
     wasCastingRef.current = false;
     saveProgress(currentTimeRef.current);
     if (isCasting && castClient) {
@@ -82,7 +109,10 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     if (mode === "stream" && hash) {
       StreamService.stopStreaming(hash).catch(() => {});
     }
-    router.back();
+    // The window turns back to portrait under the player, then the screen fades
+    // away on top of a page that is already the right shape.
+    restoreWindow();
+    setTimeout(() => router.back(), EXIT_ROTATE_MS);
   }, [
     saveProgress,
     isCasting,
@@ -91,6 +121,7 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     wasCastingRef,
     mode,
     hash,
+    restoreWindow,
   ]);
 
   const handleStopCast = useCallback(async () => {
@@ -165,16 +196,13 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
 
     return () => {
       subscription.remove();
-      try {
-        SettingsPermission.setImmersive?.(false);
-      } catch {
-        // ignore
-      }
-      ScreenOrientation.unlockAsync();
-      StatusBar.setHidden(false);
+      // Also covers an unmount that did not go through handleBack. Portrait, not
+      // "follow the sensor": a second rotation after the player closes is what
+      // made the page jump.
+      restoreWindow();
       stopLanServing().catch(() => {});
     };
-  }, []);
+  }, [restoreWindow]);
 
   const handleBackRef = useRef(handleBack);
   handleBackRef.current = handleBack;

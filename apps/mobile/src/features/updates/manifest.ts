@@ -1,0 +1,97 @@
+import Constants from "expo-constants";
+import * as Device from "expo-device";
+import type { ApkFile, ApkKey, AppVersion, UpdateManifest } from "./types";
+
+// Where the published update file lives. The site serves it, and the release
+// script writes it (`scripts/publish-update.sh`). A dev build can point it at a
+// local server with EXPO_PUBLIC_UPDATE_MANIFEST_URL.
+export const UPDATE_MANIFEST_URL =
+  process.env.EXPO_PUBLIC_UPDATE_MANIFEST_URL ??
+  "https://cue.karume.one/updates/android.json";
+
+const FETCH_TIMEOUT_MS = 10_000;
+
+/** The version in the running app, from its own embedded config. */
+export const currentVersion = (): AppVersion => {
+  const config = Constants.expoConfig;
+  const fromConfig = config?.android?.versionCode;
+  const fromNative = Number(Constants.nativeBuildVersion);
+  const versionCode =
+    typeof fromConfig === "number"
+      ? fromConfig
+      : Number.isFinite(fromNative)
+        ? fromNative
+        : 0;
+  return {
+    version: config?.version ?? Constants.nativeAppVersion ?? "0.0.0",
+    versionCode,
+  };
+};
+
+/** Reads the update file. Throws with a short reason on a bad answer. */
+export const fetchUpdateManifest = async (): Promise<UpdateManifest> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    // The time in the query stops an old copy answering from a cache.
+    const response = await fetch(`${UPDATE_MANIFEST_URL}?t=${Date.now()}`, {
+      headers: { "cache-control": "no-cache" },
+      signal: controller.signal,
+    });
+    if (!response.ok)
+      throw new Error(`The update server answered ${response.status}.`);
+    const data = (await response.json()) as UpdateManifest;
+    if (typeof data?.versionCode !== "number" || !data.apks) {
+      throw new Error("The update file is not in the right shape.");
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+/**
+ * The APK that fits this phone. The phone lists its own CPU types in order of
+ * preference, so the first match wins. The universal file is the fallback: it
+ * runs on every phone, and it is larger.
+ */
+export const apkForDevice = (
+  manifest: UpdateManifest,
+): { key: ApkKey; apk: ApkFile } | null => {
+  const supported = (Device.supportedCpuArchitectures ?? []) as string[];
+  for (const abi of supported) {
+    const key = abi as ApkKey;
+    const apk = manifest.apks[key];
+    if (apk) return { key, apk };
+  }
+  const universal = manifest.apks.universal;
+  if (universal) return { key: "universal", apk: universal };
+  // No match and no universal file: take whatever the file offers, so a
+  // half-published release still reaches people.
+  for (const key of Object.keys(manifest.apks) as ApkKey[]) {
+    const apk = manifest.apks[key];
+    if (apk) return { key, apk };
+  }
+  return null;
+};
+
+/** True when the published build is newer than the one running. */
+export const isNewer = (
+  manifest: UpdateManifest,
+  current: AppVersion,
+): boolean => manifest.versionCode > current.versionCode;
+
+/** True when the app must not be used before the update is installed. */
+export const isRequired = (
+  manifest: UpdateManifest,
+  current: AppVersion,
+): boolean =>
+  typeof manifest.minimumVersionCode === "number" &&
+  current.versionCode < manifest.minimumVersionCode;
+
+/** "38.4 MB" for the dialog, so the size is known before the download. */
+export const formatSize = (bytes: number): string => {
+  if (bytes <= 0) return "unknown size";
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};

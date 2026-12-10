@@ -42,6 +42,7 @@ import { useCreditsStore } from "@/features/credits/creditsStore";
 import { BUNDLED_CREDITS } from "@/features/credits/types";
 import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import UpdateGate from "@/features/updates/UpdateGate";
 import { themeTapAt } from "@/lib/themeTiming";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
@@ -345,6 +346,9 @@ const RootLayout: React.FC = () => {
               {bootReady ? screens : null}
             </ThemeProvider>
           </BottomSheetModalProvider>
+          {/* The update check runs after the first screen, and its dialog sits
+              above every route so an update is offered wherever the user is. */}
+          {bootReady ? <UpdateGate /> : null}
           <PortalHost />
         </SettingsProvider>
       </QueryClientProvider>

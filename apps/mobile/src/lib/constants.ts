@@ -27,6 +27,10 @@ export const APP_STORAGE_ID = "cue-app-storage";
 // works for any watched title; legacy numeric entries are migrated in the store.
 export const APP_STORAGE_NAME = "cue-storage-v3";
 
+// The Android package name, used by the updater to open the right system page
+// for "install unknown apps". Keep in step with app.json android.package.
+export const APP_PACKAGE = "com.karume_lab.cue";
+
 // The bottom bar floats: 64 high, 12 above the safe area, 16 from each side.
 // A screen in the tabs keeps this much room under its last item.
 export const TAB_BAR_HEIGHT = 58;

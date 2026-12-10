@@ -1,0 +1,131 @@
+import { clearUpdateFiles, downloadApk, updateFilePath } from "./downloader";
+import { runInstaller } from "./installer";
+import {
+  apkForDevice,
+  currentVersion,
+  fetchUpdateManifest,
+  formatSize,
+  isNewer,
+  isRequired,
+} from "./manifest";
+import {
+  isSnoozed,
+  markChecked,
+  setUpdatesState,
+  shouldCheckNow,
+  useUpdatesStore,
+  wasSkipped,
+} from "./store";
+
+// One place for the whole update run: ask, offer, download, install. The dialog
+// and the Settings row both call these, so the two paths cannot drift.
+
+// A download in flight. Set false by Cancel; the file is removed.
+let cancelToken: { cancelled: boolean } | null = null;
+
+const messageOf = (error: unknown): string =>
+  error instanceof Error && error.message
+    ? error.message
+    : "The update could not be done. Try again later.";
+
+/**
+ * Reads the update file. At startup this is quiet: a failure leaves the app
+ * alone. From Settings (`force`) the reason is shown.
+ */
+export const checkForUpdates = async (force = false): Promise<void> => {
+  if (!force && !shouldCheckNow()) return;
+  const { phase } = useUpdatesStore.getState();
+  if (phase === "downloading" || phase === "ready") return;
+  setUpdatesState({ phase: "checking", error: null });
+  try {
+    const manifest = await fetchUpdateManifest();
+    markChecked();
+    const current = currentVersion();
+    if (!isNewer(manifest, current)) {
+      // Silent at startup, an answer in Settings: the dialog then says the app
+      // is on the newest build.
+      setUpdatesState({
+        phase: "idle",
+        manifest: null,
+        error: null,
+        visible: force,
+      });
+      return;
+    }
+    const pick = apkForDevice(manifest);
+    if (!pick) throw new Error("The update file has no file for this phone.");
+    const required = isRequired(manifest, current);
+    const quiet =
+      !required && (isSnoozed() || wasSkipped(manifest.versionCode));
+    setUpdatesState({
+      phase: "available",
+      manifest,
+      apkKey: pick.key,
+      remoteSize: pick.apk.size,
+      progress: 0,
+      error: null,
+      required,
+      downloadedPath: null,
+      visible: !quiet || force,
+    });
+  } catch (error) {
+    setUpdatesState({
+      phase: "error",
+      error: messageOf(error),
+      visible: force,
+    });
+  }
+};
+
+export const startDownload = async (): Promise<void> => {
+  const { manifest, apkKey } = useUpdatesStore.getState();
+  if (!manifest || !apkKey) return;
+  const apk = manifest.apks[apkKey];
+  if (!apk) return;
+  const path = updateFilePath(manifest.versionCode, apkKey);
+  cancelToken = { cancelled: false };
+  setUpdatesState({ phase: "downloading", progress: 0, error: null });
+  try {
+    const uri = await downloadApk(
+      apk.url,
+      path,
+      (fraction) =>
+        setUpdatesState({ progress: Math.min(1, Math.max(0, fraction)) }),
+      cancelToken,
+    );
+    setUpdatesState({ phase: "ready", downloadedPath: uri, progress: 1 });
+  } catch (error) {
+    setUpdatesState({
+      phase: "available",
+      error: messageOf(error),
+    });
+  } finally {
+    cancelToken = null;
+  }
+};
+
+export const cancelDownload = (): void => {
+  if (cancelToken) cancelToken.cancelled = true;
+  setUpdatesState({ phase: "available", progress: 0 });
+};
+
+/** Opens the Android installer on the file. */
+export const installUpdate = async (onPermissionNeeded: () => void) => {
+  const { downloadedPath } = useUpdatesStore.getState();
+  if (!downloadedPath) return;
+  try {
+    await runInstaller(downloadedPath);
+  } catch {
+    // The usual cause is the missing "install unknown apps" right: Android
+    // refuses to open the installer for this app until the user allows it.
+    onPermissionNeeded();
+  }
+};
+
+/** Removes the downloaded file once the dialog is closed for good. */
+export const discardDownload = async (): Promise<void> => {
+  setUpdatesState({ downloadedPath: null, progress: 0, phase: "idle" });
+  await clearUpdateFiles();
+};
+
+export const sizeLabel = (bytes: number): string => formatSize(bytes);

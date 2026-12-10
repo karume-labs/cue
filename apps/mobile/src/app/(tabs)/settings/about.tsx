@@ -1,6 +1,7 @@
 import Constants from "expo-constants";
 import { router } from "expo-router";
-import { ChevronLeft, Globe } from "lucide-react-native";
+import { ChevronLeft, Globe, RefreshCw } from "lucide-react-native";
+import { useState } from "react";
 import {
   Image,
   Linking,
@@ -19,6 +20,8 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCreditsStore } from "@/features/credits/creditsStore";
+import { currentVersion } from "@/features/updates/manifest";
+import { checkForUpdates } from "@/features/updates/service";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
@@ -29,7 +32,8 @@ import { useThemeColors } from "@/lib/useThemeColors";
 
 const AboutScreen = () => {
   const colors = useThemeColors();
-  const version = Constants.expoConfig?.version ?? "1.0.0";
+  const { version, versionCode } = currentVersion();
+  const [checking, setChecking] = useState(false);
   // The permanent list, shown even when the credits toggle is off: the user
   // came here looking for it.
   const projects = useCreditsStore((state) => state.list).items;
@@ -66,7 +70,7 @@ const AboutScreen = () => {
           </View>
           <Text className="text-2xl font-bold text-foreground">Cue</Text>
           <Text className="text-[15px] leading-[22px] text-muted-foreground mt-1">
-            Version {version}
+            Version {version} (build {versionCode})
           </Text>
         </View>
 
@@ -104,6 +108,38 @@ const AboutScreen = () => {
               <CreditLine item={project} className="p-5" />
             </View>
           ))}
+        </View>
+
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+          Updates
+        </Text>
+        <View className="bg-card border border-border/50 rounded-xl overflow-hidden mb-6">
+          <TouchableOpacity
+            onPress={async () => {
+              if (checking) return;
+              setChecking(true);
+              await checkForUpdates(true);
+              setChecking(false);
+            }}
+            activeOpacity={0.7}
+            className="flex-row items-center justify-between p-5"
+          >
+            <View className="flex-row items-center gap-4">
+              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <Icon as={RefreshCw} className="text-primary" size={20} />
+              </View>
+              <View>
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                  Check for updates
+                </Text>
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                  {checking
+                    ? "Asking the update server…"
+                    : "Cue also checks at each start"}
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
         </View>
 
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">

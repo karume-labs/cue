@@ -29,7 +29,7 @@ export const APP_STORAGE_NAME = "cue-storage-v3";
 
 // The bottom bar floats: 64 high, 12 above the safe area, 16 from each side.
 // A screen in the tabs keeps this much room under its last item.
-export const TAB_BAR_HEIGHT = 64;
+export const TAB_BAR_HEIGHT = 58;
 export const TAB_BAR_MARGIN = 12;
 export const tabBarSpace = (bottomInset: number): number =>
   TAB_BAR_HEIGHT + TAB_BAR_MARGIN + bottomInset + 16;

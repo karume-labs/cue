@@ -16,13 +16,16 @@ const TabIcon: React.FC<{
   focused: boolean;
 }> = ({ as, color, focused }) => (
   <View
-    className={`h-8 items-center justify-center rounded-full px-3.5 ${
+    className={`h-7 items-center justify-center rounded-full px-3 ${
       focused ? "bg-primary/15" : ""
     }`}
   >
-    <Icon as={as} color={color} size={26} />
+    <Icon as={as} color={color} size={23} />
   </View>
 );
+
+// The bar floats in the middle of the screen with a margin on both sides: a
+// bar that touches the edges looks like part of the system chrome.
 
 // Four tabs: Home, Library, Highlights, Settings. Downloads moved inside the
 // Library screen and Highlights took its slot (I1-I3). The bar floats over the
@@ -40,22 +43,28 @@ const TabLayout: React.FC = () => {
         tabBarInactiveTintColor: colors.mutedForeground,
         tabBarStyle: {
           position: "absolute",
-          left: 16,
-          right: 16,
+          // Margins, not left/right: on this phone a fixed width or left/right
+          // was ignored and the bar ran past the screen edges.
+          marginHorizontal: 32,
           bottom: insets.bottom + TAB_BAR_MARGIN,
           height: TAB_BAR_HEIGHT,
-          borderRadius: 24,
+          borderRadius: TAB_BAR_HEIGHT / 2,
           borderTopWidth: 0,
           borderWidth: 1,
           borderColor: colors.border,
           backgroundColor: colors.card,
           paddingTop: 0,
           paddingBottom: 0,
+          paddingHorizontal: 10,
           elevation: 8,
           shadowColor: "#000000",
           shadowOpacity: 0.2,
           shadowRadius: 12,
           shadowOffset: { width: 0, height: 6 },
+        },
+        tabBarItemStyle: {
+          alignItems: "center",
+          justifyContent: "center",
         },
         sceneStyle: { backgroundColor: colors.background },
       }}

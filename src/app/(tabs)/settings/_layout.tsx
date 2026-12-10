@@ -28,6 +28,12 @@ const SettingsLayout: React.FC = () => {
           headerShown: false,
         }}
       />
+      <Stack.Screen
+        name="attributions"
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 };

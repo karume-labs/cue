@@ -35,7 +35,7 @@ export const TagSelectionSlide: React.FC<TagSelectionSlideProps> = ({
               asChild
               variant={isSelected ? "default" : "outline"}
               className={cn(
-                "py-1.5 px-3",
+                "h-9 px-4 rounded-[8px] justify-center",
                 isSelected
                   ? "bg-primary border-primary"
                   : "bg-card border-border/50",
@@ -47,7 +47,7 @@ export const TagSelectionSlide: React.FC<TagSelectionSlideProps> = ({
               >
                 <Text
                   className={cn(
-                    "text-sm font-medium pb-0.5",
+                    "text-[13px] leading-[18px] font-semibold",
                     isSelected ? "text-primary-foreground" : "text-foreground",
                   )}
                 >

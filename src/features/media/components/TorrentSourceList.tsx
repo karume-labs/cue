@@ -80,12 +80,12 @@ export const TorrentSourceList = ({
       ) : query.trim().length > 0 ? (
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
           <View className="px-4 pt-4">
-            <Text className="text-muted-foreground text-xs font-semibold uppercase tracking-widest mb-1">
+            <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-1">
               Results {results.length > 0 && `(${results.length})`}
             </Text>
             {results.length === 0 ? (
               <View className="items-center justify-center py-10 px-6">
-                <Text className="text-muted-foreground text-sm text-center">
+                <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
                   No sources match "{query.trim()}".
                 </Text>
               </View>
@@ -110,7 +110,7 @@ export const TorrentSourceList = ({
           <View className="px-4 pt-4 pb-8">
             {filteredGroups.map((group) => (
               <View key={group.title} className="mb-4">
-                <Text className="text-muted-foreground text-xs font-semibold uppercase tracking-widest mb-1">
+                <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-1">
                   {group.title}
                 </Text>
                 {group.seasonPacks.map((torrent) => (

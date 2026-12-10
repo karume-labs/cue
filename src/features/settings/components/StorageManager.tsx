@@ -11,7 +11,7 @@ const GB = 1024 * 1024 * 1024;
 
 const StorageManager = () => {
   const { storageInfo } = useSettings();
-  const { downloads } = useAppStore();
+  const downloads = useAppStore((state) => state.downloads);
 
   const totalMoviesSizeGB = useMemo(() => {
     const bytes = Object.values(downloads)
@@ -33,8 +33,10 @@ const StorageManager = () => {
       {/* Overall Progress Bar */}
       <View className="mb-6">
         <View className="flex-row justify-between mb-2">
-          <Text className="text-sm text-muted-foreground">Device Storage</Text>
-          <Text className="text-sm font-medium text-foreground">
+          <Text className="text-[15px] leading-[22px] text-muted-foreground">
+            Device Storage
+          </Text>
+          <Text className="text-[15px] leading-[22px] font-medium text-foreground">
             {storageInfo.usedGB.toFixed(1)}GB of{" "}
             {storageInfo.totalGB.toFixed(1)}GB used
           </Text>
@@ -54,13 +56,13 @@ const StorageManager = () => {
         <View className="flex-row items-center mt-2 gap-4">
           <View className="flex-row items-center gap-1.5">
             <View className="size-2 rounded-full bg-primary" />
-            <Text className="text-[10px] text-muted-foreground">
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
               Downloads ({totalMoviesSizeGB.toFixed(1)}GB)
             </Text>
           </View>
           <View className="flex-row items-center gap-1.5">
             <View className="size-2 rounded-full bg-secondary" />
-            <Text className="text-[10px] text-muted-foreground">
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
               Other Apps ({otherUsedGB.toFixed(1)}GB)
             </Text>
           </View>
@@ -73,10 +75,10 @@ const StorageManager = () => {
           className="flex-row items-center justify-between p-4 bg-card border border-border/50 rounded-xl"
         >
           <View>
-            <Text className="text-sm font-semibold text-foreground">
+            <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Manage Storage
             </Text>
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
               {downloadedMovies.length} downloads
             </Text>
           </View>

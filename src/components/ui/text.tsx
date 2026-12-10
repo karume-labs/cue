@@ -24,24 +24,24 @@ const textVariants = cva(
         body: 'text-[15px] leading-[22px]',
         caption: 'text-[13px] leading-[18px] text-muted-foreground',
         h1: cn(
-          'text-center text-4xl font-extrabold tracking-tight',
+          'text-center text-[32px] leading-[38px] font-bold tracking-tight',
           Platform.select({ web: 'scroll-m-20 text-balance' })
         ),
         h2: cn(
-          'border-border border-b pb-2 text-3xl font-semibold tracking-tight',
+          'border-border border-b pb-2 text-[22px] leading-[28px] font-semibold tracking-tight',
           Platform.select({ web: 'scroll-m-20 first:mt-0' })
         ),
-        h3: cn('text-2xl font-semibold tracking-tight', Platform.select({ web: 'scroll-m-20' })),
-        h4: cn('text-xl font-semibold tracking-tight', Platform.select({ web: 'scroll-m-20' })),
+        h3: cn('text-[22px] leading-[28px] font-semibold tracking-tight', Platform.select({ web: 'scroll-m-20' })),
+        h4: cn('text-[17px] leading-[24px] font-semibold tracking-tight', Platform.select({ web: 'scroll-m-20' })),
         p: 'mt-3 leading-7 sm:mt-6',
         blockquote: 'mt-4 border-l-2 pl-3 italic sm:mt-6 sm:pl-6',
         code: cn(
-          'bg-muted relative rounded px-1 py-0.5 font-mono text-sm font-semibold'
+          'bg-muted relative rounded px-1 py-0.5 font-mono text-[13px] leading-[18px] font-semibold'
         ),
-        lead: 'text-muted-foreground text-xl',
-        large: 'text-lg font-semibold',
-        small: 'text-sm font-medium leading-none',
-        muted: 'text-muted-foreground text-sm',
+        lead: 'text-muted-foreground text-[17px] leading-[24px]',
+        large: 'text-[17px] leading-[24px] font-semibold',
+        small: 'text-[13px] leading-[18px] font-medium',
+        muted: 'text-muted-foreground text-[15px] leading-[22px]',
       },
     },
     defaultVariants: {

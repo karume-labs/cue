@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { EpisodeActionsSheet } from "@/features/media/components/EpisodeActionsSheet";
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -21,7 +22,7 @@ export const SORT_LABELS: Record<SortKey, string> = {
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
 // Mirrors EpisodeRow: thumbnail with the episode number badge, title, rating
-// and date line, two summary lines and the three round actions.
+// and date line, two summary lines, and the more and play buttons.
 const EpisodeRowSkeleton = () => (
   <View className="flex-row gap-3 py-3 px-5 border-b border-border/40">
     <View className="size-24 rounded-lg bg-muted/40 overflow-hidden">
@@ -36,10 +37,9 @@ const EpisodeRowSkeleton = () => (
       <Skeleton className="w-full h-3" />
       <Skeleton className="w-3/4 h-3" />
     </View>
-    <View className="flex-row items-center gap-1.5">
+    <View className="items-center justify-center gap-2">
       <Skeleton className="size-10 rounded-xl" />
-      <Skeleton className="size-10 rounded-xl" />
-      <Skeleton className="size-10 rounded-xl" />
+      <Skeleton className="size-11 rounded-xl" />
     </View>
   </View>
 );
@@ -75,6 +75,8 @@ export const SeasonEpisodesSection = ({
   const mediaId = movie ? `${movie.mediaType}:${movie.tmdbId}` : null;
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // The row opened its "more" sheet. `null` means the sheet is closed.
+  const [actionEpisode, setActionEpisode] = useState<TvEpisode | null>(null);
 
   const progressFor = (episode: TvEpisode): number | undefined => {
     if (!mediaId) return undefined;
@@ -164,10 +166,10 @@ export const SeasonEpisodesSection = ({
   if (!episodes || episodes.length === 0) {
     return (
       <View className="items-center justify-center px-8 py-10 gap-2">
-        <Text className="text-foreground font-bold text-base">
+        <Text className="text-foreground font-bold text-[17px] leading-[24px]">
           No episode info
         </Text>
-        <Text className="text-muted-foreground text-sm text-center">
+        <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
           TMDB didn't return episode metadata for Season {season}. You can still
           pick a source from the full list.
         </Text>
@@ -176,65 +178,78 @@ export const SeasonEpisodesSection = ({
   }
 
   return (
-    <FlashList
-      data={visibleEpisodes}
-      keyExtractor={(item) => String(item.id)}
-      extraData={extraData}
-      onEndReached={() => {
-        if (hasMore) setVisibleCount((c) => c + PAGE_SIZE);
-      }}
-      onEndReachedThreshold={0.5}
-      renderItem={({ item: episode }) => (
-        <EpisodeRow
-          episode={episode}
-          loading={loadingEpisode === episode.episodeNumber}
-          progress={progressFor(episode)}
-          onPlay={() => onPlayEpisode(episode)}
-          onDownload={
-            onDownloadEpisode ? () => onDownloadEpisode(episode) : undefined
-          }
-          onOpenSources={
-            onOpenSources ? () => onOpenSources(episode) : undefined
-          }
-          watched={isWatched(episode)}
-          onToggleWatched={
-            mediaId
-              ? () =>
-                  setWatched(
-                    watchKeyFor(mediaId, season, episode.episodeNumber),
-                    !isWatched(episode),
-                    movie ?? undefined,
-                    runtimeSecondsFor(episode),
-                  )
-              : undefined
-          }
-        />
-      )}
-      ListFooterComponent={
-        hasMore ? (
-          <View className="py-4 items-center">
-            <Text className="text-muted-foreground text-xs">
-              {visibleCount} of {processedEpisodes.length}
-            </Text>
-          </View>
-        ) : processedEpisodes.length > 0 ? (
-          <View className="py-4 items-center">
-            <Text className="text-muted-foreground text-xs">
-              {processedEpisodes.length} episodes
-            </Text>
-          </View>
-        ) : null
-      }
-      ListEmptyComponent={
-        searchQuery ? (
-          <View className="items-center py-10 px-8">
-            <Text className="text-muted-foreground text-sm text-center">
-              No episodes match "{searchQuery}"
-            </Text>
-          </View>
-        ) : null
-      }
-      contentContainerStyle={{ paddingHorizontal: 20 }}
-    />
+    <>
+      <FlashList
+        data={visibleEpisodes}
+        keyExtractor={(item) => String(item.id)}
+        extraData={extraData}
+        onEndReached={() => {
+          if (hasMore) setVisibleCount((c) => c + PAGE_SIZE);
+        }}
+        onEndReachedThreshold={0.5}
+        renderItem={({ item: episode }) => (
+          <EpisodeRow
+            episode={episode}
+            loading={loadingEpisode === episode.episodeNumber}
+            progress={progressFor(episode)}
+            onPlay={() => onPlayEpisode(episode)}
+            onMore={() => setActionEpisode(episode)}
+            watched={isWatched(episode)}
+          />
+        )}
+        ListFooterComponent={
+          hasMore ? (
+            <View className="py-4 items-center">
+              <Text className="text-muted-foreground text-[13px] leading-[18px]">
+                {visibleCount} of {processedEpisodes.length}
+              </Text>
+            </View>
+          ) : processedEpisodes.length > 0 ? (
+            <View className="py-4 items-center">
+              <Text className="text-muted-foreground text-[13px] leading-[18px]">
+                {processedEpisodes.length} episodes
+              </Text>
+            </View>
+          ) : null
+        }
+        ListEmptyComponent={
+          searchQuery ? (
+            <View className="items-center py-10 px-8">
+              <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
+                No episodes match "{searchQuery}"
+              </Text>
+            </View>
+          ) : null
+        }
+        contentContainerStyle={{ paddingHorizontal: 20 }}
+      />
+
+      <EpisodeActionsSheet
+        episode={actionEpisode}
+        watched={actionEpisode ? isWatched(actionEpisode) : false}
+        onClose={() => setActionEpisode(null)}
+        onOpenSources={
+          onOpenSources && actionEpisode
+            ? () => onOpenSources(actionEpisode)
+            : undefined
+        }
+        onDownload={
+          onDownloadEpisode && actionEpisode
+            ? () => onDownloadEpisode(actionEpisode)
+            : undefined
+        }
+        onToggleWatched={
+          mediaId && actionEpisode
+            ? () =>
+                setWatched(
+                  watchKeyFor(mediaId, season, actionEpisode.episodeNumber),
+                  !isWatched(actionEpisode),
+                  movie ?? undefined,
+                  runtimeSecondsFor(actionEpisode),
+                )
+            : undefined
+        }
+      />
+    </>
   );
 };

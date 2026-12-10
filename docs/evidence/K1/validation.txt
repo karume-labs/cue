@@ -1,0 +1,21 @@
+Credits validation, headless bun run, 2026-12-10
+version1 items=3
+library_empty -> pennywise
+about -> null (toggle off)
+remote kill switch -> null
+first day -> null
+session cap -> null
+daily cap -> null
+yesterday's count is not today's -> pennywise
+dismissed -> null
+dismissal expired -> pennywise
+rotation after pennywise -> seiyuu
+surface with no item -> null
+past endDate -> null
+reject http url -> true
+reject other host -> true
+reject schema 2 -> true
+reject no items -> true
+reject not json shape -> true
+reject bad placement -> true
+mixed keeps -> [ "ok" ]

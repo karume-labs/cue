@@ -6,7 +6,7 @@ import {
 } from "zustand/middleware";
 import { storage } from "@/features/shared/store/storage";
 
-// Highlights are saved moments in a video: an episode (or film), a timestamp
+// Highlights are saved moments in a video: an episode (or film), a time range
 // and a short note. They live in their own persisted store so the Highlights
 // tab can list them without loading the whole watch history.
 
@@ -25,6 +25,8 @@ export interface Highlight {
   season?: number;
   episode?: number;
   timeSeconds: number;
+  /** End of the range. Missing on highlights saved before ranges existed. */
+  endSeconds?: number;
   note: string;
   createdAt: string;
   /** Enough of the player route to jump back to the exact moment. */
@@ -43,6 +45,7 @@ export interface NewHighlight {
   season?: number;
   episode?: number;
   timeSeconds: number;
+  endSeconds?: number;
   note: string;
   mode?: string;
   magnet?: string;

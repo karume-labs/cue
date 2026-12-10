@@ -28,11 +28,11 @@ const SettingsContext = createContext<SettingsContextType | undefined>(
 );
 
 export const SettingsProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  const {
-    settings,
-    updateSettings,
-    updateSubtitlePrefs: updateStoreSubtitlePrefs,
-  } = useAppStore();
+  const settings = useAppStore((state) => state.settings);
+  const updateSettings = useAppStore((state) => state.updateSettings);
+  const updateStoreSubtitlePrefs = useAppStore(
+    (state) => state.updateSubtitlePrefs,
+  );
 
   const setOfflineMode = useCallback(
     async (value: boolean) => {

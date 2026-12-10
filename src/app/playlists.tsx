@@ -50,10 +50,10 @@ const PlaylistsScreen = () => {
               size={36}
               className="text-muted-foreground/60"
             />
-            <Text className="text-foreground font-bold text-base text-center">
+            <Text className="text-foreground font-bold text-[17px] leading-[24px] text-center">
               No playlists yet
             </Text>
-            <Text className="text-muted-foreground text-sm text-center">
+            <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
               Open a season pack, pick a few episodes, and save them as a
               playlist to binge them later.
             </Text>
@@ -85,12 +85,12 @@ const PlaylistsScreen = () => {
               )}
               <View className="flex-1 pr-2">
                 <Text
-                  className="text-foreground font-semibold text-sm"
+                  className="text-foreground font-semibold text-[15px] leading-[22px]"
                   numberOfLines={1}
                 >
                   {item.name}
                 </Text>
-                <Text className="text-muted-foreground text-xs mt-0.5">
+                <Text className="text-muted-foreground text-[13px] leading-[18px] mt-0.5">
                   {count} episode{count === 1 ? "" : "s"}
                 </Text>
               </View>

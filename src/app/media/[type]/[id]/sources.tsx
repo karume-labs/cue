@@ -209,12 +209,15 @@ const SourcesScreen = () => {
         </TouchableOpacity>
         <View className="flex-1">
           <Text
-            className="text-foreground font-bold text-base"
+            className="text-foreground font-bold text-[17px] leading-[24px]"
             numberOfLines={1}
           >
             {mode === "stream" ? "Choose what to watch" : "Choose a source"}
           </Text>
-          <Text className="text-muted-foreground text-xs" numberOfLines={1}>
+          <Text
+            className="text-muted-foreground text-[13px] leading-[18px]"
+            numberOfLines={1}
+          >
             {movie?.title ?? ""}
           </Text>
         </View>
@@ -222,14 +225,10 @@ const SourcesScreen = () => {
           <TouchableOpacity
             onPress={handleToggleSelectionMode}
             activeOpacity={0.7}
-            className={`px-3 py-1.5 rounded-xl border border-border/60 ${
-              selectionMode ? "bg-primary border-primary" : "bg-muted/50"
-            }`}
+            className={`h-9 px-4 justify-center rounded-[8px] border border-border/60 ${selectionMode ? "bg-primary border-primary" : "bg-muted/50"}`}
           >
             <Text
-              className={`text-xs font-bold ${
-                selectionMode ? "text-primary-foreground" : "text-foreground"
-              }`}
+              className={`text-[13px] leading-[18px] font-bold ${selectionMode ? "text-primary-foreground" : "text-foreground"}`}
             >
               {selectionMode ? "Done" : "Select"}
             </Text>
@@ -240,7 +239,7 @@ const SourcesScreen = () => {
       {/* Target badge */}
       {target.season != null && (
         <View className="flex-row items-center justify-between bg-primary/10 border border-primary/20 rounded-xl mx-4 mt-3 px-4 py-2.5">
-          <Text className="text-primary text-sm font-bold">
+          <Text className="text-primary text-[15px] leading-[22px] font-bold">
             {target.episode != null
               ? `S${target.season}E${target.episode}`
               : `Season ${target.season}`}
@@ -257,7 +256,7 @@ const SourcesScreen = () => {
 
       {/* Search */}
       {movie && !isLoading && hasTorrents && (
-        <View className="flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xl px-4 mx-4 mt-3">
+        <View className="flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-[8px] px-4 mx-4 mt-3">
           <Icon as={Search} size={15} className="text-muted-foreground/70" />
           <TextInput
             value={query}
@@ -266,7 +265,7 @@ const SourcesScreen = () => {
             placeholderTextColor={PLACEHOLDER}
             autoCapitalize="none"
             autoCorrect={false}
-            className="flex-1 text-foreground text-sm py-2.5"
+            className="flex-1 text-foreground text-[15px] leading-[22px] py-2.5"
           />
           {query.length > 0 && (
             <TouchableOpacity
@@ -303,7 +302,7 @@ const SourcesScreen = () => {
           activeOpacity={0.7}
           onPress={() => setShowAllTorrents(!showAllTorrents)}
         >
-          <Text className="text-foreground/80 text-sm">
+          <Text className="text-foreground/80 text-[15px] leading-[22px]">
             Show all duplicates
           </Text>
           <Switch

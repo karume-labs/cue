@@ -1,7 +1,8 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Video from "react-native-video";
+import { setPlaybackActive } from "@/features/credits/activity";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
 import CastOverlay from "@/features/player/components/CastOverlay";
 import ClipBar from "@/features/player/components/ClipBar";
@@ -9,6 +10,7 @@ import EpisodesSheet from "@/features/player/components/EpisodesSheet";
 import GestureHud from "@/features/player/components/GestureHud";
 import GestureLayer from "@/features/player/components/GestureLayer";
 import { HighlightSheet } from "@/features/player/components/HighlightSheet";
+import { PausedCredit } from "@/features/player/components/PausedCredit";
 import PlayerControls from "@/features/player/components/PlayerControls";
 import PlayerSpinnerOverlay from "@/features/player/components/PlayerSpinnerOverlay";
 import PlayerUnavailable from "@/features/player/components/PlayerUnavailable";
@@ -27,6 +29,7 @@ import { useSeekGestures } from "@/features/player/hooks/useSeekGestures";
 import { useStallDetector } from "@/features/player/hooks/useStallDetector";
 import { useSubtitleSession } from "@/features/player/hooks/useSubtitleSession";
 import { useUpNext } from "@/features/player/hooks/useUpNext";
+import { buildTimelineMarks } from "@/features/player/lib/timelineMarks";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { MessageDialog } from "@/features/shared/components/MessageDialog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -122,6 +125,18 @@ const PlayerDetailScreen = () => {
   });
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const [highlightOpen, setHighlightOpen] = useState(false);
+  const [highlightStart, setHighlightStart] = useState(0);
+  // Taps and gestures off: the controls stay up so the lock can be released.
+  const [locked, setLocked] = useState(false);
+  // Any touch on the player takes the paused credit away at once.
+  const [lastTouch, setLastTouch] = useState(0);
+
+  useEffect(() => {
+    setPlaybackActive(true);
+    return () => setPlaybackActive(false);
+  }, []);
+  const savedClips = useClipsStore((store) => store.clips);
+  const savedHighlights = useHighlightsStore((store) => store.highlights);
   const [clipStart, setClipStart] = useState<number | null>(null);
   const [clipEnd, setClipEnd] = useState<number | null>(null);
   const [clipExporting, setClipExporting] = useState(false);
@@ -133,6 +148,42 @@ const PlayerDetailScreen = () => {
     currentTime: state.currentTime,
   });
   const addHighlight = useHighlightsStore((store) => store.addHighlight);
+
+  // Only the clips and highlights of this episode go on the seek bar.
+  const timelineMarks = useMemo(
+    () =>
+      buildTimelineMarks({
+        clips: savedClips
+          .filter(
+            (clip) =>
+              clip.title === (media.movie?.title ?? "") &&
+              clip.season === route.activeSeason &&
+              clip.episode === route.activeEpisodeNum,
+          )
+          .map((clip) => ({
+            start: clip.startSeconds,
+            end: clip.endSeconds,
+          })),
+        highlights: savedHighlights
+          .filter(
+            (item) =>
+              item.mediaId === route.mediaId &&
+              item.season === route.activeSeason &&
+              item.episode === route.activeEpisodeNum,
+          )
+          .map((item) => ({ start: item.timeSeconds, end: item.endSeconds })),
+        duration: state.duration,
+      }),
+    [
+      savedClips,
+      savedHighlights,
+      media.movie?.title,
+      route.mediaId,
+      route.activeSeason,
+      route.activeEpisodeNum,
+      state.duration,
+    ],
+  );
 
   const { nextEpisode } = upNext;
 
@@ -187,7 +238,10 @@ const PlayerDetailScreen = () => {
   }
 
   return (
-    <View className="flex-1 bg-black">
+    <View
+      className="flex-1 bg-black"
+      onTouchStart={() => setLastTouch(Date.now())}
+    >
       {/* Video source - hidden when casting (TV is the display) */}
       {state.videoSource && !cast.isCasting && (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -273,18 +327,20 @@ const PlayerDetailScreen = () => {
         />
       )}
 
-      <GestureLayer
-        onSingleTap={controls.toggleControls}
-        onCenterTap={session.handlePlayPause}
-        onDoubleTapLeft={seeks.seekBackward}
-        onDoubleTapRight={seeks.seekForward}
-        onControlsInteract={controls.interactControls}
-        onLongPressStart={seeks.handleLongPressStart}
-        onLongPressEnd={seeks.handleLongPressEnd}
-        onSwipeStart={hud.show}
-        onSwipeUpdate={hud.update}
-        onSwipeEnd={hud.hide}
-      />
+      {!locked && (
+        <GestureLayer
+          onSingleTap={controls.toggleControls}
+          onCenterTap={session.handlePlayPause}
+          onDoubleTapLeft={seeks.seekBackward}
+          onDoubleTapRight={seeks.seekForward}
+          onControlsInteract={controls.interactControls}
+          onLongPressStart={seeks.handleLongPressStart}
+          onLongPressEnd={seeks.handleLongPressEnd}
+          onSwipeStart={hud.show}
+          onSwipeUpdate={hud.update}
+          onSwipeEnd={hud.hide}
+        />
+      )}
 
       <PlayerControls
         title={title}
@@ -293,8 +349,17 @@ const PlayerDetailScreen = () => {
         currentTime={state.currentTime}
         duration={state.duration}
         playableDuration={state.playableDuration}
-        showControls={controls.showControls}
+        showControls={locked || controls.showControls}
         rate={state.rate}
+        marks={timelineMarks}
+        locked={locked}
+        onToggleLock={() => {
+          setLocked((value) => {
+            console.info(`[lock] gestures ${value ? "on" : "off"}`);
+            return !value;
+          });
+          controls.interactControls();
+        }}
         onPlayPause={session.handlePlayPause}
         onReplay={session.handleReplay}
         onCycleRate={session.cycleRate}
@@ -317,6 +382,7 @@ const PlayerDetailScreen = () => {
         }}
         onHighlight={() => {
           state.setIsPlaying(false);
+          setHighlightStart(state.currentTime);
           setHighlightOpen(true);
         }}
         onOpenEpisodes={
@@ -329,6 +395,11 @@ const PlayerDetailScreen = () => {
         }
         onPip={session.enterPictureInPicture}
         onControlsInteract={controls.interactControls}
+      />
+
+      <PausedCredit
+        paused={!state.isPlaying && !state.ended && !cast.isCasting}
+        touchedAt={lastTouch}
       />
 
       {/* Up Next - shown when an episode ends (shows only, outside a queue) */}
@@ -418,13 +489,14 @@ const PlayerDetailScreen = () => {
 
       <HighlightSheet
         visible={highlightOpen}
-        timeSeconds={state.currentTime}
+        startSeconds={highlightStart}
+        duration={state.duration}
         episodeLabel={route.episodeSubtitle}
         onClose={() => {
           setHighlightOpen(false);
           state.setIsPlaying(true);
         }}
-        onSave={(note) => {
+        onSave={(start, end, note) => {
           if (media.movie) {
             addHighlight({
               mediaId: route.mediaId,
@@ -433,7 +505,8 @@ const PlayerDetailScreen = () => {
               title: media.movie.title,
               season: route.activeSeason,
               episode: route.activeEpisodeNum,
-              timeSeconds: state.currentTime,
+              timeSeconds: start,
+              endSeconds: end,
               note,
               mode: route.mode,
               magnet: route.magnet,
@@ -443,7 +516,7 @@ const PlayerDetailScreen = () => {
             });
           }
           console.info(
-            `[highlight] saved at ${Math.floor(state.currentTime)}s "${note}"`,
+            `[highlight] saved ${Math.floor(start)}s-${Math.floor(end)}s "${note}"`,
           );
           setHighlightOpen(false);
           state.setIsPlaying(true);

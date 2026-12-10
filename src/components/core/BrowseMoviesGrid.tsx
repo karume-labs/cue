@@ -15,6 +15,7 @@ import { Text } from "@/components/ui/text";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { isMediaDownloaded } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { tabBarSpace } from "@/lib/constants";
 import type { Movie } from "@/types/movie";
 
 interface BrowseMoviesGridProps {
@@ -28,8 +29,8 @@ interface BrowseMoviesGridProps {
   isFetchingNextPage?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
-  /** Ids of the titles that are Cue picks, to draw the label. */
-  pickIds?: Set<string>;
+  /** Ids of the titles that are Cues, to draw the label. */
+  cueIds?: Set<string>;
   /** Shown instead of the default "No titles found" line. */
   emptyComponent?: ReactElement;
 }
@@ -45,11 +46,11 @@ const BrowseMoviesGrid = ({
   isFetchingNextPage,
   refreshing,
   onRefresh,
-  pickIds,
+  cueIds,
   emptyComponent,
 }: BrowseMoviesGridProps) => {
   const { isOfflineMode } = useSettings();
-  const { downloads } = useAppStore();
+  const downloads = useAppStore((state) => state.downloads);
 
   const filteredMovies = movies.filter((movie) => {
     if (isOfflineMode) return isMediaDownloaded(downloads, movie.id);
@@ -69,7 +70,9 @@ const BrowseMoviesGrid = ({
         <ScrollView
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: safeAreaInsets.bottom + 16 }}
+          contentContainerStyle={{
+            paddingBottom: tabBarSpace(safeAreaInsets.bottom),
+          }}
         >
           {Header}
           <Text variant="title" className="text-foreground my-4 px-4">
@@ -97,10 +100,10 @@ const BrowseMoviesGrid = ({
         {Header}
         <View className="flex-1 items-center justify-center gap-4 px-8">
           <Icon as={AlertCircle} size={40} className="text-destructive" />
-          <Text className="text-foreground font-bold text-lg text-center">
+          <Text className="text-foreground font-bold text-[22px] leading-[28px] text-center">
             Could not load titles
           </Text>
-          <Text className="text-muted-foreground text-sm text-center">
+          <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
             {errorMessage ?? "Check your connection and try again."}
           </Text>
           {onRetry && (
@@ -123,7 +126,7 @@ const BrowseMoviesGrid = ({
       numColumns={2}
       renderItem={({ item }) => (
         <View className="w-1/2 p-2">
-          <MovieCard isPick={pickIds?.has(item.id)} movie={item} />
+          <MovieCard isCue={cueIds?.has(item.id)} movie={item} />
         </View>
       )}
       showsVerticalScrollIndicator={false}
@@ -137,7 +140,9 @@ const BrowseMoviesGrid = ({
           />
         ) : undefined
       }
-      contentContainerStyle={{ paddingBottom: safeAreaInsets.bottom + 16 }}
+      contentContainerStyle={{
+        paddingBottom: tabBarSpace(safeAreaInsets.bottom),
+      }}
       ListHeaderComponent={
         <View>
           {Header}

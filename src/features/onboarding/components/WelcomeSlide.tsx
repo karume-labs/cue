@@ -2,8 +2,8 @@ import { Clapperboard, Download, Film } from "lucide-react-native";
 import { Image, ScrollView, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import CuePickBadge from "@/features/curated/CuePickBadge";
-import { useCuratedPicksRow } from "@/features/curated/useCurated";
+import CueBadge from "@/features/cues/CueBadge";
+import { useCuesRow } from "@/features/cues/useCues";
 import { TagSelectionSlide } from "@/features/onboarding/components/TagSelectionSlide";
 import { useThemeColors } from "@/lib/useThemeColors";
 
@@ -29,7 +29,7 @@ export const WelcomeSlide: React.FC<WelcomeSlideProps> = ({
 }) => {
   // J2: a first look at the picks. Empty until a TMDB key is saved, so the
   // block stays hidden on a fresh install.
-  const { movies: picks } = useCuratedPicksRow(3);
+  const { movies: picks } = useCuesRow(3);
   const colors = useThemeColors();
 
   return (
@@ -99,19 +99,28 @@ export const WelcomeSlide: React.FC<WelcomeSlideProps> = ({
                     {movie.title}
                   </Text>
                   <Text variant="caption">
-                    {[movie.year || undefined, movie.genres[0]]
+                    {[
+                      movie.year || undefined,
+                      typeof movie.genres?.[0] === "string"
+                        ? movie.genres[0]
+                        : undefined,
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </Text>
                 </View>
-                <CuePickBadge compact />
+                <CueBadge compact />
               </View>
             ))}
           </View>
+          <Text variant="caption" className="mt-2">
+            Cues are my handpicked titles. The shelf grows over time, and you
+            can turn Cues off any time in Settings.
+          </Text>
         </View>
       )}
 
-      <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2">
+      <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">
         Pick your interests
       </Text>
       <View className="mb-6">

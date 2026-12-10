@@ -1,4 +1,5 @@
 import { Dimensions, ScrollView, StatusBar, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const { height } = Dimensions.get("window");
@@ -8,6 +9,8 @@ const HERO_HEIGHT = height * 0.62;
 // bookmark buttons, the title block on the art, the two action buttons
 // (Download left, Watch right), the overview, then three episode rows.
 export const MediaDetailSkeleton = () => {
+  const insets = useSafeAreaInsets();
+
   return (
     <View className="flex-1 bg-background">
       <StatusBar
@@ -22,8 +25,14 @@ export const MediaDetailSkeleton = () => {
             style={{ height: HERO_HEIGHT }}
           />
 
-          <Skeleton className="absolute top-14 left-4 size-10 rounded-xl" />
-          <Skeleton className="absolute top-14 right-4 size-10 rounded-xl" />
+          <Skeleton
+            className="absolute left-4 size-10 rounded-xl"
+            style={{ top: insets.top + 12 }}
+          />
+          <Skeleton
+            className="absolute right-4 size-10 rounded-xl"
+            style={{ top: insets.top + 12 }}
+          />
 
           <View className="absolute bottom-0 left-0 right-0 px-5 pb-6">
             <View className="flex-row items-center gap-2 mb-3">
@@ -44,8 +53,8 @@ export const MediaDetailSkeleton = () => {
         <View className="px-5 pt-6 pb-16">
           {/* Download (left) and Watch (right), same sizes as the real row */}
           <View className="flex-row gap-3 mb-8">
-            <Skeleton className="flex-1 h-14 rounded-2xl" />
-            <Skeleton className="flex-1 h-14 rounded-2xl" />
+            <Skeleton className="flex-1 h-12 rounded-[14px]" />
+            <Skeleton className="flex-1 h-12 rounded-[14px]" />
           </View>
 
           <View className="mb-8">

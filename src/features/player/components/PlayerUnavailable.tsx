@@ -9,8 +9,10 @@ interface PlayerUnavailableProps {
 // persisted state - the download is no longer on the device.
 const PlayerUnavailable: React.FC<PlayerUnavailableProps> = ({ onBack }) => (
   <View className="flex-1 bg-black items-center justify-center gap-4">
-    <Text className="text-white font-bold text-lg">Playback unavailable</Text>
-    <Text className="text-white/60 text-sm text-center px-8">
+    <Text className="text-white font-bold text-[22px] leading-[28px]">
+      Playback unavailable
+    </Text>
+    <Text className="text-white/60 text-[15px] leading-[22px] text-center px-8">
       This download could not be found on the device.
     </Text>
     <TouchableOpacity

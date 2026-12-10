@@ -448,7 +448,7 @@ const OnboardingScreen: React.FC = () => {
                 <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
                   {item.title}
                 </Text>
-                <Text className="text-sm text-muted-foreground text-center leading-5 mb-6">
+                <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-6">
                   {item.description}
                 </Text>
                 <TmdbKeySlide
@@ -474,7 +474,7 @@ const OnboardingScreen: React.FC = () => {
                 <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
                   {item.title}
                 </Text>
-                <Text className="text-sm text-muted-foreground text-center leading-5 mb-6">
+                <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-6">
                   {item.description}
                 </Text>
                 <FolderSelectionSlide onFolderSelected={updateFolderPath} />
@@ -495,7 +495,7 @@ const OnboardingScreen: React.FC = () => {
               <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
                 {item.title}
               </Text>
-              <Text className="text-sm text-muted-foreground text-center leading-5 mb-6">
+              <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-6">
                 {item.description}
               </Text>
               <PermissionSlide
@@ -524,12 +524,12 @@ const OnboardingScreen: React.FC = () => {
         </View>
 
         <Button
-          className="w-full h-14 rounded-xl"
+          className="w-full h-12 rounded-[14px]"
           disabled={busy}
           onPress={handleNext}
         >
           <Text
-            className="font-bold text-lg text-center text-primary-foreground"
+            className="font-bold text-[22px] leading-[28px] text-center text-primary-foreground"
             numberOfLines={1}
             adjustsFontSizeToFit
           >

@@ -8,13 +8,20 @@ import { TMDB_API_BASE_URL } from "@/lib/constants";
 
 export type KeyCheck = { ok: true } | { ok: false; message: string };
 
-// Sends one real request to TMDB to test the key.
+// Gives up on a request that hangs, so the button never stays on "Checking".
+const CHECK_TIMEOUT_MS = 10_000;
+
+// Sends one real request to TMDB to test the key. The key that is typed is the
+// one that is tested; the saved key and the build key are not used here.
 export async function checkTmdbKey(key: string): Promise<KeyCheck> {
   const trimmed = key.trim();
   if (!trimmed) return { ok: false, message: "Enter your TMDB API key." };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
   try {
     const response = await fetch(
       `${TMDB_API_BASE_URL}/configuration?api_key=${encodeURIComponent(trimmed)}`,
+      { signal: controller.signal },
     );
     if (response.ok) return { ok: true };
     if (response.status === 401) {
@@ -32,6 +39,8 @@ export async function checkTmdbKey(key: string): Promise<KeyCheck> {
       ok: false,
       message: "No connection. Check your internet and try again.",
     };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -72,7 +81,10 @@ export const TmdbKeySlide: React.FC<TmdbKeySlideProps> = ({ onValidKey }) => {
       <View className="gap-1">
         <Text className="font-semibold">How to get a key</Text>
         {KEY_STEPS.map((step, index) => (
-          <Text key={step} className="text-sm text-muted-foreground">
+          <Text
+            key={step}
+            className="text-[15px] leading-[22px] text-muted-foreground"
+          >
             {index + 1}. {step}
           </Text>
         ))}
@@ -95,11 +107,17 @@ export const TmdbKeySlide: React.FC<TmdbKeySlideProps> = ({ onValidKey }) => {
         autoCorrect={false}
         editable={!checking}
       />
-      {error && <Text className="text-sm text-destructive">{error}</Text>}
+      {error && (
+        <Text className="text-[15px] leading-[22px] text-destructive">
+          {error}
+        </Text>
+      )}
       {checking ? (
         <View className="flex-row items-center gap-2">
           <ActivityIndicator />
-          <Text className="text-sm text-muted-foreground">Checking key…</Text>
+          <Text className="text-[15px] leading-[22px] text-muted-foreground">
+            Checking key…
+          </Text>
         </View>
       ) : (
         <Button variant="outline" onPress={submit} disabled={!value.trim()}>

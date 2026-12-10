@@ -133,7 +133,7 @@ function DialogFooter({ className, ...props }: ViewProps) {
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-foreground text-lg font-semibold leading-none", className)}
+      className={cn("text-foreground text-[22px] leading-[28px] font-semibold", className)}
       {...props}
     />
   );
@@ -145,7 +145,7 @@ function DialogDescription({
 }: React.ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-muted-foreground text-[15px] leading-[22px]", className)}
       {...props}
     />
   );

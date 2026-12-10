@@ -34,7 +34,7 @@ const ClipBar: React.FC<ClipBarProps> = ({
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
           <Icon as={Scissors} size={14} className="text-white" />
-          <Text className="text-white text-xs font-semibold">
+          <Text className="text-white text-[13px] leading-[18px] font-semibold">
             Clip · start {formatTime(startSeconds)}
             {endSeconds != null ? ` → ${formatTime(endSeconds)}` : " → …"}
           </Text>
@@ -49,12 +49,14 @@ const ClipBar: React.FC<ClipBarProps> = ({
       </View>
 
       {length != null && (
-        <Text className="text-white/60 text-[10px] mt-1">
+        <Text className="text-white/60 text-[13px] leading-[18px] mt-1">
           Length {formatTime(length)}
         </Text>
       )}
       {message && (
-        <Text className="text-white/80 text-[10px] mt-1">{message}</Text>
+        <Text className="text-white/80 text-[13px] leading-[18px] mt-1">
+          {message}
+        </Text>
       )}
 
       <View className="flex-row gap-2 mt-2">
@@ -63,18 +65,16 @@ const ClipBar: React.FC<ClipBarProps> = ({
           disabled={exporting}
           className="flex-1 h-8 rounded-xl bg-white/15 items-center justify-center"
         >
-          <Text className="text-white text-xs font-semibold">
+          <Text className="text-white text-[13px] leading-[18px] font-semibold">
             Mark end here
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onExport}
           disabled={endSeconds == null || exporting}
-          className={`flex-1 h-8 rounded-xl items-center justify-center ${
-            endSeconds == null || exporting ? "bg-white/10" : "bg-primary"
-          }`}
+          className={`flex-1 h-8 rounded-xl items-center justify-center ${endSeconds == null || exporting ? "bg-white/10" : "bg-primary"}`}
         >
-          <Text className="text-white text-xs font-bold">
+          <Text className="text-white text-[13px] leading-[18px] font-bold">
             {exporting ? "Exporting…" : "Export clip"}
           </Text>
         </TouchableOpacity>

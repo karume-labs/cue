@@ -20,7 +20,7 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
   <View className="absolute bottom-24 right-5 z-30" style={{ width: 280 }}>
     <View className="bg-black/80 border border-white/15 rounded-lg overflow-hidden">
       <View className="flex-row items-center justify-between px-3 pt-3 pb-2">
-        <Text className="text-white/80 text-xs font-semibold uppercase tracking-widest">
+        <Text className="text-white/80 text-[13px] leading-[18px] font-semibold uppercase tracking-widest">
           Up next
         </Text>
         <TouchableOpacity
@@ -28,7 +28,9 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
           activeOpacity={0.7}
           className="size-7 rounded-full bg-white/10 items-center justify-center"
         >
-          <Text className="text-white text-sm font-bold leading-none">×</Text>
+          <Text className="text-white text-[15px] leading-[22px] font-bold">
+            ×
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -41,19 +43,22 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
           />
         ) : (
           <View className="w-24 h-16 rounded-xl bg-white/10 items-center justify-center">
-            <Text className="text-white/60 text-lg font-bold">
+            <Text className="text-white/60 text-[22px] leading-[28px] font-bold">
               {episode.episodeNumber}
             </Text>
           </View>
         )}
         <View className="flex-1 justify-center">
-          <Text className="text-white font-bold text-sm" numberOfLines={2}>
+          <Text
+            className="text-white font-bold text-[15px] leading-[22px]"
+            numberOfLines={2}
+          >
             S{String(episode.seasonNumber).padStart(2, "0")}E
             {String(episode.episodeNumber).padStart(2, "0")} ·{" "}
             {episode.name || `Episode ${episode.episodeNumber}`}
           </Text>
           {countdown != null && (
-            <Text className="text-white/60 text-xs mt-1">
+            <Text className="text-white/60 text-[13px] leading-[18px] mt-1">
               Playing in {countdown}
             </Text>
           )}
@@ -63,9 +68,11 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
       <TouchableOpacity
         onPress={onPlay}
         activeOpacity={0.8}
-        className="flex-row items-center justify-center gap-2 bg-primary py-3 mx-3 mb-3 rounded-xl"
+        className="h-12 flex-row items-center justify-center gap-2 bg-primary mx-3 mb-3 rounded-[14px]"
       >
-        <Text className="text-primary-foreground font-bold text-sm">Play</Text>
+        <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
+          Play
+        </Text>
       </TouchableOpacity>
     </View>
   </View>

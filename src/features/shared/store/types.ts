@@ -33,7 +33,8 @@ export const DEFAULT_SUBTITLE_PREFS: SubtitlePreferences = {
   delay: 0,
 };
 
-export type CuratedLevel = "light" | "standard" | "heavy";
+/** How often a Cue takes a slot in a row. "off" keeps Cues out of the rows. */
+export type CueLevel = "off" | "light" | "standard" | "heavy";
 
 export interface AppSettings {
   isOfflineMode: boolean;
@@ -44,9 +45,11 @@ export interface AppSettings {
   /** How the player fits the video: "fit" keeps the frame, "fill" crops it. */
   playerFit: "fit" | "fill";
   /** How often the curated picks take a slot in a row. */
-  curatedLevel: CuratedLevel;
+  cuesLevel: CueLevel;
   /** App colour theme. The player and its sheets stay dark in both. */
   theme: ThemeMode;
+  /** Show small credits for the developer's other projects, at rest moments. */
+  creditsEnabled: boolean;
 }
 
 export type ThemeMode = "light" | "dark";
@@ -67,7 +70,7 @@ export interface AppState {
   settings: AppSettings;
   recentSearches: string[];
   /** Pick keys (`movie:123`) the user marked "Not interested". */
-  hiddenPicks: string[];
+  hiddenCues: string[];
   playlists: Playlist[];
 
   toggleBookmark: (movie: Movie) => void;
@@ -86,9 +89,9 @@ export interface AppState {
   updateDownloadState: (movieId: string, state: Partial<DownloadState>) => void;
   removeDownload: (movieId: string) => void;
   updateSettings: (settings: Partial<AppSettings>) => void;
-  hidePick: (key: string) => void;
-  unhidePick: (key: string) => void;
-  resetHiddenPicks: () => void;
+  hideCue: (key: string) => void;
+  unhideCue: (key: string) => void;
+  resetHiddenCues: () => void;
   updateSubtitlePrefs: (prefs: Partial<SubtitlePreferences>) => void;
   addRecentSearch: (query: string) => void;
   removeRecentSearch: (query: string) => void;

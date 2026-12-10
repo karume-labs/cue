@@ -81,17 +81,17 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
         <View className="flex-row items-center gap-2 mb-3">
           <RatingBadge rating={movie.rating} />
           <Text
-            className={`text-xs ${isLight ? "text-foreground/70" : "text-white/50"}`}
+            className={`text-[13px] leading-[18px] ${isLight ? "text-foreground/70" : "text-white/50"}`}
           >
             {releaseYear}
           </Text>
           <Text
-            className={`text-xs ${isLight ? "text-foreground/40" : "text-white/30"}`}
+            className={`text-[13px] leading-[18px] ${isLight ? "text-foreground/40" : "text-white/30"}`}
           >
             •
           </Text>
           <Text
-            className={`text-xs ${isLight ? "text-foreground/70" : "text-white/50"}`}
+            className={`text-[13px] leading-[18px] ${isLight ? "text-foreground/70" : "text-white/50"}`}
           >
             {runtimeFormatted}
           </Text>
@@ -110,12 +110,12 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
               key={genre}
               className={
                 isLight
-                  ? "bg-background/80 border border-border rounded-xl px-3 py-1"
-                  : "bg-white/10 border border-white/20 rounded-xl px-3 py-1"
+                  ? "bg-background/80 border border-border rounded-[8px] px-3 py-1"
+                  : "bg-white/10 border border-white/20 rounded-[8px] px-3 py-1"
               }
             >
               <Text
-                className={`text-xs font-medium ${isLight ? "text-foreground" : "text-white"}`}
+                className={`text-[13px] leading-[18px] font-medium ${isLight ? "text-foreground" : "text-white"}`}
               >
                 {genre}
               </Text>

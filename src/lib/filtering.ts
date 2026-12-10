@@ -82,7 +82,7 @@ export const applyFilters = (
       sorted.sort((a, b) => b.year - a.year);
       break;
     case "title":
-      sorted.sort((a, b) => a.title.localeCompare(b.title));
+      sorted.sort((a, b) => (a.title ?? "").localeCompare(b.title ?? ""));
       break;
   }
   return sorted;
@@ -91,8 +91,13 @@ export const applyFilters = (
 export const matchesQuery = (movie: Movie, query: string): boolean => {
   const q = query.trim().toLowerCase();
   if (!q) return true;
+  // A title from an older cache can arrive without a title or genres.
+  const title = typeof movie.title === "string" ? movie.title : "";
+  const genres = Array.isArray(movie.genres) ? movie.genres : [];
   return (
-    movie.title.toLowerCase().includes(q) ||
-    movie.genres.some((genre) => genre.toLowerCase().includes(q))
+    title.toLowerCase().includes(q) ||
+    genres.some(
+      (genre) => typeof genre === "string" && genre.toLowerCase().includes(q),
+    )
   );
 };

@@ -11,9 +11,9 @@ import {
 import { RatingBadge } from "@/components/core/RatingBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import CuePickBadge, { NewEpisodeBadge } from "@/features/curated/CuePickBadge";
-import { isNewEpisode } from "@/features/curated/newEpisode";
-import { usePickMenu } from "@/features/curated/usePickMenu";
+import CueBadge, { NewEpisodeBadge } from "@/features/cues/CueBadge";
+import { isNewEpisode } from "@/features/cues/newEpisode";
+import { useCueMenu } from "@/features/cues/useCueMenu";
 import { BACKGROUND } from "@/lib/colors";
 import type { Movie } from "@/types/movie";
 
@@ -21,22 +21,24 @@ interface MediaRowProps {
   title: string;
   movies: Movie[];
   loading?: boolean;
-  /** Ids of the titles that are Cue picks, to draw the label. */
-  pickIds?: Set<string>;
+  /** Ids of the titles that are Cues, to draw the label. */
+  cueIds?: Set<string>;
+  /** Shows a "See all" link in the header. */
+  onSeeAll?: () => void;
 }
 
 const CARD_WIDTH = 112;
 // 2:3 poster, in pixels, so the loading row has the same height as the real one.
 const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.5);
 
-const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
-  const openPickMenu = usePickMenu();
+const MediaCard = ({ movie, isCue }: { movie: Movie; isCue?: boolean }) => {
+  const openPickMenu = useCueMenu();
   const coverUri = movie.medium_cover_image || movie.small_cover_image;
   return (
     <TouchableOpacity
       onPress={() => router.push(`/media/${movie.mediaType}/${movie.tmdbId}`)}
       onLongPress={
-        isPick
+        isCue
           ? () => openPickMenu(movie.title, movie.mediaType, movie.tmdbId)
           : undefined
       }
@@ -61,15 +63,15 @@ const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
             height: "55%",
           }}
         />
-        {(isPick || isNewEpisode(movie)) && (
+        {(isCue || isNewEpisode(movie)) && (
           <View className="absolute top-1.5 left-1.5 z-10 flex-row flex-wrap gap-1 max-w-[92%]">
-            {isPick && <CuePickBadge compact />}
+            {isCue && <CueBadge compact />}
             {isNewEpisode(movie) && <NewEpisodeBadge compact />}
           </View>
         )}
         <View className="px-2 pb-2 gap-0.5">
           <Text
-            className="text-white font-semibold text-xs leading-tight"
+            className="text-white font-semibold text-[13px] leading-[18px]"
             numberOfLines={2}
             style={{
               height: 30,
@@ -81,7 +83,7 @@ const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
             {movie.title}
           </Text>
           <View className="flex-row items-center justify-between">
-            <Text className="text-white/70 text-[10px] font-medium">
+            <Text className="text-white/70 text-[13px] leading-[18px] font-medium">
               {movie.year ? movie.year.toString() : ""}
             </Text>
             <RatingBadge rating={movie.rating} />
@@ -92,14 +94,35 @@ const MediaCard = ({ movie, isPick }: { movie: Movie; isPick?: boolean }) => {
   );
 };
 
-const MediaRow = ({ pickIds, title, movies, loading }: MediaRowProps) => {
+const MediaRow = ({
+  cueIds,
+  title,
+  movies,
+  loading,
+  onSeeAll,
+}: MediaRowProps) => {
   const skeletons = useMemo(() => Array.from({ length: 5 }, (_, i) => i), []);
 
   return (
     <View className="mb-6">
-      <Text variant="headline" className="text-foreground px-4 mb-3">
-        {title}
-      </Text>
+      <View className="flex-row items-center justify-between px-4 mb-3">
+        <Text variant="headline" className="text-foreground">
+          {title}
+        </Text>
+        {onSeeAll && (
+          <TouchableOpacity
+            onPress={onSeeAll}
+            hitSlop={8}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`See all ${title}`}
+          >
+            <Text className="text-[13px] leading-[18px] font-semibold text-primary">
+              See all
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
       {loading ? (
         <ScrollView
           horizontal
@@ -134,7 +157,7 @@ const MediaRow = ({ pickIds, title, movies, loading }: MediaRowProps) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 16 }}
           renderItem={({ item }) => (
-            <MediaCard movie={item} isPick={pickIds?.has(item.id)} />
+            <MediaCard movie={item} isCue={cueIds?.has(item.id)} />
           )}
         />
       )}

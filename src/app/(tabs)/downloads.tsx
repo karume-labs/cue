@@ -6,7 +6,10 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { TabView } from "react-native-tab-view";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
@@ -14,6 +17,7 @@ import MovieDownloadCard from "@/features/downloads/components/MovieDownloadCard
 import ToggleDownloadStatus from "@/features/downloads/components/ToggleDownloadStatus";
 import { MessageDialog } from "@/features/shared/components/MessageDialog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { tabBarSpace } from "@/lib/constants";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { ExportService } from "@/services/ExportService";
 
@@ -38,7 +42,7 @@ const useDownloadActions = () => {
 type Route = { key: string; title: string };
 
 const DownloadsScreen = () => {
-  const { downloads } = useAppStore();
+  const downloads = useAppStore((state) => state.downloads);
 
   const downloadsArray = Object.values(downloads);
   const activeDownloads = downloadsArray.filter((d) => d.state !== "complete");
@@ -50,6 +54,7 @@ const DownloadsScreen = () => {
     useDownloadActions();
 
   const layout = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [isAllPaused, setIsAllPaused] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -117,7 +122,7 @@ const DownloadsScreen = () => {
                   onRemove={() => handleRemove(d.id)}
                 />
               ))}
-              <View style={styles.bottomPad} />
+              <View style={{ height: tabBarSpace(insets.bottom) }} />
             </ScrollView>
           ) : (
             <View style={styles.empty}>
@@ -148,7 +153,7 @@ const DownloadsScreen = () => {
                 onRemove={() => handleRemove(d.id)}
               />
             ))}
-            <View style={styles.bottomPad} />
+            <View style={{ height: tabBarSpace(insets.bottom) }} />
           </ScrollView>
         ) : (
           <View style={styles.empty}>
@@ -181,7 +186,9 @@ const DownloadsScreen = () => {
                   value={route.key}
                   className="flex-1"
                 >
-                  <Text className="text-sm font-medium">{route.title}</Text>
+                  <Text className="text-[15px] leading-[22px] font-medium">
+                    {route.title}
+                  </Text>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -218,9 +225,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingTop: 80,
-  },
-  bottomPad: {
-    height: 96,
   },
 });
 

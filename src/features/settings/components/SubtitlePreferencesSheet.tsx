@@ -61,13 +61,13 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
           paddingBottom: 32,
         }}
       >
-        <Text className="text-xl font-bold text-foreground mb-6">
+        <Text className="text-[22px] leading-[28px] font-bold text-foreground mb-6">
           Subtitle Preferences
         </Text>
 
         {/* Font Size Section */}
         <View className="mb-8">
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">
+          <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-4">
             Font Size
           </Text>
           <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
@@ -89,7 +89,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
               <Text className="text-2xl font-bold text-foreground">
                 {subtitlePrefs.fontSize}px
               </Text>
-              <Text className="text-[10px] text-muted-foreground">
+              <Text className="text-[13px] leading-[18px] text-muted-foreground">
                 Adjust for readability
               </Text>
             </View>
@@ -111,7 +111,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
 
         {/* Color Section */}
         <View className="mb-8">
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">
+          <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-4">
             Subtitle Color
           </Text>
           <View className="flex-row gap-4 flex-wrap">
@@ -120,11 +120,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
                 key={color.hex}
                 onPress={() => updateSubtitlePrefs({ color: color.hex })}
                 activeOpacity={0.7}
-                className={`p-1 rounded-full border-2 ${
-                  subtitlePrefs.color === color.hex
-                    ? "border-primary"
-                    : "border-transparent"
-                }`}
+                className={`p-1 rounded-full border-2 ${subtitlePrefs.color === color.hex ? "border-primary" : "border-transparent"}`}
               >
                 <View
                   style={{ backgroundColor: color.hex }}
@@ -137,7 +133,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
 
         {/* Background Section */}
         <View className="mb-8">
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">
+          <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-4">
             Background
           </Text>
           <View className="flex-row gap-x-2 gap-y-1 flex-wrap">
@@ -150,16 +146,10 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
                     updateSubtitlePrefs({ backgroundOpacity: bg.value })
                   }
                   activeOpacity={0.7}
-                  className={`py-2 px-3 rounded-full border ${
-                    selected
-                      ? "bg-primary border-primary"
-                      : "bg-card border-border/50"
-                  }`}
+                  className={`h-9 px-4 justify-center rounded-[8px] border ${selected ? "bg-primary border-primary" : "bg-card border-border/50"}`}
                 >
                   <Text
-                    className={`text-sm ${
-                      selected ? "text-primary-foreground" : "text-foreground"
-                    }`}
+                    className={`text-[15px] leading-[22px] ${selected ? "text-primary-foreground" : "text-foreground"}`}
                   >
                     {bg.label}
                   </Text>

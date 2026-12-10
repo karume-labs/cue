@@ -8,10 +8,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MediaRow from "@/components/core/MediaRow";
 import { Icon } from "@/components/ui/icon";
-import { useCuratedRow } from "@/features/curated/useCurated";
+import { useCueRow } from "@/features/cues/useCues";
 import {
   useMovieDetailsQuery,
   useRecommendationsQuery,
@@ -42,6 +42,9 @@ const MediaDetailScreen = () => {
     (Array.isArray(type) ? type[0] : type) === "tv" ? "tv" : "movie";
   const tmdbId = Number(Array.isArray(id) ? id[0] : id);
   const mediaId = `${mediaType}:${tmdbId}`;
+  // The hero art runs under the status bar, so the buttons sit below the
+  // inset and the screen does not paint a bar above the art.
+  const insets = useSafeAreaInsets();
 
   const {
     data: movie,
@@ -52,8 +55,8 @@ const MediaDetailScreen = () => {
   const { data: recommendations, isLoading: isRecsLoading } =
     useRecommendationsQuery(mediaType, tmdbId);
 
-  // J2: picks that share a genre with this title join "More like this".
-  const moreLikeThis = useCuratedRow(recommendations ?? [], {
+  // J2: Cues that share a genre with this title join "More like this".
+  const moreLikeThis = useCueRow(recommendations ?? [], {
     contextGenres: movie?.genres,
     allowFinished: true,
   });
@@ -127,7 +130,7 @@ const MediaDetailScreen = () => {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
+    <View className="flex-1 bg-background">
       <StatusBar
         translucent
         backgroundColor="transparent"
@@ -136,20 +139,18 @@ const MediaDetailScreen = () => {
 
       <TouchableOpacity
         onPress={() => router.back()}
-        className="absolute top-14 left-4 size-10 bg-background/40 items-center justify-center rounded-xl border border-border/10"
-        style={{ zIndex: 10 }}
+        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-xl border border-border/10"
+        style={{ top: insets.top + 12, zIndex: 10 }}
+        hitSlop={8}
       >
         <Icon as={ChevronLeft} size={20} className="text-foreground" />
       </TouchableOpacity>
 
       <TouchableOpacity
         onPress={handleToggleBookmark}
-        className={`absolute top-14 right-4 size-10 items-center justify-center rounded-xl border ${
-          isBookmarked
-            ? "bg-primary/20 border-primary/40"
-            : "bg-background/40 border-border/10"
-        }`}
-        style={{ zIndex: 10 }}
+        className={`absolute right-4 size-10 items-center justify-center rounded-xl border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-background/40 border-border/10"}`}
+        style={{ top: insets.top + 12, zIndex: 10 }}
+        hitSlop={8}
       >
         <Icon
           as={Bookmark}
@@ -162,6 +163,7 @@ const MediaDetailScreen = () => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom }}
         refreshControl={
           <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
         }
@@ -219,7 +221,7 @@ const MediaDetailScreen = () => {
             <MediaRow
               title="More Like This"
               movies={moreLikeThis.items}
-              pickIds={moreLikeThis.picks}
+              cueIds={moreLikeThis.cues}
               loading={isRecsLoading}
             />
           </View>
@@ -235,7 +237,7 @@ const MediaDetailScreen = () => {
           }}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

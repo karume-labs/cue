@@ -1,4 +1,5 @@
-import { ScrollView, Text, TouchableOpacity } from "react-native";
+import { ScrollView, TouchableOpacity } from "react-native";
+import { Text } from "@/components/ui/text";
 
 interface SeasonPickerProps {
   seasons: number[];
@@ -28,14 +29,10 @@ export const SeasonPicker = ({
             accessibilityLabel={`Season ${season}`}
             accessibilityState={{ selected }}
             activeOpacity={0.7}
-            className={`px-4 py-2 rounded-xl border ${
-              selected ? "bg-primary border-primary" : "bg-muted border-border"
-            }`}
+            className={`h-9 px-4 rounded-[8px] border items-center justify-center ${selected ? "bg-primary border-primary" : "bg-muted border-border"}`}
           >
             <Text
-              className={`text-sm font-semibold ${
-                selected ? "text-primary-foreground" : "text-muted-foreground"
-              }`}
+              className={`text-[15px] leading-[22px] font-semibold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
             >
               {season}
             </Text>

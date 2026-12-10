@@ -32,10 +32,17 @@ const fetchTpbTorrents = async (
   if (category) url += `&cat=${category}`;
 
   const response = await fetchWithTimeout(url);
-  if (!response.ok) return [];
+  if (!response.ok) {
+    console.info(`[sources] tpb status=${response.status} ${url}`);
+    return [];
+  }
 
   const results = (await response.json()) as TpbResult[] | string;
-  if (!Array.isArray(results)) return [];
+  if (!Array.isArray(results)) {
+    console.info("[sources] tpb returned no list");
+    return [];
+  }
+  console.info(`[sources] tpb items=${results.length}`);
 
   return results.slice(0, 25).map((torrent) => ({
     url: magnetFromHash(torrent.info_hash, torrent.name),

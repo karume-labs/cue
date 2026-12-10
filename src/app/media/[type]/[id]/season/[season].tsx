@@ -175,12 +175,14 @@ const EpisodeSeasonScreen = () => {
         </TouchableOpacity>
         <View className="flex-1">
           <Text
-            className="text-foreground font-bold text-base"
+            className="text-foreground font-bold text-[17px] leading-[24px]"
             numberOfLines={1}
           >
             {movie?.title ?? ""}
           </Text>
-          <Text className="text-muted-foreground text-xs">Season {season}</Text>
+          <Text className="text-muted-foreground text-[13px] leading-[18px]">
+            Season {season}
+          </Text>
         </View>
       </View>
 
@@ -197,10 +199,10 @@ const EpisodeSeasonScreen = () => {
         />
       ) : isError || !episodes || episodes.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8 gap-2">
-          <Text className="text-foreground font-bold text-base">
+          <Text className="text-foreground font-bold text-[17px] leading-[24px]">
             No episode info
           </Text>
-          <Text className="text-muted-foreground text-sm text-center">
+          <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
             TMDB didn't return episode metadata for Season {season}. The Sources
             screen still lists this season's torrents.
           </Text>

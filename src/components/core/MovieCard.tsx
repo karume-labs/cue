@@ -12,9 +12,9 @@ import { RatingBadge } from "@/components/core/RatingBadge";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import CuePickBadge, { NewEpisodeBadge } from "@/features/curated/CuePickBadge";
-import { isNewEpisode } from "@/features/curated/newEpisode";
-import { usePickMenu } from "@/features/curated/usePickMenu";
+import CueBadge, { NewEpisodeBadge } from "@/features/cues/CueBadge";
+import { isNewEpisode } from "@/features/cues/newEpisode";
+import { useCueMenu } from "@/features/cues/useCueMenu";
 import { findLocalEpisodeDownload } from "@/features/media/services/pickSource/nextEpisode";
 import {
   playEpisode,
@@ -41,8 +41,8 @@ interface ResumeTarget {
 interface MovieCardProps {
   movie: Movie;
   onPress?: () => void;
-  /** True for a title Cue picked by hand: draws the "Cue pick" label. */
-  isPick?: boolean;
+  /** True for a title Cueed by hand: draws the "Cue" label. */
+  isCue?: boolean;
   /** For in-progress shows: the exact episode to resume directly. */
   resumeTarget?: ResumeTarget;
 }
@@ -54,9 +54,7 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
   return (
     <View className="w-full">
       <View
-        className={`w-full rounded-xl bg-muted/40 overflow-hidden justify-end p-2 gap-1.5 ${
-          height ? "" : "aspect-2/3"
-        }`}
+        className={`w-full rounded-xl bg-muted/40 overflow-hidden justify-end p-2 gap-1.5 ${height ? "" : "aspect-2/3"}`}
         style={height ? { height } : undefined}
       >
         <Skeleton className="w-4/5 h-3" />
@@ -74,13 +72,8 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
   );
 };
 
-const MovieCard = ({
-  movie,
-  onPress,
-  resumeTarget,
-  isPick,
-}: MovieCardProps) => {
-  const openPickMenu = usePickMenu();
+const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
+  const openPickMenu = useCueMenu();
   const { watchHistory, downloads, bookmarks, settings, toggleBookmark } =
     useAppStore();
   const preferredQuality = settings.preferredQuality ?? "1080p";
@@ -182,7 +175,7 @@ const MovieCard = ({
       activeOpacity={0.75}
       onPress={openDetail}
       onLongPress={
-        isPick
+        isCue
           ? () => openPickMenu(movie.title, movie.mediaType, movie.tmdbId)
           : undefined
       }
@@ -194,9 +187,9 @@ const MovieCard = ({
         className="w-full aspect-2/3 rounded-xl overflow-hidden justify-end bg-muted"
         resizeMode="cover"
       >
-        {(isPick || isNewEpisode(movie)) && (
+        {(isCue || isNewEpisode(movie)) && (
           <View className="absolute top-2 left-2 z-10 flex-row flex-wrap gap-1 max-w-[80%]">
-            {isPick && <CuePickBadge />}
+            {isCue && <CueBadge />}
             {isNewEpisode(movie) && <NewEpisodeBadge />}
           </View>
         )}
@@ -228,11 +221,7 @@ const MovieCard = ({
         <TouchableOpacity
           onPress={handleToggleBookmark}
           activeOpacity={0.7}
-          className={`absolute top-2.5 right-2.5 size-9 rounded-xl items-center justify-center border ${
-            isBookmarked
-              ? "bg-primary/20 border-primary/40"
-              : "bg-black/40 border-border/20"
-          }`}
+          className={`absolute top-2.5 right-2.5 size-9 rounded-xl items-center justify-center border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-black/40 border-border/20"}`}
         >
           <Icon
             as={Bookmark}
@@ -261,13 +250,15 @@ const MovieCard = ({
 
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-1.5">
-              <Text className="text-white/80 text-[10px] font-medium">
+              <Text className="text-white/80 text-[13px] leading-[18px] font-medium">
                 {releaseYear}
               </Text>
               {movie.runtime > 0 && (
                 <>
-                  <Text className="text-white/40 text-[10px]">•</Text>
-                  <Text className="text-foreground/80 text-[10px] font-medium">
+                  <Text className="text-white/40 text-[13px] leading-[18px]">
+                    •
+                  </Text>
+                  <Text className="text-foreground/80 text-[13px] leading-[18px] font-medium">
                     {Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m
                   </Text>
                 </>
@@ -281,7 +272,7 @@ const MovieCard = ({
             {isBusyDownloading ? (
               <View className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-xl px-1.5 py-2">
                 <ActivityIndicator size="small" color={FOREGROUND} />
-                <Text className="text-foreground font-bold text-[10px]">
+                <Text className="text-foreground font-bold text-[13px] leading-[18px]">
                   {Math.round((downloadProgress ?? 0) * 100)}%
                 </Text>
               </View>
@@ -300,7 +291,7 @@ const MovieCard = ({
                 />
                 <Text
                   numberOfLines={1}
-                  className="text-foreground font-bold text-[10px] shrink"
+                  className="text-foreground font-bold text-[13px] leading-[18px] shrink"
                 >
                   {isOffline ? "Saved" : "Download"}
                 </Text>
@@ -318,7 +309,7 @@ const MovieCard = ({
               />
               <Text
                 numberOfLines={1}
-                className="text-primary-foreground font-bold text-[10px] shrink"
+                className="text-primary-foreground font-bold text-[13px] leading-[18px] shrink"
               >
                 {isOffline
                   ? "Play"

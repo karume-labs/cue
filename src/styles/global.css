@@ -5,8 +5,9 @@
 @import "tw-animate-css"; 
 
 @theme {
-  /* Radius scale from the design system: 8 chip, 12 field, 14 button,
-     16 card, 24 sheet. */
+  /* Radius scale: 8 for chips, badges and text fields (the small, square-ish
+     look the app uses), 14 buttons, 16 cards, 24 sheets. Chips, badges and
+     fields set 8 with `rounded-[8px]` so the token set below can move alone. */
   --radius: 1rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

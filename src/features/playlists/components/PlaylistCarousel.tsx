@@ -29,12 +29,12 @@ const PlaylistCard: React.FC<{ playlist: Playlist }> = ({ playlist }) => {
         >
           <View className="bg-black/60 px-2.5 py-1.5 rounded-b-md">
             <Text
-              className="text-foreground text-sm font-semibold"
+              className="text-foreground text-[15px] leading-[22px] font-semibold"
               numberOfLines={1}
             >
               {playlist.name}
             </Text>
-            <Text className="text-muted-foreground text-[11px]">
+            <Text className="text-muted-foreground text-[13px] leading-[18px]">
               {count} episode{count === 1 ? "" : "s"}
             </Text>
           </View>
@@ -43,12 +43,12 @@ const PlaylistCard: React.FC<{ playlist: Playlist }> = ({ playlist }) => {
         <View className="h-24 rounded-xl bg-muted/40 items-center justify-center gap-1.5 px-2">
           <Icon as={ListVideo} size={22} className="text-muted-foreground" />
           <Text
-            className="text-foreground text-sm font-semibold text-center"
+            className="text-foreground text-[15px] leading-[22px] font-semibold text-center"
             numberOfLines={2}
           >
             {playlist.name}
           </Text>
-          <Text className="text-muted-foreground text-[11px]">
+          <Text className="text-muted-foreground text-[13px] leading-[18px]">
             {count} episode{count === 1 ? "" : "s"}
           </Text>
         </View>
@@ -75,7 +75,9 @@ export const PlaylistCarousel: React.FC = () => {
           hitSlop={8}
           className="flex-row items-center gap-1"
         >
-          <Text className="text-primary text-sm font-semibold">View all</Text>
+          <Text className="text-primary text-[15px] leading-[22px] font-semibold">
+            View all
+          </Text>
           <Icon as={ArrowRight} size={14} className="text-primary" />
         </TouchableOpacity>
       </View>

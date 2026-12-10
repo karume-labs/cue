@@ -1,4 +1,4 @@
-import { Calendar, Check, Download, Play, Sparkles } from "lucide-react-native";
+import { Calendar, Check, EllipsisVertical, Play } from "lucide-react-native";
 import { memo } from "react";
 import { ActivityIndicator, Image, TouchableOpacity, View } from "react-native";
 import { RatingBadge } from "@/components/core/RatingBadge";
@@ -14,25 +14,22 @@ interface EpisodeRowProps {
   /** 0–100 watch progress, shows a thin bar under the row. */
   progress?: number;
   onPlay: () => void;
-  onDownload?: () => void;
-  /** Explicit source choice for this episode. */
-  onOpenSources?: () => void;
+  /** Opens the sheet with the other actions (source, download, watched). */
+  onMore?: () => void;
   /** True when the episode is finished or was marked watched by hand. */
   watched?: boolean;
-  /** Flips the watched state (F1). */
-  onToggleWatched?: () => void;
 }
 
+// The row keeps one action (play) so the episode text keeps its width. The
+// other actions live in the "more" sheet.
 export const EpisodeRow = memo(
   ({
     episode,
     loading,
     progress,
     onPlay,
-    onDownload,
-    onOpenSources,
+    onMore,
     watched,
-    onToggleWatched,
   }: EpisodeRowProps) => (
     <View>
       <View className="flex-row gap-3 py-3 border-b border-border/40">
@@ -45,24 +42,24 @@ export const EpisodeRow = memo(
             />
           ) : (
             <View className="size-24 rounded-lg bg-muted items-center justify-center">
-              <Text className="text-muted-foreground text-lg font-bold">
+              <Text className="text-muted-foreground text-[22px] leading-[28px] font-bold">
                 {episode.episodeNumber}
               </Text>
             </View>
           )}
           {/* Episode number on the thumbnail so a long list is easy to scan. */}
           <View className="absolute top-1 left-1 rounded-md bg-black/75 px-1.5 py-0.5">
-            <Text className="text-white text-[10px] font-bold">
+            <Text className="text-white text-[13px] leading-[18px] font-bold">
               E{episode.episodeNumber}
             </Text>
           </View>
         </View>
 
         <View className="flex-1 justify-center">
-          <Text className="text-foreground font-bold text-sm">
+          <Text className="text-foreground font-bold text-[15px] leading-[22px]">
             {episode.name || `Episode ${episode.episodeNumber}`}
           </Text>
-          <View className="flex-row items-center gap-2 mt-1">
+          <View className="flex-row items-center gap-2 mt-1 flex-wrap">
             <RatingBadge rating={episode.rating} />
             {episode.airDate && (
               <View className="flex-row items-center gap-1">
@@ -71,15 +68,27 @@ export const EpisodeRow = memo(
                   size={11}
                   className="text-muted-foreground"
                 />
-                <Text className="text-muted-foreground text-xs">
+                <Text className="text-muted-foreground text-[13px] leading-[18px]">
                   {episode.airDate}
+                </Text>
+              </View>
+            )}
+            {watched && (
+              <View
+                className="flex-row items-center gap-1"
+                accessible
+                accessibilityLabel="Watched"
+              >
+                <Icon as={Check} size={12} className="text-primary" />
+                <Text className="text-primary text-[13px] leading-[18px] font-semibold">
+                  Watched
                 </Text>
               </View>
             )}
           </View>
           {episode.overview ? (
             <Text
-              className="text-muted-foreground text-xs mt-1"
+              className="text-muted-foreground text-[13px] leading-[18px] mt-1"
               numberOfLines={2}
             >
               {episode.overview}
@@ -87,53 +96,26 @@ export const EpisodeRow = memo(
           ) : null}
         </View>
 
-        <View className="flex-row items-center gap-1.5">
-          {onOpenSources && (
+        <View className="items-center justify-center gap-2">
+          {onMore && (
             <TouchableOpacity
-              onPress={onOpenSources}
+              onPress={onMore}
               activeOpacity={0.7}
-              accessibilityLabel={`Choose source for episode ${episode.episodeNumber}`}
+              accessibilityLabel={`More actions for episode ${episode.episodeNumber}`}
               className="size-10 rounded-xl bg-muted border border-border/60 items-center justify-center"
-            >
-              <Icon as={Sparkles} size={15} className="text-muted-foreground" />
-            </TouchableOpacity>
-          )}
-          {onToggleWatched && (
-            <TouchableOpacity
-              onPress={onToggleWatched}
-              activeOpacity={0.7}
-              accessibilityLabel={
-                watched
-                  ? `Mark episode ${episode.episodeNumber} as unwatched`
-                  : `Mark episode ${episode.episodeNumber} as watched`
-              }
-              className={`size-10 rounded-xl items-center justify-center border ${
-                watched
-                  ? "bg-primary/15 border-primary/40"
-                  : "bg-muted border-border/60"
-              }`}
             >
               <Icon
-                as={Check}
-                size={16}
-                className={watched ? "text-primary" : "text-muted-foreground"}
+                as={EllipsisVertical}
+                size={18}
+                className="text-muted-foreground"
               />
-            </TouchableOpacity>
-          )}
-          {onDownload && (
-            <TouchableOpacity
-              onPress={onDownload}
-              activeOpacity={0.7}
-              accessibilityLabel={`Download episode ${episode.episodeNumber}`}
-              className="size-10 rounded-xl bg-muted border border-border/60 items-center justify-center"
-            >
-              <Icon as={Download} size={16} className="text-muted-foreground" />
             </TouchableOpacity>
           )}
           <TouchableOpacity
             onPress={onPlay}
             disabled={loading}
             activeOpacity={0.7}
+            accessibilityLabel={`Play episode ${episode.episodeNumber}`}
             className="size-11 rounded-xl bg-primary/10 items-center justify-center"
           >
             {loading ? (

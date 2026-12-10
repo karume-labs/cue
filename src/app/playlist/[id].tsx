@@ -36,7 +36,7 @@ const PlaylistDetailScreen = () => {
           <Icon as={ChevronLeft} size={22} className="text-foreground" />
         </TouchableOpacity>
         <Text
-          className="text-foreground text-lg font-bold flex-1"
+          className="text-foreground text-[22px] leading-[28px] font-bold flex-1"
           numberOfLines={1}
         >
           {playlist?.name ?? "Playlist"}
@@ -57,14 +57,14 @@ const PlaylistDetailScreen = () => {
           <TouchableOpacity
             onPress={() => handlePlay(playlist.items, 0)}
             activeOpacity={0.8}
-            className="flex-row items-center justify-center gap-2 bg-primary rounded-xl py-3.5"
+            className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-[14px]"
           >
             <Icon
               as={Play}
               size={18}
               className="text-primary-foreground fill-primary-foreground"
             />
-            <Text className="text-primary-foreground font-bold text-sm">
+            <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
               Play all ({playlist.items.length})
             </Text>
           </TouchableOpacity>
@@ -87,7 +87,7 @@ const PlaylistDetailScreen = () => {
                 size={36}
                 className="text-muted-foreground/60"
               />
-              <Text className="text-muted-foreground text-sm text-center">
+              <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
                 This playlist is empty.
               </Text>
             </View>
@@ -105,7 +105,7 @@ const PlaylistDetailScreen = () => {
         />
       ) : (
         <View className="items-center justify-center pt-16 px-8">
-          <Text className="text-muted-foreground text-sm text-center">
+          <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
             This playlist no longer exists.
           </Text>
         </View>

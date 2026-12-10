@@ -125,7 +125,7 @@ const FilterBottomSheetButton = ({
         </Button>
         {appliedCount > 0 && (
           <View className="absolute -top-1 -right-1 bg-primary rounded-full size-4 items-center justify-center">
-            <Text className="text-primary-foreground text-[10px] font-bold">
+            <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
               {appliedCount}
             </Text>
           </View>
@@ -152,7 +152,7 @@ const FilterBottomSheetButton = ({
               Filters
             </Text>
             <TouchableOpacity onPress={handleReset}>
-              <Text className="text-muted-foreground text-sm font-medium">
+              <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
                 Reset
               </Text>
             </TouchableOpacity>
@@ -160,7 +160,9 @@ const FilterBottomSheetButton = ({
 
           <Section label="Availability">
             <View className="flex-row items-center justify-between py-1">
-              <Text className="text-foreground/80 text-sm">Offline only</Text>
+              <Text className="text-foreground/80 text-[15px] leading-[22px]">
+                Offline only
+              </Text>
               <Switch
                 checked={draft.offlineOnly}
                 onCheckedChange={(val) =>
@@ -211,9 +213,9 @@ const FilterBottomSheetButton = ({
 
           <TouchableOpacity
             onPress={handleApply}
-            className="bg-primary rounded-xl py-5 items-center mt-2"
+            className="h-12 bg-primary rounded-[14px] items-center justify-center mt-2"
           >
-            <Text className="text-primary-foreground font-bold text-sm">
+            <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
               {draftCount > 0
                 ? `Apply ${draftCount} filter${draftCount > 1 ? "s" : ""}`
                 : "Apply"}
@@ -233,7 +235,7 @@ const Section = ({
   children: React.ReactNode;
 }) => (
   <View className="mb-6">
-    <Text className="text-muted-foreground text-xs font-semibold uppercase tracking-widest mb-3">
+    <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
       {label}
     </Text>
     {children}
@@ -249,12 +251,16 @@ const Chip = ({
   selected: boolean;
   onPress: () => void;
 }) => (
-  <TouchableOpacity onPress={onPress} activeOpacity={0.7} className="py-1">
+  <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
     <Badge
       variant={selected ? "default" : "outline"}
-      className={selected ? "py-2 px-3" : "py-2 px-3 border-border/50"}
+      className={
+        selected
+          ? "h-9 px-4 rounded-[8px]"
+          : "h-9 px-4 rounded-[8px] border-border/50"
+      }
     >
-      <Text className="text-sm">{label}</Text>
+      <Text className="text-[15px] leading-[22px]">{label}</Text>
     </Badge>
   </TouchableOpacity>
 );

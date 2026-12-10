@@ -18,7 +18,7 @@ export const StoredDownloadsCard = ({
 }: StoredDownloadsCardProps) => {
   return (
     <View className="bg-card rounded-xl border border-border p-4">
-      <Text className="text-sm font-bold text-foreground mb-4">
+      <Text className="text-[15px] leading-[22px] font-bold text-foreground mb-4">
         Stored on device
       </Text>
       {downloads.map((download) => {
@@ -35,12 +35,12 @@ export const StoredDownloadsCard = ({
               </View>
               <View className="flex-1">
                 <Text
-                  className="text-sm font-medium text-foreground"
+                  className="text-[15px] leading-[22px] font-medium text-foreground"
                   numberOfLines={1}
                 >
                   {label}
                 </Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">
+                <Text className="text-[13px] leading-[18px] text-muted-foreground mt-0.5">
                   {download.localSubtitlePath
                     ? "With subtitles"
                     : "No subtitles"}
@@ -53,14 +53,16 @@ export const StoredDownloadsCard = ({
                 className="flex-row items-center gap-1.5 bg-primary/10 px-3 py-2 rounded-xl"
               >
                 <Icon as={Save} size={14} className="text-primary" />
-                <Text className="text-primary text-xs font-bold">Save</Text>
+                <Text className="text-primary text-[13px] leading-[18px] font-bold">
+                  Save
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => DownloadService.cancelDownload(download.id)}
                 className="flex-row items-center gap-1.5 bg-destructive/10 px-3 py-2 rounded-xl"
               >
                 <Icon as={Trash2} size={14} className="text-destructive" />
-                <Text className="text-destructive text-xs font-bold">
+                <Text className="text-destructive text-[13px] leading-[18px] font-bold">
                   Remove
                 </Text>
               </TouchableOpacity>

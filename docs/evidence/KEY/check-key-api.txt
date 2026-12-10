@@ -1,0 +1,3 @@
+TMDB key check, 2026-12-10. Same request as checkTmdbKey: GET /configuration.
+key from .env -> HTTP 200 (200 = accepted, ok)
+wrong key     -> HTTP 401 (401 = rejected, message shown)

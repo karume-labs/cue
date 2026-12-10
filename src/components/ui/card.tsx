@@ -37,7 +37,7 @@ const CardTitle: React.FC<
 const CardDescription: React.FC<
   React.ComponentProps<typeof Text> & React.RefAttributes<Text>
 > = ({ className, ...props }) => {
-  return <Text className={cn('text-muted-foreground text-sm', className)} {...props} />;
+  return <Text className={cn('text-muted-foreground text-[15px] leading-[22px]', className)} {...props} />;
 };
 
 const CardContent: React.FC<ViewProps & React.RefAttributes<View>> = ({ className, ...props }) => {

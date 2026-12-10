@@ -12,8 +12,10 @@ export const ContinueWatchingProgress = ({
   return (
     <View className="mb-8">
       <View className="flex-row justify-between mb-1.5">
-        <Text className="text-xs text-muted-foreground">Progress</Text>
-        <Text className="text-xs text-muted-foreground">
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">
+          Progress
+        </Text>
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">
           {Math.round(progress)}%
         </Text>
       </View>

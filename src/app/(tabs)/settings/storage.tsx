@@ -7,13 +7,13 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { clearTmdbCache, getTmdbCacheBytes } from "@/services/tmdb/cache";
-import { curatedBytes, curatedCount } from "@/services/tmdb/curatedCache";
-import { preloadCuratedPicks } from "@/services/tmdb/curatedPreload";
+import { cueCacheBytes, cueCacheCount } from "@/services/tmdb/cueCache";
+import { preloadCues } from "@/services/tmdb/cuePreload";
 
 const calculateSizeMB = (runtime: number) => runtime * 15;
 
 const StorageScreen = () => {
-  const { downloads } = useAppStore();
+  const downloads = useAppStore((state) => state.downloads);
   const downloadedMovies = Object.values(downloads)
     .filter((d) => d.state === "complete")
     .map((d) => d.movie);
@@ -32,8 +32,8 @@ const StorageScreen = () => {
 
   const [cacheBytes, setCacheBytes] = useState(() => getTmdbCacheBytes());
   const cacheMB = cacheBytes / (1024 * 1024);
-  const [pickBytes, setPickBytes] = useState(() => curatedBytes());
-  const pickCount = useState(() => curatedCount())[0];
+  const [cueBytes, setCueBytes] = useState(() => cueCacheBytes());
+  const cueCount = useState(() => cueCacheCount())[0];
 
   return (
     <View className="flex-1 bg-background">
@@ -57,30 +57,30 @@ const StorageScreen = () => {
         contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }}
         showsVerticalScrollIndicator={false}
       >
-        <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           TMDB Cache
         </Text>
         <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-xl">
           <View>
-            <Text className="text-sm font-semibold text-foreground">
+            <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Cached movie and show info
             </Text>
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
               {cacheMB.toFixed(1)} MB
             </Text>
           </View>
           <TouchableOpacity
             onPress={() => {
-              // Keeps `tmdb-cache/curated` and preloads again, so the picks
-              // never go slow or empty after a clear (J6).
+              // Keeps `tmdb-cache/cues` and preloads again, so the Cues never
+              // go slow or empty after a clear (J6).
               clearTmdbCache();
               setCacheBytes(getTmdbCacheBytes());
-              setPickBytes(curatedBytes());
-              void preloadCuratedPicks("clear cache");
+              setCueBytes(cueCacheBytes());
+              void preloadCues("clear cache");
             }}
-            className="px-3 py-2 bg-muted rounded-xl"
+            className="h-12 px-4 justify-center bg-muted rounded-[14px]"
           >
-            <Text className="text-sm font-semibold text-foreground">
+            <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Clear cache
             </Text>
           </TouchableOpacity>
@@ -88,17 +88,17 @@ const StorageScreen = () => {
 
         <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-xl">
           <View>
-            <Text className="text-sm font-semibold text-foreground">
-              Cue picks (protected)
+            <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
+              Cues (protected)
             </Text>
-            <Text className="text-xs text-muted-foreground">
-              {pickCount} titles · {(pickBytes / 1024).toFixed(0)} KB · never
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
+              {cueCount} titles · {(cueBytes / 1024).toFixed(0)} KB · never
               cleared
             </Text>
           </View>
         </View>
 
-        <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Downloads Breakdown
         </Text>
         <View className="gap-4">
@@ -106,12 +106,12 @@ const StorageScreen = () => {
             <View key={movie.id}>
               <View className="flex-row justify-between mb-1.5">
                 <Text
-                  className="text-sm text-foreground font-medium flex-1 mr-4"
+                  className="text-[15px] leading-[22px] text-foreground font-medium flex-1 mr-4"
                   numberOfLines={1}
                 >
                   {movie.title}
                 </Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-[15px] leading-[22px] text-muted-foreground">
                   {(movie.sizeMB / 1024).toFixed(2)} GB
                 </Text>
               </View>
@@ -126,7 +126,7 @@ const StorageScreen = () => {
             </View>
           ))}
           {movieSizes.length === 0 && (
-            <Text className="text-sm text-muted-foreground italic">
+            <Text className="text-[15px] leading-[22px] text-muted-foreground italic">
               No downloaded movies yet.
             </Text>
           )}

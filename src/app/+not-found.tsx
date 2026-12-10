@@ -8,7 +8,7 @@ const NotFoundScreen: React.FC = () => {
     <>
       <Stack.Screen options={{ title: "Oops!" }} />
       <View className="flex-1 items-center justify-center gap-4 bg-background p-8">
-        <Text className="text-foreground text-lg font-semibold text-center">
+        <Text className="text-foreground text-[22px] leading-[28px] font-semibold text-center">
           This screen doesn't exist.
         </Text>
 

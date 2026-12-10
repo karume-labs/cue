@@ -32,7 +32,7 @@ const TabsTrigger: React.FC<
   return (
     <TextClassContext.Provider
       value={cn(
-        'text-muted-foreground text-sm font-medium',
+        'text-muted-foreground text-[15px] leading-[22px] font-semibold',
         value === props.value && 'text-foreground'
       )}>
       <TabsPrimitive.Trigger

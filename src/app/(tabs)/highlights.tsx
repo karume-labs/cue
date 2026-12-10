@@ -2,9 +2,15 @@ import { router } from "expo-router";
 import { Film, Highlighter, Trash2 } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { CreditLine } from "@/features/credits/components/CreditLine";
+import { useCredit } from "@/features/credits/gate";
+import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
 import { useClipsStore } from "@/stores/clipsStore";
 import { type Highlight, useHighlightsStore } from "@/stores/highlightsStore";
@@ -13,10 +19,13 @@ import { type Highlight, useHighlightsStore } from "@/stores/highlightsStore";
 // Two segments keep the bottom bar at four tabs.
 const HighlightsScreen = () => {
   const [segment, setSegment] = useState<"highlights" | "clips">("highlights");
+  const insets = useSafeAreaInsets();
   const highlights = useHighlightsStore((store) => store.highlights);
   const removeHighlight = useHighlightsStore((store) => store.removeHighlight);
   const clips = useClipsStore((store) => store.clips);
   const removeClip = useClipsStore((store) => store.removeClip);
+  // An empty Highlights list is a rest moment: nothing is in progress.
+  const credit = useCredit("highlights_empty");
 
   const groups = useMemo(() => {
     const map = new Map<string, { title: string; items: Highlight[] }>();
@@ -80,16 +89,10 @@ const HighlightsScreen = () => {
                 key={value}
                 onPress={() => setSegment(value)}
                 accessibilityState={active ? { selected: true } : {}}
-                className={`px-4 h-9 rounded-full border items-center justify-center ${
-                  active
-                    ? "bg-primary/15 border-primary/40"
-                    : "bg-muted/40 border-border/50"
-                }`}
+                className={`px-4 h-9 rounded-[8px] border items-center justify-center ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
               >
                 <Text
-                  className={`text-sm font-semibold ${
-                    active ? "text-primary" : "text-muted-foreground"
-                  }`}
+                  className={`text-[15px] leading-[22px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
                 >
                   {label}
                 </Text>
@@ -140,6 +143,15 @@ const HighlightsScreen = () => {
                 ? "In the player, tap the scissors button to start a clip, mark the end, then export. Clips save to your gallery."
                 : "Open the player and tap the highlight button to save a moment with a short note."}
             </Text>
+            {credit.item && (
+              <View className="mt-6 w-full">
+                <CreditLine
+                  item={credit.item}
+                  onDismiss={credit.dismiss}
+                  className="py-1"
+                />
+              </View>
+            )}
           </View>
         )}
 
@@ -147,7 +159,7 @@ const HighlightsScreen = () => {
           style={{ flex: 1 }}
           contentContainerStyle={{
             paddingHorizontal: 20,
-            paddingBottom: 32,
+            paddingBottom: tabBarSpace(insets.bottom),
           }}
           showsVerticalScrollIndicator={false}
         >
@@ -157,10 +169,10 @@ const HighlightsScreen = () => {
                 <View className="size-14 rounded-full bg-card border border-border/60 items-center justify-center">
                   <Icon as={Film} size={22} className="text-primary" />
                 </View>
-                <Text className="text-foreground font-bold text-base text-center">
+                <Text className="text-foreground font-bold text-[17px] leading-[24px] text-center">
                   No clips yet
                 </Text>
-                <Text className="text-muted-foreground text-sm text-center leading-5">
+                <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
                   In the player, tap the scissors button to start a clip, mark
                   the end, then export. Clips save to your gallery.
                 </Text>
@@ -173,7 +185,7 @@ const HighlightsScreen = () => {
                     className="bg-card border border-border/50 rounded-xl p-4"
                   >
                     <View className="flex-row items-center justify-between">
-                      <Text className="text-primary text-xs font-semibold">
+                      <Text className="text-primary text-[13px] leading-[18px] font-semibold">
                         {episodeLabel(clip.season, clip.episode)
                           ? `${episodeLabel(clip.season, clip.episode)} · `
                           : ""}
@@ -183,7 +195,7 @@ const HighlightsScreen = () => {
                       <TouchableOpacity
                         onPress={() => removeClip(clip.id)}
                         accessibilityLabel="Delete clip"
-                        className="px-2 py-1 bg-muted rounded-xl"
+                        className="size-9 items-center justify-center bg-muted rounded-[8px]"
                       >
                         <Icon
                           as={Trash2}
@@ -192,10 +204,10 @@ const HighlightsScreen = () => {
                         />
                       </TouchableOpacity>
                     </View>
-                    <Text className="text-foreground text-sm mt-2">
+                    <Text className="text-foreground text-[15px] leading-[22px] mt-2">
                       {clip.title}
                     </Text>
-                    <Text className="text-muted-foreground text-[10px] mt-1">
+                    <Text className="text-muted-foreground text-[13px] leading-[18px] mt-1">
                       {clip.galleryUri
                         ? "Saved to gallery"
                         : "Saved in app storage"}{" "}
@@ -210,10 +222,10 @@ const HighlightsScreen = () => {
               <View className="size-14 rounded-full bg-card border border-border/60 items-center justify-center">
                 <Icon as={Highlighter} size={22} className="text-primary" />
               </View>
-              <Text className="text-foreground font-bold text-base text-center">
+              <Text className="text-foreground font-bold text-[17px] leading-[24px] text-center">
                 No highlights yet
               </Text>
-              <Text className="text-muted-foreground text-sm text-center leading-5">
+              <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
                 Open the player and tap the highlight button to save a moment
                 with a short note.
               </Text>
@@ -221,7 +233,7 @@ const HighlightsScreen = () => {
           ) : (
             groups.map((group) => (
               <View key={group.title} className="mb-6">
-                <Text className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                   {group.title}
                 </Text>
                 <View className="gap-2">
@@ -236,22 +248,25 @@ const HighlightsScreen = () => {
                         accessibilityLabel={`Play highlight at ${formatTime(item.timeSeconds)}`}
                       >
                         <View className="flex-row items-center justify-between">
-                          <Text className="text-primary text-xs font-semibold">
+                          <Text className="text-primary text-[13px] leading-[18px] font-semibold">
                             {episodeLabel(item.season, item.episode)
                               ? `${episodeLabel(item.season, item.episode)} · `
                               : ""}
-                            {formatTime(item.timeSeconds)}
+                            {item.endSeconds != null &&
+                            item.endSeconds > item.timeSeconds
+                              ? `${formatTime(item.timeSeconds)} → ${formatTime(item.endSeconds)}`
+                              : formatTime(item.timeSeconds)}
                           </Text>
-                          <Text className="text-muted-foreground text-[10px]">
+                          <Text className="text-muted-foreground text-[13px] leading-[18px]">
                             {new Date(item.createdAt).toLocaleDateString()}
                           </Text>
                         </View>
                         {item.note ? (
-                          <Text className="text-foreground text-sm mt-2 leading-5">
+                          <Text className="text-foreground text-[15px] leading-[22px] mt-2">
                             {item.note}
                           </Text>
                         ) : (
-                          <Text className="text-muted-foreground text-xs mt-2 italic">
+                          <Text className="text-muted-foreground text-[13px] leading-[18px] mt-2 italic">
                             No note
                           </Text>
                         )}
@@ -261,7 +276,7 @@ const HighlightsScreen = () => {
                         <TouchableOpacity
                           onPress={() => removeHighlight(item.id)}
                           accessibilityLabel="Delete highlight"
-                          className="px-3 py-1.5 bg-muted rounded-xl"
+                          className="size-9 items-center justify-center bg-muted rounded-[8px]"
                         >
                           <Icon
                             as={Trash2}

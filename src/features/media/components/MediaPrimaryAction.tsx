@@ -25,10 +25,10 @@ interface MediaPrimaryActionProps {
 const ActiveDownloadView = ({ download }: { download: DownloadState }) => (
   <View className="flex-1">
     <View className="flex-row justify-between mb-2">
-      <Text className="text-xs font-semibold text-foreground">
+      <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
         {download.state === "queued" ? "Queued..." : "Downloading..."}
       </Text>
-      <Text className="text-xs text-muted-foreground">
+      <Text className="text-[13px] leading-[18px] text-muted-foreground">
         {(download.speed / 1000000).toFixed(1)} MB/s
       </Text>
     </View>
@@ -40,7 +40,7 @@ const ActiveDownloadView = ({ download }: { download: DownloadState }) => (
     </View>
     <TouchableOpacity
       onPress={() => DownloadService.pauseDownload(download.id)}
-      className="flex-row items-center justify-center gap-2 bg-muted rounded-xl py-4"
+      className="h-12 flex-row items-center justify-center gap-2 bg-muted rounded-[14px]"
     >
       <Icon as={Pause} size={18} className="text-foreground" />
       <Text className="text-foreground font-bold">Pause</Text>
@@ -51,8 +51,10 @@ const ActiveDownloadView = ({ download }: { download: DownloadState }) => (
 const PausedDownloadView = ({ download }: { download: DownloadState }) => (
   <View className="flex-1">
     <View className="flex-row justify-between mb-2">
-      <Text className="text-xs font-semibold text-foreground">Paused</Text>
-      <Text className="text-xs text-muted-foreground">
+      <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
+        Paused
+      </Text>
+      <Text className="text-[13px] leading-[18px] text-muted-foreground">
         {(download.progress * 100).toFixed(0)}%
       </Text>
     </View>
@@ -64,7 +66,7 @@ const PausedDownloadView = ({ download }: { download: DownloadState }) => (
     </View>
     <TouchableOpacity
       onPress={() => DownloadService.resumeDownload(download.id)}
-      className="flex-row items-center justify-center gap-2 bg-primary rounded-xl py-4"
+      className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-[14px]"
     >
       <Icon
         as={Play}
@@ -97,7 +99,7 @@ export const MediaPrimaryAction = ({
   if (completeDownloads.length > 0) {
     return (
       <TouchableOpacity
-        className="flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-2xl py-4"
+        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-[14px]"
         disabled={isPlayLoading}
         onPress={() =>
           router.push({
@@ -116,7 +118,7 @@ export const MediaPrimaryAction = ({
           size={20}
           className="text-primary-foreground fill-primary-foreground"
         />
-        <Text className="text-primary-foreground font-bold text-base">
+        <Text className="text-primary-foreground font-bold text-[17px] leading-[24px]">
           {progress > CONTINUE_WATCHING_MIN_PERCENT
             ? "Continue Watching"
             : "Play"}
@@ -130,19 +132,21 @@ export const MediaPrimaryAction = ({
       <TouchableOpacity
         onPress={onDownloadPress}
         disabled={isPlayLoading || isDownloadLoading}
-        className="flex-1 flex-row items-center justify-center gap-2 bg-muted rounded-2xl py-4"
+        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-muted rounded-[14px]"
       >
         {isDownloadLoading ? (
           <ActivityIndicator size="small" color={FOREGROUND} />
         ) : (
           <Icon as={Download} size={20} className="text-foreground" />
         )}
-        <Text className="text-foreground font-bold text-base">Download</Text>
+        <Text className="text-foreground font-bold text-[17px] leading-[24px]">
+          Download
+        </Text>
       </TouchableOpacity>
       <TouchableOpacity
         onPress={onPrimaryPlay}
         disabled={isPlayLoading || isDownloadLoading}
-        className="flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-2xl py-4"
+        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-[14px]"
       >
         {isPlayLoading ? (
           <ActivityIndicator size="small" color={FOREGROUND} />
@@ -153,7 +157,7 @@ export const MediaPrimaryAction = ({
             className="text-primary-foreground fill-primary-foreground"
           />
         )}
-        <Text className="text-primary-foreground font-bold text-base">
+        <Text className="text-primary-foreground font-bold text-[17px] leading-[24px]">
           {playLabel ?? "Watch Now"}
         </Text>
       </TouchableOpacity>

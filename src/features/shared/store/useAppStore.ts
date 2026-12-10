@@ -35,15 +35,16 @@ export const useAppStore = create<AppState>()(
       downloads: {},
       recentSearches: [],
       playlists: [],
-      hiddenPicks: [],
+      hiddenCues: [],
       settings: {
         isOfflineMode: false,
         subtitlePrefs: DEFAULT_SUBTITLE_PREFS,
         playbackRate: 1,
         preferredQuality: "1080p",
         playerFit: "fit",
-        curatedLevel: "standard",
+        cuesLevel: "standard",
         theme: "dark",
+        creditsEnabled: true,
       },
 
       toggleBookmark: (movie: Movie) =>
@@ -113,17 +114,17 @@ export const useAppStore = create<AppState>()(
           return { downloads: rest };
         }),
 
-      hidePick: (key) =>
+      hideCue: (key) =>
         set((state) => ({
-          hiddenPicks: state.hiddenPicks.includes(key)
-            ? state.hiddenPicks
-            : [...state.hiddenPicks, key],
+          hiddenCues: state.hiddenCues.includes(key)
+            ? state.hiddenCues
+            : [...state.hiddenCues, key],
         })),
-      unhidePick: (key) =>
+      unhideCue: (key) =>
         set((state) => ({
-          hiddenPicks: state.hiddenPicks.filter((k) => k !== key),
+          hiddenCues: state.hiddenCues.filter((k) => k !== key),
         })),
-      resetHiddenPicks: () => set({ hiddenPicks: [] }),
+      resetHiddenCues: () => set({ hiddenCues: [] }),
 
       updateSettings: (settings) =>
         set((state) => ({
@@ -226,12 +227,26 @@ export const useAppStore = create<AppState>()(
           subtitlePrefs: prefs,
           preferredQuality: state.settings?.preferredQuality ?? "1080p",
           playerFit: state.settings?.playerFit ?? "fit",
-          curatedLevel: state.settings?.curatedLevel ?? "standard",
+          // "Cue picks" became "Cues"; keep the old saved level.
+          creditsEnabled: state.settings?.creditsEnabled !== false,
+          cuesLevel:
+            state.settings?.cuesLevel ??
+            (
+              state.settings as {
+                curatedLevel?: AppState["settings"]["cuesLevel"];
+              }
+            )?.curatedLevel ??
+            "standard",
         };
+        const hiddenCues =
+          state.hiddenCues ??
+          (state as { hiddenPicks?: string[] }).hiddenPicks ??
+          [];
         if (version >= 1) {
           return {
             ...state,
             settings,
+            hiddenCues,
             recentSearches: state.recentSearches ?? [],
             playlists: state.playlists ?? [],
           } as AppState;
@@ -247,6 +262,7 @@ export const useAppStore = create<AppState>()(
         return {
           ...state,
           settings,
+          hiddenCues,
           watchHistory,
           recentSearches: state.recentSearches ?? [],
           playlists: state.playlists ?? [],

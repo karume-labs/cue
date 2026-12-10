@@ -50,13 +50,13 @@ export const PlaylistEpisodeRow: React.FC<PlaylistEpisodeRowProps> = ({
     >
       <View className="flex-1 pr-3">
         <Text
-          className="text-sm font-semibold text-foreground"
+          className="text-[15px] leading-[22px] font-semibold text-foreground"
           numberOfLines={1}
         >
           {labelFor(item, titles)}
         </Text>
         <Text
-          className="text-muted-foreground text-xs mt-0.5"
+          className="text-muted-foreground text-[13px] leading-[18px] mt-0.5"
           numberOfLines={1}
         >
           {item.episode.fileName}

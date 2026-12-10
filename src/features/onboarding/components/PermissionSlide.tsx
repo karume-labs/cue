@@ -45,24 +45,24 @@ export const PermissionSlide: React.FC<PermissionSlideProps> = ({
   return (
     <View className="w-full">
       <View className="bg-card border border-border rounded-xl p-4 mb-4">
-        <Text className="text-sm leading-5">
+        <Text className="text-[15px] leading-[22px]">
           <Text className="text-primary font-semibold">Why we need it: </Text>
           <Text className="text-muted-foreground">{content.why}</Text>
         </Text>
-        <Text className="text-sm leading-5 mt-3">
+        <Text className="text-[15px] leading-[22px] mt-3">
           <Text className="text-primary font-semibold">Without it: </Text>
           <Text className="text-muted-foreground">{content.without}</Text>
         </Text>
       </View>
       {granted ? (
-        <View className="self-center flex-row items-center gap-2 rounded-full bg-primary/10 border border-primary/30 px-4 py-2">
+        <View className="self-center flex-row items-center gap-2 rounded-[8px] bg-primary/10 border border-primary/30 px-4 py-2">
           <Icon as={Check} size={16} className="text-primary" />
-          <Text className="text-sm font-semibold text-primary">
+          <Text className="text-[15px] leading-[22px] font-semibold text-primary">
             {content.grantedLabel}
           </Text>
         </View>
       ) : (
-        <Text className="text-xs text-muted-foreground text-center leading-5">
+        <Text className="text-[13px] leading-[18px] text-muted-foreground text-center">
           Tap the button below to grant this permission.
         </Text>
       )}

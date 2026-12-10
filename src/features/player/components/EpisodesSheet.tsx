@@ -116,18 +116,10 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
                   key={seasonNum}
                   onPress={() => setActiveSeason(seasonNum)}
                   activeOpacity={0.7}
-                  className={`px-4 py-2 rounded-xl border ${
-                    selected
-                      ? "bg-primary border-primary"
-                      : "bg-muted border-border"
-                  }`}
+                  className={`h-9 px-4 justify-center rounded-[8px] border ${selected ? "bg-primary border-primary" : "bg-muted border-border"}`}
                 >
                   <Text
-                    className={`text-sm font-semibold ${
-                      selected
-                        ? "text-primary-foreground"
-                        : "text-muted-foreground"
-                    }`}
+                    className={`text-[15px] leading-[22px] font-semibold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
                   >
                     {seasonNum}
                   </Text>

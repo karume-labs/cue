@@ -15,12 +15,11 @@ import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import { pickKey, searchPickLimit } from "@/features/curated/blend";
-import { matchPicks, relatedPicks } from "@/features/curated/search";
-import {
-  useCuratedCandidates,
-  useCuratedPicksRow,
-} from "@/features/curated/useCurated";
+import { CreditLine } from "@/features/credits/components/CreditLine";
+import { useCredit } from "@/features/credits/gate";
+import { cueKey, placeSearchCues } from "@/features/cues/blend";
+import { matchCues, relatedCues } from "@/features/cues/search";
+import { useCues, useCuesRow } from "@/features/cues/useCues";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { PLACEHOLDER } from "@/lib/colors";
 import { useThemeColors } from "@/lib/useThemeColors";
@@ -45,37 +44,39 @@ const SearchScreen = () => {
   });
   const results = data?.items ?? [];
 
-  const {
-    recentSearches,
-    addRecentSearch,
-    removeRecentSearch,
-    clearRecentSearches,
-    hiddenPicks,
-  } = useAppStore();
-  const curatedLevel = useAppStore(
-    (state) => state.settings.curatedLevel ?? "standard",
+  const recentSearches = useAppStore((state) => state.recentSearches);
+  const addRecentSearch = useAppStore((state) => state.addRecentSearch);
+  const removeRecentSearch = useAppStore((state) => state.removeRecentSearch);
+  const clearRecentSearches = useAppStore((state) => state.clearRecentSearches);
+  const hiddenCues = useAppStore((state) => state.hiddenCues);
+  // Search with no query and nothing typed is a rest moment.
+  const idleCredit = useCredit("search_idle", debounced.length === 0);
+  const cuesLevel = useAppStore(
+    (state) => state.settings.cuesLevel ?? "standard",
   );
-  const { candidates } = useCuratedCandidates();
-  const picksRow = useCuratedPicksRow(10);
+  const { candidates } = useCues();
+  const picksRow = useCuesRow(10);
 
-  // J5: a pick that matches by title or alias goes first, then normal results.
-  // The level sets how many matches lead (Light 1, Standard 2, Heavy all).
-  const visiblePicks = candidates.filter(
-    (candidate) => !hiddenPicks.includes(pickKey(candidate.pick)),
+  // J5: a pick that matches by title or alias is boosted in the results.
+  // J4: the level sets the share, so the picks are not always all first:
+  // Light puts one pick in slot 2, Standard two (slot 2 and 6), Heavy all.
+  const visibleCues = candidates.filter(
+    (candidate) => !hiddenCues.includes(cueKey(candidate.cue)),
   );
-  const matchedPicks = debounced
-    ? matchPicks(visiblePicks, debounced).slice(
-        0,
-        searchPickLimit(curatedLevel),
-      )
-    : [];
-  const pickMovies = matchedPicks.map((candidate) => candidate.movie);
-  const pickIds = new Set(pickMovies.map((movie) => movie.id));
-  const merged = [
-    ...pickMovies,
-    ...results.filter((item) => !pickIds.has(item.id)),
-  ];
-  const fallbackPicks = relatedPicks(visiblePicks, results[0]?.genres ?? []);
+  const cuesOff = cuesLevel === "off";
+  const matchedCues =
+    !cuesOff && debounced ? matchCues(visibleCues, debounced) : [];
+  const { items: merged, cueIds: leadingCueIds } = placeSearchCues(
+    results,
+    matchedCues,
+    cuesLevel,
+  );
+  // A Cue keeps its badge even when it does not lead.
+  const cueIds = new Set([
+    ...leadingCueIds,
+    ...matchedCues.map((candidate) => candidate.movie.id),
+  ]);
+  const fallbackCues = relatedCues(visibleCues, results[0]?.genres ?? []);
 
   const submitSearch = () => {
     if (query.trim()) addRecentSearch(query);
@@ -91,14 +92,14 @@ const SearchScreen = () => {
   return (
     <View className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 px-4 pt-4">
-        <View className="flex-1 flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-xl px-4 h-12">
+        <View className="flex-1 flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-[8px] px-4 h-12">
           <Icon
             as={SearchIcon}
             className="text-muted-foreground/70"
             size={16}
           />
           <Input
-            className="flex-1 text-sm text-foreground border-0 shadow-none h-auto py-0 px-0"
+            className="flex-1 text-[15px] leading-[22px] text-foreground border-0 shadow-none h-auto py-0 px-0"
             style={{ backgroundColor: "transparent" }}
             placeholder="Search movies, shows, anime..."
             placeholderTextColor={PLACEHOLDER}
@@ -135,7 +136,9 @@ const SearchScreen = () => {
                   Recent searches
                 </Text>
                 <TouchableOpacity onPress={clearRecentSearches} hitSlop={8}>
-                  <Text className="text-primary text-xs">Clear</Text>
+                  <Text className="text-primary text-[13px] leading-[18px]">
+                    Clear
+                  </Text>
                 </TouchableOpacity>
               </View>
               <View className="flex-row flex-wrap gap-2">
@@ -143,14 +146,16 @@ const SearchScreen = () => {
                   <TouchableOpacity
                     key={recent}
                     onPress={() => selectRecent(recent)}
-                    className="flex-row items-center gap-1.5 bg-card border border-border/60 rounded-full pl-3 pr-2 py-2"
+                    className="h-9 flex-row items-center gap-1.5 bg-card border border-border/60 rounded-[8px] pl-3 pr-2"
                   >
                     <Icon
                       as={Clock}
                       size={13}
                       className="text-muted-foreground"
                     />
-                    <Text className="text-foreground text-sm">{recent}</Text>
+                    <Text className="text-foreground text-[15px] leading-[22px]">
+                      {recent}
+                    </Text>
                     <TouchableOpacity
                       onPress={() => removeRecentSearch(recent)}
                       hitSlop={8}
@@ -167,20 +172,29 @@ const SearchScreen = () => {
               </View>
             </>
           )}
-          {picksRow.movies.length > 0 && (
+          {!cuesOff && picksRow.movies.length > 0 && (
             <View className="mt-6 -mx-4">
               <MediaRow
-                title="Cue picks"
+                title="Cues"
                 movies={picksRow.movies}
-                pickIds={picksRow.picks}
+                cueIds={picksRow.cues}
               />
             </View>
           )}
-          <Text className="text-muted-foreground text-sm mt-6 text-center">
+          <Text className="text-muted-foreground text-[15px] leading-[22px] mt-6 text-center">
             {recentSearches.length === 0
               ? "Search for a movie, show, or anime to start exploring."
               : "Type to search across movies and shows."}
           </Text>
+          {idleCredit.item && (
+            <View className="mt-6">
+              <CreditLine
+                item={idleCredit.item}
+                onDismiss={idleCredit.dismiss}
+                className="py-1"
+              />
+            </View>
+          )}
         </ScrollView>
       ) : isLoading ? (
         <View className="flex-1 items-center justify-center">
@@ -193,7 +207,7 @@ const SearchScreen = () => {
           numColumns={2}
           renderItem={({ item }) => (
             <View className="w-1/2 p-2">
-              <MovieCard movie={item} isPick={pickIds.has(item.id)} />
+              <MovieCard movie={item} isCue={cueIds.has(item.id)} />
             </View>
           )}
           showsVerticalScrollIndicator={false}
@@ -209,15 +223,15 @@ const SearchScreen = () => {
               >
                 Try a different spelling or a more general title.
               </Text>
-              {fallbackPicks.length > 0 && (
+              {fallbackCues.length > 0 && (
                 <>
                   <Text variant="headline" className="text-foreground mt-8">
                     You might like these instead
                   </Text>
                   <View className="flex-row flex-wrap -mx-2">
-                    {fallbackPicks.map((candidate) => (
+                    {fallbackCues.map((candidate) => (
                       <View key={candidate.movie.id} className="w-1/2 p-2">
-                        <MovieCard movie={candidate.movie} isPick />
+                        <MovieCard movie={candidate.movie} isCue />
                       </View>
                     ))}
                   </View>

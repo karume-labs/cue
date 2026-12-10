@@ -1,7 +1,7 @@
 import * as Brightness from "expo-brightness";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Dimensions, Platform, Pressable, View } from "react-native";
+import { Dimensions, Platform, Pressable } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { VolumeManager } from "react-native-volume-manager";
 import SettingsPermission from "~/modules/settings-permission";

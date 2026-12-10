@@ -10,7 +10,9 @@ import MediaRow from "@/components/core/MediaRow";
 import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { useCuratedPicksRow } from "@/features/curated/useCurated";
+import { CreditLine } from "@/features/credits/components/CreditLine";
+import { useCredit } from "@/features/credits/gate";
+import { useCuesRow } from "@/features/cues/useCues";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
 import { ExploreRecommendations } from "@/features/discover/components/ExploreRecommendations";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
@@ -22,18 +24,28 @@ import {
 } from "@/lib/filtering";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 
-// Picks get their own row in Library, above the lists, so hand-picked titles
-// are present even when the user has few bookmarks.
-const CuePicksRow = () => {
-  const { movies, picks } = useCuratedPicksRow(10);
-  if (movies.length === 0) return null;
-  return <MediaRow title="Cue picks" movies={movies} pickIds={picks} />;
+// Cues get their own row in Library, above the lists, so the hand-picked
+// titles are present even when the user has few bookmarks.
+const CuesRail = () => {
+  const level = useAppStore((state) => state.settings.cuesLevel ?? "standard");
+  const { movies, cues } = useCuesRow(10);
+  if (level === "off" || movies.length === 0) return null;
+  return (
+    <MediaRow
+      title="Cues"
+      movies={movies}
+      cueIds={cues}
+      onSeeAll={() => router.push("/cues")}
+    />
+  );
 };
 
-// J2: an empty Library explains itself and offers picks, instead of a bare
+// J2: an empty Library explains itself and offers Cues, instead of a bare
 // "No titles found" line.
 const LibraryEmpty = () => {
-  const { movies } = useCuratedPicksRow(4);
+  const { movies } = useCuesRow(4);
+  // An empty Library is a rest moment: the user is not in the middle of a task.
+  const credit = useCredit("library_empty");
   return (
     <View className="px-4 pt-2 pb-8">
       <Text variant="headline" className="text-foreground">
@@ -45,16 +57,26 @@ const LibraryEmpty = () => {
       <View className="flex-row flex-wrap -mx-2 mt-2">
         {movies.map((movie) => (
           <View key={movie.id} className="w-1/2 p-2">
-            <MovieCard movie={movie} isPick />
+            <MovieCard movie={movie} isCue />
           </View>
         ))}
       </View>
+      {credit.item && (
+        <View className="mt-4">
+          <CreditLine
+            item={credit.item}
+            onDismiss={credit.dismiss}
+            className="py-1"
+          />
+        </View>
+      )}
     </View>
   );
 };
 
 const LibraryScreen = () => {
-  const { bookmarks, downloads } = useAppStore();
+  const bookmarks = useAppStore((state) => state.bookmarks);
+  const downloads = useAppStore((state) => state.downloads);
   const params = useLocalSearchParams<{ tab?: string }>();
   const [segment, setSegment] = useState<"library" | "downloads">(
     params.tab === "downloads" ? "downloads" : "library",
@@ -85,7 +107,7 @@ const LibraryScreen = () => {
       <View className="flex-row items-center gap-3 pt-6 px-4">
         <TouchableOpacity
           onPress={() => router.push("/search")}
-          className="flex-1 flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xl px-4 h-12"
+          className="flex-1 flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-[8px] px-4 h-12"
           accessibilityRole="button"
           accessibilityLabel="Search"
         >
@@ -94,7 +116,7 @@ const LibraryScreen = () => {
             className="text-muted-foreground/70"
             size={16}
           />
-          <Text className="text-muted-foreground text-sm">
+          <Text className="text-muted-foreground text-[15px] leading-[22px]">
             Search movies, shows, anime…
           </Text>
         </TouchableOpacity>
@@ -117,16 +139,10 @@ const LibraryScreen = () => {
               key={value}
               onPress={() => setSegment(value)}
               accessibilityState={active ? { selected: true } : {}}
-              className={`flex-row items-center gap-2 px-4 h-9 rounded-[18px] border ${
-                active
-                  ? "bg-primary/15 border-primary/40"
-                  : "bg-muted/40 border-border/50"
-              }`}
+              className={`flex-row items-center gap-2 px-4 h-9 rounded-[8px] border ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
             >
               <Text
-                className={`text-sm font-semibold ${
-                  active ? "text-primary" : "text-muted-foreground"
-                }`}
+                className={`text-[15px] leading-[22px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
               >
                 {label}
               </Text>
@@ -149,7 +165,7 @@ const LibraryScreen = () => {
           Header={
             <>
               <ContinueWatchingCarousel />
-              <CuePicksRow />
+              <CuesRail />
               <PlaylistCarousel />
               <ExploreRecommendations />
             </>

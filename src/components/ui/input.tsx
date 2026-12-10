@@ -10,7 +10,7 @@ const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
   return (
     <TextInput
       className={cn(
-        'bg-input/30 border-input text-foreground flex h-10 w-full min-w-0 flex-row items-center rounded-xl border px-3 py-1 text-base leading-5 shadow-sm shadow-black/5 sm:h-9',
+        'bg-input/30 border-input text-foreground flex h-12 w-full min-w-0 flex-row items-center rounded-[8px] border px-3 py-1 text-[15px] leading-[22px] shadow-sm shadow-black/5',
         props.editable === false &&
           cn(
             'opacity-50',
@@ -18,7 +18,7 @@ const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
           ),
         Platform.select({
           web: cn(
-            'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground outline-none transition-[color,box-shadow] md:text-sm',
+            'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground outline-none transition-[color,box-shadow]',
             'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
             'aria-invalid:ring-destructive/40 aria-invalid:border-destructive'
           ),

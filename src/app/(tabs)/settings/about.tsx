@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/brand-icons";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { CreditLine } from "@/features/credits/components/CreditLine";
+import { useCreditsStore } from "@/features/credits/creditsStore";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
@@ -28,6 +30,9 @@ import { useThemeColors } from "@/lib/useThemeColors";
 const AboutScreen = () => {
   const colors = useThemeColors();
   const version = Constants.expoConfig?.version ?? "1.0.0";
+  // The permanent list, shown even when the credits toggle is off: the user
+  // came here looking for it.
+  const projects = useCreditsStore((state) => state.list).items;
 
   return (
     <View className="flex-1 bg-background">
@@ -60,34 +65,48 @@ const AboutScreen = () => {
             />
           </View>
           <Text className="text-2xl font-bold text-foreground">Cue</Text>
-          <Text className="text-sm text-muted-foreground mt-1">
+          <Text className="text-[15px] leading-[22px] text-muted-foreground mt-1">
             Version {version}
           </Text>
         </View>
 
-        <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           About the App
         </Text>
         <View className="bg-card border border-border/50 rounded-xl p-5 mb-6">
-          <Text className="text-sm text-muted-foreground leading-6">
+          <Text className="text-[15px] leading-[22px] text-muted-foreground">
             Cue is a media streaming and download app that lets you discover
             movies and TV shows, stream or download them via torrents, and watch
             with subtitles. It also supports Chromecast.
           </Text>
         </View>
 
-        <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Developer
         </Text>
         <View className="bg-card border border-border/50 rounded-xl p-5 mb-6">
-          <Text className="text-sm text-muted-foreground leading-6">
+          <Text className="text-[15px] leading-[22px] text-muted-foreground">
             Powered by{" "}
             <Text className="line-through">coffee and sleepless nights</Text>{" "}
             <Text className="underline">karume-lab.</Text>
           </Text>
         </View>
 
-        <Text className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+          My other projects
+        </Text>
+        <View className="bg-card border border-border/50 rounded-xl overflow-hidden mb-6">
+          {projects.map((project, index) => (
+            <View
+              key={project.id}
+              className={index > 0 ? "border-t border-border/10" : ""}
+            >
+              <CreditLine item={project} className="p-5" />
+            </View>
+          ))}
+        </View>
+
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Links
         </Text>
         <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
@@ -101,10 +120,10 @@ const AboutScreen = () => {
                 <Icon as={Globe} className="text-primary" size={20} />
               </View>
               <View>
-                <Text className="text-base font-semibold text-foreground">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                   Portfolio
                 </Text>
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
                   karume.vercel.app
                 </Text>
               </View>
@@ -121,10 +140,10 @@ const AboutScreen = () => {
                 <GithubIcon color={colors.primary} size={20} />
               </View>
               <View>
-                <Text className="text-base font-semibold text-foreground">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                   GitHub
                 </Text>
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
                   @Karume-lab
                 </Text>
               </View>
@@ -141,10 +160,10 @@ const AboutScreen = () => {
                 <LinkedinIcon color={colors.primary} size={20} />
               </View>
               <View>
-                <Text className="text-base font-semibold text-foreground">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                   LinkedIn
                 </Text>
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
                   Daniel Karume
                 </Text>
               </View>
@@ -161,10 +180,10 @@ const AboutScreen = () => {
                 <TwitterIcon color={colors.primary} size={20} />
               </View>
               <View>
-                <Text className="text-base font-semibold text-foreground">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                   Twitter
                 </Text>
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
                   @karume_lab
                 </Text>
               </View>

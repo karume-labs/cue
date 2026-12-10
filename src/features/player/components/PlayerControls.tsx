@@ -2,6 +2,7 @@ import Slider from "@react-native-community/slider";
 import {
   ChevronLeft,
   Gauge,
+  Hand,
   Highlighter,
   ListVideo,
   Maximize,
@@ -19,7 +20,8 @@ import { Animated, Platform, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { PRIMARY } from "@/lib/colors";
+import type { TimelineMark } from "@/features/player/lib/timelineMarks";
+import { ORCHID, PRIMARY } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
 
 export interface PlayerControlsProps {
@@ -46,8 +48,17 @@ export interface PlayerControlsProps {
   /** True when the video fills the screen and crops the edges. */
   isFill?: boolean;
   onToggleResize?: () => void;
+  /** Clips and highlights drawn on the seek bar. */
+  marks?: TimelineMark[];
+  /** True when taps and gestures are locked. */
+  locked?: boolean;
+  onToggleLock?: () => void;
   onControlsInteract: () => void;
 }
+
+// Preview chip that follows the finger on the seek bar. Compact, with a border
+// and a shadow so it reads over any video.
+const PREVIEW_WIDTH = 120;
 
 const PlayerControls: React.FC<PlayerControlsProps> = ({
   title,
@@ -70,11 +81,18 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   onPip,
   isFill = false,
   onToggleResize,
+  marks = [],
+  locked = false,
+  onToggleLock,
   onControlsInteract,
 }) => {
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const insets = useSafeAreaInsets();
   const [showRemaining, setShowRemaining] = useState(true);
+  // The seek bar only reports a drag position here; the video moves on release.
+  const [scrubbing, setScrubbing] = useState(false);
+  const [scrubTime, setScrubTime] = useState(0);
+  const [trackWidth, setTrackWidth] = useState(0);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -83,6 +101,17 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
       useNativeDriver: true,
     }).start();
   }, [showControls, fadeAnim]);
+
+  const span = duration > 0 ? duration : 1;
+  const previewTime = scrubbing ? scrubTime : currentTime;
+  const previewWidth = Math.min(PREVIEW_WIDTH, trackWidth || PREVIEW_WIDTH);
+  const previewLeft = Math.max(
+    0,
+    Math.min(
+      (previewTime / span) * trackWidth - previewWidth / 2,
+      Math.max(0, trackWidth - previewWidth),
+    ),
+  );
 
   return (
     <Animated.View
@@ -105,7 +134,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           <Icon as={ChevronLeft} size={20} className="text-white" />
         </TouchableOpacity>
         <Text
-          className="text-white font-bold text-lg flex-1 text-center mx-4"
+          className="text-white font-bold text-[22px] leading-[28px] flex-1 text-center mx-4"
           numberOfLines={1}
         >
           {title}
@@ -125,7 +154,9 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               className="h-10 px-3 rounded-full bg-black/40 flex-row items-center justify-center gap-1.5 border border-white/10"
             >
               <Icon as={Gauge} size={16} className="text-white" />
-              <Text className="text-white font-semibold text-xs">{rate}x</Text>
+              <Text className="text-white font-semibold text-[13px] leading-[18px]">
+                {rate}x
+              </Text>
             </TouchableOpacity>
           )}
           {onOpenEpisodes && !ended && (
@@ -134,6 +165,39 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
             >
               <Icon as={ListVideo} size={20} className="text-white" />
+            </TouchableOpacity>
+          )}
+          {onToggleLock && (
+            <TouchableOpacity
+              onPress={onToggleLock}
+              accessibilityLabel={
+                locked ? "Unlock taps and gestures" : "Lock taps and gestures"
+              }
+              accessibilityState={locked ? { selected: true } : {}}
+              className={`size-10 rounded-full items-center justify-center border ${
+                locked
+                  ? "bg-primary/25 border-primary"
+                  : "bg-black/40 border-white/10"
+              }`}
+            >
+              <Icon
+                as={Hand}
+                size={18}
+                className={locked ? "text-primary" : "text-white"}
+              />
+              {locked && (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: "absolute",
+                    width: 24,
+                    height: 2,
+                    borderRadius: 1,
+                    backgroundColor: PRIMARY,
+                    transform: [{ rotate: "-45deg" }],
+                  }}
+                />
+              )}
             </TouchableOpacity>
           )}
           {onClip && !ended && (
@@ -178,7 +242,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
         </View>
       </View>
 
-      {/* Center Play/Pause */}
+      {/* Centre Play/Pause */}
       <View
         className="flex-1 items-center justify-center"
         pointerEvents={showControls ? "box-none" : "none"}
@@ -214,22 +278,26 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
         pointerEvents={showControls ? "auto" : "none"}
       >
         <View className="flex-row items-center justify-between mb-2 px-1">
-          <Text className="text-white font-medium text-sm">
-            {formatTime(currentTime)}
+          <Text className="text-white font-medium text-[15px] leading-[22px]">
+            {formatTime(previewTime)}
           </Text>
           <TouchableOpacity
             onPress={() => setShowRemaining((prev) => !prev)}
             activeOpacity={0.7}
           >
-            <Text className="text-white/60 font-medium text-sm">
+            <Text className="text-white/60 font-medium text-[15px] leading-[22px]">
               {showRemaining
-                ? `-${formatTime(Math.max(0, duration - currentTime))}`
+                ? `-${formatTime(Math.max(0, duration - previewTime))}`
                 : formatTime(duration)}
             </Text>
           </TouchableOpacity>
         </View>
-        <View className="relative" style={{ height: 40 }}>
-          {/* Lighter orange remaining bar (full width) */}
+        <View
+          className="relative"
+          style={{ height: 40 }}
+          onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
+        >
+          {/* Lighter remaining bar (full width) */}
           <View
             className="absolute rounded-full"
             style={{
@@ -247,24 +315,102 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               left: 0,
               top: 18,
               height: 4,
-              width: `${Math.min(
-                100,
-                (playableDuration / (duration > 0 ? duration : 1)) * 100,
-              )}%`,
+              width: `${Math.min(100, (playableDuration / span) * 100)}%`,
             }}
           />
+
+          {/* Clips above the bar, highlights below. Both use logo colours. */}
+          {trackWidth > 0 && marks.length > 0 && (
+            <View
+              pointerEvents="none"
+              style={{ position: "absolute", left: 0, right: 0, top: 0 }}
+            >
+              {marks.map((mark) => {
+                const left = Math.max(
+                  0,
+                  Math.min(trackWidth, (mark.start / span) * trackWidth),
+                );
+                const width = Math.max(
+                  3,
+                  Math.min(
+                    trackWidth - left,
+                    ((mark.end - mark.start) / span) * trackWidth,
+                  ),
+                );
+                const isClip = mark.kind === "clip";
+                return (
+                  <View
+                    key={`${mark.kind}-${mark.start}-${mark.end}`}
+                    style={{
+                      position: "absolute",
+                      left,
+                      top: isClip ? 12 : 25,
+                      width,
+                      height: 3,
+                      borderRadius: 2,
+                      backgroundColor: isClip ? ORCHID : PRIMARY,
+                      opacity: 0.9,
+                    }}
+                  />
+                );
+              })}
+            </View>
+          )}
+
+          {/* Scrub preview: follows the finger, and the video moves on release */}
+          {scrubbing && (
+            <View
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                bottom: 46,
+                left: previewLeft,
+                width: previewWidth,
+                alignItems: "center",
+              }}
+            >
+              <View
+                style={{
+                  paddingHorizontal: 8,
+                  paddingVertical: 4,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: "rgba(255,255,255,0.25)",
+                  backgroundColor: "rgba(0,0,0,0.85)",
+                  shadowColor: "#000",
+                  shadowOpacity: 0.5,
+                  shadowRadius: 6,
+                  shadowOffset: { width: 0, height: 3 },
+                  elevation: 8,
+                }}
+              >
+                <Text className="text-white font-semibold text-[13px] leading-[18px]">
+                  {formatTime(scrubTime)}
+                </Text>
+              </View>
+            </View>
+          )}
+
           <Slider
             style={{ width: "100%", height: 40 }}
             minimumValue={0}
-            maximumValue={duration > 0 ? duration : 1}
+            maximumValue={span}
             value={currentTime}
-            onSlidingStart={onControlsInteract}
-            onValueChange={onControlsInteract}
+            onSlidingStart={(value) => {
+              setScrubTime(value);
+              setScrubbing(true);
+              onControlsInteract();
+            }}
+            onValueChange={(value) => {
+              setScrubTime(value);
+              onControlsInteract();
+            }}
             onSlidingComplete={(val) => {
+              setScrubbing(false);
               onSeek(val);
               onControlsInteract();
             }}
-            minimumTrackTintColor={PRIMARY} // Burnt Orange
+            minimumTrackTintColor={PRIMARY} // Lavender
             maximumTrackTintColor="transparent"
             thumbTintColor={PRIMARY}
           />

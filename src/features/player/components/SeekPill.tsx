@@ -79,7 +79,7 @@ const SeekPill = ({ anim, delta, direction }: SeekPillProps) => {
           variant="secondary"
           className="bg-black/70 border-white/20 px-3 py-1.5"
         >
-          <Text className="text-white text-sm font-bold">
+          <Text className="text-white text-[15px] leading-[22px] font-bold">
             {isForward ? ">>" : "<<"} {label}
           </Text>
         </Badge>

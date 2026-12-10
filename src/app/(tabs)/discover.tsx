@@ -8,7 +8,8 @@ import MediaRow from "@/components/core/MediaRow";
 import Search from "@/components/core/Search";
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
-import { useCuratedRow } from "@/features/curated/useCurated";
+import { CuesSection } from "@/features/cues/components/CuesSection";
+import { useCueRow } from "@/features/cues/useCues";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
 import {
   useDiscoverMoviesInfiniteQuery,
@@ -50,6 +51,10 @@ const DiscoverScreen = () => {
   const {
     data,
     isLoading,
+    // True until the first page is in hand. `isLoading` alone can be false
+    // while the saved cache is still loading, which left the area under the
+    // chips blank on a cold start.
+    isPending,
     isError,
     error,
     refetch,
@@ -59,19 +64,24 @@ const DiscoverScreen = () => {
     isFetchingNextPage,
   } = useDiscoverMoviesInfiniteQuery(debouncedQuery, genre);
   const movies = data?.pages.flatMap((page) => page.data.movies ?? []) ?? [];
-  const { downloads } = useAppStore();
+  // One field, not the whole store: a theme change must not re-render the
+  // whole grid, and a download tick must not either.
+  const downloads = useAppStore((state) => state.downloads);
 
-  const { data: trendingMovies, isLoading: isTrendingLoading } =
-    useTrendingQuery();
+  const {
+    data: trendingMovies,
+    isLoading: isTrendingLoading,
+    isPending: isTrendingPending,
+  } = useTrendingQuery();
 
   const filteredMovies = useMemo(
     () => applyFilters(movies, filters, downloads),
     [movies, filters, downloads],
   );
 
-  // J2/J3: picks take fixed slots in the grid and in the trending row.
-  const gridBlend = useCuratedRow(filteredMovies);
-  const trendingBlend = useCuratedRow(trendingMovies ?? []);
+  // J2/J3: Cues take fixed slots in the grid and in the trending row.
+  const gridBlend = useCueRow(filteredMovies);
+  const trendingBlend = useCueRow(trendingMovies ?? []);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
@@ -95,11 +105,7 @@ const DiscoverScreen = () => {
               key={chip.id}
               asChild
               variant={selected ? "default" : "outline"}
-              className={`py-2 px-4 ${
-                selected
-                  ? "bg-primary border-primary"
-                  : "bg-card border-border/50"
-              }`}
+              className={`h-9 rounded-[8px] px-4 justify-center ${selected ? "bg-primary border-primary" : "bg-card border-border/50"}`}
             >
               <TouchableOpacity
                 onPress={() =>
@@ -108,9 +114,7 @@ const DiscoverScreen = () => {
                 activeOpacity={0.7}
               >
                 <Text
-                  className={`text-sm font-medium pb-0.5 ${
-                    selected ? "text-primary-foreground" : "text-foreground"
-                  }`}
+                  className={`text-[13px] leading-[18px] font-semibold ${selected ? "text-primary-foreground" : "text-foreground"}`}
                 >
                   {chip.label.replace(/^[^\p{L}]+/u, "")}
                 </Text>
@@ -122,7 +126,7 @@ const DiscoverScreen = () => {
 
       <BrowseMoviesGrid
         movies={gridBlend.items}
-        isLoading={isLoading}
+        isLoading={isLoading || (isPending && !isError)}
         isError={isError}
         errorMessage={(error as Error)?.message}
         onRetry={refetch}
@@ -134,16 +138,17 @@ const DiscoverScreen = () => {
         isFetchingNextPage={isFetchingNextPage}
         refreshing={isRefetching}
         onRefresh={refetch}
-        pickIds={gridBlend.picks}
+        cueIds={gridBlend.cues}
         Header={
           <>
             <ContinueWatchingCarousel />
+            {!debouncedQuery && <CuesSection />}
             {!debouncedQuery && (
               <MediaRow
                 title="Trending Now"
                 movies={trendingBlend.items}
-                loading={isTrendingLoading}
-                pickIds={trendingBlend.picks}
+                loading={isTrendingLoading || isTrendingPending}
+                cueIds={trendingBlend.cues}
               />
             )}
           </>

@@ -42,9 +42,7 @@ export const TorrentRow = ({
           : () => onSelect(torrent, mode)
       }
       activeOpacity={0.7}
-      className={`flex-row items-center justify-between py-4 border-b border-border/40 ${
-        indent ? "pl-4" : ""
-      }`}
+      className={`flex-row items-center justify-between py-4 border-b border-border/40 ${indent ? "pl-4" : ""}`}
     >
       {selectionMode && (
         <View className="mr-3" pointerEvents="none">
@@ -53,16 +51,14 @@ export const TorrentRow = ({
       )}
       <View className="flex-1 pr-3">
         <Text
-          className={`text-sm font-semibold ${
-            indent ? "text-foreground/90" : "text-foreground"
-          }`}
+          className={`text-[15px] leading-[22px] font-semibold ${indent ? "text-foreground/90" : "text-foreground"}`}
           numberOfLines={1}
         >
           {torrent.label}
         </Text>
         {meta.length > 0 && (
           <Text
-            className="text-muted-foreground text-xs mt-0.5"
+            className="text-muted-foreground text-[13px] leading-[18px] mt-0.5"
             numberOfLines={1}
           >
             {meta}

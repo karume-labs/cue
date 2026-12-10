@@ -37,7 +37,8 @@ const progressPercent = (entry: WatchHistoryEntry, movie: Movie) => {
 
 const ContinueWatchingCarousel = () => {
   const { isOfflineMode } = useSettings();
-  const { watchHistory, downloads } = useAppStore();
+  const watchHistory = useAppStore((state) => state.watchHistory);
+  const downloads = useAppStore((state) => state.downloads);
   const { data } = useDiscoverMoviesQuery(1);
 
   // Fallback lookup for legacy history entries migrated without a stored movie.

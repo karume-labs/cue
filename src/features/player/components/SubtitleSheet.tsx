@@ -76,18 +76,20 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         >
-          <Text className="text-xl font-bold text-foreground mb-2">
+          <Text className="text-[22px] leading-[28px] font-bold text-foreground mb-2">
             Subtitles
           </Text>
           {statusText && (
-            <Text className="text-xs text-muted-foreground mb-4">
+            <Text className="text-[13px] leading-[18px] text-muted-foreground mb-4">
               {statusText}
             </Text>
           )}
           {!statusText && <View className="mb-4" />}
 
           <View className="flex-row items-center justify-between mb-6">
-            <Text className="text-foreground/80 text-sm">Enabled</Text>
+            <Text className="text-foreground/80 text-[15px] leading-[22px]">
+              Enabled
+            </Text>
             <Switch
               checked={enabled}
               onCheckedChange={onToggleEnabled}
@@ -95,7 +97,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
             />
           </View>
 
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">
+          <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3">
             Track
           </Text>
           <View className="mb-6 overflow-hidden rounded-xl border border-border/50">
@@ -106,22 +108,16 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
                   key={track.id}
                   onPress={() => onSelectTrack(track.id)}
                   activeOpacity={0.7}
-                  className={`flex-row items-center justify-between px-4 py-3.5 ${
-                    index > 0 ? "border-t border-border/40" : ""
-                  } ${selected ? "bg-accent" : "bg-muted/20"}`}
+                  className={`flex-row items-center justify-between px-4 py-3.5 ${index > 0 ? "border-t border-border/40" : ""} ${selected ? "bg-accent" : "bg-muted/20"}`}
                 >
                   <View className="flex-1">
                     <Text
-                      className={`text-sm font-medium ${
-                        selected
-                          ? "text-foreground font-semibold"
-                          : "text-foreground"
-                      }`}
+                      className={`text-[15px] leading-[22px] font-medium ${selected ? "text-foreground font-semibold" : "text-foreground"}`}
                     >
                       {track.label}
                     </Text>
                     {track.detail && (
-                      <Text className="text-xs text-muted-foreground mt-0.5">
+                      <Text className="text-[13px] leading-[18px] text-muted-foreground mt-0.5">
                         {track.detail}
                       </Text>
                     )}
@@ -132,7 +128,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
             })}
           </View>
 
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">
+          <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3">
             Sync Delay
           </Text>
           <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
@@ -151,7 +147,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
               <Text className="text-2xl font-bold text-foreground">
                 {formatDelay(delay)}
               </Text>
-              <Text className="text-[10px] text-muted-foreground">
+              <Text className="text-[13px] leading-[18px] text-muted-foreground">
                 Negative = earlier
               </Text>
             </View>

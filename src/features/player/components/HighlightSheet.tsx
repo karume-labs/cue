@@ -1,26 +1,60 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, TextInput, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { formatTime } from "@/lib/format";
 
 interface HighlightSheetProps {
   visible: boolean;
-  timeSeconds: number;
+  /** Where the highlight starts: the moment of the tap. */
+  startSeconds: number;
+  /** Suggested end, when the player already has one. */
+  endSeconds?: number | null;
+  duration: number;
   episodeLabel?: string | null;
   onClose: () => void;
-  onSave: (note: string) => void;
+  onSave: (startSeconds: number, endSeconds: number, note: string) => void;
 }
 
-// Small note editor shown from the player's highlight button. Keeps the
-// timestamp of the tap so the saved moment is exact.
+const DEFAULT_LENGTH = 15;
+const STEPS = [-5, -1, 1, 5];
+
+// Note editor shown from the player's highlight button. The highlight is a
+// range: the start is the moment of the tap, and the end is picked here with
+// the steppers, like a clip. Both times stay inside the video.
 export const HighlightSheet: React.FC<HighlightSheetProps> = ({
   visible,
-  timeSeconds,
+  startSeconds,
+  endSeconds,
+  duration,
   episodeLabel,
   onClose,
   onSave,
 }) => {
   const [note, setNote] = useState("");
+  const [start, setStart] = useState(0);
+  const [end, setEnd] = useState(0);
+
+  const limit = duration > 0 ? duration : startSeconds + DEFAULT_LENGTH;
+
+  useEffect(() => {
+    if (!visible) return;
+    const nextStart = Math.max(0, Math.min(startSeconds, limit));
+    const wanted =
+      endSeconds != null && endSeconds > nextStart
+        ? endSeconds
+        : nextStart + DEFAULT_LENGTH;
+    setStart(nextStart);
+    setEnd(Math.min(limit, Math.max(nextStart + 1, wanted)));
+  }, [visible, startSeconds, endSeconds, limit]);
+
+  const shift = (which: "start" | "end", delta: number) => {
+    if (which === "start") {
+      const next = Math.max(0, Math.min(start + delta, end - 1));
+      setStart(next);
+      return;
+    }
+    setEnd(Math.max(start + 1, Math.min(limit, end + delta)));
+  };
 
   return (
     <Modal
@@ -31,13 +65,46 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
     >
       <View className="flex-1 bg-black/60 items-center justify-center px-6">
         <View className="w-full bg-card border border-border rounded-lg p-5">
-          <Text className="text-foreground font-bold text-base">
+          <Text className="text-foreground font-bold text-[17px] leading-[24px]">
             Save highlight
           </Text>
-          <Text className="text-muted-foreground text-xs mt-1">
+          <Text className="text-muted-foreground text-[13px] leading-[18px] mt-1">
             {episodeLabel ? `${episodeLabel} · ` : ""}
-            {formatTime(timeSeconds)}
+            {formatTime(start)} → {formatTime(end)} · {formatTime(end - start)}
           </Text>
+
+          {(
+            [
+              ["start", "From", start],
+              ["end", "To", end],
+            ] as const
+          ).map(([which, label, value]) => (
+            <View
+              key={which}
+              className="flex-row items-center justify-between mt-3"
+            >
+              <Text className="text-muted-foreground text-[13px] leading-[18px] w-10">
+                {label}
+              </Text>
+              <Text className="text-foreground font-semibold text-[15px] leading-[22px] flex-1 text-center">
+                {formatTime(value)}
+              </Text>
+              <View className="flex-row gap-1">
+                {STEPS.map((step) => (
+                  <TouchableOpacity
+                    key={`${which}-${step}`}
+                    onPress={() => shift(which, step)}
+                    accessibilityLabel={`${label} ${step > 0 ? "add" : "subtract"} ${Math.abs(step)} seconds`}
+                    className="size-8 rounded-[8px] bg-muted border border-border/60 items-center justify-center"
+                  >
+                    <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                      {step > 0 ? `+${step}` : step}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          ))}
 
           <TextInput
             value={note}
@@ -58,18 +125,18 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
               }}
               className="px-4 py-2 rounded-xl border border-border"
             >
-              <Text className="text-foreground text-sm font-semibold">
+              <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
                 Cancel
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
-                onSave(note.trim());
+                onSave(start, end, note.trim());
                 setNote("");
               }}
               className="px-4 py-2 rounded-xl bg-primary"
             >
-              <Text className="text-primary-foreground text-sm font-bold">
+              <Text className="text-primary-foreground text-[15px] leading-[22px] font-bold">
                 Save
               </Text>
             </TouchableOpacity>

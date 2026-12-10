@@ -44,7 +44,7 @@ const buttonVariants = cva(
       size: {
         // 48 high with radius 14, from the design system.
         default: cn('h-12 px-5', Platform.select({ web: 'has-[>svg]:px-4' })),
-        sm: cn('h-9 gap-1.5 px-3', Platform.select({ web: 'has-[>svg]:px-2.5' })),
+        sm: cn('h-12 gap-2 px-4', Platform.select({ web: 'has-[>svg]:px-3' })),
         lg: cn('h-12 px-6', Platform.select({ web: 'has-[>svg]:px-4' })),
         icon: 'h-12 w-12',
       },
@@ -58,7 +58,7 @@ const buttonVariants = cva(
 
 const buttonTextVariants = cva(
   cn(
-    'text-foreground text-sm font-medium',
+    'text-foreground text-[15px] leading-[22px] font-semibold',
     Platform.select({ web: 'pointer-events-none transition-colors' })
   ),
   {

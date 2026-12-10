@@ -1,0 +1,7 @@
+Timeline marks, 2026-12-10. Headless bun run of buildTimelineMarks.
+
+normal: clip 10-25, highlight 40-55, highlight 80-80
+no duration: (none)
+past the end: clip 590-600
+bad numbers: clip 0-5, highlight 20-20
+point highlight has no length: highlight 30-30

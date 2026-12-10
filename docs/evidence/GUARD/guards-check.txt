@@ -1,0 +1,11 @@
+Guards for missing rating and missing title, 2026-12-10. Headless bun run.
+RatingBadge is checked by reading it: null, empty, non-numeric and 0 draw nothing.
+
+normalizeText(undefined): ""
+normalizeText(null): ""
+normalizeText({}): ""
+normalizeText(46260): "46260"
+normalizeText(title): "naruto shippuden"
+cue score, no title: 0
+cue score, aliases not a list: 0
+cue score, normal title: 100

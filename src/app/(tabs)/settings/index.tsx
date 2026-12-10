@@ -14,7 +14,10 @@ import {
 } from "lucide-react-native";
 import { useRef } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -25,11 +28,13 @@ import SubtitlePreferencesSheet from "@/features/settings/components/SubtitlePre
 import TmdbKeySettings from "@/features/settings/components/TmdbKeySettings";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { tabBarSpace } from "@/lib/constants";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 const QUALITIES = ["2160p", "1080p", "720p", "480p"];
 // Global player fit. Same choice as the button in the player top bar.
 const LEVELS = [
+  { value: "off", label: "Off" },
   { value: "light", label: "Light" },
   { value: "standard", label: "Standard" },
   { value: "heavy", label: "Heavy" },
@@ -48,14 +53,16 @@ const THEMES = [
 const SettingsScreen = () => {
   const { isOfflineMode, setOfflineMode } = useSettings();
   const { resetOnboarding } = useOnboardingStore();
-  const { settings, updateSettings } = useAppStore();
+  const settings = useAppStore((state) => state.settings);
+  const updateSettings = useAppStore((state) => state.updateSettings);
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
+  const insets = useSafeAreaInsets();
   const preferredQuality = settings.preferredQuality ?? "1080p";
   const playerFit = settings.playerFit ?? "fit";
-  const curatedLevel = settings.curatedLevel ?? "standard";
+  const cuesLevel = settings.cuesLevel ?? "standard";
   const theme = settings.theme ?? "dark";
-  const hiddenPicks = useAppStore((state) => state.hiddenPicks);
-  const resetHiddenPicks = useAppStore((state) => state.resetHiddenPicks);
+  const hiddenCues = useAppStore((state) => state.hiddenCues);
+  const resetHiddenCues = useAppStore((state) => state.resetHiddenCues);
 
   const openSubtitlePrefs = () => {
     subtitleSheetRef.current?.present();
@@ -65,7 +72,7 @@ const SettingsScreen = () => {
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: tabBarSpace(insets.bottom) }}
       >
         <View className="mt-2 px-5">
           <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
@@ -75,10 +82,10 @@ const SettingsScreen = () => {
                   <Icon as={Plane} className="text-primary" size={20} />
                 </View>
                 <View>
-                  <Text className="text-base font-semibold text-foreground">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                     Offline Mode
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     Only show downloaded movies
                   </Text>
                 </View>
@@ -99,10 +106,10 @@ const SettingsScreen = () => {
                   <Icon as={Subtitles} className="text-foreground" size={20} />
                 </View>
                 <View>
-                  <Text className="text-base font-semibold text-foreground">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                     Subtitle Preferences
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     Font size, color, and overlay
                   </Text>
                 </View>
@@ -120,15 +127,15 @@ const SettingsScreen = () => {
                   <Icon as={Gauge} className="text-primary" size={20} />
                 </View>
                 <View>
-                  <Text className="text-base font-semibold text-foreground">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                     Preferred quality
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     Auto-selected for one-tap play
                   </Text>
                 </View>
               </View>
-              <View className="flex-row gap-1.5 ml-14">
+              <View className="flex-row flex-wrap gap-1.5 ml-14">
                 {QUALITIES.map((quality) => {
                   const selected = preferredQuality === quality;
                   return (
@@ -138,18 +145,10 @@ const SettingsScreen = () => {
                         updateSettings({ preferredQuality: quality })
                       }
                       activeOpacity={0.7}
-                      className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
-                        selected
-                          ? "bg-primary border-primary"
-                          : "bg-muted/50 border-border/60"
-                      }`}
+                      className={`h-9 items-center justify-center rounded-[8px] px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
                     >
                       <Text
-                        className={`text-xs font-bold ${
-                          selected
-                            ? "text-primary-foreground"
-                            : "text-muted-foreground"
-                        }`}
+                        className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
                       >
                         {quality}
                       </Text>
@@ -165,15 +164,15 @@ const SettingsScreen = () => {
                   <Icon as={Maximize} className="text-primary" size={20} />
                 </View>
                 <View>
-                  <Text className="text-base font-semibold text-foreground">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                     Video fit
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     Fit keeps the whole frame, fill crops the edges
                   </Text>
                 </View>
               </View>
-              <View className="flex-row gap-1.5 ml-14">
+              <View className="flex-row flex-wrap gap-1.5 ml-14">
                 {FITS.map((option) => {
                   const selected = playerFit === option.value;
                   return (
@@ -183,18 +182,10 @@ const SettingsScreen = () => {
                         updateSettings({ playerFit: option.value })
                       }
                       activeOpacity={0.7}
-                      className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
-                        selected
-                          ? "bg-primary border-primary"
-                          : "bg-muted/50 border-border/60"
-                      }`}
+                      className={`h-9 items-center justify-center rounded-[8px] px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
                     >
                       <Text
-                        className={`text-xs font-bold ${
-                          selected
-                            ? "text-primary-foreground"
-                            : "text-muted-foreground"
-                        }`}
+                        className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
                       >
                         {option.label}
                       </Text>
@@ -207,7 +198,7 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <Text className="text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
+          <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
             Appearance
           </Text>
           <View className="bg-card border border-border/50 rounded-xl">
@@ -221,15 +212,15 @@ const SettingsScreen = () => {
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-base font-semibold text-foreground">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                     Theme
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     The player stays dark in both themes
                   </Text>
                 </View>
               </View>
-              <View className="flex-row gap-1.5 ml-14">
+              <View className="flex-row flex-wrap gap-1.5 ml-14">
                 {THEMES.map((option) => {
                   const selected = theme === option.value;
                   return (
@@ -238,18 +229,10 @@ const SettingsScreen = () => {
                       onPress={() => updateSettings({ theme: option.value })}
                       accessibilityLabel={`Theme ${option.label}`}
                       activeOpacity={0.7}
-                      className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
-                        selected
-                          ? "bg-primary border-primary"
-                          : "bg-muted/50 border-border/60"
-                      }`}
+                      className={`h-9 items-center justify-center rounded-[8px] px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
                     >
                       <Text
-                        className={`text-xs font-bold ${
-                          selected
-                            ? "text-primary-foreground"
-                            : "text-muted-foreground"
-                        }`}
+                        className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
                       >
                         {option.label}
                       </Text>
@@ -262,8 +245,8 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <Text className="text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
-            Discovery
+          <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
+            Cues
           </Text>
           <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
             <View className="p-5 gap-3">
@@ -272,37 +255,27 @@ const SettingsScreen = () => {
                   <Icon as={Sparkles} className="text-primary" size={20} />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-base font-semibold text-foreground">
-                    Cue picks
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                    Cues
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
-                    How often hand-picked titles take a slot in a row
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                    How often my handpicked titles take a slot in a row
                   </Text>
                 </View>
               </View>
-              <View className="flex-row gap-1.5 ml-14">
+              <View className="flex-row flex-wrap gap-1.5 ml-14">
                 {LEVELS.map((level) => {
-                  const selected = curatedLevel === level.value;
+                  const selected = cuesLevel === level.value;
                   return (
                     <TouchableOpacity
                       key={level.value}
-                      onPress={() =>
-                        updateSettings({ curatedLevel: level.value })
-                      }
-                      accessibilityLabel={`Cue picks ${level.label}`}
+                      onPress={() => updateSettings({ cuesLevel: level.value })}
+                      accessibilityLabel={`Cues ${level.label}`}
                       activeOpacity={0.7}
-                      className={`h-9 items-center justify-center rounded-[18px] px-3.5 border ${
-                        selected
-                          ? "bg-primary border-primary"
-                          : "bg-muted/50 border-border/60"
-                      }`}
+                      className={`h-9 items-center justify-center rounded-[8px] px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
                     >
                       <Text
-                        className={`text-xs font-bold ${
-                          selected
-                            ? "text-primary-foreground"
-                            : "text-muted-foreground"
-                        }`}
+                        className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
                       >
                         {level.label}
                       </Text>
@@ -312,18 +285,18 @@ const SettingsScreen = () => {
               </View>
             </View>
             <TouchableOpacity
-              onPress={resetHiddenPicks}
+              onPress={resetHiddenCues}
               activeOpacity={0.7}
               className="flex-row items-center justify-between p-5 border-t border-border/10"
             >
               <View>
-                <Text className="text-base font-semibold text-foreground">
-                  Reset hidden picks
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                  Reset hidden Cues
                 </Text>
-                <Text className="text-xs text-muted-foreground">
-                  {hiddenPicks.length === 0
-                    ? "No picks hidden"
-                    : `${hiddenPicks.length} hidden. Tap to show them again.`}
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                  {hiddenCues.length === 0
+                    ? "No Cues hidden"
+                    : `${hiddenCues.length} hidden. Tap to show them again.`}
                 </Text>
               </View>
               <Icon
@@ -333,6 +306,34 @@ const SettingsScreen = () => {
               />
             </TouchableOpacity>
           </View>
+        </View>
+
+        <View className="mt-8 px-5">
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/settings/attributions")}
+            activeOpacity={0.7}
+            accessibilityLabel="Attributions, credits for my other projects"
+            className="bg-card border border-border/50 rounded-xl overflow-hidden flex-row items-center justify-between p-5"
+          >
+            <View className="flex-row items-center gap-4 flex-1">
+              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <Icon as={Sparkles} className="text-primary" size={20} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                  Made by Karume Labs
+                </Text>
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                  Credits for my other projects
+                </Text>
+              </View>
+            </View>
+            <Icon
+              as={ChevronRight}
+              className="text-muted-foreground/50"
+              size={18}
+            />
+          </TouchableOpacity>
         </View>
 
         <View className="mt-8 px-5">
@@ -369,10 +370,10 @@ const SettingsScreen = () => {
                   <Icon as={RotateCcw} className="text-foreground" size={20} />
                 </View>
                 <View>
-                  <Text className="text-base font-semibold text-foreground">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                     Replay Onboarding
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     Start the introduction again
                   </Text>
                 </View>
@@ -398,10 +399,10 @@ const SettingsScreen = () => {
                   <Icon as={Info} className="text-primary" size={20} />
                 </View>
                 <View>
-                  <Text className="text-base font-semibold text-foreground">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                     About
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     App info and developer
                   </Text>
                 </View>

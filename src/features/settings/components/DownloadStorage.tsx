@@ -96,26 +96,29 @@ const DownloadStorage = () => {
       <Text variant="headline" className="text-foreground mb-4">
         Cue Folder
       </Text>
-      <Text className="text-xs text-muted-foreground mb-2">
+      <Text className="text-[13px] leading-[18px] text-muted-foreground mb-2">
         Current location
       </Text>
       <View className="bg-muted/30 border border-border/50 rounded-xl px-4 py-3 mb-4">
-        <Text className="text-sm text-foreground" numberOfLines={2}>
+        <Text
+          className="text-[15px] leading-[22px] text-foreground"
+          numberOfLines={2}
+        >
           {cuePath ?? locationLabel}
         </Text>
         {cuePath && (
-          <Text className="text-xs text-primary mt-1">
+          <Text className="text-[13px] leading-[18px] text-primary mt-1">
             Downloads are stored in {MEDIA_DIR_NAME}/ and backups in backups/
             inside this folder.
           </Text>
         )}
         {isShared && !cuePath && (
-          <Text className="text-xs text-primary mt-1">
+          <Text className="text-[13px] leading-[18px] text-primary mt-1">
             Shared storage - downloads survive uninstalls.
           </Text>
         )}
         {!isShared && (
-          <Text className="text-xs text-destructive mt-1">
+          <Text className="text-[13px] leading-[18px] text-destructive mt-1">
             Downloads here are deleted when the app is uninstalled. Choose a
             folder on shared storage to keep them.
           </Text>
@@ -128,16 +131,14 @@ const DownloadStorage = () => {
         disabled={busy}
         onPress={handleChooseFolder}
       >
-        <Text className="text-sm font-medium text-foreground">
+        <Text className="text-[15px] leading-[22px] font-medium text-foreground">
           {busy ? "Opening folder picker…" : "Choose Cue folder"}
         </Text>
       </Button>
 
       {result && (
         <Text
-          className={`mt-3 text-sm ${
-            result.ok ? "text-primary" : "text-destructive"
-          }`}
+          className={`mt-3 text-[15px] leading-[22px] ${result.ok ? "text-primary" : "text-destructive"}`}
         >
           {result.text}
         </Text>

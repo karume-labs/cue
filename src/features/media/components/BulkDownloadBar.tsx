@@ -18,15 +18,17 @@ export const BulkDownloadBar = ({
 }: BulkDownloadBarProps) => (
   <View className="border-t border-border/60 bg-popover px-5 pt-3 pb-6">
     <View className="flex-row items-center justify-between mb-3">
-      <Text className="text-sm font-semibold text-foreground">
+      <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
         {count} selected
       </Text>
       <View className="flex-row items-center gap-4">
         <TouchableOpacity onPress={onSelectAll}>
-          <Text className="text-primary text-sm font-semibold">Select all</Text>
+          <Text className="text-primary text-[15px] leading-[22px] font-semibold">
+            Select all
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onClear}>
-          <Text className="text-muted-foreground text-sm font-semibold">
+          <Text className="text-muted-foreground text-[15px] leading-[22px] font-semibold">
             Deselect all
           </Text>
         </TouchableOpacity>
@@ -35,10 +37,10 @@ export const BulkDownloadBar = ({
     <TouchableOpacity
       onPress={onDownload}
       activeOpacity={0.8}
-      className="flex-row items-center justify-center gap-2 bg-primary rounded-xl py-4"
+      className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-[14px]"
     >
       <Icon as={Download} size={18} className="text-primary-foreground" />
-      <Text className="text-primary-foreground font-bold text-sm">
+      <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
         Download ({count})
       </Text>
     </TouchableOpacity>

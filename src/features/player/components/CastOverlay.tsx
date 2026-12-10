@@ -30,7 +30,10 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center gap-2 flex-1">
           <Icon as={Cast} size={16} className="text-primary" />
-          <Text className="text-white font-semibold text-sm" numberOfLines={1}>
+          <Text
+            className="text-white font-semibold text-[15px] leading-[22px]"
+            numberOfLines={1}
+          >
             Casting to {deviceName}
           </Text>
         </View>
@@ -39,7 +42,9 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
           className="flex-row items-center gap-1.5 bg-red-500/20 px-3 py-1.5 rounded-xl"
         >
           <Icon as={Square} size={12} className="text-red-400 fill-red-400" />
-          <Text className="text-red-400 font-bold text-xs">Stop</Text>
+          <Text className="text-red-400 font-bold text-[13px] leading-[18px]">
+            Stop
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -62,7 +67,7 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
           maximumTrackTintColor="rgba(255,255,255,0.2)"
           thumbTintColor={PRIMARY}
         />
-        <Text className="text-white/50 text-xs w-8 text-right">
+        <Text className="text-white/50 text-[13px] leading-[18px] w-8 text-right">
           {Math.round(volume * 100)}
         </Text>
       </View>
@@ -70,8 +75,11 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
       {/* Active subtitle indicator */}
       {activeSubtitleLabel && (
         <View className="flex-row items-center gap-2 mt-2 pt-2 border-t border-white/10">
-          <Text className="text-white/40 text-xs">Subs</Text>
-          <Text className="text-primary text-xs font-medium" numberOfLines={1}>
+          <Text className="text-white/40 text-[13px] leading-[18px]">Subs</Text>
+          <Text
+            className="text-primary text-[13px] leading-[18px] font-medium"
+            numberOfLines={1}
+          >
             {activeSubtitleLabel}
           </Text>
         </View>

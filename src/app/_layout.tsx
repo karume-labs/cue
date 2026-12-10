@@ -30,9 +30,16 @@ import {
   useSegments,
 } from "expo-router";
 import type React from "react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppState } from "react-native";
 import { Uniwind } from "uniwind";
+import {
+  clearCreditsCache,
+  readCredits,
+  refreshCredits,
+} from "@/features/credits/creditSource";
+import { useCreditsStore } from "@/features/credits/creditsStore";
+import { loadCues } from "@/features/cues/cueSource";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
@@ -43,7 +50,7 @@ import { DownloadService } from "@/services/downloads/DownloadManager";
 import { NOTIFICATION_ROUTE_KEY } from "@/services/NotificationService";
 import { measureThroughput } from "@/services/network/throughput";
 import { StreamService } from "@/services/StreamService";
-import { preloadCuratedPicks } from "@/services/tmdb/curatedPreload";
+import { preloadCues } from "@/services/tmdb/cuePreload";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 // Register the background task. expo-task-manager can fire the
@@ -70,7 +77,13 @@ const RootLayout: React.FC = () => {
   const router = useRouter();
   const segments = useSegments() as string[];
   const { hasSeenOnboarding } = useOnboardingStore();
+  // The Cues list is asked for before the splash goes away, so the first
+  // screen already shows the current shelf.
+  const [cuesReady, setCuesReady] = useState(false);
   const theme = useAppStore((state) => state.settings.theme ?? "dark");
+  const creditsEnabled = useAppStore(
+    (state) => state.settings.creditsEnabled ?? true,
+  );
   const colors = useThemeColors();
   const navTheme: Theme = useMemo(() => {
     const base = theme === "light" ? DefaultTheme : DarkTheme;
@@ -107,9 +120,46 @@ const RootLayout: React.FC = () => {
     console.info(`[theme] applied ${theme}`);
   }, [theme]);
 
-  // J6: fill the curated cache as soon as a TMDB key is available.
+  // Credits: the saved list (or the one in the APK) is in place at once. A
+  // refresh runs once, a few seconds after the first screen, and only when the
+  // local toggle is on. It is skipped while the player is open.
   useEffect(() => {
-    void preloadCuratedPicks("app start");
+    const { startSession, setList } = useCreditsStore.getState();
+    startSession();
+    if (!creditsEnabled) {
+      // Off: no saved copy is kept, so nothing can show and nothing is fetched.
+      clearCreditsCache();
+      setList({ ...readCredits().list, items: [] });
+      console.info("[credits] off: cache cleared, no requests");
+      return;
+    }
+    setList(readCredits().list);
+    let alive = true;
+    const timer = setTimeout(async () => {
+      if (!alive) return;
+      const result = await refreshCredits();
+      if (alive) setList(result.list);
+    }, 4000);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [creditsEnabled]);
+
+  // Ask for the newest Cues list. The request gives up after a few seconds,
+  // then the saved copy or the list in the app is used.
+  useEffect(() => {
+    let alive = true;
+    loadCues()
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setCuesReady(true);
+        // J6: fill the cache for any Cue that is not on disk yet.
+        void preloadCues("app start");
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -173,15 +223,16 @@ const RootLayout: React.FC = () => {
   // empty array for the root index route (the onboarding screen), so for users
   // who haven't onboarded yet we hide immediately.
   useEffect(() => {
-    // Keep the splash up until Inter is ready, so no screen swaps fonts.
-    if (!fontsLoaded) return;
+    // Keep the splash up until Inter and the Cues list are ready, so no
+    // screen swaps fonts or shows an old shelf.
+    if (!fontsLoaded || !cuesReady) return;
     if (!hasSeenOnboarding) {
       SplashScreen.hideAsync().catch(() => {});
       return;
     }
     if (segments.length === 0) return;
     SplashScreen.hideAsync().catch(() => {});
-  }, [hasSeenOnboarding, segments, fontsLoaded]);
+  }, [hasSeenOnboarding, segments, fontsLoaded, cuesReady]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -200,6 +251,13 @@ const RootLayout: React.FC = () => {
                 <Stack.Protected guard={!hasSeenOnboarding}>
                   <Stack.Screen name="index" options={{ headerShown: false }} />
                 </Stack.Protected>
+                <Stack.Screen
+                  name="cues"
+                  options={{
+                    headerShown: false,
+                    presentation: "modal",
+                  }}
+                />
                 <Stack.Screen
                   name="search"
                   options={{

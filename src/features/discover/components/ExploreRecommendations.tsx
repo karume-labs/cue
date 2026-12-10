@@ -1,7 +1,7 @@
 import { FlatList, View } from "react-native";
 import MovieCard from "@/components/core/MovieCard";
 import { Text } from "@/components/ui/text";
-import { useCuratedRow } from "@/features/curated/useCurated";
+import { useCueRow } from "@/features/cues/useCues";
 import {
   useRecommendationsQuery,
   useTrendingQuery,
@@ -15,11 +15,11 @@ import type { Movie } from "@/types/movie";
 const Row = ({
   title,
   movies,
-  pickIds,
+  cueIds,
 }: {
   title: string;
   movies: Movie[];
-  pickIds?: Set<string>;
+  cueIds?: Set<string>;
 }) => {
   if (movies.length === 0) return null;
   return (
@@ -35,7 +35,7 @@ const Row = ({
         contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
         renderItem={({ item }) => (
           <View style={{ width: 132 }}>
-            <MovieCard movie={item} isPick={pickIds?.has(item.id)} />
+            <MovieCard movie={item} isCue={cueIds?.has(item.id)} />
           </View>
         )}
       />
@@ -45,7 +45,7 @@ const Row = ({
 
 const RelatedTo = ({ movie }: { movie: Movie }) => {
   const { data } = useRecommendationsQuery(movie.mediaType, movie.tmdbId);
-  const blended = useCuratedRow(data ?? [], {
+  const blended = useCueRow(data ?? [], {
     contextGenres: movie.genres,
     allowFinished: true,
   });
@@ -53,15 +53,15 @@ const RelatedTo = ({ movie }: { movie: Movie }) => {
     <Row
       title={`Because you watched ${movie.title}`}
       movies={blended.items}
-      pickIds={blended.picks}
+      cueIds={blended.cues}
     />
   );
 };
 
 const Trending = () => {
   const { data } = useTrendingQuery();
-  const blended = useCuratedRow(data ?? []);
-  return <Row title="Explore" movies={blended.items} pickIds={blended.picks} />;
+  const blended = useCueRow(data ?? []);
+  return <Row title="Explore" movies={blended.items} cueIds={blended.cues} />;
 };
 
 export const ExploreRecommendations = () => {

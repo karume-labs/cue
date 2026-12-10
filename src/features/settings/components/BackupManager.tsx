@@ -65,22 +65,22 @@ const BackupManager = () => {
       <Text variant="headline" className="text-foreground mb-4">
         Backup & Restore
       </Text>
-      <Text className="text-xs text-muted-foreground mb-4">
+      <Text className="text-[13px] leading-[18px] text-muted-foreground mb-4">
         Back up your library, watch history, bookmarks, and settings to backups/
         inside your Cue folder, and restore them after a reinstall.
       </Text>
 
       <View className="bg-background/60 border border-border/40 rounded-xl p-4 mb-4">
-        <Text className="text-sm font-semibold text-foreground mb-1">
+        <Text className="text-[15px] leading-[22px] font-semibold text-foreground mb-1">
           Automatic daily backup {backupDir ? "on" : "off"}
         </Text>
-        <Text className="text-xs text-muted-foreground">
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">
           {backupDir
             ? `Folder: ${backupDir}`
             : "Pick your Cue folder to enable daily automatic backups."}
         </Text>
         {lastBackup && (
-          <Text className="text-xs text-muted-foreground mt-1">
+          <Text className="text-[13px] leading-[18px] text-muted-foreground mt-1">
             Last backed up: {formatDate(lastBackup)}
           </Text>
         )}
@@ -91,7 +91,7 @@ const BackupManager = () => {
             disabled={busy !== null}
             onPress={() => run("folder")}
           >
-            <Text className="text-sm font-medium text-foreground">
+            <Text className="text-[15px] leading-[22px] font-medium text-foreground">
               {backupDir ? "Change folder" : "Choose Cue folder"}
             </Text>
           </Button>
@@ -105,7 +105,7 @@ const BackupManager = () => {
           disabled={busy !== null}
           onPress={() => run("export")}
         >
-          <Text className="text-sm font-medium text-foreground">
+          <Text className="text-[15px] leading-[22px] font-medium text-foreground">
             {busy === "export" ? "Exporting…" : "Back up now"}
           </Text>
         </Button>
@@ -115,7 +115,7 @@ const BackupManager = () => {
           disabled={busy !== null}
           onPress={() => run("import")}
         >
-          <Text className="text-sm font-medium text-foreground">
+          <Text className="text-[15px] leading-[22px] font-medium text-foreground">
             {busy === "import" ? "Restoring…" : "Restore backup"}
           </Text>
         </Button>
@@ -123,9 +123,7 @@ const BackupManager = () => {
 
       {result && (
         <Text
-          className={`mt-3 text-sm ${
-            result.ok ? "text-primary" : "text-destructive"
-          }`}
+          className={`mt-3 text-[15px] leading-[22px] ${result.ok ? "text-primary" : "text-destructive"}`}
         >
           {result.text}
         </Text>

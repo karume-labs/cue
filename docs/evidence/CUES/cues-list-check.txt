@@ -1,0 +1,9 @@
+Cues list reader, 2026-12-10. Headless bun run of cueData.ts.
+
+bundled cues: 35
+franchises: ben-10,cars,got,jojo,naruto,one-piece,rick-and-morty,transformers
+nf:46260 -> naruto
+film:120 -> undefined
+bad file kept rows: [{"tmdbId":2316,"type":"tv"},{"tmdbId":1399,"type":"tv"}]
+empty file: []
+no cues key: []

@@ -53,14 +53,18 @@ export const EpisodesSection = ({
 
   return (
     <View className="mb-8">
-      <Text className="text-base font-bold text-foreground mb-3">Seasons</Text>
+      <Text className="text-[17px] leading-[24px] font-bold text-foreground mb-3">
+        Seasons
+      </Text>
       <SeasonPicker
         seasons={seasons}
         activeSeason={activeSeason}
         onSelect={onSelectSeason}
       />
       <View className="flex-row items-center justify-between mt-4 mb-1">
-        <Text className="text-base font-bold text-foreground">Episodes</Text>
+        <Text className="text-[17px] leading-[24px] font-bold text-foreground">
+          Episodes
+        </Text>
         {episodeList.length > 0 && (
           <TouchableOpacity
             onPress={() => {
@@ -80,9 +84,9 @@ export const EpisodesSection = ({
                 );
               }
             }}
-            className="px-3 py-1.5 bg-muted border border-border/60 rounded-xl"
+            className="h-9 px-4 justify-center bg-muted border border-border/60 rounded-[8px]"
           >
-            <Text className="text-xs font-semibold text-foreground">
+            <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
               {episodeList.every(
                 (ep) =>
                   (watchHistory[

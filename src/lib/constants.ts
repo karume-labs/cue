@@ -27,6 +27,13 @@ export const APP_STORAGE_ID = "cue-app-storage";
 // works for any watched title; legacy numeric entries are migrated in the store.
 export const APP_STORAGE_NAME = "cue-storage-v3";
 
+// The bottom bar floats: 64 high, 12 above the safe area, 16 from each side.
+// A screen in the tabs keeps this much room under its last item.
+export const TAB_BAR_HEIGHT = 64;
+export const TAB_BAR_MARGIN = 12;
+export const tabBarSpace = (bottomInset: number): number =>
+  TAB_BAR_HEIGHT + TAB_BAR_MARGIN + bottomInset + 16;
+
 export const PORTFOLIO_URL = "https://karume.vercel.app";
 export const GITHUB_URL = "https://github.com/Karume-lab";
 export const LINKEDIN_URL = "https://linkedin.com/in/daniel-karume";

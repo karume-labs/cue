@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-10T00:00:00Z",
+  "enabled": true,
+  "items": [
+    {
+      "id": "pennywise",
+      "name": "Pennywise",
+      "tagline": "Placeholder: add the real tagline",
+      "url": "https://pennywise.karume.one",
+      "iconAsset": "pennywise",
+      "category": "app",
+      "placements": ["player_paused", "library_empty", "search_idle"],
+      "priority": 10,
+      "enabled": true
+    },
+    {
+      "id": "seiyuu",
+      "name": "Seiyuu",
+      "tagline": "Placeholder: add the real tagline",
+      "url": "https://seiyuu.karume.one",
+      "iconAsset": "seiyuu",
+      "category": "app",
+      "placements": ["library_empty", "highlights_empty", "search_idle"],
+      "priority": 10,
+      "enabled": true
+    },
+    {
+      "id": "doki",
+      "name": "Doki",
+      "tagline": "Placeholder: add the real tagline",
+      "url": "https://doki.karume.one",
+      "iconAsset": "doki",
+      "category": "app",
+      "placements": ["library_empty", "highlights_empty", "search_idle"],
+      "priority": 10,
+      "enabled": true
+    },
+    {
+      "id": "yoink",
+      "name": "Yoink",
+      "tagline": "Placeholder: add the real tagline",
+      "url": "https://github.com/karume-labs/yoink",
+      "iconAsset": "yoink",
+      "category": "app",
+      "placements": ["library_empty", "highlights_empty", "player_paused"],
+      "priority": 5,
+      "enabled": true
+    },
+    {
+      "id": "karume-labs",
+      "name": "Karume Labs",
+      "tagline": "Placeholder: add the real tagline",
+      "url": "https://karume.one",
+      "iconAsset": "karume",
+      "category": "studio",
+      "placements": ["about", "settings", "highlights_empty"],
+      "priority": 1,
+      "enabled": true
+    }
+  ]
+}

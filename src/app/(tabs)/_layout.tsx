@@ -1,10 +1,28 @@
 import { Tabs } from "expo-router";
 import { Compass, Highlighter, Library, Settings } from "lucide-react-native";
 import type React from "react";
+import { type ColorValue, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from "@/lib/constants";
 import { useThemeColors } from "@/lib/useThemeColors";
+
+// The active tab is an icon with no label, so it also gets a small rounded
+// pill behind it. Colour alone is too easy to miss.
+const TabIcon: React.FC<{
+  // biome-ignore lint/suspicious/noExplicitAny: lucide icon component
+  as: any;
+  color: ColorValue;
+  focused: boolean;
+}> = ({ as, color, focused }) => (
+  <View
+    className={`h-8 items-center justify-center rounded-full px-3.5 ${
+      focused ? "bg-primary/15" : ""
+    }`}
+  >
+    <Icon as={as} color={color} size={26} />
+  </View>
+);
 
 // Four tabs: Home, Library, Highlights, Settings. Downloads moved inside the
 // Library screen and Highlights took its slot (I1-I3). The bar floats over the
@@ -46,8 +64,8 @@ const TabLayout: React.FC = () => {
         name="discover"
         options={{
           title: "Home",
-          tabBarIcon: ({ color }) => (
-            <Icon as={Compass} color={color} size={26} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon as={Compass} color={color} focused={focused} />
           ),
         }}
       />
@@ -55,8 +73,8 @@ const TabLayout: React.FC = () => {
         name="library"
         options={{
           title: "Library",
-          tabBarIcon: ({ color }) => (
-            <Icon as={Library} color={color} size={26} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon as={Library} color={color} focused={focused} />
           ),
         }}
       />
@@ -64,8 +82,8 @@ const TabLayout: React.FC = () => {
         name="highlights"
         options={{
           title: "Highlights",
-          tabBarIcon: ({ color }) => (
-            <Icon as={Highlighter} color={color} size={26} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon as={Highlighter} color={color} focused={focused} />
           ),
         }}
       />
@@ -73,8 +91,8 @@ const TabLayout: React.FC = () => {
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color }) => (
-            <Icon as={Settings} color={color} size={26} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon as={Settings} color={color} focused={focused} />
           ),
         }}
       />

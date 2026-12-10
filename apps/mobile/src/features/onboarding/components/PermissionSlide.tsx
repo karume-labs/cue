@@ -1,5 +1,7 @@
 import { Check } from "lucide-react-native";
+import { useState } from "react";
 import { View } from "react-native";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
@@ -10,37 +12,67 @@ export type PermissionSlideType =
 
 const PERMISSION_CONTENT: Record<
   PermissionSlideType,
-  { why: string; without: string; grantedLabel: string }
+  {
+    why: string;
+    without: string;
+    grantedLabel: string;
+    actionLabel: string;
+    hint: string;
+  }
 > = {
   notifications: {
     why: "Notifications alert you when a bookmarked movie gets a new 4K release, even while the app is closed.",
     without: "Without them, you won't be notified about new 4K releases.",
     grantedLabel: "Notifications enabled",
+    actionLabel: "Allow notifications",
+    hint: "Read the two notes above, then tap the button. Android shows one dialog and you tap Allow.",
   },
   writeSettings: {
     why: "The player needs this to adjust brightness when you swipe the left edge of the screen during playback.",
     without: "Without it, brightness gestures won't work while streaming.",
     grantedLabel: "Permission granted",
+    actionLabel: "Go to settings",
+    hint: "Read the two notes above, then tap the button. Android opens this app's settings page. Turn the switch on there, then come back to Cue.",
   },
   mediaLibrary: {
     why: "Export saves clips to a Cue album in your photo library, so you can share them from your phone.",
     without: "Without it, clips can't be exported to your photo library.",
     grantedLabel: "Photo library access granted",
+    actionLabel: "Allow photo access",
+    hint: "Read the two notes above, then tap the button. Android shows one dialog and you tap Allow.",
   },
 };
 
 interface PermissionSlideProps {
   type: PermissionSlideType;
   granted: boolean;
+  /**
+   * Opens the system dialog or the system settings page. It runs only when the
+   * user taps the button on this slide, so nobody is pulled out of the app
+   * before reading the slide.
+   */
+  onRequest: () => Promise<unknown>;
 }
 
-// Explains a permission and reflects whether it has been granted. Approval is
-// handled by the onboarding's Next button, not a button on this slide.
+// Explains a permission, then offers one button that asks for it. Nothing is
+// asked on its own: the user reads the slide first and starts the request.
 export const PermissionSlide: React.FC<PermissionSlideProps> = ({
   type,
   granted,
+  onRequest,
 }) => {
   const content = PERMISSION_CONTENT[type];
+  const [asking, setAsking] = useState(false);
+
+  const ask = async () => {
+    if (asking) return;
+    setAsking(true);
+    try {
+      await onRequest();
+    } finally {
+      setAsking(false);
+    }
+  };
 
   return (
     <View className="w-full">
@@ -62,9 +94,21 @@ export const PermissionSlide: React.FC<PermissionSlideProps> = ({
           </Text>
         </View>
       ) : (
-        <Text className="text-[13px] leading-[18px] text-muted-foreground text-center">
-          Tap the button below to grant this permission.
-        </Text>
+        <View className="gap-3">
+          <Text className="text-[13px] leading-[18px] text-muted-foreground text-center">
+            {content.hint}
+          </Text>
+          <Button
+            variant="secondary"
+            onPress={ask}
+            disabled={asking}
+            accessibilityLabel={content.actionLabel}
+          >
+            <Text className="font-semibold">
+              {asking ? "Opening…" : content.actionLabel}
+            </Text>
+          </Button>
+        </View>
       )}
     </View>
   );

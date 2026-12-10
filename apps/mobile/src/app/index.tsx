@@ -265,7 +265,9 @@ const OnboardingScreen: React.FC = () => {
       case "notifications":
         return permissions.notifications;
       case "writeSettings":
-        return permissions.writeSettings;
+        // This grant sends the user out of the app, so it never blocks the
+        // way forward: the slide offers the button, and Next moves on.
+        return true;
       case "mediaLibrary":
         return permissions.mediaLibrary;
       default:
@@ -328,8 +330,8 @@ const OnboardingScreen: React.FC = () => {
   };
 
   // Opens the Android "modify system settings" screen and records the answer.
-  // Used when the slide appears and by the Next button, so the grant is asked
-  // for in onboarding and not in the middle of playback.
+  // Only the "Go to settings" button on the slide calls this: the screen that
+  // leaves the app never opens on its own.
   const requestWriteSettings = useCallback(async () => {
     permissionLockRef.current = currentIndex;
     const SettingsPermission = require("~/modules/settings-permission").default;
@@ -356,20 +358,39 @@ const OnboardingScreen: React.FC = () => {
     return granted;
   }, [currentIndex, width, scrollX]);
 
-  // Ask as soon as the slide is on screen. Next asks again if this was refused,
-  // so the permission is handled here and never during playback.
-  const writeSettingsAskedRef = useRef(false);
-  useEffect(() => {
-    if (Platform.OS !== "android") return;
-    if (slides[currentIndex]?.type !== "writeSettings") return;
-    if (permissions.writeSettings || writeSettingsAskedRef.current) return;
-    writeSettingsAskedRef.current = true;
-    void requestWriteSettings();
-  }, [slides, currentIndex, permissions.writeSettings, requestWriteSettings]);
+  // Notifications and the photo library ask in place with a system dialog.
+  // Both run only from a tap on the slide button, after the user has read it.
+  const askNotifications = useCallback(async () => {
+    permissionLockRef.current = currentIndex;
+    const granted = await requestNotificationPermissions();
+    // The system dialog can shift the FlatList, so put the slide back where it
+    // was and snap the dots back with it.
+    flatListRef.current?.scrollToIndex({
+      index: currentIndex,
+      animated: false,
+    });
+    const lockedIndex = currentIndex;
+    scheduleOnUI(() => {
+      scrollX.value = lockedIndex * width;
+    });
+    permissionLockRef.current = null;
+    setPermissions((prev) => ({ ...prev, notifications: granted }));
+    return granted;
+  }, [currentIndex, width, scrollX]);
 
-  // The single onboarding CTA. On permission slides it requests the approval
-  // and only advances once granted; on the welcome slide it creates the default
-  // Cue folder when the user didn't pick one.
+  const askMediaLibrary = useCallback(async () => {
+    const media = await MediaLibrary.requestPermissionsAsync(true).catch(
+      () => null,
+    );
+    const granted = media?.granted === true;
+    setPermissions((prev) => ({ ...prev, mediaLibrary: granted }));
+    return granted;
+  }, []);
+
+  // The single onboarding CTA. It moves the user forward and nothing else: each
+  // permission slide has its own button that asks for its grant, so no system
+  // screen opens without a tap made on purpose. On the folder slide Next
+  // creates the default Cue folder when the user didn't pick one.
   const handleNext = async () => {
     if (busy) return;
     setBusy(true);
@@ -379,35 +400,7 @@ const OnboardingScreen: React.FC = () => {
         // The key must pass the TMDB check before the user can continue.
         return;
       }
-      if (slide.type === "notifications") {
-        permissionLockRef.current = currentIndex;
-        const granted = await requestNotificationPermissions();
-        // Restore scroll position and snap dots back - the system dialog can
-        // momentarily shift the FlatList, leaving scrollX at a stale offset.
-        flatListRef.current?.scrollToIndex({
-          index: currentIndex,
-          animated: false,
-        });
-        const lockedIndex = currentIndex;
-        scheduleOnUI(() => {
-          scrollX.value = lockedIndex * width;
-        });
-        permissionLockRef.current = null;
-        setPermissions((prev) => ({ ...prev, notifications: granted }));
-        if (!granted) return;
-      } else if (slide.type === "mediaLibrary") {
-        const media = await MediaLibrary.requestPermissionsAsync(true).catch(
-          () => null,
-        );
-        const granted = media?.granted === true;
-        setPermissions((prev) => ({ ...prev, mediaLibrary: granted }));
-        if (!granted) return;
-      } else if (slide.type === "writeSettings") {
-        // Brightness gestures are the only feature behind this grant, so a
-        // refusal must not trap the user on the last slide. The player asks
-        // again on the first brightness swipe.
-        await requestWriteSettings();
-      } else if (slide.type === "folder" && !folderPath) {
+      if (slide.type === "folder" && !folderPath) {
         const defaultPath = await setDefaultCueDirectory();
         updateFolderPath(defaultPath);
       }
@@ -522,6 +515,13 @@ const OnboardingScreen: React.FC = () => {
               <PermissionSlide
                 type={item.type}
                 granted={permissions[item.type]}
+                onRequest={
+                  item.type === "notifications"
+                    ? askNotifications
+                    : item.type === "mediaLibrary"
+                      ? askMediaLibrary
+                      : requestWriteSettings
+                }
               />
             </View>
           );

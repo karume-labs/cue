@@ -1,5 +1,9 @@
 export const TMDB_API_BASE_URL = "https://api.themoviedb.org/3";
 export const TMDB_IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
+// TMDB asks every app that uses its data to show this credit and to link to
+// the logo and attribution page: About shows both.
+export const TMDB_ATTRIBUTION_URL =
+  "https://www.themoviedb.org/about/logos-attribution";
 // There is no key in the build. The user enters it in onboarding and it lives
 // in the secure store (see services/TmdbKeyStore.ts), which is the only read.
 

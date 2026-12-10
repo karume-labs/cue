@@ -15,6 +15,7 @@ import {
   LinkedinIcon,
   TwitterIcon,
 } from "@/components/ui/brand-icons";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
@@ -25,6 +26,7 @@ import {
   GITHUB_URL,
   LINKEDIN_URL,
   PORTFOLIO_URL,
+  TMDB_ATTRIBUTION_URL,
   TWITTER_URL,
 } from "@/lib/constants";
 import { useThemeColors } from "@/lib/useThemeColors";
@@ -82,6 +84,23 @@ const AboutScreen = () => {
             movies and TV shows, stream or download them via torrents, and watch
             with subtitles. It also supports Chromecast.
           </Text>
+        </View>
+
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+          Credits
+        </Text>
+        <View className="bg-card border border-border/50 rounded-xl p-5 mb-6">
+          <Text className="text-[15px] leading-[22px] text-muted-foreground">
+            This product uses the TMDB API but is not endorsed or certified by
+            TMDB. Film and TV images and data come from TMDB.
+          </Text>
+          <Button
+            variant="link"
+            className="self-start px-0 mt-2"
+            onPress={() => Linking.openURL(TMDB_ATTRIBUTION_URL)}
+          >
+            <Text>TMDB logos and attribution</Text>
+          </Button>
         </View>
 
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">

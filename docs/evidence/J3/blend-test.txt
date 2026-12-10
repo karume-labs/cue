@@ -1,7 +1,0 @@
-slots standard n=8: [ 1, 5 ]
-standard picks: movie:900,movie:901 len 8 unique 8
-heavy picks: movie:900,movie:901
-light picks: movie:900
-hidden 900 excluded: true
-empty taste: {"g":{},"f":[],"fin":[]}
-first slot always normal: true

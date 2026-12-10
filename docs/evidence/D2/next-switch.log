@@ -1,6 +1,0 @@
- INFO  [next] source key=stream:auto:
- INFO  [next] source key=505687740A6466441C1ACDA208790D8F5DEBB4C2:13:
- INFO  [next] source key=505687740A6466441C1ACDA208790D8F5DEBB4C2:13:http://127.0.0.1:36179/stream/505687740a6466441c1acda208790d8f5debb4c2
- INFO  [next] ready duration=1406s tracks=1/0
- INFO  [next] source key=505687740A6466441C1ACDA208790D8F5DEBB4C2:14:http://127.0.0.1:36179/stream/505687740a6466441c1acda208790d8f5debb4c2
- INFO  [next] ready duration=1406s tracks=1/0

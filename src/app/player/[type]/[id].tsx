@@ -9,6 +9,7 @@ import ClipBar from "@/features/player/components/ClipBar";
 import EpisodesSheet from "@/features/player/components/EpisodesSheet";
 import GestureHud from "@/features/player/components/GestureHud";
 import GestureLayer from "@/features/player/components/GestureLayer";
+import HighlightBar from "@/features/player/components/HighlightBar";
 import { HighlightSheet } from "@/features/player/components/HighlightSheet";
 import { PausedCredit } from "@/features/player/components/PausedCredit";
 import PlayerControls from "@/features/player/components/PlayerControls";
@@ -126,6 +127,10 @@ const PlayerDetailScreen = () => {
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const [highlightOpen, setHighlightOpen] = useState(false);
   const [highlightStart, setHighlightStart] = useState(0);
+  // Mark the start, keep watching or seek, then mark the end, like a clip.
+  const [highlightArmed, setHighlightArmed] = useState(false);
+  const [highlightEnd, setHighlightEnd] = useState<number | null>(null);
+  const [highlightMessage, setHighlightMessage] = useState<string | null>(null);
   // Taps and gestures off: the controls stay up so the lock can be released.
   const [locked, setLocked] = useState(false);
   // Any touch on the player takes the paused credit away at once.
@@ -381,9 +386,14 @@ const PlayerDetailScreen = () => {
           setClipMessage(null);
         }}
         onHighlight={() => {
-          state.setIsPlaying(false);
+          // A clip in progress would fight the same bar; drop it.
+          setClipStart(null);
+          setClipEnd(null);
+          setClipMessage(null);
           setHighlightStart(state.currentTime);
-          setHighlightOpen(true);
+          setHighlightEnd(null);
+          setHighlightMessage(null);
+          setHighlightArmed(true);
         }}
         onOpenEpisodes={
           route.mediaType === "tv"
@@ -487,13 +497,43 @@ const PlayerDetailScreen = () => {
         />
       )}
 
+      {highlightArmed && !highlightOpen && (
+        <HighlightBar
+          startSeconds={highlightStart}
+          endSeconds={highlightEnd}
+          message={highlightMessage}
+          onMarkEnd={() => {
+            if (state.currentTime <= highlightStart + 0.5) {
+              setHighlightMessage("Move forward first, then mark the end.");
+              return;
+            }
+            console.info(
+              `[highlight] end at ${Math.floor(state.currentTime)}s`,
+            );
+            setHighlightEnd(state.currentTime);
+            setHighlightMessage(null);
+            state.setIsPlaying(false);
+            setHighlightOpen(true);
+          }}
+          onCancel={() => {
+            setHighlightArmed(false);
+            setHighlightEnd(null);
+            setHighlightMessage(null);
+          }}
+        />
+      )}
+
       <HighlightSheet
         visible={highlightOpen}
         startSeconds={highlightStart}
+        endSeconds={highlightEnd}
         duration={state.duration}
         episodeLabel={route.episodeSubtitle}
         onClose={() => {
           setHighlightOpen(false);
+          setHighlightArmed(false);
+          setHighlightEnd(null);
+          setHighlightMessage(null);
           state.setIsPlaying(true);
         }}
         onSave={(start, end, note) => {
@@ -519,6 +559,9 @@ const PlayerDetailScreen = () => {
             `[highlight] saved ${Math.floor(start)}s-${Math.floor(end)}s "${note}"`,
           );
           setHighlightOpen(false);
+          setHighlightArmed(false);
+          setHighlightEnd(null);
+          setHighlightMessage(null);
           state.setIsPlaying(true);
         }}
       />

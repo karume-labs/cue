@@ -115,31 +115,42 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
 
   return (
     <Animated.View
-      // box-none lets taps fall through to the gesture layer while the controls
-      // are hidden; without it the invisible overlay swallowed every tap (D5).
-      pointerEvents={showControls ? "box-none" : "none"}
+      // box-none always: the container itself never takes a tap, so the gesture
+      // layer below still sees the picture, while the bars decide for
+      // themselves. "none" here also switched the top row off, and a tap aimed
+      // at a top-row button then only showed the controls again.
+      pointerEvents="box-none"
       style={{ opacity: fadeAnim }}
       className="absolute inset-0 justify-between bg-black/40 z-10"
     >
-      {/* Top Bar */}
+      {/* Top Bar. It stays tappable while it is faded out, except the back
+          button, so a check can press a top-row button in one tap and nobody
+          leaves the player by accident. */}
       <View
         className="flex-row items-center justify-between px-6 py-4 bg-black/30"
         style={{ paddingTop: Math.max(insets.top, 16) }}
-        pointerEvents={showControls ? "auto" : "none"}
+        pointerEvents="box-none"
       >
-        <TouchableOpacity
-          onPress={onBack}
-          className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
-        >
-          <Icon as={ChevronLeft} size={20} className="text-white" />
-        </TouchableOpacity>
+        <View pointerEvents={showControls ? "auto" : "none"}>
+          <TouchableOpacity
+            onPress={onBack}
+            accessibilityLabel="Back"
+            className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+          >
+            <Icon as={ChevronLeft} size={20} className="text-white" />
+          </TouchableOpacity>
+        </View>
         <Text
           className="text-white font-bold text-[22px] leading-[28px] flex-1 text-center mx-4"
           numberOfLines={1}
+          pointerEvents="none"
         >
           {title}
         </Text>
-        <View className="flex-row items-center gap-3">
+        <View
+          className="flex-row items-center gap-3"
+          pointerEvents={showControls ? "auto" : "none"}
+        >
           {onPip && Platform.OS === "android" && (
             <TouchableOpacity
               onPress={onPip}

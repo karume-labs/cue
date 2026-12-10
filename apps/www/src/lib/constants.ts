@@ -19,6 +19,22 @@ export const TAGLINE = "Your shows. Your sources. Your phone.";
  */
 export const DOWNLOAD_URL = "https://github.com/karume-lab/cue/releases/latest";
 
+/** The newest Android build. Keep in step with apps/mobile/app.json. */
+export const APP_VERSION = "1.0.1";
+
+/**
+ * Where `scripts/publish-update.mjs` puts the APKs and the update file the app
+ * reads at startup. Files are named by CPU type, plus one universal fallback.
+ */
+export const UPDATES_BASE_URL = "https://cue.karume.one/updates";
+
+export const APK_FILES = {
+  arm64: { file: "app-arm64-v8a-release.apk", label: "64-bit ARM" },
+  arm32: { file: "app-armeabi-v7a-release.apk", label: "32-bit ARM" },
+  x86_64: { file: "app-x86_64-release.apk", label: "x86_64" },
+  universal: { file: "app-universal-release.apk", label: "Universal" },
+} as const;
+
 export const REPO_URL = "https://github.com/karume-lab/cue";
 
 /**

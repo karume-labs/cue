@@ -1,5 +1,7 @@
 ---
-import { DOWNLOAD_URL, REPO_URL } from "@/lib/constants";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { APK_FILES, APP_VERSION, DOWNLOAD_URL, REPO_URL, UPDATES_BASE_URL } from "@/lib/constants";
 
 // The main question this page answers. Kept honest: the build ships as an APK
 // from GitHub Releases, not from a store, because there is no store listing yet.
@@ -8,7 +10,7 @@ const PLATFORMS = [
     name: "Android",
     status: "Available now",
     detail:
-      "Direct APK from GitHub Releases. Android 7.0 or newer (the APK minimum), 64-bit. Picture-in-picture needs Android 8.0.",
+      "Direct APK. Android 7.0 or newer (the APK minimum). Picture-in-picture needs Android 8.0.",
     href: DOWNLOAD_URL,
     action: "Download the APK",
     available: true,
@@ -33,10 +35,48 @@ const PLATFORMS = [
   },
 ];
 
+// Sizes come from the update file the release script writes, so the page never
+// shows a number that is out of date. Without the file the size column is left
+// out and the page still builds.
+const manifestPath = join(process.cwd(), "public/updates/android.json");
+const manifest = existsSync(manifestPath)
+  ? JSON.parse(readFileSync(manifestPath, "utf8"))
+  : null;
+
+const sizeFor = (key: string): string | null => {
+  const size = manifest?.apks?.[key]?.size;
+  return typeof size === "number" && size > 0
+    ? `${(size / 1024 / 1024).toFixed(1)} MB`
+    : null;
+};
+
+const FILES = [
+  {
+    ...APK_FILES.arm64,
+    who: "Almost every phone made in the last eight years. Take this one first.",
+    key: "arm64-v8a" as const,
+  },
+  {
+    ...APK_FILES.arm32,
+    who: "Older and low-cost 32-bit phones. If the 64-bit file will not install, try this.",
+    key: "armeabi-v7a" as const,
+  },
+  {
+    ...APK_FILES.x86_64,
+    who: "Phone emulators and tablets with an Intel chip.",
+    key: "x86_64" as const,
+  },
+  {
+    ...APK_FILES.universal,
+    who: "Runs on all of the above. Not sure which phone you have? Take this one.",
+    key: "universal" as const,
+  },
+];
+
 const STEPS = [
   {
-    title: "Download the APK",
-    body: "Open the latest release on GitHub and download the .apk file. If the phone asks which version, choose the arm64 build.",
+    title: "Download one file",
+    body: "Pick the file for your phone above. The 64-bit ARM file fits almost every phone; the universal file runs on all of them.",
   },
   {
     title: "Allow the install",
@@ -61,7 +101,8 @@ const STEPS = [
     </h2>
     <p class="mt-3 max-w-2xl text-muted-foreground">
       Cue is free and ships as a direct APK. The download page is the repository
-      releases page, so every build is the same file the code produces.
+      releases page, so every build is the same file the code produces. The
+      newest build is {APP_VERSION}.
     </p>
 
     <div class="mt-10 grid gap-px bg-border sm:grid-cols-3" data-stagger>
@@ -100,6 +141,59 @@ const STEPS = [
         ))
       }
     </div>
+
+    <h3 class="mt-16 text-lg font-semibold text-foreground">
+      Which file do I download?
+    </h3>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      A phone runs the native code built for its processor. Take the 64-bit ARM
+      file first. If Android says the file cannot be installed, take the
+      universal file instead: it carries all of them and is the biggest.
+    </p>
+
+    <div class="mt-6 overflow-hidden rounded-md border border-border">
+      {
+        FILES.map((item) => (
+          <div class="flex flex-col gap-3 border-b border-border bg-card p-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-foreground">
+                {item.label}
+                <span class="ml-2 font-normal text-muted-foreground">
+                  {item.file}
+                </span>
+              </p>
+              <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {item.who}
+              </p>
+            </div>
+            <div class="flex shrink-0 items-center gap-4">
+              {sizeFor(item.key) && (
+                <span class="text-sm text-muted-foreground">
+                  {sizeFor(item.key)}
+                </span>
+              )}
+              <a
+                href={`${UPDATES_BASE_URL}/${item.file}`}
+                rel="noopener noreferrer"
+                class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-orchid"
+              >
+                Download
+              </a>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <h3 class="mt-16 text-lg font-semibold text-foreground">Updates</h3>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      Cue asks the update server for a newer build at every start, and from
+      About in the app at any time. When one exists it shows the version, the
+      notes and the download size before anything is fetched. It downloads the
+      file in the app, then hands it to the Android installer. "Later" hides the
+      offer for a day, and "Skip this version" hides it until the next one. You
+      never need to come back to this page to stay current.
+    </p>
 
     <ol class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
       {

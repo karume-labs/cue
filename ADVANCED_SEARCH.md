@@ -228,7 +228,14 @@ peak memory from `adb shell dumpsys meminfo com.karume_lab.cue` while indexing.
 
 - `android/` is gitignored, so a fresh clone cannot build without
   `expo prebuild`. The resume plan uses the local folder.
-- The main search screen and the tab search field share logic but not code
-  today; the new engine should absorb both.
-- The player's gesture layer swallows taps aimed at the top-row buttons in
-  landscape, which makes scripted device checks slow.
+- FIXED 2026-12-10 18:10: the search screen and the tab field now share one
+  engine (`src/features/search/engine.ts`, `useSearchEngine.ts`,
+  `SearchField.tsx`; commit `ee9ab61`). `rankTitles` is the seam the on-device
+  engine replaces. Seen on the phone: "naruto" in the tab field filters the
+  Home grid, and the search screen shows the Cue picks first with one card per
+  id.
+- FIXED 2026-12-10 18:05: the player controls container was `pointerEvents="none"`
+  while the chrome was hidden, so a tap aimed at a top-row button only showed
+  the controls again (commit `ccb0499`). The top row now stays tappable; the
+  back button still needs the visible controls. Not seen on the phone: no
+  player was opened in this session.

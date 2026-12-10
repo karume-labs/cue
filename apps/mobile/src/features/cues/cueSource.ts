@@ -6,8 +6,10 @@ import { BUNDLED_CUES, type Cue, readCueList, setCues } from "./cueData";
 // the current `cues.json` in the background and keeps a copy on the device.
 // A slow or dead network never holds up the first screen.
 
+// The raw copy of src/data/cues.json in this repository. A file that moves in
+// the repo needs this path changed with it.
 export const CUES_URL =
-  "https://raw.githubusercontent.com/karume-labs/open-cue/main/cues.json";
+  "https://raw.githubusercontent.com/karume-labs/cue/main/apps/mobile/src/data/cues.json";
 
 const STORE_KEY = "cues-list-v1";
 const TIMEOUT_MS = 2500;

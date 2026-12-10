@@ -7,8 +7,10 @@ import { BUNDLED_CREDITS, type CreditList, readCreditList } from "./types";
 // or bad answer keeps the saved copy, then the copy in the APK. Nothing here
 // shows an error to the user.
 
+// The raw copy of src/data/attributions.json in this repository. A file that
+// moves in the repo needs this path changed with it.
 export const CREDITS_URL =
-  "https://raw.githubusercontent.com/karume-labs/open-cue/main/attributions.json";
+  "https://raw.githubusercontent.com/karume-labs/cue/main/apps/mobile/src/data/attributions.json";
 
 const LIST_KEY = "credits-list-v1";
 const ETAG_KEY = "credits-etag-v1";

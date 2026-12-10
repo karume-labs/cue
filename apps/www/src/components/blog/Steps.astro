@@ -1,0 +1,17 @@
+---
+// Numbered walk-through. Each <Step> below becomes one entry, and its number is
+// drawn by CSS so a step never carries the wrong number.
+---
+
+<ol class="steps">
+  <slot />
+</ol>
+
+<style>
+  .steps {
+    margin-block: 1.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+</style>

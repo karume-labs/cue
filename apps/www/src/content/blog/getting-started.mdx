@@ -5,6 +5,9 @@ date: 2026-12-10
 readingTime: "7 min read"
 ---
 
+import Shot from "@/components/blog/Shot.astro";
+import welcome from "@/assets/blog/get-tmdb-key/app-welcome.webp";
+
 ## Why I built it
 
 I watch a lot. Anime mostly, films when the evening is long enough. For years
@@ -99,19 +102,27 @@ sense, because the bandwidth bill becomes real. It is not built today.
 ## How to start watching
 
 1. **Install the app.** Download the APK from the
-   [releases page](https://github.com/karume-lab/cue/releases/latest) and allow
+   [releases page](https://github.com/karume-labs/cue/releases/latest) and allow
    the install when Android asks. Android 7.0 or newer (the APK minimum), 64-bit;
    picture-in-picture needs Android 8.0.
-2. **Open it and search.** Type a title. Posters and episode lists come from
+2. **Add a TMDB key.** The app asks for one key on the first screens. It is
+   free, and [this guide](/blog/get-tmdb-key) shows every tap.
+3. **Open it and search.** Type a title. Posters and episode lists come from
    TMDB.
-3. **Pick a source.** Tap the title, then choose a source. Higher seeds and a
+4. **Pick a source.** Tap the title, then choose a source. Higher seeds and a
    smaller file size are the usual signs of a good one.
-4. **Press play.** The player starts while the file arrives. If the stream
+5. **Press play.** The player starts while the file arrives. If the stream
    stutters, give it a few seconds or choose a smaller source.
-5. **Download what you love.** Use Download instead of Play for anything you
+6. **Download what you love.** Use Download instead of Play for anything you
    want on a plane, a bus, or with no signal. See
    [Saving storage on Cue](/blog/save-storage) before you fill the phone.
-6. **Try the extras.** Clip a scene, save a highlight, and open the Cues shelf.
+7. **Try the extras.** Clip a scene, save a highlight, and open the Cues shelf.
    [How the features came to be](/blog/features-and-how) explains them.
+
+<Shot
+  src={welcome}
+  alt="The first screen of the app. The title reads Welcome to Cue, and a Next button sits at the bottom."
+  caption="The first screen after the install. Cue ships empty; what appears in it is what you bring."
+/>
 
 That is the whole start. No account, no email, no trial.

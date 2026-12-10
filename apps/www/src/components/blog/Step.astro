@@ -1,0 +1,74 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<li class="step">
+  <span class="step-number" aria-hidden="true"></span>
+  <div class="step-body">
+    <h3 class="step-title">{title}</h3>
+    <slot />
+  </div>
+</li>
+
+<style>
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.9rem;
+    padding-bottom: 2rem;
+    counter-increment: step;
+  }
+
+  /* A line joins the steps, so the order reads top to bottom. */
+  .step::before {
+    content: "";
+    position: absolute;
+    top: 2.35rem;
+    bottom: 0;
+    left: 1.1rem;
+    width: 1px;
+    background: var(--color-border);
+  }
+
+  .step:last-child {
+    padding-bottom: 0;
+  }
+
+  .step:last-child::before {
+    display: none;
+  }
+
+  .step-number {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: var(--color-card);
+    color: var(--color-primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .step-number::before {
+    content: counter(step);
+  }
+
+  .step-body {
+    min-width: 0;
+    padding-top: 0.2rem;
+  }
+
+  .step-title {
+    margin: 0 0 0.35rem;
+    color: var(--color-foreground);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+</style>

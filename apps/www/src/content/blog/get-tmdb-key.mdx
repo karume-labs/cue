@@ -1,0 +1,128 @@
+---
+title: "Get your free TMDB API key"
+description: "Cue reads posters, years and episode lists from The Movie Database. This guide shows how to make the free account and where to tap to get the key."
+date: 2026-12-10
+readingTime: "5 min read"
+---
+
+import Callout from "@/components/blog/Callout.astro";
+import Shot from "@/components/blog/Shot.astro";
+import Step from "@/components/blog/Step.astro";
+import Steps from "@/components/blog/Steps.astro";
+import join from "@/assets/blog/get-tmdb-key/01-join.webp";
+import signup from "@/assets/blog/get-tmdb-key/02-signup.webp";
+import appKey from "@/assets/blog/get-tmdb-key/04-app-key.webp";
+
+Cue keeps no list of films. It asks The Movie Database (TMDB) for the poster,
+the year and the episode list of the title you search. To do that, Cue needs one
+free key from TMDB.
+
+The key costs nothing, and the sign-up takes about three minutes. The key stays
+on your phone. Cue sends it to TMDB and to no other place.
+
+<Callout title="Before you start">
+  Use a computer if you can. The TMDB settings pages are easier to read on a
+  large screen. Only the last step needs your phone.
+</Callout>
+
+## Step by step
+
+<Steps>
+  <Step title="Open TMDB and tap Join TMDB">
+    Go to [themoviedb.org](https://www.themoviedb.org/). The site is in English
+    only. Tap **Join TMDB** in the top right corner.
+
+    <Shot
+      src={join}
+      alt="The top of the TMDB home page. The Join TMDB link is in the top right."
+      taps={[{ x: 82, y: 30, label: "Join TMDB" }]}
+      caption="The Join TMDB link is in the top right corner of every TMDB page."
+    />
+  </Step>
+
+  <Step title="Make the account">
+    Use **Continue with Google** for the fastest start, or fill the form. Use an
+    email that you can open, because TMDB sends a link that confirms the
+    address.
+
+    <Shot
+      src={signup}
+      alt="The TMDB sign-up form. Buttons for Google, Apple and email are at the top, and the Sign Up button is at the bottom."
+      taps={[
+        { x: 50, y: 21, label: "Continue with Google" },
+        { x: 50, y: 89, label: "Sign Up" },
+      ]}
+      caption="Two ways to start: one tap with Google, or the form and the Sign Up button."
+    />
+
+    Open the email from TMDB and confirm the address. The account does not work
+    before this step.
+  </Step>
+
+  <Step title="Open Settings, then API">
+    Log in again if TMDB asks. Tap your account picture in the top right
+    corner, then **Settings**. In the left menu, tap **API**.
+
+    The direct page is [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api).
+  </Step>
+
+  <Step title="Request an API key and choose Developer">
+    Tap **Request an API key**, then choose **Developer**, then tap **Accept**
+    on the terms.
+  </Step>
+
+  <Step title="Fill the short form">
+    These values work:
+
+    - **Type of use:** Personal
+    - **Application name:** Cue
+    - **Application URL:** `https://cue.karume.one`
+    - **Application summary:** A personal Android player. It shows film and
+      show details from TMDB.
+
+    Tap **Submit**. The key appears at once. You do not wait for an email.
+  </Step>
+
+  <Step title="Copy the API Key">
+    The page shows more than one value. Copy the one named **API Key**, in the
+    API Key (v3 auth) row.
+
+    <Callout title="Use the short value">
+      Do not copy the **Read Access Token**. That is the long value for the
+      Authorization header, and Cue cannot use it.
+    </Callout>
+  </Step>
+
+  <Step title="Paste the key in Cue">
+    Open Cue. On the first screens, the key slide asks for the key. Paste it in
+    the field, then tap **Check key**.
+
+    <Shot
+      src={appKey}
+      alt="The Cue screen titled Add your TMDB key, with the key field and the Check key button."
+      taps={[
+        { x: 50, y: 56, label: "Paste the key", side: "above" },
+        { x: 50, y: 62, label: "Check key", side: "below" },
+      ]}
+      caption="Cue tests the key with one request to TMDB, then keeps it encrypted on the phone."
+    />
+
+    When the key is good, the button reads **Key accepted**, and **Next** opens
+    the app.
+  </Step>
+</Steps>
+
+## If the key does not work
+
+- **"This key is not valid."** Copy the key again from the API Key (v3 auth)
+  row. Make sure that no space came with the copy.
+- **"No connection."** The phone must reach TMDB. Try again on Wi-Fi.
+- **You closed the app.** You can add the key later: open **Settings**, then
+  **TMDB key**.
+
+## What the key does
+
+The key lets Cue read film details: posters, years, run times and episode
+lists. It does not let Cue watch anything, and it does not make an account for
+you. Playback comes from the sources that you choose, as
+[the first guide](/blog/getting-started) explains.

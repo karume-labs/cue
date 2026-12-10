@@ -1,5 +1,6 @@
 // @ts-check
 
+import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
@@ -11,6 +12,9 @@ export default defineConfig({
   server: {
     port: 4321,
   },
+  // Guides are MDX so a post can drop in screenshots with tap markers, screen
+  // recordings and notes without leaving the page.
+  integrations: [mdx()],
   vite: {
     plugins: [tailwindcss()],
     server: {

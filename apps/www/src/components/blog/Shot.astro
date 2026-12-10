@@ -1,0 +1,186 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Tap {
+  /** Where the ring sits, as a percentage of the picture. */
+  x: number;
+  y: number;
+  label?: string;
+  /** Put the label on one side of the ring. Defaults to the roomy side. */
+  side?: "above" | "below" | "left" | "right";
+}
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  /** Rings that mark the spot to tap. Numbered in the order you pass them. */
+  taps?: Tap[];
+  /** Render the picture smaller, for a detail crop. */
+  narrow?: boolean;
+}
+
+const { src, alt, caption, taps = [], narrow = false } = Astro.props;
+---
+
+<figure class:list={["shot", { "shot-narrow": narrow }]}>
+  <div class="shot-frame">
+    <Image
+      src={src}
+      alt={alt}
+      widths={[360, 540, 760]}
+      sizes="(min-width: 768px) 42rem, 92vw"
+      loading="lazy"
+    />
+    {
+      taps.map((tap, index) => {
+        // Keep the label inside the frame: near the top edge it goes below the
+        // ring, near the bottom edge it goes above.
+        const side = tap.side ?? (tap.y < 32 ? "below" : "above");
+        return (
+          <span
+            class:list={["shot-tap", `shot-tap-${side}`]}
+            style={`--x:${tap.x}%;--y:${tap.y}%`}
+          >
+            <span class="shot-tap-ring" aria-hidden="true" />
+            {tap.label && (
+              <span class="shot-tap-label">
+                <b>{index + 1}</b>
+                {tap.label}
+              </span>
+            )}
+          </span>
+        );
+      })
+    }
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .shot {
+    margin-block: 1.75rem;
+  }
+
+  .shot-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-card);
+    line-height: 0;
+  }
+
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shot-narrow {
+    max-width: 22rem;
+  }
+
+  /* The marker: a ring that pulses so the eye lands on it, and a small chip
+     with the number of the step and the words for the action. */
+  .shot-tap {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: clamp(1.6rem, 5vw, 2.4rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    line-height: 1.2;
+  }
+
+  .shot-tap-ring {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-primary);
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--color-primary) 22%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 18%, transparent);
+    animation: shot-pulse 2.2s ease-out infinite;
+  }
+
+  .shot-tap-label {
+    position: absolute;
+    z-index: 1;
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    padding: 0.25rem 0.55rem;
+    border-radius: 9999px;
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  }
+
+  .shot-tap-label b {
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--color-primary-foreground);
+    color: var(--color-primary);
+    font-size: 0.6rem;
+  }
+
+  .shot-tap-above .shot-tap-label {
+    bottom: calc(100% + 0.35rem);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .shot-tap-below .shot-tap-label {
+    top: calc(100% + 0.35rem);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .shot-tap-left .shot-tap-label {
+    top: 50%;
+    right: calc(100% + 0.4rem);
+    transform: translateY(-50%);
+  }
+
+  .shot-tap-right .shot-tap-label {
+    top: 50%;
+    left: calc(100% + 0.4rem);
+    transform: translateY(-50%);
+  }
+
+  figcaption {
+    margin-top: 0.65rem;
+    color: var(--color-muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  @keyframes shot-pulse {
+    0% {
+      transform: scale(0.82);
+      opacity: 0.95;
+    }
+    70% {
+      transform: scale(1.18);
+      opacity: 0.25;
+    }
+    100% {
+      transform: scale(1.18);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shot-tap-ring {
+      animation: none;
+      opacity: 0.85;
+    }
+  }
+</style>

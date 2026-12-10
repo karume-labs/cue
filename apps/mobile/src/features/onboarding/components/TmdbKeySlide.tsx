@@ -114,7 +114,9 @@ export const TmdbKeySlide: React.FC<TmdbKeySlideProps> = ({ onValidKey }) => {
         editable={status !== "checking"}
       />
       {error && (
-        <Text className="text-[15px] leading-[22px] text-muted-foreground">
+        // Soft red, the same weight as the rejected button: readable as an
+        // error without a loud line of full red under the field.
+        <Text className="text-[15px] leading-[22px] text-destructive/80">
           {error}
         </Text>
       )}

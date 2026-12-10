@@ -65,6 +65,9 @@ const BackupManager = () => {
           setLastBackup(getLastBackupDate());
         }
         showNotice(outcome.text, "success");
+      } else if (outcome.cancelled) {
+        // The user closed the picker. Say it plainly and let it clear.
+        showNotice(outcome.text);
       } else {
         setError(outcome.text);
       }

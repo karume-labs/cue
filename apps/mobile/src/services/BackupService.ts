@@ -37,6 +37,8 @@ const DAILY_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export interface BackupResult {
   ok: boolean;
   text: string;
+  /** True when the user closed a picker. Not a failure: nothing went wrong. */
+  cancelled?: boolean;
 }
 
 interface BackupFile {
@@ -152,7 +154,11 @@ export const exportBackup = async (options?: {
     }
     dirPath = await pickBackupDirectory();
     if (!dirPath) {
-      return { ok: false, text: "Backup folder selection was cancelled." };
+      return {
+        ok: false,
+        text: "Folder selection cancelled.",
+        cancelled: true,
+      };
     }
   }
 
@@ -198,7 +204,7 @@ export const importBackup = async (): Promise<BackupResult> => {
     multiple: false,
   });
   if (result.canceled) {
-    return { ok: false, text: "Import cancelled." };
+    return { ok: false, text: "Import cancelled.", cancelled: true };
   }
 
   try {

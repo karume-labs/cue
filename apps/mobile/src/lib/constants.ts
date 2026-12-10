@@ -1,6 +1,7 @@
 export const TMDB_API_BASE_URL = "https://api.themoviedb.org/3";
 export const TMDB_IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
-export const TMDB_API_KEY = process.env.EXPO_PUBLIC_TMDB_API_KEY ?? "";
+// There is no key in the build. The user enters it in onboarding and it lives
+// in the secure store (see services/TmdbKeyStore.ts), which is the only read.
 
 // Movies-only torrent source (kept for movie downloads)
 export const YTS_API_BASE_URL = "https://movies-api.accel.li/api/v2";
@@ -29,7 +30,7 @@ export const APP_STORAGE_NAME = "cue-storage-v3";
 
 // The Android package name, used by the updater to open the right system page
 // for "install unknown apps". Keep in step with app.json android.package.
-export const APP_PACKAGE = "com.karume_lab.cue";
+export const APP_PACKAGE = "com.karume_labs.cue";
 
 // The bottom bar floats: 64 high, 12 above the safe area, 16 from each side.
 // A screen in the tabs keeps this much room under its last item.
@@ -38,7 +39,7 @@ export const TAB_BAR_MARGIN = 12;
 export const tabBarSpace = (bottomInset: number): number =>
   TAB_BAR_HEIGHT + TAB_BAR_MARGIN + bottomInset + 16;
 
-export const PORTFOLIO_URL = "https://karume.vercel.app";
-export const GITHUB_URL = "https://github.com/Karume-lab";
+export const PORTFOLIO_URL = "https://karume.one";
+export const GITHUB_URL = "https://github.com/karume-labs";
 export const LINKEDIN_URL = "https://linkedin.com/in/daniel-karume";
 export const TWITTER_URL = "https://twitter.com/karume_lab";

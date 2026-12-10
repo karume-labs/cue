@@ -21,22 +21,13 @@ A movie/TV streaming and download app for Android, built with Expo and React Nat
 
 ## TMDB: Bring Your Own Key
 
-**Cue does not ship with a TMDB API key - you must provide your own.** All metadata (posters, titles, ratings, search, discover) comes from [TMDB](https://www.themoviedb.org/). There's no backend or proxy: the app talks to `api.themoviedb.org` directly using your key, which is embedded into the build via an environment variable.
+**Cue does not ship with a TMDB API key - the app asks you for one.** All metadata (posters, titles, ratings, search, discover) comes from [TMDB](https://www.themoviedb.org/). There's no backend or proxy: the app talks to `api.themoviedb.org` directly with your key.
 
 1. Create a free account and grab an API key at <https://www.themoviedb.org/settings/api>.
-2. Copy the env template and fill it in:
+2. Install the app and open it. The first onboarding page asks for the key and checks it with a real TMDB request.
+3. To change the key later, use Settings > TMDB API key. The new key is checked before it replaces the old one.
 
-   ```sh
-   cp .env.example .env
-   ```
-
-3. Edit `.env`:
-
-   ```sh
-   EXPO_PUBLIC_TMDB_API_KEY=your_key_here   # no quotes
-   ```
-
-Only variables prefixed with `EXPO_PUBLIC_` are inlined into the JS bundle (see `.env.example` / `env.d.ts`). **Treat your key as a secret** - don't commit `.env`; it's gitignored.
+The key is not part of the build. It is saved encrypted on the device (`expo-secure-store`) and read from there, so a build has no secret in it and nothing to set before `bun install`.
 
 ---
 
@@ -113,11 +104,7 @@ cd cue
 # 2. Install JS dependencies
 bun install
 
-# 3. Provide your TMDB key
-cp .env.example .env
-# edit .env → EXPO_PUBLIC_TMDB_API_KEY=your_key_here
-
-# 4. (First build only) compile the Go torrent daemon into a native AAR
+# 3. (First build only) compile the Go torrent daemon into a native AAR
 bun run build:go
 ```
 

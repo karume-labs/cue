@@ -213,7 +213,7 @@ const FilterBottomSheetButton = ({
 
           <TouchableOpacity
             onPress={handleApply}
-            className="h-12 bg-primary rounded-[14px] items-center justify-center mt-2"
+            className="h-12 bg-primary rounded-md items-center justify-center mt-2"
           >
             <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
               {draftCount > 0
@@ -256,8 +256,8 @@ const Chip = ({
       variant={selected ? "default" : "outline"}
       className={
         selected
-          ? "h-9 px-4 rounded-[8px]"
-          : "h-9 px-4 rounded-[8px] border-border/50"
+          ? "h-9 px-4 rounded-xs"
+          : "h-9 px-4 rounded-xs border-border/50"
       }
     >
       <Text className="text-[15px] leading-[22px]">{label}</Text>

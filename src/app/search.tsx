@@ -92,7 +92,7 @@ const SearchScreen = () => {
   return (
     <View className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 px-4 pt-4">
-        <View className="flex-1 flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-[8px] px-4 h-12">
+        <View className="flex-1 flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-xs px-4 h-12">
           <Icon
             as={SearchIcon}
             className="text-muted-foreground/70"
@@ -146,7 +146,7 @@ const SearchScreen = () => {
                   <TouchableOpacity
                     key={recent}
                     onPress={() => selectRecent(recent)}
-                    className="h-9 flex-row items-center gap-1.5 bg-card border border-border/60 rounded-[8px] pl-3 pr-2"
+                    className="h-9 flex-row items-center gap-1.5 bg-card border border-border/60 rounded-xs pl-3 pr-2"
                   >
                     <Icon
                       as={Clock}

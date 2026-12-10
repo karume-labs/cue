@@ -225,7 +225,7 @@ const SourcesScreen = () => {
           <TouchableOpacity
             onPress={handleToggleSelectionMode}
             activeOpacity={0.7}
-            className={`h-9 px-4 justify-center rounded-[8px] border border-border/60 ${selectionMode ? "bg-primary border-primary" : "bg-muted/50"}`}
+            className={`h-9 px-4 justify-center rounded-xs border border-border/60 ${selectionMode ? "bg-primary border-primary" : "bg-muted/50"}`}
           >
             <Text
               className={`text-[13px] leading-[18px] font-bold ${selectionMode ? "text-primary-foreground" : "text-foreground"}`}
@@ -256,7 +256,7 @@ const SourcesScreen = () => {
 
       {/* Search */}
       {movie && !isLoading && hasTorrents && (
-        <View className="flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-[8px] px-4 mx-4 mt-3">
+        <View className="flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xs px-4 mx-4 mt-3">
           <Icon as={Search} size={15} className="text-muted-foreground/70" />
           <TextInput
             value={query}

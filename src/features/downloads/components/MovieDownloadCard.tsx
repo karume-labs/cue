@@ -104,7 +104,7 @@ const MovieDownloadCard = ({
 
         <View className="flex-row items-center gap-2 mb-2">
           {isQueued && (
-            <View className="flex-row items-center gap-1 bg-muted px-2 py-0.5 rounded-[8px]">
+            <View className="flex-row items-center gap-1 bg-muted px-2 py-0.5 rounded-xs">
               <Icon as={Clock} size={10} className="text-muted-foreground" />
               <Text className="text-[13px] leading-[18px] text-muted-foreground font-medium uppercase">
                 Queued
@@ -112,14 +112,14 @@ const MovieDownloadCard = ({
             </View>
           )}
           {isPaused && (
-            <View className="flex-row items-center gap-1 bg-chart-3/10 px-2 py-0.5 rounded-[8px] border border-chart-3/20">
+            <View className="flex-row items-center gap-1 bg-chart-3/10 px-2 py-0.5 rounded-xs border border-chart-3/20">
               <Text className="text-[13px] leading-[18px] text-chart-3 font-medium uppercase">
                 Paused
               </Text>
             </View>
           )}
           {isDownloading && (
-            <View className="flex-row items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-[8px] border border-primary/20">
+            <View className="flex-row items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-xs border border-primary/20">
               <Text className="text-[13px] leading-[18px] text-primary font-medium uppercase">
                 Downloading
               </Text>

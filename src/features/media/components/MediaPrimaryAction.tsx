@@ -40,7 +40,7 @@ const ActiveDownloadView = ({ download }: { download: DownloadState }) => (
     </View>
     <TouchableOpacity
       onPress={() => DownloadService.pauseDownload(download.id)}
-      className="h-12 flex-row items-center justify-center gap-2 bg-muted rounded-[14px]"
+      className="h-12 flex-row items-center justify-center gap-2 bg-muted rounded-md"
     >
       <Icon as={Pause} size={18} className="text-foreground" />
       <Text className="text-foreground font-bold">Pause</Text>
@@ -66,7 +66,7 @@ const PausedDownloadView = ({ download }: { download: DownloadState }) => (
     </View>
     <TouchableOpacity
       onPress={() => DownloadService.resumeDownload(download.id)}
-      className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-[14px]"
+      className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-md"
     >
       <Icon
         as={Play}
@@ -99,7 +99,7 @@ export const MediaPrimaryAction = ({
   if (completeDownloads.length > 0) {
     return (
       <TouchableOpacity
-        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-[14px]"
+        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-md"
         disabled={isPlayLoading}
         onPress={() =>
           router.push({
@@ -132,7 +132,7 @@ export const MediaPrimaryAction = ({
       <TouchableOpacity
         onPress={onDownloadPress}
         disabled={isPlayLoading || isDownloadLoading}
-        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-muted rounded-[14px]"
+        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-muted rounded-md"
       >
         {isDownloadLoading ? (
           <ActivityIndicator size="small" color={FOREGROUND} />
@@ -146,7 +146,7 @@ export const MediaPrimaryAction = ({
       <TouchableOpacity
         onPress={onPrimaryPlay}
         disabled={isPlayLoading || isDownloadLoading}
-        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-[14px]"
+        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-md"
       >
         {isPlayLoading ? (
           <ActivityIndicator size="small" color={FOREGROUND} />

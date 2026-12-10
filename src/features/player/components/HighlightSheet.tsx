@@ -95,7 +95,7 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
                     key={`${which}-${step}`}
                     onPress={() => shift(which, step)}
                     accessibilityLabel={`${label} ${step > 0 ? "add" : "subtract"} ${Math.abs(step)} seconds`}
-                    className="size-8 rounded-[8px] bg-muted border border-border/60 items-center justify-center"
+                    className="size-8 rounded-xs bg-muted border border-border/60 items-center justify-center"
                   >
                     <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
                       {step > 0 ? `+${step}` : step}

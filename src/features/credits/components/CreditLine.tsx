@@ -50,7 +50,7 @@ export const CreditLine: React.FC<CreditLineProps> = ({
       onPress={() => openCredit(item.url)}
       accessibilityRole="link"
       accessibilityLabel={`From Karume Labs: ${item.name}. ${item.tagline}`}
-      className={`flex-row items-center gap-2 ${onVideo ? "rounded-[8px] border border-white/15 bg-black/60 px-2.5 py-1.5" : ""} ${className}`}
+      className={`flex-row items-center gap-2 ${onVideo ? "rounded-xs border border-white/15 bg-black/60 px-2.5 py-1.5" : ""} ${className}`}
     >
       <View className="size-5 rounded-[6px] overflow-hidden items-center justify-center bg-muted/60">
         {remoteIcon || localIcon ? (

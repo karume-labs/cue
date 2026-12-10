@@ -7,7 +7,9 @@
 @theme {
   /* Radius scale: 8 for chips, badges and text fields (the small, square-ish
      look the app uses), 14 buttons, 16 cards, 24 sheets. Chips, badges and
-     fields set 8 with `rounded-[8px]` so the token set below can move alone. */
+     fields use `rounded-xs`, which is this one token, so the size moves here
+     and nowhere else. */
+  --radius-xs: 8px;
   --radius: 1rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

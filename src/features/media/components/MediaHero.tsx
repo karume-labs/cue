@@ -110,8 +110,8 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
               key={genre}
               className={
                 isLight
-                  ? "bg-background/80 border border-border rounded-[8px] px-3 py-1"
-                  : "bg-white/10 border border-white/20 rounded-[8px] px-3 py-1"
+                  ? "bg-background/80 border border-border rounded-xs px-3 py-1"
+                  : "bg-white/10 border border-white/20 rounded-xs px-3 py-1"
               }
             >
               <Text

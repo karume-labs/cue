@@ -84,7 +84,7 @@ export const EpisodesSection = ({
                 );
               }
             }}
-            className="h-9 px-4 justify-center bg-muted border border-border/60 rounded-[8px]"
+            className="h-9 px-4 justify-center bg-muted border border-border/60 rounded-xs"
           >
             <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
               {episodeList.every(

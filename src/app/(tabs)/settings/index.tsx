@@ -145,7 +145,7 @@ const SettingsScreen = () => {
                         updateSettings({ preferredQuality: quality })
                       }
                       activeOpacity={0.7}
-                      className={`h-9 items-center justify-center rounded-[8px] px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
+                      className={`h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
                     >
                       <Text
                         className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
@@ -182,7 +182,7 @@ const SettingsScreen = () => {
                         updateSettings({ playerFit: option.value })
                       }
                       activeOpacity={0.7}
-                      className={`h-9 items-center justify-center rounded-[8px] px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
+                      className={`h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
                     >
                       <Text
                         className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
@@ -229,7 +229,7 @@ const SettingsScreen = () => {
                       onPress={() => updateSettings({ theme: option.value })}
                       accessibilityLabel={`Theme ${option.label}`}
                       activeOpacity={0.7}
-                      className={`h-9 items-center justify-center rounded-[8px] px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
+                      className={`h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
                     >
                       <Text
                         className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
@@ -272,7 +272,7 @@ const SettingsScreen = () => {
                       onPress={() => updateSettings({ cuesLevel: level.value })}
                       accessibilityLabel={`Cues ${level.label}`}
                       activeOpacity={0.7}
-                      className={`h-9 items-center justify-center rounded-[8px] px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
+                      className={`h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
                     >
                       <Text
                         className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}

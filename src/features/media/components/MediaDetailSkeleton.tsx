@@ -53,8 +53,8 @@ export const MediaDetailSkeleton = () => {
         <View className="px-5 pt-6 pb-16">
           {/* Download (left) and Watch (right), same sizes as the real row */}
           <View className="flex-row gap-3 mb-8">
-            <Skeleton className="flex-1 h-12 rounded-[14px]" />
-            <Skeleton className="flex-1 h-12 rounded-[14px]" />
+            <Skeleton className="flex-1 h-12 rounded-md" />
+            <Skeleton className="flex-1 h-12 rounded-md" />
           </View>
 
           <View className="mb-8">

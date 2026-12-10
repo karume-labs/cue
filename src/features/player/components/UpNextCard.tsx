@@ -68,7 +68,7 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
       <TouchableOpacity
         onPress={onPlay}
         activeOpacity={0.8}
-        className="h-12 flex-row items-center justify-center gap-2 bg-primary mx-3 mb-3 rounded-[14px]"
+        className="h-12 flex-row items-center justify-center gap-2 bg-primary mx-3 mb-3 rounded-md"
       >
         <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
           Play

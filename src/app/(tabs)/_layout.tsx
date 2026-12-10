@@ -53,7 +53,9 @@ const TabLayout: React.FC = () => {
           borderWidth: 1,
           borderColor: colors.border,
           backgroundColor: colors.card,
-          paddingTop: 0,
+          // The library puts the icons at the top of the box; this small top
+          // padding centres them in the bar.
+          paddingTop: 10,
           paddingBottom: 0,
           paddingHorizontal: 10,
           elevation: 8,

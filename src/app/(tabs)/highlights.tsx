@@ -89,7 +89,7 @@ const HighlightsScreen = () => {
                 key={value}
                 onPress={() => setSegment(value)}
                 accessibilityState={active ? { selected: true } : {}}
-                className={`px-4 h-9 rounded-[8px] border items-center justify-center ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
+                className={`px-4 h-9 rounded-xs border items-center justify-center ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
               >
                 <Text
                   className={`text-[15px] leading-[22px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
@@ -195,7 +195,7 @@ const HighlightsScreen = () => {
                       <TouchableOpacity
                         onPress={() => removeClip(clip.id)}
                         accessibilityLabel="Delete clip"
-                        className="size-9 items-center justify-center bg-muted rounded-[8px]"
+                        className="size-9 items-center justify-center bg-muted rounded-xs"
                       >
                         <Icon
                           as={Trash2}
@@ -276,7 +276,7 @@ const HighlightsScreen = () => {
                         <TouchableOpacity
                           onPress={() => removeHighlight(item.id)}
                           accessibilityLabel="Delete highlight"
-                          className="size-9 items-center justify-center bg-muted rounded-[8px]"
+                          className="size-9 items-center justify-center bg-muted rounded-xs"
                         >
                           <Icon
                             as={Trash2}

@@ -78,7 +78,7 @@ const StorageScreen = () => {
               setCueBytes(cueCacheBytes());
               void preloadCues("clear cache");
             }}
-            className="h-12 px-4 justify-center bg-muted rounded-[14px]"
+            className="h-12 px-4 justify-center bg-muted rounded-md"
           >
             <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Clear cache

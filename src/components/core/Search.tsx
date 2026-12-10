@@ -16,7 +16,7 @@ const Search = ({ value, onChangeText }: SearchProps) => {
   const { theme } = useUniwind();
   return (
     <View className="flex-1">
-      <View className="flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-[8px] px-4 h-12">
+      <View className="flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-xs px-4 h-12">
         <Icon as={SearchIcon} className="text-muted-foreground/70" size={16} />
         <Input
           key={theme}

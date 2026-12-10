@@ -10,7 +10,7 @@ const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
   return (
     <TextInput
       className={cn(
-        'bg-input/30 border-input text-foreground flex h-12 w-full min-w-0 flex-row items-center rounded-[8px] border px-3 py-1 text-[15px] leading-[22px] shadow-sm shadow-black/5',
+        'bg-input/30 border-input text-foreground flex h-12 w-full min-w-0 flex-row items-center rounded-xs border px-3 py-1 text-[15px] leading-[22px] shadow-sm shadow-black/5',
         props.editable === false &&
           cn(
             'opacity-50',

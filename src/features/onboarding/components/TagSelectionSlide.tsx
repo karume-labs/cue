@@ -35,7 +35,7 @@ export const TagSelectionSlide: React.FC<TagSelectionSlideProps> = ({
               asChild
               variant={isSelected ? "default" : "outline"}
               className={cn(
-                "h-9 px-4 rounded-[8px] justify-center",
+                "h-9 px-4 rounded-xs justify-center",
                 isSelected
                   ? "bg-primary border-primary"
                   : "bg-card border-border/50",

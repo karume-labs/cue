@@ -55,7 +55,7 @@ export const PermissionSlide: React.FC<PermissionSlideProps> = ({
         </Text>
       </View>
       {granted ? (
-        <View className="self-center flex-row items-center gap-2 rounded-[8px] bg-primary/10 border border-primary/30 px-4 py-2">
+        <View className="self-center flex-row items-center gap-2 rounded-xs bg-primary/10 border border-primary/30 px-4 py-2">
           <Icon as={Check} size={16} className="text-primary" />
           <Text className="text-[15px] leading-[22px] font-semibold text-primary">
             {content.grantedLabel}

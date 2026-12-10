@@ -524,7 +524,7 @@ const OnboardingScreen: React.FC = () => {
         </View>
 
         <Button
-          className="w-full h-12 rounded-[14px]"
+          className="w-full h-12 rounded-md"
           disabled={busy}
           onPress={handleNext}
         >

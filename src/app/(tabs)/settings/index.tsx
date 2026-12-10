@@ -18,6 +18,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { Uniwind } from "uniwind";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -29,6 +30,7 @@ import TmdbKeySettings from "@/features/settings/components/TmdbKeySettings";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
+import { markThemeTap } from "@/lib/themeTiming";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 const QUALITIES = ["2160p", "1080p", "720p", "480p"];
@@ -226,7 +228,19 @@ const SettingsScreen = () => {
                   return (
                     <TouchableOpacity
                       key={option.value}
-                      onPress={() => updateSettings({ theme: option.value })}
+                      onPress={() => {
+                        // Switch the styles first, then the store, so both land in
+                        // one render and one paint. Applying the theme after the
+                        // render made the whole tree render twice, and the second
+                        // pass is what held the colours back for about a second.
+                        markThemeTap();
+                        const start = Date.now();
+                        Uniwind.setTheme(option.value);
+                        updateSettings({ theme: option.value });
+                        console.info(
+                          `[theme] press ${option.value} write=${Date.now() - start}ms`,
+                        );
+                      }}
                       accessibilityLabel={`Theme ${option.label}`}
                       activeOpacity={0.7}
                       className={`h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}

@@ -42,6 +42,7 @@ import { useCreditsStore } from "@/features/credits/creditsStore";
 import { BUNDLED_CREDITS } from "@/features/credits/types";
 import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { themeTapAt } from "@/lib/themeTiming";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
   registerBackgroundTasks,
@@ -82,6 +83,7 @@ const RootLayout: React.FC = () => {
   // screen already shows the current shelf.
   const [cuesReady, setCuesReady] = useState(false);
   const theme = useAppStore((state) => state.settings.theme ?? "dark");
+
   const creditsEnabled = useAppStore(
     (state) => state.settings.creditsEnabled ?? true,
   );
@@ -116,9 +118,19 @@ const RootLayout: React.FC = () => {
   }, [fontsLoaded, fontError]);
 
   // Theme choice: the same value drives the CSS variables and the native chrome.
+  // setTheme also calls Appearance.setColorScheme, which makes Android redraw the
+  // window, so the call is timed and logged to keep the cost visible.
   useEffect(() => {
-    Uniwind.setTheme(theme);
-    console.info(`[theme] applied ${theme}`);
+    const start = Date.now();
+    // The Settings buttons already switched the theme in the press handler, in
+    // the same batch as the store write. Setting it again here would notify
+    // every styled component a second time for nothing.
+    if (Uniwind.currentTheme !== theme) {
+      Uniwind.setTheme(theme);
+    }
+    console.info(
+      `[theme] applied ${theme} setTheme=${Date.now() - start}ms sinceTap=${themeTapAt() ? Date.now() - themeTapAt() : -1}ms`,
+    );
   }, [theme]);
 
   // Credits: the saved list (or the one in the APK) is in place at once. A
@@ -240,64 +252,70 @@ const RootLayout: React.FC = () => {
     SplashScreen.hideAsync().catch(() => {});
   }, [hasSeenOnboarding, segments, fontsLoaded, cuesReady]);
 
+  // The screen list never changes except when the onboarding guard flips. Kept
+  // in one memo so a root re-render (a settings change, a theme switch) does not
+  // walk every mounted screen again. That walk cost about 1.5 s on the phone and
+  // was the real reason the colours took a second to appear.
+  const screens = useMemo(
+    () => (
+      <Stack>
+        <Stack.Protected guard={hasSeenOnboarding}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!hasSeenOnboarding}>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Screen
+          name="cues"
+          options={{
+            headerShown: false,
+            presentation: "modal",
+          }}
+        />
+        <Stack.Screen
+          name="search"
+          options={{
+            presentation: "modal",
+            title: "Search",
+          }}
+        />
+        <Stack.Screen
+          name="media/[type]/[id]"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="media/[type]/[id]/season/[season]"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="media/[type]/[id]/sources"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="player/[type]/[id]"
+          options={{
+            headerShown: false,
+            presentation: "fullScreenModal",
+          }}
+        />
+      </Stack>
+    ),
+    [hasSeenOnboarding],
+  );
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <SettingsProvider>
           <StatusBar style={theme === "light" ? "dark" : "light"} />
           <BottomSheetModalProvider>
-            <ThemeProvider value={navTheme}>
-              <Stack>
-                <Stack.Protected guard={hasSeenOnboarding}>
-                  <Stack.Screen
-                    name="(tabs)"
-                    options={{ headerShown: false }}
-                  />
-                </Stack.Protected>
-                <Stack.Protected guard={!hasSeenOnboarding}>
-                  <Stack.Screen name="index" options={{ headerShown: false }} />
-                </Stack.Protected>
-                <Stack.Screen
-                  name="cues"
-                  options={{
-                    headerShown: false,
-                    presentation: "modal",
-                  }}
-                />
-                <Stack.Screen
-                  name="search"
-                  options={{
-                    presentation: "modal",
-                    title: "Search",
-                  }}
-                />
-                <Stack.Screen
-                  name="media/[type]/[id]"
-                  options={{
-                    headerShown: false,
-                  }}
-                />
-                <Stack.Screen
-                  name="media/[type]/[id]/season/[season]"
-                  options={{
-                    headerShown: false,
-                  }}
-                />
-                <Stack.Screen
-                  name="media/[type]/[id]/sources"
-                  options={{
-                    headerShown: false,
-                  }}
-                />
-                <Stack.Screen
-                  name="player/[type]/[id]"
-                  options={{
-                    headerShown: false,
-                    presentation: "fullScreenModal",
-                  }}
-                />
-              </Stack>
-            </ThemeProvider>
+            <ThemeProvider value={navTheme}>{screens}</ThemeProvider>
           </BottomSheetModalProvider>
           <PortalHost />
         </SettingsProvider>

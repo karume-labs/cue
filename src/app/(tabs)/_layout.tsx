@@ -38,6 +38,10 @@ const TabLayout: React.FC = () => {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // A tab that is off screen keeps its state but stops re-rendering. A
+        // theme switch then only restyles the screen you are looking at, not
+        // the whole app, which is what made the switch take about a second.
+        freezeOnBlur: true,
         tabBarShowLabel: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,

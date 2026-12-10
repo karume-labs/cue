@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useCSSVariable } from "uniwind";
 
 // Current-theme colours for the places that cannot use a className: navigation
@@ -46,16 +47,33 @@ export const useThemeColors = (): ThemeColors => {
     accent,
     notification,
   ] = values;
-  return {
-    background: background ?? "#0A0A0B",
-    card: card ?? "#141416",
-    foreground: foreground ?? "#FFFFFF",
-    border: border ?? "#2E2E34",
-    mutedForeground: mutedForeground ?? "#A1A1AA",
-    popover: popover ?? "#141416",
-    primary: primary ?? "#A78BFA",
-    primaryForeground: primaryForeground ?? "#0A0A0B",
-    accent: accent ?? "#2E2E34",
-    notification: notification ?? "#e5484d",
-  };
+  // A stable object while the colours stay the same. The root layout feeds this
+  // into the navigation theme, so a new identity on every render would rebuild
+  // that theme and re-render the whole navigator on unrelated updates.
+  return useMemo(
+    () => ({
+      background: background ?? "#0A0A0B",
+      card: card ?? "#141416",
+      foreground: foreground ?? "#FFFFFF",
+      border: border ?? "#2E2E34",
+      mutedForeground: mutedForeground ?? "#A1A1AA",
+      popover: popover ?? "#141416",
+      primary: primary ?? "#A78BFA",
+      primaryForeground: primaryForeground ?? "#0A0A0B",
+      accent: accent ?? "#2E2E34",
+      notification: notification ?? "#e5484d",
+    }),
+    [
+      background,
+      card,
+      foreground,
+      border,
+      mutedForeground,
+      popover,
+      primary,
+      primaryForeground,
+      accent,
+      notification,
+    ],
+  );
 };

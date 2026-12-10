@@ -1,0 +1,6 @@
+12-10 11:45:33.848 I/ReactNativeJS( 5972): [theme] press dark write=21ms
+12-10 11:45:35.771 I/ReactNativeJS( 5972): [theme] applied dark setTheme=0ms sinceTap=1944ms
+12-10 11:45:37.816 I/ReactNativeJS( 5972): [theme] press light write=19ms
+12-10 11:45:39.793 I/ReactNativeJS( 5972): [theme] applied light setTheme=0ms sinceTap=1995ms
+12-10 12:01:45.249 I/ReactNativeJS( 5972): [theme] press dark write=12ms
+12-10 12:01:45.658 I/ReactNativeJS( 5972): [theme] applied dark setTheme=0ms sinceTap=421ms

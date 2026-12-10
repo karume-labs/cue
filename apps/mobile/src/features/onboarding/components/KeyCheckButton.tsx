@@ -21,8 +21,8 @@ interface KeyCheckButtonProps {
 
 // The one check button, used by onboarding and by Settings. The spinner sits
 // inside the button (not next to it), and the button itself reports the result:
-// primary with a tick when the key is accepted, a soft red tint with a cross
-// when it is rejected, so the answer is readable without a wall of red.
+// primary with a tick when the key is accepted, a neutral button with a red
+// label and cross when it is rejected. No red fill: red is only the two marks.
 export const KeyCheckButton: React.FC<KeyCheckButtonProps> = ({
   status,
   idleLabel,
@@ -51,18 +51,13 @@ export const KeyCheckButton: React.FC<KeyCheckButtonProps> = ({
 
   return (
     <Button
-      variant={accepted ? "default" : variant}
+      variant={accepted ? "default" : rejected ? "secondary" : variant}
       // An accepted key keeps its full colour: the answer must stay readable.
-      // A rejection stays quiet: the button keeps its idle look and gets a light
-      // red wash, so the state is clear but not loud.
+      // A rejection uses the neutral button: only the label and the cross are
+      // red, so the state is clear and the screen stays calm.
       onPress={accepted ? undefined : onPress}
       disabled={busy || disabled}
-      className={cn(
-        "w-full",
-        rejected &&
-          "border border-destructive/30 bg-destructive/10 active:bg-destructive/15",
-        className,
-      )}
+      className={cn("w-full", className)}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ busy, disabled: busy || accepted || disabled }}

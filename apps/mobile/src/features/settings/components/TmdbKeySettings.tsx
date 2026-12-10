@@ -154,7 +154,7 @@ const TmdbKeySettings: React.FC = () => {
           />
 
           {error && (
-            <Text className="text-[15px] leading-[22px] text-destructive mt-3">
+            <Text className="text-[15px] leading-[22px] text-muted-foreground mt-3">
               {error}
             </Text>
           )}

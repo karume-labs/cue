@@ -43,7 +43,7 @@ const SearchScreen = () => {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="flex-row items-center gap-3 px-4 pt-4">
+      <View className="flex-row items-center gap-3 px-4 pt-4 pb-3 shrink-0">
         <SearchField
           value={query}
           onChangeText={setQuery}

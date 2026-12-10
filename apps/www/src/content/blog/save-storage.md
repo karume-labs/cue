@@ -1,6 +1,6 @@
 ---
 title: "Saving storage on Cue"
-description: "Three things that keep Cue light on your phone: skip the Advanced search model, clear what you finished, and download the version that fits your device."
+description: "Three things that keep Cue light on your phone: clear the poster cache, delete what you finished, and download the version that fits your device."
 date: 2026-12-10
 readingTime: "4 min read"
 ---
@@ -8,22 +8,21 @@ readingTime: "4 min read"
 Video fills a phone faster than anything else. These are the three settings and
 habits that make the biggest difference, in order.
 
-## 1. Leave Advanced search off
+## 1. Clear the poster cache now and then
 
-Advanced search is the optional on-device model that lets you type what you
-mean, like "funny cop show" instead of a title. It works well, and it is off
-until you say yes.
+Every title you open leaves a poster, a cast list and an episode list behind, so
+the next visit is instant. Over months that adds up, and none of it is precious.
 
-It costs about **80 MB** for the model file, plus the space for the index it
-builds as it learns your titles. If you mostly search by name, you do not need
-it, and leaving it off saves that space and a download.
+Open **Settings → Storage**. The TMDB cache is listed with its size, next to the
+space each download takes.
 
-- **Never turned it on:** you are already saving it. Nothing to do.
-- **Turned it on and want the space back:** open **Settings → Advanced search**
-  and turn it off. The app deletes the model file and the index it built. Search
-  keeps working with normal keyword matching, with no restart.
-- **Turning it back on** downloads the model again. There is no partial way to
-  keep it, so decide once if storage is tight.
+- **To take the space back:** tap clear. The posters and episode lists come back
+  the next time you open a title, and the Cues shelf fills itself again in the
+  background.
+- **How often:** every few months is plenty. Clearing it more often only costs
+  you the wait for the same data to download again.
+- **What it does not touch:** your downloads, your library, your history, your
+  clips and your highlights. Those are separate files and they stay.
 
 ## 2. Clear storage from time to time
 

@@ -8,9 +8,9 @@ Cue is a media player. It does not host, store, upload, index, publish or
 distribute any film, series, episode, soundtrack or other media. There is no Cue
 server holding files and no Cue catalogue of titles.
 
-Everything Cue plays comes from a source that **you** supply, such as a magnet
-link or a torrent file, and is fetched directly from other people's devices by
-your device. Cue is not part of that transfer.
+Everything Cue plays comes from a public source that the app finds for the
+title you search, and is fetched directly from other people's devices by your
+device. Cue is not part of that transfer.
 
 Artwork, titles, descriptions and episode data shown inside the app come from
 public metadata sources (TMDB) and belong to their respective owners. They are

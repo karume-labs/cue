@@ -21,9 +21,8 @@ The app keeps the following in its own private storage on your phone:
 - Your library: bookmarks, playlists and the record of what you watched.
 - Download records and the downloaded files themselves.
 - Clips you create, highlight notes, and the still images made for their cards.
-- Your settings, including the theme, playback preferences and whether Advanced
-  search is on.
-- The optional Advanced search model file, if you chose to download it.
+- Your settings, including the theme and your playback preferences.
+- The free TMDB API key you add, kept in the phone's encrypted storage.
 
 None of this is copied to a Cue server. Removing the app removes this data,
 except for files you exported or saved to shared storage yourself.
@@ -48,12 +47,13 @@ That request is a normal file download.
 **Nothing else.** There is no analytics service, no crash reporting service, no
 advertising identifier and no account system in the app.
 
-## Advanced search
+## Your TMDB key
 
-Advanced search is optional and off by default. When you turn it on, the app
-downloads a small language model (about 80 MB) and runs it on your device. Your
-search text is processed on the phone and is never sent anywhere for matching.
-Turning the feature off deletes the model file and the search index it built.
+Posters, cast lists and episode lists come from TMDB, a public film database.
+Cue has no server of its own, so it uses a free key that you make at
+themoviedb.org and add during setup. The key is kept in the phone's encrypted
+storage, is used only for those lookups, and can be changed or removed in
+Settings at any time. Removing it from Settings deletes it from the device.
 
 ## Children
 
@@ -65,7 +65,8 @@ does not collect personal information from anyone.
 - You can clear the app's data at any time in Android settings, or by removing
   the app.
 - You can delete downloads and clips inside the app.
-- You can turn Advanced search off in Settings, which deletes its model file.
+- You can change or remove your TMDB key in Settings, which deletes it from the
+  phone.
 - You can use the app with no network connection for anything already
   downloaded.
 

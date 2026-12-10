@@ -42,8 +42,12 @@ const STEPS = [
     body: "Android asks once whether this source may install apps. Allow it for the browser you used, then open the file and install.",
   },
   {
-    title: "Pick a source and play",
-    body: "Open Cue, search for a title, and give it a source. The player opens and streams while it downloads.",
+    title: "Add a free TMDB key",
+    body: "Make a free key at themoviedb.org and paste it into Cue. Posters, cast and episode lists come from TMDB, and the key stays on the phone.",
+  },
+  {
+    title: "Search and play",
+    body: "Search for a title, pick one of the sources Cue lists, and the player opens and streams while the file arrives.",
   },
 ];
 ---
@@ -96,7 +100,7 @@ const STEPS = [
       }
     </div>
 
-    <ol class="mt-12 grid gap-8 sm:grid-cols-3" data-stagger>
+    <ol class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
       {
         STEPS.map((step, i) => (
           <li>

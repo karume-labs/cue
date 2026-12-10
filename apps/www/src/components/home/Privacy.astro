@@ -8,15 +8,15 @@ const NEVER_LEAVES = [
   },
   {
     title: "Your sources",
-    body: "Cue connects to the peers in the source you give it. The connection is between your phone and those peers, not through us.",
+    body: "Cue connects to the peers in the source you pick. The connection is between your phone and those peers, not through us.",
   },
   {
     title: "Your clips and notes",
     body: "Clips are cut on the phone. Highlight notes stay in the app's own storage.",
   },
   {
-    title: "Your searches",
-    body: "The optional Advanced search model runs on the phone. Your typing is never sent anywhere for matching.",
+    title: "Your TMDB key",
+    body: "Cue asks for a free TMDB key when you set it up. The key is kept in encrypted storage on the phone and is used only for poster, cast and episode lookups.",
   },
 ];
 ---
@@ -39,9 +39,10 @@ const NEVER_LEAVES = [
       }
     </dl>
     <p class="mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-      Two things do go online, and only when they have to: the public metadata
-      lookup (TMDB) that draws a poster and an episode list, and the source you
-      chose to play.
+      Three things do go online, and only when they have to: the public
+      metadata lookup (TMDB) that draws a poster and an episode list, the
+      subtitle service that looks for a track in your language, and the source
+      you chose to play.
       <a
         href="/privacy"
         class="text-primary underline underline-offset-2 hover:text-orchid"

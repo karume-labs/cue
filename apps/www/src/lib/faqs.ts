@@ -10,7 +10,7 @@ export const FAQS: Faq[] = [
   {
     question: "Does Cue host or provide any films or shows?",
     answer:
-      "No. Cue stores no media and serves no media. It is a player: you give it a source - a torrent link or a magnet link you already have - and it plays that. Everything Cue shows you, you brought.",
+      "No. Cue stores no media and serves no media. It is a player with a search: you type a title, it lists the sources it finds in public trackers for that title, and it plays the one you pick. Every file Cue plays comes from those sources, not from us.",
   },
   {
     question: "Is there an account?",
@@ -20,7 +20,12 @@ export const FAQS: Faq[] = [
   {
     question: "Is it free?",
     answer:
-      "Yes. The app is free and has no ads. The only optional network cost is the Advanced search model, about 80 MB, which you choose to download or not.",
+      "Yes. The app is free and has no ads. There is nothing to buy inside it and no subscription.",
+  },
+  {
+    question: "Why does Cue ask for a TMDB key?",
+    answer:
+      "Posters, cast lists and episode lists come from TMDB, a public film database. Cue has no server of its own, so it uses your own free key instead of hiding a shared one inside the app. You make the key once at themoviedb.org, paste it into Cue during setup, and it is kept in encrypted storage on the phone.",
   },
   {
     question: "Does it work offline?",
@@ -35,6 +40,6 @@ export const FAQS: Faq[] = [
   {
     question: "Do you collect anything?",
     answer:
-      "No analytics, no tracking, no account. The only thing that leaves the phone is the public metadata lookup (TMDB) needed to show a poster and an episode list, and whatever your source needs to connect.",
+      "No analytics, no tracking, no account. Three things leave the phone, and only when they have to: the public metadata lookup (TMDB) for posters and episode lists, the subtitle service that looks for a track in your language, and whatever your source needs to connect.",
   },
 ];

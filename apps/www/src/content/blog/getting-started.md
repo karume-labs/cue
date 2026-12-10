@@ -39,9 +39,9 @@ Cue has none of those parts.
 1. **You search for a title.** Cue asks a public metadata service (TMDB) for the
    poster, the year and the episode list. That is the only lookup Cue makes on
    its own.
-2. **You give it a source.** A magnet link, a torrent, or a result the app
-   finds for that title. The source is a description of a file and a list of
-   peers who have it.
+2. **You pick a source.** Cue looks in public sources and lists what it finds
+   for that title, grouped by episode and with the quality on each row. You tap
+   one. A source is a description of a file and a list of peers who have it.
 3. **The phone connects to those peers.** The bytes come straight from the
    people who have the file to your phone. Cue plays the video while the bytes
    arrive, so you can start within seconds. You can also let it download fully
@@ -69,8 +69,8 @@ Not because of a promise. Because there is nothing to take down.
 
 What *can* change is the sources themselves. A source can lose its peers, and
 then that source stops working. That is normal for torrents, and it is not the
-same thing as the app going down: the same title usually has other sources, and
-you can add your own at any time.
+same thing as the app going down: Cue looks in several public sources, so the
+same title usually still has others.
 
 One honest caveat: Cue does depend on two public things — the metadata lookup
 for posters and episode lists, and the sources you choose. If TMDB stopped

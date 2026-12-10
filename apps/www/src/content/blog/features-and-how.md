@@ -1,6 +1,6 @@
 ---
 title: "Every feature, and how it came to be"
-description: "What Cue can do, in the order it was built: the player, the library, downloads, clips, Cues and Advanced search. Including why the small features exist."
+description: "What Cue can do, in the order it was built: the player, the library, downloads, clips, subtitles and Cues. Including why the small features exist."
 date: 2026-12-10
 readingTime: "6 min read"
 ---
@@ -63,26 +63,24 @@ moments you liked are in one place instead of lost in a timeline. Clips and
 highlights are grouped by the show or film they came from, so everything about
 one title sits together.
 
-## Advanced search
+## Subtitles
 
-The last feature, and the only one that downloads something extra. Typing
-"anime where the hero is a pirate" into a normal search box returns nothing,
-because none of those words are in a title.
+A file often carries its own subtitle tracks, and those are listed first. When
+it carries none, Cue asks a public subtitle service for a track in your phone's
+language, with English as the fallback, and keeps the file it finds so the next
+play needs no network. If none of that fits, you can load a subtitle file you
+already have on the phone.
 
-Advanced search fixes that with a small language model that runs on the phone.
-It turns your sentence and every title it knows into numbers, then finds the
-titles whose numbers are closest to yours. It is:
+## On the television
 
-- **optional**: off unless you turn it on, with one clear question during setup;
-- **local**: your typing never leaves the phone;
-- **removable**: turning it off in Settings deletes the model and the index.
-
-It is about 80 MB, which is why the guide on
-[saving storage](/blog/save-storage) starts with it.
+The cast button sends playback to a Chromecast on the same network. The phone
+stops playing and keeps your place, so you carry on from the same second when
+the film ends or the cast stops.
 
 ## What is not here
 
 No ads. No account. No analytics. No recommendation feed that needs a server.
-Every feature above works with the phone in airplane mode, except the two things
-that need the network by definition: finding sources, and the metadata lookup
-that draws a poster.
+Every feature above works with the phone in airplane mode, except the three
+things that need the network by definition: finding sources, the metadata
+lookup that draws a poster, and the subtitle service when the file has no track
+of its own and none is cached yet.

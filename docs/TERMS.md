@@ -7,10 +7,10 @@ using the app you agree to them. If you do not agree, do not use the app.
 
 ## 1. What Cue is
 
-Cue is a media player. It plays audio and video files and streams that **you**
-provide by giving the app a source, such as a magnet link, a torrent file or a
-link you obtained yourself. Cue does not host, store, index, publish, upload or
-distribute any media, and it does not provide any catalogue of content.
+Cue is a media player. It plays video files that **you** choose from the public
+sources the app finds for the title you search. Cue does not host, store, index,
+publish, upload or distribute any media, and it has no catalogue of media
+files.
 
 ## 2. You are responsible for what you play
 

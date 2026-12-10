@@ -116,7 +116,9 @@ const RootLayout: React.FC = () => {
   // its skeletons instead of a black page.
   const [bootTimedOut, setBootTimedOut] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setBootTimedOut(true), 1500);
+    // Short: the bundled font loads in about 200 ms, so 900 ms only covers a
+    // slow device. The splash must not outstay the first screen.
+    const timer = setTimeout(() => setBootTimedOut(true), 900);
     return () => clearTimeout(timer);
   }, []);
   const bootReady = fontsLoaded || Boolean(fontError) || bootTimedOut;
@@ -259,7 +261,13 @@ const RootLayout: React.FC = () => {
     // swaps fonts or shows an old shelf. bootReady carries a timeout, so a slow
     // font or an unsettled route can no longer leave the splash up forever.
     if (!bootReady || !cuesReady) return;
-    SplashScreen.hideAsync().catch(() => {});
+    // Two frames of slack before the splash lifts: the first Home frame then
+    // shows its skeletons instead of a dark page. The splash itself is only
+    // held for the boot, not for any network work.
+    const timer = setTimeout(() => {
+      SplashScreen.hideAsync().catch(() => {});
+    }, 60);
+    return () => clearTimeout(timer);
   }, [bootReady, cuesReady]);
 
   // The screen list never changes except when the onboarding guard flips. Kept

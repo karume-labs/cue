@@ -126,7 +126,14 @@ const DiscoverScreen = () => {
 
       <BrowseMoviesGrid
         movies={gridBlend.items}
-        isLoading={isLoading || (isPending && !isError)}
+        isLoading={
+          // The skeletons must be the first thing Home draws: while the saved
+          // list is still loading the grid is empty, so an empty-body frame
+          // looked like a long splash. A real empty search keeps its message.
+          isLoading ||
+          isPending ||
+          (movies.length === 0 && !isError && !debouncedQuery)
+        }
         isError={isError}
         errorMessage={(error as Error)?.message}
         onRetry={refetch}

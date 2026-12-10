@@ -8,9 +8,15 @@ import { useCuesRow } from "../useCues";
 // use this component, so the level check and the link live in one place.
 export const CuesSection = () => {
   const level = useAppStore((state) => state.settings.cuesLevel ?? "standard");
-  const { movies, cues } = useCuesRow(10);
+  const { movies, cues, isLoading } = useCuesRow(10);
 
-  if (level === "off" || movies.length === 0) return null;
+  if (level === "off") return null;
+
+  // While the Cues metadata loads, draw the row skeleton in its final place.
+  // Rendering nothing made the whole page jump down once the row arrived.
+  if (movies.length === 0) {
+    return isLoading ? <MediaRow title="Cues" movies={[]} loading /> : null;
+  }
 
   return (
     <MediaRow

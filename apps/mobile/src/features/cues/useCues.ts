@@ -166,9 +166,9 @@ export { cueKey };
  */
 export const useCuesRow = (
   limit = 12,
-): { movies: Movie[]; cues: Set<string> } => {
+): { movies: Movie[]; cues: Set<string>; isLoading: boolean } => {
   const started = useRef(Date.now());
-  const { candidates } = useCues();
+  const { candidates, isLoading } = useCues();
   const hiddenList = useAppStore((state) => state.hiddenCues);
   const taste = useTasteProfile();
   const hiddenKey = hiddenList.join(",");
@@ -193,6 +193,9 @@ export const useCuesRow = (
     return {
       movies: chosen.map(({ movie }) => movie),
       cues: new Set(chosen.map(({ cue }) => cueKey(cue))),
+      // The shelf can draw a skeleton instead of leaving a gap that closes
+      // when the Cue metadata arrives.
+      isLoading,
     };
-  }, [candidates, hiddenKey, taste, limit]);
+  }, [candidates, hiddenKey, taste, limit, isLoading]);
 };

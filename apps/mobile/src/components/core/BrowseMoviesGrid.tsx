@@ -78,13 +78,9 @@ const BrowseMoviesGrid = ({
           <Text variant="title" className="text-foreground my-4 px-4">
             Explore
           </Text>
-          <View className="flex-row flex-wrap px-2">
+          <View className="flex-row flex-wrap">
             {Array.from({ length: 6 }, (_, i) => i.toString()).map((id) => (
-              <View
-                key={`sk-${id}`}
-                className="p-2"
-                style={{ width: cellWidth }}
-              >
+              <View key={`sk-${id}`} className="w-1/2 p-2">
                 <SkeletonCard height={cellHeight} />
               </View>
             ))}
@@ -153,13 +149,9 @@ const BrowseMoviesGrid = ({
       }
       ListFooterComponent={
         isFetchingNextPage ? (
-          <View className="flex-row flex-wrap px-2 my-2">
+          <View className="flex-row flex-wrap my-2">
             {Array.from({ length: 2 }, (_, i) => i.toString()).map((id) => (
-              <View
-                key={`skf-${id}`}
-                className="p-2"
-                style={{ width: cellWidth }}
-              >
+              <View key={`skf-${id}`} className="w-1/2 p-2">
                 <SkeletonCard height={cellHeight} />
               </View>
             ))}

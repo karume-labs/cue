@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// Publishes the Android release files for the site and for the in-app updater.
+//
+// What it does:
+//  1. copies the four APKs the release build writes to apps/www/public/updates/
+//  2. writes apps/www/public/updates/android.json (the file the app reads at
+//     startup to know a newer build exists)
+//  3. prints the `gh release` command that uploads the same files to GitHub
+//
+// Run it after `bun run build` in apps/mobile. Nothing here pushes or uploads
+// by itself.
+
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const appJson = JSON.parse(readFileSync(join(root, "apps/mobile/app.json"), "utf8")).expo;
+const version = appJson.version;
+const versionCode = appJson.android?.versionCode ?? 1;
+const apkDir = join(root, "apps/mobile/android/app/build/outputs/apk/release");
+const outDir = join(root, "apps/www/public/updates");
+const baseUrl = process.env.UPDATE_BASE_URL ?? "https://cue.karume.one/updates";
+
+// The four files the ABI splits produce, and the name each one gets on the site.
+const FILES = [
+  { key: "arm64-v8a", from: "app-arm64-v8a-release.apk" },
+  { key: "armeabi-v7a", from: "app-armeabi-v7a-release.apk" },
+  { key: "x86_64", from: "app-x86_64-release.apk" },
+  { key: "universal", from: "app-universal-release.apk" },
+];
+
+const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+
+mkdirSync(outDir, { recursive: true });
+
+const apks = {};
+for (const { key, from } of FILES) {
+  const source = join(apkDir, from);
+  if (!existsSync(source)) {
+    console.error(`missing ${from} in ${apkDir}`);
+    process.exit(1);
+  }
+  const target = join(outDir, from);
+  copyFileSync(source, target);
+  const { size } = statSync(target);
+  apks[key] = { url: `${baseUrl}/${from}`, size, sha256: sha256(target) };
+  console.log(`${from.padEnd(34)} ${(size / 1024 / 1024).toFixed(1)} MB`);
+}
+
+const manifest = {
+  app: "cue",
+  version,
+  versionCode,
+  minimumVersionCode: Number(process.env.MINIMUM_VERSION_CODE ?? 1),
+  releasedAt: new Date().toISOString(),
+  notes: (process.env.UPDATE_NOTES ?? "").split("|").filter(Boolean),
+  apks,
+};
+
+writeFileSync(join(outDir, "android.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+console.log(`\nwrote ${join("apps/www/public/updates", "android.json")} for ${version} (${versionCode})`);
+
+const assets = FILES.map(({ from }) => join("apps/www/public/updates", from)).join(" ");
+console.log(`\nUpload the same files to the release when you are ready:\n  gh release create v${version} ${assets} --title "Cue ${version}" --notes "..."`);

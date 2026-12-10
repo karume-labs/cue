@@ -1,0 +1,77 @@
+# Android builds and the update life cycle
+
+Cue ships as APK files, not from a store. This page says which files exist, how
+they are published, and how the app finds and installs a new one.
+
+## The four files
+
+A release build writes four APKs (the Gradle ABI split in
+`apps/mobile/plugins/with-abi-splits.ts`):
+
+| File | Runs on | Note |
+|------|---------|------|
+| `app-arm64-v8a-release.apk` | almost every phone from the last eight years | smallest file, the default |
+| `app-armeabi-v7a-release.apk` | older and low-cost 32-bit phones | |
+| `app-x86_64-release.apk` | phone emulators and Intel tablets | |
+| `app-universal-release.apk` | all of the above | fallback, biggest file |
+
+All four carry the same `versionCode`, so an update from any file installs over
+any other file.
+
+Android version is not a build split: one APK covers Android 7.0 and newer
+(`minSdkVersion 24`). Picture-in-picture needs 8.0.
+
+## Where the files go
+
+1. `bun run build:apk` in the repo root (prebuild + `assembleRelease`).
+2. `bun run publish:android`. This copies the four APKs to
+   `apps/www/public/updates/` and writes `apps/www/public/updates/android.json`
+   with the version, the version code, the size and the SHA-256 of each file.
+3. Deploy `apps/www`. The APKs and the JSON file go with it, because they are in
+   its `public/` folder.
+4. The script prints the `gh release create` command for the same files, for the
+   people who download from GitHub instead of the site.
+
+The APK files are not kept in git (`.gitignore`); the JSON file is small and can
+stay.
+
+## How the app updates itself
+
+`apps/mobile/src/features/updates/` holds the whole run:
+
+- **Check.** `service.checkForUpdates()` reads
+  `https://cue.karume.one/updates/android.json` (or
+  `EXPO_PUBLIC_UPDATE_MANIFEST_URL`). It runs 2.5 s after the first screen, at
+  most once every 6 hours. About > Check for updates runs it on demand and
+  always shows an answer.
+- **Compare.** The published `versionCode` is compared with the code in the
+  running app. `minimumVersionCode` in the file marks a build that must be
+  installed before the app is used again: the dialog then has no "Later".
+- **Offer.** The dialog shows the version, the notes and the download size
+  before any data is spent. "Later" hides it for 24 hours. "Skip this version"
+  hides it until the next version code.
+- **Pick the file.** `apkForDevice()` reads the phone's CPU types
+  (`expo-device`) and takes the matching APK; the universal file is the fallback.
+- **Download.** Into the app cache, with a progress bar and Cancel. A cancelled
+  or failed download leaves no partial file.
+- **Install.** The app opens the Android installer on the file
+  (`expo-intent-launcher` with a `content://` address). The first time, Android
+  needs "install unknown apps" for Cue; the dialog offers the settings page.
+- **Finish.** The installer replaces the app and Android starts the new build.
+
+The permission `REQUEST_INSTALL_PACKAGES` is in `app.json`, so a prebuild keeps
+it.
+
+## Checking an update without publishing
+
+Serve a folder on the computer and point the dev build at it:
+
+```sh
+cd apps/www/public/updates && python3 -m http.server 8000
+adb reverse tcp:8000 tcp:8000
+EXPO_PUBLIC_UPDATE_MANIFEST_URL=http://127.0.0.1:8000/android.json bun run dev
+```
+
+Raise `versionCode` in `apps/mobile/app.json`, run `bun run build:apk` and
+`bun run publish:android`, then open the app. The dialog must appear, the
+download must finish, and the Android installer must open.

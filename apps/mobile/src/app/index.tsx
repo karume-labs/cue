@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
 import { Bell, FolderOpen, Settings } from "lucide-react-native";
 import type React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   type FlatList,
   type GestureResponderEvent,
@@ -183,10 +183,13 @@ const OnboardingScreen: React.FC = () => {
     setFolderPath(path);
   };
 
-  const slides =
-    Platform.OS === "android"
-      ? [...BASE_SLIDES, WRITE_SETTINGS_SLIDE]
-      : BASE_SLIDES;
+  const slides = useMemo(
+    () =>
+      Platform.OS === "android"
+        ? [...BASE_SLIDES, WRITE_SETTINGS_SLIDE]
+        : BASE_SLIDES,
+    [],
+  );
 
   // Pre-check permissions on mount so an already-granted permission is
   // reflected right away (e.g. when replaying onboarding from Settings).
@@ -324,6 +327,46 @@ const OnboardingScreen: React.FC = () => {
     router.replace("/(tabs)/discover");
   };
 
+  // Opens the Android "modify system settings" screen and records the answer.
+  // Used when the slide appears and by the Next button, so the grant is asked
+  // for in onboarding and not in the middle of playback.
+  const requestWriteSettings = useCallback(async () => {
+    permissionLockRef.current = currentIndex;
+    const SettingsPermission = require("~/modules/settings-permission").default;
+    // The system screen has no callback when the user backs out without
+    // toggling, so race the native promise against a timeout. Without this the
+    // flow could wait forever and leave every later tap ignored.
+    const granted = await Promise.race([
+      SettingsPermission.requestWriteSettings().catch(() => false),
+      new Promise<boolean>((resolve) =>
+        setTimeout(() => resolve(false), 120_000),
+      ),
+    ]);
+    // Restore scroll position and snap dots back.
+    flatListRef.current?.scrollToIndex({
+      index: currentIndex,
+      animated: false,
+    });
+    const lockedIndex = currentIndex;
+    scheduleOnUI(() => {
+      scrollX.value = lockedIndex * width;
+    });
+    permissionLockRef.current = null;
+    setPermissions((prev) => ({ ...prev, writeSettings: granted }));
+    return granted;
+  }, [currentIndex, width, scrollX]);
+
+  // Ask as soon as the slide is on screen. Next asks again if this was refused,
+  // so the permission is handled here and never during playback.
+  const writeSettingsAskedRef = useRef(false);
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    if (slides[currentIndex]?.type !== "writeSettings") return;
+    if (permissions.writeSettings || writeSettingsAskedRef.current) return;
+    writeSettingsAskedRef.current = true;
+    void requestWriteSettings();
+  }, [slides, currentIndex, permissions.writeSettings, requestWriteSettings]);
+
   // The single onboarding CTA. On permission slides it requests the approval
   // and only advances once granted; on the welcome slide it creates the default
   // Cue folder when the user didn't pick one.
@@ -360,32 +403,10 @@ const OnboardingScreen: React.FC = () => {
         setPermissions((prev) => ({ ...prev, mediaLibrary: granted }));
         if (!granted) return;
       } else if (slide.type === "writeSettings") {
-        permissionLockRef.current = currentIndex;
-        const SettingsPermission =
-          require("~/modules/settings-permission").default;
-        // The system screen has no callback when the user backs out without
-        // toggling, so race the native promise against a timeout. Without this
-        // the flow could wait forever and leave every later tap ignored.
-        const granted = await Promise.race([
-          SettingsPermission.requestWriteSettings().catch(() => false),
-          new Promise<boolean>((resolve) =>
-            setTimeout(() => resolve(false), 120_000),
-          ),
-        ]);
-        // Restore scroll position and snap dots back.
-        flatListRef.current?.scrollToIndex({
-          index: currentIndex,
-          animated: false,
-        });
-        const lockedIndex = currentIndex;
-        scheduleOnUI(() => {
-          scrollX.value = lockedIndex * width;
-        });
-        permissionLockRef.current = null;
-        setPermissions((prev) => ({ ...prev, writeSettings: granted }));
         // Brightness gestures are the only feature behind this grant, so a
         // refusal must not trap the user on the last slide. The player asks
         // again on the first brightness swipe.
+        await requestWriteSettings();
       } else if (slide.type === "folder" && !folderPath) {
         const defaultPath = await setDefaultCueDirectory();
         updateFolderPath(defaultPath);

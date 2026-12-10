@@ -51,15 +51,17 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   const [startBrightnessPercent, setStartBrightnessPercent] = useState(50);
   const [startVolumePercent, setStartVolumePercent] = useState(50);
   const swipeSideRef = useRef<SwipeSide>("brightness");
+  // "Modify system settings" is asked for in onboarding. Playback never opens
+  // that system screen by itself: only a real brightness swipe may ask, once.
+  const brightnessGrantedRef = useRef(Platform.OS !== "android");
+  const brightnessAskedRef = useRef(false);
 
   useEffect(() => {
     (async () => {
       try {
         if (Platform.OS === "android") {
-          const granted = SettingsPermission.isWriteSettingsGranted();
-          if (!granted) {
-            await SettingsPermission.requestWriteSettings();
-          }
+          brightnessGrantedRef.current =
+            SettingsPermission.isWriteSettingsGranted();
         } else {
           await Brightness.requestPermissionsAsync();
         }
@@ -90,6 +92,18 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     .onStart((e) => {
       onControlsInteract();
       const side = e.x < width / 2 ? "brightness" : "volume";
+      if (
+        side === "brightness" &&
+        !brightnessGrantedRef.current &&
+        !brightnessAskedRef.current
+      ) {
+        brightnessAskedRef.current = true;
+        SettingsPermission.requestWriteSettings()
+          .then((granted) => {
+            brightnessGrantedRef.current = granted;
+          })
+          .catch(() => {});
+      }
       swipeSideRef.current = side;
       onSwipeStart(side);
       // Fetch fresh on start to avoid jumping if changed elsewhere

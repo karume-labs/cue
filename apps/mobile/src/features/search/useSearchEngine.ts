@@ -1,0 +1,123 @@
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { Keyboard } from "react-native";
+import { cueKey, placeSearchCues } from "@/features/cues/blend";
+import { matchCues, relatedCues } from "@/features/cues/search";
+import { useCues } from "@/features/cues/useCues";
+import {
+  isSearchedQuery,
+  normalizeQuery,
+  rankTitles,
+  SEARCH_DEBOUNCE_MS,
+} from "@/features/search/engine";
+import { useAppStore } from "@/features/shared/store/useAppStore";
+import { searchMulti } from "@/services/tmdb/endpoints";
+import type { Movie } from "@/types/movie";
+
+interface UseSearchEngineOptions {
+  /** The search screen keeps a history and shows Cues; the tab field does not. */
+  withCues?: boolean;
+  /** Results from the TMDB multi-search. Off for a field that only needs text. */
+  withNetwork?: boolean;
+}
+
+/**
+ * One search engine for the search screen and the tab field. It owns the text,
+ * the debounce, the request, the Cue picks and the ranking, so both surfaces
+ * behave the same and the on-device engine can drop in behind `rankTitles`.
+ */
+export const useSearchEngine = ({
+  withCues = true,
+  withNetwork = true,
+}: UseSearchEngineOptions = {}) => {
+  const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
+
+  useEffect(() => {
+    const handler = setTimeout(
+      () => setDebounced(normalizeQuery(query)),
+      SEARCH_DEBOUNCE_MS,
+    );
+    return () => clearTimeout(handler);
+  }, [query]);
+
+  const searched = withNetwork && isSearchedQuery(debounced);
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["search-multi", debounced],
+    queryFn: () => searchMulti(debounced, 1),
+    enabled: searched,
+    staleTime: 60_000,
+  });
+  const results: Movie[] = data?.items ?? [];
+
+  const hiddenCues = useAppStore((state) => state.hiddenCues);
+  const cuesLevel = useAppStore(
+    (state) => state.settings.cuesLevel ?? "standard",
+  );
+  const { candidates } = useCues();
+
+  const visibleCues = useMemo(
+    () => candidates.filter((c) => !hiddenCues.includes(cueKey(c.cue))),
+    [candidates, hiddenCues],
+  );
+  const cuesOff = cuesLevel === "off";
+
+  const matchedCues = useMemo(
+    () =>
+      withCues && !cuesOff && debounced
+        ? matchCues(visibleCues, debounced)
+        : [],
+    [withCues, cuesOff, visibleCues, debounced],
+  );
+
+  const { items, cueIds } = useMemo(() => {
+    if (!withCues) {
+      return {
+        items: rankTitles(results, debounced),
+        cueIds: new Set<string>(),
+      };
+    }
+    const placed = placeSearchCues(results, matchedCues, cuesLevel);
+    // A pick can also come back from the TMDB search (a Naruto Cue and the
+    // Naruto result, for example). The same id is one card, with the badge.
+    const seen = new Set<string>();
+    const unique = placed.items.filter((movie) => {
+      if (seen.has(movie.id)) return false;
+      seen.add(movie.id);
+      return true;
+    });
+    return { items: unique, cueIds: placed.cueIds };
+  }, [withCues, results, matchedCues, cuesLevel, debounced]);
+
+  const fallbackCues = useMemo(
+    () => (withCues ? relatedCues(visibleCues, results[0]?.genres ?? []) : []),
+    [withCues, visibleCues, results],
+  );
+
+  const submit = () => {
+    if (query.trim()) useAppStore.getState().addRecentSearch(query);
+    Keyboard.dismiss();
+  };
+
+  const clear = () => {
+    setQuery("");
+    setDebounced("");
+  };
+
+  return {
+    query,
+    setQuery,
+    debounced,
+    searched,
+    results: items,
+    cueIds,
+    fallbackCues,
+    isLoading: searched && isLoading,
+    isError,
+    refetch,
+    submit,
+    clear,
+    cuesOff,
+    cuesLevel,
+  };
+};

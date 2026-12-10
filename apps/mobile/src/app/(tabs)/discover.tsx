@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import CueLogo from "@/components/core/CueLogo";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
 import MediaRow from "@/components/core/MediaRow";
-import Search from "@/components/core/Search";
+
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
 import { CuesSection } from "@/features/cues/components/CuesSection";
@@ -16,6 +16,8 @@ import {
   useTrendingQuery,
 } from "@/features/discover/services/queries";
 import { AVAILABLE_TAGS } from "@/features/onboarding/components/TagSelectionSlide";
+import SearchField from "@/features/search/SearchField";
+import { useSearchEngine } from "@/features/search/useSearchEngine";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
   applyFilters,
@@ -30,16 +32,12 @@ const GENRE_CHIPS = [
 ];
 
 const DiscoverScreen = () => {
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
+  // The same engine as the search screen, without the Cues work the grid
+  // already does: the field only needs the text and the settled query.
+  const search = useSearchEngine({ withCues: false, withNetwork: false });
+  const { query, setQuery } = search;
+  const debouncedQuery = search.debounced;
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedQuery(query);
-    }, 500);
-    return () => clearTimeout(handler);
-  }, [query]);
 
   // Default the genre to the user's first onboarding interest, but let the
   // chips switch it live (server-side filtering via the discover query).
@@ -87,7 +85,7 @@ const DiscoverScreen = () => {
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 pt-6 px-4">
         <CueLogo size={32} />
-        <Search value={query} onChangeText={setQuery} />
+        <SearchField value={query} onChangeText={setQuery} />
         <FilterBottomSheetButton onFilterChange={setFilters} />
       </View>
 

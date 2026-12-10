@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Search as SearchIcon, X } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { Clock, X } from "lucide-react-native";
+import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  Keyboard,
   ScrollView,
   TouchableOpacity,
   View,
@@ -13,114 +12,44 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MediaRow from "@/components/core/MediaRow";
 import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
-import { cueKey, placeSearchCues } from "@/features/cues/blend";
-import { matchCues, relatedCues } from "@/features/cues/search";
-import { useCues, useCuesRow } from "@/features/cues/useCues";
+import { useCuesRow } from "@/features/cues/useCues";
+import SearchField from "@/features/search/SearchField";
+import { useSearchEngine } from "@/features/search/useSearchEngine";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { PLACEHOLDER } from "@/lib/colors";
 import { useThemeColors } from "@/lib/useThemeColors";
-import { searchMulti } from "@/services/tmdb/endpoints";
 
 const SearchScreen = () => {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const [query, setQuery] = useState("");
-  const [debounced, setDebounced] = useState("");
-
-  useEffect(() => {
-    const handler = setTimeout(() => setDebounced(query.trim()), 400);
-    return () => clearTimeout(handler);
-  }, [query]);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ["search-multi", debounced],
-    queryFn: () => searchMulti(debounced, 1),
-    enabled: debounced.length > 0,
-    staleTime: 60_000,
-  });
-  const results = data?.items ?? [];
+  // One engine for every search bar: text, debounce, request, Cue picks, rank.
+  const search = useSearchEngine();
+  const { debounced, query, setQuery } = search;
 
   const recentSearches = useAppStore((state) => state.recentSearches);
   const addRecentSearch = useAppStore((state) => state.addRecentSearch);
   const removeRecentSearch = useAppStore((state) => state.removeRecentSearch);
   const clearRecentSearches = useAppStore((state) => state.clearRecentSearches);
-  const hiddenCues = useAppStore((state) => state.hiddenCues);
   // Search with no query and nothing typed is a rest moment.
   const idleCredit = useCredit("search_idle", debounced.length === 0);
-  const cuesLevel = useAppStore(
-    (state) => state.settings.cuesLevel ?? "standard",
-  );
-  const { candidates } = useCues();
   const picksRow = useCuesRow(10);
-
-  // J5: a pick that matches by title or alias is boosted in the results.
-  // J4: the level sets the share, so the picks are not always all first:
-  // Light puts one pick in slot 2, Standard two (slot 2 and 6), Heavy all.
-  const visibleCues = candidates.filter(
-    (candidate) => !hiddenCues.includes(cueKey(candidate.cue)),
-  );
-  const cuesOff = cuesLevel === "off";
-  const matchedCues =
-    !cuesOff && debounced ? matchCues(visibleCues, debounced) : [];
-  const { items: merged, cueIds: leadingCueIds } = placeSearchCues(
-    results,
-    matchedCues,
-    cuesLevel,
-  );
-  // A Cue keeps its badge even when it does not lead.
-  const cueIds = new Set([
-    ...leadingCueIds,
-    ...matchedCues.map((candidate) => candidate.movie.id),
-  ]);
-  const fallbackCues = relatedCues(visibleCues, results[0]?.genres ?? []);
-
-  const submitSearch = () => {
-    if (query.trim()) addRecentSearch(query);
-    Keyboard.dismiss();
-  };
 
   const selectRecent = (recent: string) => {
     setQuery(recent);
-    setDebounced(recent.trim());
     addRecentSearch(recent);
   };
 
   return (
     <View className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 px-4 pt-4">
-        <View className="flex-1 flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-xs px-4 h-12">
-          <Icon
-            as={SearchIcon}
-            className="text-muted-foreground/70"
-            size={16}
-          />
-          <Input
-            className="flex-1 text-[15px] leading-[22px] text-foreground border-0 shadow-none h-auto py-0 px-0"
-            style={{ backgroundColor: "transparent" }}
-            placeholder="Search movies, shows, anime..."
-            placeholderTextColor={PLACEHOLDER}
-            value={query}
-            onChangeText={setQuery}
-            onSubmitEditing={submitSearch}
-            returnKeyType="search"
-            autoFocus
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          {query.length > 0 && (
-            <TouchableOpacity
-              onPress={() => setQuery("")}
-              hitSlop={8}
-              accessibilityLabel="Clear search"
-            >
-              <Icon as={X} className="text-muted-foreground/70" size={16} />
-            </TouchableOpacity>
-          )}
-        </View>
+        <SearchField
+          value={query}
+          onChangeText={setQuery}
+          onSubmit={search.submit}
+          autoFocus
+        />
       </View>
 
       {!debounced ? (
@@ -172,7 +101,7 @@ const SearchScreen = () => {
               </View>
             </>
           )}
-          {!cuesOff && picksRow.movies.length > 0 && (
+          {!search.cuesOff && picksRow.movies.length > 0 && (
             <View className="mt-6 -mx-4">
               <MediaRow
                 title="Cues"
@@ -196,18 +125,18 @@ const SearchScreen = () => {
             </View>
           )}
         </ScrollView>
-      ) : isLoading ? (
+      ) : search.isLoading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={colors.primary} />
         </View>
       ) : (
         <FlatList
-          data={merged}
+          data={search.results}
           keyExtractor={(item) => item.id.toString()}
           numColumns={2}
           renderItem={({ item }) => (
             <View className="w-1/2 p-2">
-              <MovieCard movie={item} isCue={cueIds.has(item.id)} />
+              <MovieCard movie={item} isCue={search.cueIds.has(item.id)} />
             </View>
           )}
           showsVerticalScrollIndicator={false}
@@ -223,13 +152,13 @@ const SearchScreen = () => {
               >
                 Try a different spelling or a more general title.
               </Text>
-              {fallbackCues.length > 0 && (
+              {search.fallbackCues.length > 0 && (
                 <>
                   <Text variant="headline" className="text-foreground mt-8">
                     You might like these instead
                   </Text>
                   <View className="flex-row flex-wrap -mx-2">
-                    {fallbackCues.map((candidate) => (
+                    {search.fallbackCues.map((candidate) => (
                       <View key={candidate.movie.id} className="w-1/2 p-2">
                         <MovieCard movie={candidate.movie} isCue />
                       </View>

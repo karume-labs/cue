@@ -111,6 +111,16 @@ const RootLayout: React.FC = () => {
     Inter_800ExtraBold,
   });
 
+  // Never let boot wait on a font, a list or a route that never arrives: after
+  // this the app draws with what it has, so a cold start shows the screen with
+  // its skeletons instead of a black page.
+  const [bootTimedOut, setBootTimedOut] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setBootTimedOut(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  const bootReady = fontsLoaded || Boolean(fontError) || bootTimedOut;
+
   useEffect(() => {
     console.info(
       `[font] Inter loaded=${fontsLoaded} error=${fontError ?? "none"}`,
@@ -196,11 +206,15 @@ const RootLayout: React.FC = () => {
     return () => subscription.remove();
   }, []);
 
-  // Users who haven't finished onboarding should only ever see the onboarding
-  // screen; redirect any other focused screen (e.g. via a deep link) back.
+  // The root route is the onboarding screen. A finished user who cold-starts
+  // there would stay on an empty stack (the guard hides that screen), which is
+  // the black page with no skeletons. Send them to the tabs instead.
   useEffect(() => {
-    if (segments.length === 0 || hasSeenOnboarding) return;
-    if (segments[0] !== "index") {
+    if (segments.length === 0) {
+      if (hasSeenOnboarding) router.replace("/(tabs)/discover");
+      return;
+    }
+    if (!hasSeenOnboarding && segments[0] !== "index") {
       router.replace("/");
     }
   }, [hasSeenOnboarding, segments, router]);
@@ -241,16 +255,12 @@ const RootLayout: React.FC = () => {
   // empty array for the root index route (the onboarding screen), so for users
   // who haven't onboarded yet we hide immediately.
   useEffect(() => {
-    // Keep the splash up until Inter and the Cues list are ready, so no
-    // screen swaps fonts or shows an old shelf.
-    if (!fontsLoaded || !cuesReady) return;
-    if (!hasSeenOnboarding) {
-      SplashScreen.hideAsync().catch(() => {});
-      return;
-    }
-    if (segments.length === 0) return;
+    // Keep the splash up until Inter and the Cues list are ready, so no screen
+    // swaps fonts or shows an old shelf. bootReady carries a timeout, so a slow
+    // font or an unsettled route can no longer leave the splash up forever.
+    if (!bootReady || !cuesReady) return;
     SplashScreen.hideAsync().catch(() => {});
-  }, [hasSeenOnboarding, segments, fontsLoaded, cuesReady]);
+  }, [bootReady, cuesReady]);
 
   // The screen list never changes except when the onboarding guard flips. Kept
   // in one memo so a root re-render (a settings change, a theme switch) does not
@@ -324,7 +334,7 @@ const RootLayout: React.FC = () => {
                   before that measured every string in the fallback font and
                   painted it in Inter: headings lost their tops and chip labels
                   lost their last letters. The splash still covers this wait. */}
-              {fontsLoaded || fontError ? screens : null}
+              {bootReady ? screens : null}
             </ThemeProvider>
           </BottomSheetModalProvider>
           <PortalHost />

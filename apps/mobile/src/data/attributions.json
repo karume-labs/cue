@@ -6,7 +6,7 @@
     {
       "id": "pennywise",
       "name": "Pennywise",
-      "tagline": "Placeholder: add the real tagline",
+      "tagline": "Know where your money goes.",
       "url": "https://pennywise.karume.one",
       "iconAsset": "pennywise",
       "category": "app",
@@ -17,7 +17,7 @@
     {
       "id": "seiyuu",
       "name": "Seiyuu",
-      "tagline": "Placeholder: add the real tagline",
+      "tagline": "The Shazam for Japanese Voice Actors",
       "url": "https://seiyuu.karume.one",
       "iconAsset": "seiyuu",
       "category": "app",
@@ -28,7 +28,7 @@
     {
       "id": "doki",
       "name": "Doki",
-      "tagline": "Placeholder: add the real tagline",
+      "tagline": "Turn agricultural waste into a traceable asset.",
       "url": "https://doki.karume.one",
       "iconAsset": "doki",
       "category": "app",
@@ -39,7 +39,7 @@
     {
       "id": "yoink",
       "name": "Yoink",
-      "tagline": "Placeholder: add the real tagline",
+      "tagline": "Download TikToks and Reels.",
       "url": "https://github.com/karume-labs/yoink",
       "iconAsset": "yoink",
       "category": "app",
@@ -50,7 +50,7 @@
     {
       "id": "karume-labs",
       "name": "Karume Labs",
-      "tagline": "Placeholder: add the real tagline",
+      "tagline": "I just never thought I couldn't",
       "url": "https://karume.one",
       "iconAsset": "karume",
       "category": "studio",

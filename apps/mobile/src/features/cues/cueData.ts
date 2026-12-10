@@ -1,9 +1,9 @@
+import bundledCues from "@/data/cues.json";
 import type { MediaType } from "@/types/movie";
-import bundledCues from "../../../cues.json";
 
 // One Cue: a title picked by hand for the shelf. The list ships with the app
-// in `cues.json` at the repo root and can be replaced by a newer copy at
-// startup (see cueSource.ts).
+// in `src/data/cues.json` and can be replaced by a newer copy at startup (see
+// cueSource.ts).
 export interface Cue {
   tmdbId: number;
   type: MediaType;

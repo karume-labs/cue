@@ -1,4 +1,4 @@
-import bundled from "../../../attributions.json";
+import bundled from "@/data/attributions.json";
 
 // Credits for the developer's own projects. They are not network content in
 // the usual sense: they are a small, honest note shown only at rest moments.

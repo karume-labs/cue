@@ -41,6 +41,7 @@ import {
   castSetVolume,
 } from "@/services/CastService";
 import { exportClip } from "@/services/clips/ClipService";
+import { pickFrame } from "@/services/media/framePicker";
 import { useClipsStore } from "@/stores/clipsStore";
 import { useHighlightsStore } from "@/stores/highlightsStore";
 
@@ -147,6 +148,8 @@ const PlayerDetailScreen = () => {
   const [clipExporting, setClipExporting] = useState(false);
   const [clipMessage, setClipMessage] = useState<string | null>(null);
   const addClip = useClipsStore((store) => store.addClip);
+  const setClipFrame = useClipsStore((store) => store.setFrame);
+  const setHighlightFrame = useHighlightsStore((store) => store.setFrame);
   const stalled = useStallDetector({
     playing: state.isPlaying,
     isBuffering: state.isBuffering,
@@ -214,6 +217,28 @@ const PlayerDetailScreen = () => {
     }
     state.currentTimeRef.current = time;
     state.setCurrentTime(time);
+  };
+
+  // The card still is picked from inside the range as soon as the item is
+  // saved, while the source is still open. Best effort: no frame, no picture.
+  const attachFrame = async (
+    kind: "clip" | "highlight",
+    id: string,
+    start: number,
+    end: number | null,
+  ) => {
+    const frame = await pickFrame({
+      sourceUri: state.videoSource,
+      startSeconds: start,
+      endSeconds: end,
+      name: `${kind}-${id}`,
+    });
+    if (!frame) return;
+    if (kind === "clip") {
+      setClipFrame(id, frame.uri, frame.atSeconds);
+    } else {
+      setHighlightFrame(id, frame.uri, frame.atSeconds);
+    }
   };
 
   const title = route.episodeSubtitle
@@ -461,8 +486,10 @@ const PlayerDetailScreen = () => {
                 endSeconds: clipEnd,
                 title: media.movie?.title ?? "clip",
               });
-              addClip({
+              const entry = addClip({
                 mediaId: route.mediaId,
+                mediaType: route.mediaType,
+                tmdbId: route.tmdbId,
                 title: media.movie?.title ?? "clip",
                 season: route.activeSeason,
                 episode: route.activeEpisodeNum,
@@ -471,6 +498,7 @@ const PlayerDetailScreen = () => {
                 path: result.path,
                 galleryUri: result.galleryUri,
               });
+              void attachFrame("clip", entry.id, clipStart, clipEnd);
               setClipMessage(
                 result.galleryUri
                   ? "Clip saved to your gallery."
@@ -538,7 +566,7 @@ const PlayerDetailScreen = () => {
         }}
         onSave={(start, end, note) => {
           if (media.movie) {
-            addHighlight({
+            const entry = addHighlight({
               mediaId: route.mediaId,
               mediaType: route.mediaType,
               tmdbId: route.tmdbId,
@@ -554,6 +582,7 @@ const PlayerDetailScreen = () => {
               downloadId: route.downloadId,
               fileIndex: route.activeFileIndex,
             });
+            void attachFrame("highlight", entry.id, start, end);
           }
           console.info(
             `[highlight] saved ${Math.floor(start)}s-${Math.floor(end)}s "${note}"`,

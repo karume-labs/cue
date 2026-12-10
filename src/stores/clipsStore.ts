@@ -19,6 +19,8 @@ export interface Clip {
   id: string;
   /** The media this clip came from, so the seek bar can find it by id. */
   mediaId: string;
+  mediaType?: "movie" | "tv";
+  tmdbId?: number;
   title: string;
   season?: number;
   episode?: number;
@@ -26,33 +28,41 @@ export interface Clip {
   endSeconds: number;
   path: string;
   galleryUri?: string;
+  /** A still picked from inside the clip, for the card. */
+  frameUri?: string;
+  frameAt?: number;
   createdAt: string;
 }
 
 interface ClipsState {
   clips: Clip[];
-  addClip: (clip: Omit<Clip, "id" | "createdAt">) => void;
+  addClip: (clip: Omit<Clip, "id" | "createdAt">) => Clip;
   removeClip: (id: string) => void;
+  setFrame: (id: string, frameUri: string, frameAt: number) => void;
 }
 
 export const useClipsStore = create<ClipsState>()(
   persist(
     (set) => ({
       clips: [],
-      addClip: (clip) =>
-        set((state) => ({
-          clips: [
-            {
-              ...clip,
-              id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-              createdAt: new Date().toISOString(),
-            },
-            ...state.clips,
-          ],
-        })),
+      addClip: (clip) => {
+        const entry: Clip = {
+          ...clip,
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({ clips: [entry, ...state.clips] }));
+        return entry;
+      },
       removeClip: (id) =>
         set((state) => ({
           clips: state.clips.filter((clip) => clip.id !== id),
+        })),
+      setFrame: (id, frameUri, frameAt) =>
+        set((state) => ({
+          clips: state.clips.map((clip) =>
+            clip.id === id ? { ...clip, frameUri, frameAt } : clip,
+          ),
         })),
     }),
     {

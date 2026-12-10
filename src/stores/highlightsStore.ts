@@ -29,6 +29,9 @@ export interface Highlight {
   endSeconds?: number;
   note: string;
   createdAt: string;
+  /** A still picked from inside the range, for the card. */
+  frameUri?: string;
+  frameAt?: number;
   /** Enough of the player route to jump back to the exact moment. */
   mode?: string;
   magnet?: string;
@@ -59,6 +62,7 @@ interface HighlightsState {
   addHighlight: (highlight: NewHighlight) => Highlight;
   updateNote: (id: string, note: string) => void;
   removeHighlight: (id: string) => void;
+  setFrame: (id: string, frameUri: string, frameAt: number) => void;
 }
 
 export const useHighlightsStore = create<HighlightsState>()(
@@ -83,6 +87,12 @@ export const useHighlightsStore = create<HighlightsState>()(
       removeHighlight: (id) =>
         set((state) => ({
           highlights: state.highlights.filter((item) => item.id !== id),
+        })),
+      setFrame: (id, frameUri, frameAt) =>
+        set((state) => ({
+          highlights: state.highlights.map((item) =>
+            item.id === id ? { ...item, frameUri, frameAt } : item,
+          ),
         })),
     }),
     {

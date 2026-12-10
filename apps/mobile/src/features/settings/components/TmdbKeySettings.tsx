@@ -6,11 +6,14 @@ import {
 } from "@gorhom/bottom-sheet";
 import { KeyRound } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, TouchableOpacity, View } from "react-native";
-import { Button } from "@/components/ui/button";
+import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
+import {
+  KeyCheckButton,
+  type KeyCheckStatus,
+} from "@/features/onboarding/components/KeyCheckButton";
 import { checkTmdbKey } from "@/features/onboarding/components/TmdbKeySlide";
 import { useThemeColors } from "@/lib/useThemeColors";
 import { loadTmdbKey, saveTmdbKey } from "@/services/TmdbKeyStore";
@@ -26,7 +29,7 @@ const TmdbKeySettings: React.FC = () => {
 
   const [hasKey, setHasKey] = useState(false);
   const [value, setValue] = useState("");
-  const [checking, setChecking] = useState(false);
+  const [status, setStatus] = useState<KeyCheckStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -53,22 +56,24 @@ const TmdbKeySettings: React.FC = () => {
   };
 
   const submit = async () => {
-    setChecking(true);
+    setStatus("checking");
     setError(null);
     setSaved(false);
     const result = await checkTmdbKey(value);
-    setChecking(false);
     if (!result.ok) {
+      setStatus("rejected");
       setError(result.message);
       return;
     }
+    setStatus("accepted");
     await saveTmdbKey(value.trim());
     // J6: a valid key is the trigger to fill the curated cache.
     void preloadCues("key saved");
     setHasKey(true);
     setSaved(true);
     setValue("");
-    sheetRef.current?.dismiss();
+    // A short pause so the accepted button is seen before the sheet closes.
+    setTimeout(() => sheetRef.current?.dismiss(), 700);
   };
 
   return (
@@ -112,7 +117,7 @@ const TmdbKeySettings: React.FC = () => {
           setError(null);
           // A check that was still running when the sheet closed must not
           // leave the next open on "Checking key…".
-          setChecking(false);
+          setStatus("idle");
         }}
       >
         <BottomSheetScrollView
@@ -136,14 +141,15 @@ const TmdbKeySettings: React.FC = () => {
             onChangeText={(text) => {
               setValue(text);
               setError(null);
+              setStatus("idle");
             }}
             placeholder="New TMDB API key"
             autoCapitalize="none"
             autoCorrect={false}
-            editable={!checking}
+            editable={status !== "checking"}
             returnKeyType="done"
             onSubmitEditing={() => {
-              if (value.trim() && !checking) void submit();
+              if (value.trim() && status !== "checking") void submit();
             }}
           />
 
@@ -153,22 +159,14 @@ const TmdbKeySettings: React.FC = () => {
             </Text>
           )}
 
-          {checking ? (
-            <View className="flex-row items-center justify-center gap-2 mt-6">
-              <ActivityIndicator color={colors.primary} />
-              <Text className="text-[15px] leading-[22px] text-muted-foreground">
-                Checking key…
-              </Text>
-            </View>
-          ) : (
-            <Button
-              onPress={submit}
-              disabled={!value.trim()}
-              className="mt-6 w-full"
-            >
-              <Text className="font-semibold">Check and save</Text>
-            </Button>
-          )}
+          <KeyCheckButton
+            status={status}
+            idleLabel="Check and save"
+            onPress={submit}
+            disabled={!value.trim()}
+            variant="default"
+            className="mt-6"
+          />
 
           <TouchableOpacity
             onPress={() => sheetRef.current?.dismiss()}

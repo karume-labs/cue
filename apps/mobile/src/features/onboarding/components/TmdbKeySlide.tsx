@@ -1,9 +1,13 @@
 import type React from "react";
 import { useState } from "react";
-import { ActivityIndicator, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
+import {
+  KeyCheckButton,
+  type KeyCheckStatus,
+} from "@/features/onboarding/components/KeyCheckButton";
 import { TMDB_API_BASE_URL } from "@/lib/constants";
 
 export type KeyCheck = { ok: true } | { ok: false; message: string };
@@ -61,17 +65,18 @@ interface TmdbKeySlideProps {
 // Onboarding slide that asks for the TMDB key and checks it before continuing.
 export const TmdbKeySlide: React.FC<TmdbKeySlideProps> = ({ onValidKey }) => {
   const [value, setValue] = useState("");
-  const [checking, setChecking] = useState(false);
+  const [status, setStatus] = useState<KeyCheckStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
-    setChecking(true);
+    setStatus("checking");
     setError(null);
     const result = await checkTmdbKey(value);
-    setChecking(false);
     if (result.ok) {
+      setStatus("accepted");
       onValidKey(value.trim());
     } else {
+      setStatus("rejected");
       setError(result.message);
     }
   };
@@ -101,29 +106,24 @@ export const TmdbKeySlide: React.FC<TmdbKeySlideProps> = ({ onValidKey }) => {
         onChangeText={(text) => {
           setValue(text);
           setError(null);
+          setStatus("idle");
         }}
         placeholder="TMDB API key"
         autoCapitalize="none"
         autoCorrect={false}
-        editable={!checking}
+        editable={status !== "checking"}
       />
       {error && (
         <Text className="text-[15px] leading-[22px] text-destructive">
           {error}
         </Text>
       )}
-      {checking ? (
-        <View className="flex-row items-center gap-2">
-          <ActivityIndicator />
-          <Text className="text-[15px] leading-[22px] text-muted-foreground">
-            Checking key…
-          </Text>
-        </View>
-      ) : (
-        <Button variant="outline" onPress={submit} disabled={!value.trim()}>
-          <Text>Check key</Text>
-        </Button>
-      )}
+      <KeyCheckButton
+        status={status}
+        idleLabel="Check key"
+        onPress={submit}
+        disabled={!value.trim()}
+      />
     </View>
   );
 };

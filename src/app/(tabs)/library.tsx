@@ -6,12 +6,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
-import MediaRow from "@/components/core/MediaRow";
 import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
+import { CuesSection } from "@/features/cues/components/CuesSection";
 import { useCuesRow } from "@/features/cues/useCues";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
 import { ExploreRecommendations } from "@/features/discover/components/ExploreRecommendations";
@@ -23,22 +23,6 @@ import {
   type FilterState,
 } from "@/lib/filtering";
 import { DownloadService } from "@/services/downloads/DownloadManager";
-
-// Cues get their own row in Library, above the lists, so the hand-picked
-// titles are present even when the user has few bookmarks.
-const CuesRail = () => {
-  const level = useAppStore((state) => state.settings.cuesLevel ?? "standard");
-  const { movies, cues } = useCuesRow(10);
-  if (level === "off" || movies.length === 0) return null;
-  return (
-    <MediaRow
-      title="Cues"
-      movies={movies}
-      cueIds={cues}
-      onSeeAll={() => router.push("/cues")}
-    />
-  );
-};
 
 // J2: an empty Library explains itself and offers Cues, instead of a bare
 // "No titles found" line.
@@ -165,7 +149,7 @@ const LibraryScreen = () => {
           Header={
             <>
               <ContinueWatchingCarousel />
-              <CuesRail />
+              <CuesSection />
               <PlaylistCarousel />
               <ExploreRecommendations />
             </>

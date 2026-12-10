@@ -3,8 +3,9 @@ import MediaRow from "@/components/core/MediaRow";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useCuesRow } from "../useCues";
 
-// The Cues shelf on Home. "See all" opens the Cues screen. When Cues are off
-// in Settings, the shelf stays hidden.
+// The one Cues shelf: used on Home and in Library. "See all" opens the Cues
+// screen. When Cues are off in Settings, the shelf stays hidden. Both places
+// use this component, so the level check and the link live in one place.
 export const CuesSection = () => {
   const level = useAppStore((state) => state.settings.cuesLevel ?? "standard");
   const { movies, cues } = useCuesRow(10);

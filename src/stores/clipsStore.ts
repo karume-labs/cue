@@ -17,6 +17,8 @@ const zustandStorage: StateStorage = {
 
 export interface Clip {
   id: string;
+  /** The media this clip came from, so the seek bar can find it by id. */
+  mediaId: string;
   title: string;
   season?: number;
   episode?: number;
@@ -53,6 +55,22 @@ export const useClipsStore = create<ClipsState>()(
           clips: state.clips.filter((clip) => clip.id !== id),
         })),
     }),
-    { name: "clips-storage", storage: createJSONStorage(() => zustandStorage) },
+    {
+      name: "clips-storage",
+      storage: createJSONStorage(() => zustandStorage),
+      // Clips saved before the media id was stored cannot be matched to an
+      // episode any more; they keep their place in the Highlights tab.
+      version: 1,
+      migrate: (persisted) => {
+        const state = persisted as { clips?: Partial<Clip>[] } | undefined;
+        return {
+          ...(state ?? {}),
+          clips: (state?.clips ?? []).map((clip) => ({
+            ...clip,
+            mediaId: clip.mediaId ?? "",
+          })),
+        } as ClipsState;
+      },
+    },
   ),
 );

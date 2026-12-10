@@ -161,7 +161,7 @@ const PlayerDetailScreen = () => {
         clips: savedClips
           .filter(
             (clip) =>
-              clip.title === (media.movie?.title ?? "") &&
+              clip.mediaId === route.mediaId &&
               clip.season === route.activeSeason &&
               clip.episode === route.activeEpisodeNum,
           )
@@ -182,7 +182,6 @@ const PlayerDetailScreen = () => {
     [
       savedClips,
       savedHighlights,
-      media.movie?.title,
       route.mediaId,
       route.activeSeason,
       route.activeEpisodeNum,
@@ -463,6 +462,7 @@ const PlayerDetailScreen = () => {
                 title: media.movie?.title ?? "clip",
               });
               addClip({
+                mediaId: route.mediaId,
                 title: media.movie?.title ?? "clip",
                 season: route.activeSeason,
                 episode: route.activeEpisodeNum,

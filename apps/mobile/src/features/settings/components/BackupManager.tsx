@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
 import {
   type BackupResult,
   BackupService,
@@ -30,35 +31,44 @@ const BackupManager = () => {
   const [lastBackup, setLastBackup] = useState<string | null>(() =>
     getLastBackupDate(),
   );
+  const { notice, showNotice, clearNotice } = useTimedNotice();
 
-  const run = useCallback(async (action: Action) => {
-    setBusy(action);
-    setResult(null);
-    let outcome: BackupResult;
-    if (action === "folder") {
-      const path = await BackupService.pickBackupDirectory();
-      if (path) {
-        setBackupDir(path);
-        outcome = {
-          ok: true,
-          text: "Cue folder set. Automatic backups now go to backups/ inside it.",
-        };
+  const run = useCallback(
+    async (action: Action) => {
+      setBusy(action);
+      setResult(null);
+      clearNotice();
+      let outcome: BackupResult;
+      if (action === "folder") {
+        const path = await BackupService.pickBackupDirectory();
+        if (path) {
+          setBackupDir(path);
+          outcome = {
+            ok: true,
+            text: "Cue folder set. Automatic backups now go to backups/ inside it.",
+          };
+        } else {
+          // Nothing failed: the user closed the picker. Plain text, gone in a few
+          // seconds, instead of a red error that stays.
+          setBusy(null);
+          showNotice("Folder selection cancelled.");
+          return;
+        }
       } else {
-        outcome = { ok: false, text: "Folder selection was cancelled." };
+        outcome =
+          action === "export"
+            ? await BackupService.exportBackup()
+            : await BackupService.importBackup();
+        if (outcome.ok && action === "export") {
+          setBackupDir(getBackupDirectoryPath());
+          setLastBackup(getLastBackupDate());
+        }
       }
-    } else {
-      outcome =
-        action === "export"
-          ? await BackupService.exportBackup()
-          : await BackupService.importBackup();
-      if (outcome.ok && action === "export") {
-        setBackupDir(getBackupDirectoryPath());
-        setLastBackup(getLastBackupDate());
-      }
-    }
-    setResult(outcome);
-    setBusy(null);
-  }, []);
+      setResult(outcome);
+      setBusy(null);
+    },
+    [clearNotice, showNotice],
+  );
 
   return (
     <View className="px-5 py-4">
@@ -120,6 +130,12 @@ const BackupManager = () => {
           </Text>
         </Button>
       </View>
+
+      {notice && (
+        <Text className="mt-3 text-[15px] leading-[22px] text-muted-foreground">
+          {notice}
+        </Text>
+      )}
 
       {result && (
         <Text

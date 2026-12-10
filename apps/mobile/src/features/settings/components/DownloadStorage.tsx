@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
+import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
 import {
   getCueDirectoryPath,
   getDownloadsDirectory,
@@ -26,6 +27,7 @@ const DownloadStorage = () => {
     path: string;
     uri: string;
   }>({ open: false, path: "", uri: "" });
+  const { notice, showNotice, clearNotice } = useTimedNotice();
 
   const cuePath = getCueDirectoryPath();
   const mediaPath = getMediaDirectoryPath();
@@ -59,12 +61,15 @@ const DownloadStorage = () => {
   const handleChooseFolder = async () => {
     setBusy(true);
     setResult(null);
+    clearNotice();
     try {
       const result = await TorrentDaemon.pickStorageDirectory();
       const path = result?.path;
       const uri = result?.uri ?? "";
       if (!path) {
-        setResult({ ok: false, text: "Folder selection cancelled." });
+        // Nothing failed: the user closed the picker. Say so in plain text and
+        // let the line clear itself after a few seconds.
+        showNotice("Folder selection cancelled.");
         return;
       }
 
@@ -135,6 +140,12 @@ const DownloadStorage = () => {
           {busy ? "Opening folder picker…" : "Choose Cue folder"}
         </Text>
       </Button>
+
+      {notice && (
+        <Text className="mt-3 text-[15px] leading-[22px] text-muted-foreground">
+          {notice}
+        </Text>
+      )}
 
       {result && (
         <Text

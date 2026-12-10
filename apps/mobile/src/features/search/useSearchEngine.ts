@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Keyboard } from "react-native";
+import { useLocalIndex } from "@/features/advanced-search/useLocalIndex";
 import { cueKey, placeSearchCues } from "@/features/cues/blend";
 import { matchCues, relatedCues } from "@/features/cues/search";
 import { useCues } from "@/features/cues/useCues";
@@ -94,6 +95,14 @@ export const useSearchEngine = ({
     [withCues, visibleCues, results],
   );
 
+  // Titles the app already holds, found in JS: a typo, a short name or a title
+  // that the network answer missed still shows up.
+  const localIndex = useLocalIndex();
+  const localHits = useMemo(
+    () => (withCues ? localIndex.search(debounced, results) : []),
+    [withCues, localIndex, debounced, results],
+  );
+
   const submit = () => {
     if (query.trim()) useAppStore.getState().addRecentSearch(query);
     Keyboard.dismiss();
@@ -111,6 +120,7 @@ export const useSearchEngine = ({
     searched,
     results: items,
     cueIds,
+    localHits,
     fallbackCues,
     isLoading: searched && isLoading,
     isError,

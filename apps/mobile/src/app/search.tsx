@@ -141,6 +141,22 @@ const SearchScreen = () => {
           )}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+          ListHeaderComponent={
+            search.localHits.length > 0 ? (
+              <View className="mt-2 mb-2">
+                <Text variant="headline" className="text-foreground mb-2">
+                  In your library
+                </Text>
+                <View className="flex-row flex-wrap -mx-2">
+                  {search.localHits.map((hit) => (
+                    <View key={hit.id} className="w-1/2 p-2">
+                      <MovieCard movie={hit.movie} />
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null
+          }
           ListEmptyComponent={
             <View className="pt-16 gap-2 px-8">
               <Text variant="title" className="text-foreground text-center">

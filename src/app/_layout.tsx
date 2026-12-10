@@ -40,7 +40,7 @@ import {
 } from "@/features/credits/creditSource";
 import { useCreditsStore } from "@/features/credits/creditsStore";
 import { BUNDLED_CREDITS } from "@/features/credits/types";
-import { loadCues } from "@/features/cues/cueSource";
+import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
@@ -148,17 +148,21 @@ const RootLayout: React.FC = () => {
     };
   }, [creditsEnabled]);
 
-  // Ask for the newest Cues list. The request gives up after a few seconds,
-  // then the saved copy or the list in the app is used.
+  // The Cues list starts from the saved copy or the one in the app, so the
+  // splash never waits on the network. The newest list is asked for in the
+  // background and takes over when it arrives.
   useEffect(() => {
     let alive = true;
-    loadCues()
-      .catch(() => {})
-      .finally(() => {
-        if (alive) setCuesReady(true);
-        // J6: fill the cache for any Cue that is not on disk yet.
-        void preloadCues("app start");
-      });
+    const start = applySavedCues();
+    console.info(`[cues] list ${start.source} count=${start.count}`);
+    setCuesReady(true);
+    // J6: fill the cache for any Cue that is not on disk yet.
+    void preloadCues("app start");
+    refreshCues()
+      .then((result) => {
+        if (alive && result.source === "latest") void preloadCues("app start");
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };

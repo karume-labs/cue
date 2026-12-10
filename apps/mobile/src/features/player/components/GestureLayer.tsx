@@ -31,6 +31,8 @@ interface GestureLayerProps {
   onSwipeStart: (side: SwipeSide) => void;
   onSwipeUpdate: (percent: number) => void;
   onSwipeEnd: () => void;
+  /** Called instead of opening a system screen when brightness is not allowed. */
+  onBrightnessBlocked?: () => void;
 }
 
 const clamp = (value: number, min: number, max: number) =>
@@ -47,14 +49,17 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   onSwipeStart,
   onSwipeUpdate,
   onSwipeEnd,
+  onBrightnessBlocked,
 }) => {
   const [startBrightnessPercent, setStartBrightnessPercent] = useState(50);
   const [startVolumePercent, setStartVolumePercent] = useState(50);
   const swipeSideRef = useRef<SwipeSide>("brightness");
   // "Modify system settings" is asked for in onboarding. Playback never opens
-  // that system screen by itself: only a real brightness swipe may ask, once.
+  // that system screen: a brightness swipe without it only says where to allow
+  // it, so nothing interrupts the film.
   const brightnessGrantedRef = useRef(Platform.OS !== "android");
-  const brightnessAskedRef = useRef(false);
+  // The side the current drag is driving, or null when this drag does nothing.
+  const activeSideRef = useRef<SwipeSide | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -92,18 +97,14 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     .onStart((e) => {
       onControlsInteract();
       const side = e.x < width / 2 ? "brightness" : "volume";
-      if (
-        side === "brightness" &&
-        !brightnessGrantedRef.current &&
-        !brightnessAskedRef.current
-      ) {
-        brightnessAskedRef.current = true;
-        SettingsPermission.requestWriteSettings()
-          .then((granted) => {
-            brightnessGrantedRef.current = granted;
-          })
-          .catch(() => {});
+      if (side === "brightness" && !brightnessGrantedRef.current) {
+        // No system screen during playback: say where the switch is and let the
+        // film carry on untouched.
+        activeSideRef.current = null;
+        onBrightnessBlocked?.();
+        return;
       }
+      activeSideRef.current = side;
       swipeSideRef.current = side;
       onSwipeStart(side);
       // Fetch fresh on start to avoid jumping if changed elsewhere
@@ -126,10 +127,11 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
       }
     })
     .onUpdate((e) => {
+      const side = activeSideRef.current;
+      if (!side) return;
       onControlsInteract();
       // Delta as percentage of screen height (swipe up = positive delta),
       // scaled so a full-screen swipe reaches the 200% ceiling.
-      const side = swipeSideRef.current;
       const start =
         side === "brightness" ? startBrightnessPercent : startVolumePercent;
       const delta = -(e.translationY / height) * MAX_PERCENT;
@@ -138,6 +140,8 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
       onSwipeUpdate(percent);
     })
     .onFinalize(() => {
+      if (!activeSideRef.current) return;
+      activeSideRef.current = null;
       onSwipeEnd();
     })
     .runOnJS(true);

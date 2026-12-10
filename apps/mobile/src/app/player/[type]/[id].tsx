@@ -2,6 +2,7 @@ import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Video from "react-native-video";
+import { Text } from "@/components/ui/text";
 import { setPlaybackActive } from "@/features/credits/activity";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
 import CastOverlay from "@/features/player/components/CastOverlay";
@@ -34,6 +35,7 @@ import { buildTimelineMarks } from "@/features/player/lib/timelineMarks";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { MessageDialog } from "@/features/shared/components/MessageDialog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
 import {
   castSeek,
   castSetMuted,
@@ -58,6 +60,9 @@ const PlayerDetailScreen = () => {
   const state = usePlaybackState(route.savedCurrentTime, route.forceResume);
   const controls = useControlsVisibility();
   const hud = useGestureHud();
+  // Shown when a brightness swipe finds the permission missing. A line, not a
+  // system screen: nothing may interrupt the film.
+  const brightnessNote = useTimedNotice(4000);
   // Fit/fill is a global player setting: the last choice is saved and used by
   // every video from then on.
   const playerFit = useAppStore((st) => st.settings.playerFit ?? "fit");
@@ -320,6 +325,17 @@ const PlayerDetailScreen = () => {
         onInteract={hud.awake}
       />
 
+      {brightnessNote.notice && (
+        <View
+          pointerEvents="none"
+          className="absolute bottom-32 left-6 right-6 items-center"
+        >
+          <Text className="rounded-md bg-black/75 px-4 py-2 text-center text-[13px] leading-[18px] text-white">
+            {brightnessNote.notice.text}
+          </Text>
+        </View>
+      )}
+
       {cast.isCasting && (
         <CastBackdrop imageUrl={media.movie?.large_cover_image} />
       )}
@@ -368,6 +384,11 @@ const PlayerDetailScreen = () => {
           onSwipeStart={hud.show}
           onSwipeUpdate={hud.update}
           onSwipeEnd={hud.hide}
+          onBrightnessBlocked={() =>
+            brightnessNote.showNotice(
+              'To change brightness, allow "Modify system settings" for Cue in Android Settings.',
+            )
+          }
         />
       )}
 

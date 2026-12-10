@@ -17,7 +17,8 @@ export const TAGLINE = "Your shows. Your sources. Your phone.";
  * first public build. Change this line only, and both the hero button and the
  * Get the app section follow.
  */
-export const DOWNLOAD_URL = "https://github.com/karume-lab/cue/releases/latest";
+export const DOWNLOAD_URL =
+  "https://github.com/karume-labs/cue/releases/latest";
 
 /** The newest Android build. Keep in step with apps/mobile/app.json. */
 export const APP_VERSION = "1.0.1";
@@ -35,7 +36,7 @@ export const APK_FILES = {
   universal: { file: "app-universal-release.apk", label: "Universal" },
 } as const;
 
-export const REPO_URL = "https://github.com/karume-lab/cue";
+export const REPO_URL = "https://github.com/karume-labs/cue";
 
 /**
  * Primary navigation. Blog and the legal pages are top-level so they are

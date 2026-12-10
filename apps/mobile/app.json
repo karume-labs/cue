@@ -25,6 +25,7 @@
       "./plugins/with-localhost-cleartext.ts",
       "./plugins/with-all-files-access.ts",
       "./plugins/with-gradle-jvm-args.ts",
+      "./plugins/with-release-optimizations.ts",
       "./plugins/with-abi-splits.ts",
       "expo-router",
       "expo-asset",

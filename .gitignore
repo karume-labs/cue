@@ -62,3 +62,6 @@ apps/mobile/modules/*/ios/build/
 # Astro (apps/www)
 apps/www/.astro/
 apps/www/dist/
+
+# Release APKs for the site and the in-app updater are build output.
+apps/www/public/updates/*.apk

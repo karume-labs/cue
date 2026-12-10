@@ -17,7 +17,8 @@
     "typecheck": "bun run --cwd apps/mobile typecheck && bun run --cwd apps/www typecheck",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "publish:android": "node scripts/publish-update.mjs"
   },
   "patchedDependencies": {
     "react-native-video@6.19.2": "apps/mobile/patches/react-native-video@6.19.2.patch",

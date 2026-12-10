@@ -1,0 +1,13 @@
+12-10 10:11:59.463 27534 31423 I ReactNativeJS: [credits] none on search_idle
+12-10 10:11:59.751 27534 31423 I ReactNativeJS: [credits] none on search_idle
+12-10 10:12:02.467 27534 31423 I ReactNativeJS: [credits] none on search_idle
+12-10 10:12:27.661 27534 31423 I ReactNativeJS: [credits] blocked daily cap on search_idle
+12-10 10:12:27.663 27534 31423 I ReactNativeJS: [credits] none on search_idle
+12-10 10:12:27.943 27534 31423 I ReactNativeJS: [credits] blocked daily cap on search_idle
+12-10 10:12:27.944 27534 31423 I ReactNativeJS: [credits] none on search_idle
+12-10 10:13:53.203 27534 31423 I ReactNativeJS: [credits] blocked daily cap on settings
+12-10 10:13:53.206 27534 31423 I ReactNativeJS: [credits] none on settings
+12-10 10:14:05.599 27534 31423 I ReactNativeJS: [credits] debug caps reset
+12-10 10:14:05.767 27534 31423 I ReactNativeJS: [credits] show karume-labs on settings
+12-10 10:14:10.974 27534 31423 I ReactNativeJS: [credits] show doki on search_idle
+12-10 10:14:47.349 27534 31423 I ReactNativeJS: [credits] link opened doki.karume.one

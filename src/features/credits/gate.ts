@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useCreditsStore } from "./creditsStore";
 import { type CreditGateState, pickCredit } from "./pick";
@@ -36,12 +36,17 @@ export const useCredit = (
   const dismissItem = useCreditsStore((state) => state.dismiss);
 
   const [item, setItem] = useState<CreditItem | null>(null);
+  // The show itself changes the caps, which re-runs this effect. Without this
+  // ref the second run would pick nothing and wipe the credit that just showed.
+  const showingRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!active || !enabled) {
+      showingRef.current = null;
       setItem(null);
       return;
     }
+    if (showingRef.current) return;
     const now = Date.now();
     const state: CreditGateState = {
       enabled,
@@ -56,8 +61,11 @@ export const useCredit = (
     };
     const picked = pickCredit(surface, state);
     if (picked) {
+      showingRef.current = picked.id;
       markShown(surface, picked.id, now);
       console.info(`[credits] show ${picked.id} on ${surface}`);
+    } else if (__DEV__) {
+      console.info(`[credits] none on ${surface}`);
     }
     setItem(picked);
   }, [

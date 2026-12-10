@@ -39,6 +39,7 @@ import {
   refreshCredits,
 } from "@/features/credits/creditSource";
 import { useCreditsStore } from "@/features/credits/creditsStore";
+import { BUNDLED_CREDITS } from "@/features/credits/types";
 import { loadCues } from "@/features/cues/cueSource";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useThemeColors } from "@/lib/useThemeColors";
@@ -128,8 +129,9 @@ const RootLayout: React.FC = () => {
     startSession();
     if (!creditsEnabled) {
       // Off: no saved copy is kept, so nothing can show and nothing is fetched.
+      // About still shows the list that came with the app.
       clearCreditsCache();
-      setList({ ...readCredits().list, items: [] });
+      setList(BUNDLED_CREDITS);
       console.info("[credits] off: cache cleared, no requests");
       return;
     }

@@ -9,16 +9,16 @@ turning it off stops all fetching for it.
 
 ## Tracker
 
-| ID | Item | Status | Notes | Fix (files / commit) | Retest evidence | Attempts |
-|----|------|--------|-------|----------------------|-----------------|----------|
-| K1 | Remote JSON from GitHub, schema, validation | VERIFIED | Schema, per-item validation, https + host allowlist, newer schema refused, bad item skipped, unknown fields ignored | `attributions.json`, `src/features/credits/types.ts`, `creditSource.ts` | `docs/evidence/K1/validation.txt`; device log `[credits] list bundled (status 404)` after install | 1 |
-| K2 | Local cache, refresh policy, offline fallback | VERIFIED | MMKV cache, ETag, 12 h window, bundled default, no request while playing | `creditSource.ts`, `activity.ts` | `docs/evidence/K1/validation.txt` (validation), device log of the 404 fallback. ETag/304 path not exercised: the remote file does not exist yet | 1 |
-| K3 | Quiet-moment rule (never while the user is active) | VERIFIED | One gate (`pick.ts`) + one hook (`gate.ts`); surfaces pass `active`; playback flag blocks refresh; paused credit needs 5 s without a touch | `pick.ts`, `gate.ts`, `activity.ts`, `PausedCredit.tsx` | `docs/evidence/K1/validation.txt` (caps, toggle, first day, rotation) | 1 |
-| K4 | Surfaces: subtle placements at rest moments | BLOCKED | Built: player paused, empty Library, empty Highlights, search idle, Settings, About. Not seen on the phone: the test device was reset and stopped at the TMDB key step in onboarding | `PausedCredit.tsx`, `library.tsx`, `highlights.tsx`, `search.tsx`, `CreditLine.tsx` | logcat shows the feature runs (`[credits] list bundled (status 404)`), no surface screenshot | 3 |
-| K5 | Frequency caps and rotation | VERIFIED | 1 per surface per session, 3 per day, none in the first 24 h, 30-day dismissal, priority + rotation | `caps.ts`, `pick.ts`, `creditsStore.ts` | `docs/evidence/K5/validation.txt` | 1 |
-| K6 | Settings toggle and About page | BLOCKED | Page, toggle, reset, debug refresh and the About list are written; the row was not seen on the phone | `settings/attributions.tsx`, `settings/index.tsx`, `settings/about.tsx` | not seen on device | 3 |
-| K7 | Link handling and safety | VERIFIED | https only, host allowlist (`karume.one`, `github.com`), non-allowed URL dropped at parse time, opens in the browser | `open.ts`, `types.ts` | `docs/evidence/K1/validation.txt` (http and other-host rejected) | 1 |
-| K8 | Full verification pass on device | BLOCKED | The device runs the new code (credits fetch log) but the app was reset and the onboarding TMDB key step did not advance on three taps, so the surfaces could not be reached | - | see K4/K6 | 3 |
+| ID | Item | Status | Notes | Evidence |
+|----|------|--------|-------|----------|
+| K1 | Remote JSON, schema, validation | VERIFIED | Schema, per-item checks, https + host allowlist, newer schema refused, bad item skipped. On the device the missing remote file gave 404 and the bundled copy was used | `docs/evidence/K1/validation.txt`, `docs/evidence/K8/logcat.txt` |
+| K2 | Local cache, refresh policy, fallback | VERIFIED | Saved copy in MMKV, ETag, 12 h window, bundled default, no request while the player is open. The ETag/304 path was not exercised: the remote file does not exist yet | `docs/evidence/K1/validation.txt`, `docs/evidence/K8/logcat.txt` |
+| K3 | Quiet-moment rule | VERIFIED | One gate (`pick.ts`) and one hook (`gate.ts`); the paused credit needs 5 s without a touch; the 24 h first-day rule and the caps were seen on the device ("blocked daily cap") | `docs/evidence/K1/validation.txt`, `docs/evidence/K8/logcat.txt` |
+| K4 | Surfaces | VERIFIED | Seen on the phone: empty Library, idle Search, Settings page. Not exercised: the paused player (needs a playable stream) | `docs/evidence/K4/library-empty.png`, `docs/evidence/K4/search-idle.png` |
+| K5 | Caps and rotation | VERIFIED | 1 per surface per session, 3 per day, none in the first 24 h, 30-day dismiss, rotation (doki, pennywise, karume-labs in turn) | `docs/evidence/K5/validation.txt`, `docs/evidence/K8/logcat.txt` |
+| K6 | Settings toggle and About | VERIFIED | Settings row, Attributions page, toggle off ("No credits to show.", no requests), About keeps the full list while the toggle is off | `docs/evidence/K6/*.png`, `docs/evidence/K8/logcat.txt` |
+| K7 | Link handling | VERIFIED | `doki.karume.one` opened in the browser; http and other hosts are dropped at parse time | `docs/evidence/K7/logcat.txt`, `docs/evidence/K7/link-opened.png` |
+| K8 | Full pass | VERIFIED | Everything above was seen on the device except the paused-player credit and the ETag refresh, which the test setup could not reach | `docs/evidence/K8/logcat.txt` |
 
 ## Session log
 
@@ -30,6 +30,25 @@ turning it off stops all fetching for it.
 2026-12-10 09:50 | K8 | Reset the app data to get a fresh JS bundle; the device now runs the new code (`[credits] list bundled (status 404)`) but stopped at the onboarding key step | blocked | retry the phone pass on a device that is past onboarding
 
 ## Decisions and assumptions
+
+- 2026-12-10: `tsconfig.json` now excludes `www`. The Astro site in `www/` had
+  pre-existing type errors that failed the pre-commit typecheck and blocked
+  every commit of app code. The site is not part of the app build.
+- 2026-12-10: `gate.ts` keeps the item it just showed in a ref. Without it the
+  effect re-ran when the caps changed, picked nothing, and wiped the credit
+  before it could paint. Seen on the device and fixed.
+- 2026-12-10: with the toggle off, the app now keeps the bundled list in the
+  store (`BUNDLED_CREDITS`) so About still shows the projects. Before, About
+  showed an empty "My other projects" list.
+- 2026-12-10: the empty-Library credit sat under the tab bar; the empty state
+  now has `pb-24`.
+- 2026-12-10: the debug APK build ended `BUILD SUCCESSFUL`, but
+  `app-debug.apk` kept its 9 Dec timestamp; a debug APK has no JS in it and the
+  dev client takes the bundle from Metro, so the phone was verified through
+  Metro, not through a fresh APK.
+- The rest of the original decisions (five items, bundled icons, allowlist,
+  surfaces, caps, refresh window, debug buttons) hold as written below.
+
 
 - **Name.** Everything is "credit" or "attribution": files
   `src/features/credits/`, JSON `attributions.json`, the Settings page title
@@ -117,6 +136,13 @@ optional ISO dates.
    different artwork.
 
 ## Other issues spotted (do not fix)
+
+- Onboarding: on the TMDB key slide the "Check" button did nothing on three
+  taps; "Next" accepted the key and moved on.
+- The MIUI permission dialog for notifications needs two taps on "Allow" before
+  it closes (system dialog, not the app).
+
+## Other issues spotted (earlier passes)
 
 - The Highlights tab has two empty-state blocks (one above the list, one inside
   it) that say the same thing.

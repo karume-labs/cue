@@ -47,7 +47,7 @@ const LibraryEmpty = () => {
   // An empty Library is a rest moment: the user is not in the middle of a task.
   const credit = useCredit("library_empty");
   return (
-    <View className="px-4 pt-2 pb-8">
+    <View className="px-4 pt-2 pb-24">
       <Text variant="headline" className="text-foreground">
         Your library is empty
       </Text>

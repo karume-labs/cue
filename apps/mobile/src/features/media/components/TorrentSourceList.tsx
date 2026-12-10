@@ -55,7 +55,7 @@ export const TorrentSourceList = ({
   );
 
   return (
-    <View className="flex-1">
+    <View style={{ flex: 1 }}>
       {isLoading ? (
         <View className="px-4 pt-4">
           <Skeleton className="w-24 h-3 mb-3" />
@@ -85,7 +85,7 @@ export const TorrentSourceList = ({
           onAction={onShowAll}
         />
       ) : query.trim().length > 0 ? (
-        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
           <View className="px-4 pt-4">
             <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-1">
               Results {results.length > 0 && `(${results.length})`}
@@ -113,7 +113,7 @@ export const TorrentSourceList = ({
           </View>
         </ScrollView>
       ) : (
-        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
           <View className="px-4 pt-4 pb-8">
             {filteredGroups.map((group) => (
               <View key={group.title} className="mb-4">

@@ -198,7 +198,14 @@ const SourcesScreen = () => {
   const canSelect = mode === "download" && movie?.mediaType === "tv";
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={["top"]}
+      // A style, not only the class: with `flex-1` alone the container had no
+      // height, so the source list (the only flexible child) collapsed to 0 px
+      // and drew nothing, while the header above it still painted.
+      style={{ flex: 1 }}
+      className="bg-background"
+    >
       {/* Header */}
       <View className="flex-row items-center px-4 pt-14 pb-3 gap-3 border-b border-border/40 bg-background">
         <TouchableOpacity

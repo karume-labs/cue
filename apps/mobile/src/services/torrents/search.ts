@@ -6,8 +6,10 @@ import { fetchYtsTorrents } from "@/services/torrents/providers/yts";
 import { structureTorrents } from "@/services/torrents/structure";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
-const PROVIDER_TIMEOUT_MS = 5_000;
-const EZTV_TIMEOUT_MS = 6_000;
+// These wait longer than the request bound in `http.ts`, so a slow index still
+// contributes its results instead of being dropped and leaving the list empty.
+const PROVIDER_TIMEOUT_MS = 25_000;
+const EZTV_TIMEOUT_MS = 25_000;
 const EMPTY: MovieTorrent[] = [];
 
 export const isAnime = (movie: Movie): boolean =>

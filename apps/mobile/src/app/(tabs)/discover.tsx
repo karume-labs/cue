@@ -82,15 +82,7 @@ const DiscoverScreen = () => {
   const trendingBlend = useCueRow(trendingMovies ?? []);
 
   return (
-    <SafeAreaView
-      edges={["top"]}
-      className="flex-1 bg-background"
-      onLayout={(e) =>
-        console.info(
-          `[layout] discover safe=${Math.round(e.nativeEvent.layout.height)}`,
-        )
-      }
-    >
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 pt-6 px-4">
         <CueLogo size={32} />
         <SearchField value={query} onChangeText={setQuery} />

@@ -72,21 +72,9 @@ const BrowseMoviesGrid = ({
 
   if (isLoading) {
     return (
-      <View
-        style={{ flex: 1, minHeight: fallbackHeight }}
-        onLayout={(e) =>
-          console.info(
-            `[layout] grid loading box h=${Math.round(e.nativeEvent.layout.height)}`,
-          )
-        }
-      >
+      <View style={{ flex: 1, minHeight: fallbackHeight }}>
         <ScrollView
           style={{ flex: 1 }}
-          onLayout={(e) =>
-            console.info(
-              `[layout] grid loading scroll h=${Math.round(e.nativeEvent.layout.height)}`,
-            )
-          }
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             paddingBottom: tabBarSpace(safeAreaInsets.bottom),

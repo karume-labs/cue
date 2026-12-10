@@ -35,7 +35,7 @@ export const FAQS: Faq[] = [
   {
     question: "Which phones does it run on?",
     answer:
-      "Android, 64-bit, Android 10 or newer. The APK is published on GitHub Releases. iOS is not built yet.",
+      "Android, 64-bit. The APK names Android 7.0 as its minimum. Picture-in-picture needs Android 8.0. The APK is published on GitHub Releases. iOS is not built yet.",
   },
   {
     question: "Do you collect anything?",

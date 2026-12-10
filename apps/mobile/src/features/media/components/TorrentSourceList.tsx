@@ -47,6 +47,13 @@ export const TorrentSourceList = ({
       ? `S${target.season}E${target.episode}`
       : `Season ${target.season}`;
 
+  // A movie always gets one group, even with no torrents, so an empty group
+  // must show the empty state. Otherwise the list is a blank screen with no way
+  // to search again.
+  const hasAnyTorrent = groups.some(
+    (group) => group.seasonPacks.length > 0 || group.episodes.length > 0,
+  );
+
   return (
     <View className="flex-1">
       {isLoading ? (
@@ -65,7 +72,7 @@ export const TorrentSourceList = ({
             </View>
           ))}
         </View>
-      ) : groups.length === 0 ? (
+      ) : !hasAnyTorrent ? (
         <TorrentEmptyState
           message="No sources found for this title. Try again in a moment or double-check the search filters."
           actionLabel="Try again"

@@ -100,7 +100,8 @@ sense, because the bandwidth bill becomes real. It is not built today.
 
 1. **Install the app.** Download the APK from the
    [releases page](https://github.com/karume-lab/cue/releases/latest) and allow
-   the install when Android asks. Android 10 or newer, 64-bit.
+   the install when Android asks. Android 7.0 or newer (the APK minimum), 64-bit;
+   picture-in-picture needs Android 8.0.
 2. **Open it and search.** Type a title. Posters and episode lists come from
    TMDB.
 3. **Pick a source.** Tap the title, then choose a source. Higher seeds and a

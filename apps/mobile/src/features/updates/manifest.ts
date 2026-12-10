@@ -1,5 +1,4 @@
 import Constants from "expo-constants";
-import * as Device from "expo-device";
 import type { ApkFile, ApkKey, AppVersion, UpdateManifest } from "./types";
 
 // Where the published update file lives. The site serves it, and the release
@@ -55,10 +54,21 @@ export const fetchUpdateManifest = async (): Promise<UpdateManifest> => {
  * preference, so the first match wins. The universal file is the fallback: it
  * runs on every phone, and it is larger.
  */
+// expo-device is loaded on first use: an older dev build has no such native
+// module, and the app must still start there.
+const cpuArchitectures = (): string[] => {
+  try {
+    const device = require("expo-device") as typeof import("expo-device");
+    return (device.supportedCpuArchitectures ?? []) as string[];
+  } catch {
+    return [];
+  }
+};
+
 export const apkForDevice = (
   manifest: UpdateManifest,
 ): { key: ApkKey; apk: ApkFile } | null => {
-  const supported = (Device.supportedCpuArchitectures ?? []) as string[];
+  const supported = cpuArchitectures();
   for (const abi of supported) {
     const key = abi as ApkKey;
     const apk = manifest.apks[key];

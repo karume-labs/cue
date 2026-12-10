@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
 import {
-  type BackupResult,
   BackupService,
   getBackupDirectoryPath,
   getLastBackupDate,
@@ -24,7 +23,9 @@ const formatDate = (iso: string): string => {
 
 const BackupManager = () => {
   const [busy, setBusy] = useState<Action | null>(null);
-  const [result, setResult] = useState<BackupResult | null>(null);
+  // A failure stays until the next try. A success and a cancelled picker are
+  // said in the timed note instead, so the section never keeps an old line.
+  const [error, setError] = useState<string | null>(null);
   const [backupDir, setBackupDir] = useState<string | null>(() =>
     getBackupDirectoryPath(),
   );
@@ -36,35 +37,37 @@ const BackupManager = () => {
   const run = useCallback(
     async (action: Action) => {
       setBusy(action);
-      setResult(null);
+      setError(null);
       clearNotice();
-      let outcome: BackupResult;
       if (action === "folder") {
         const path = await BackupService.pickBackupDirectory();
-        if (path) {
-          setBackupDir(path);
-          outcome = {
-            ok: true,
-            text: "Cue folder set. Automatic backups now go to backups/ inside it.",
-          };
-        } else {
+        setBusy(null);
+        if (!path) {
           // Nothing failed: the user closed the picker. Plain text, gone in a few
           // seconds, instead of a red error that stays.
-          setBusy(null);
           showNotice("Folder selection cancelled.");
           return;
         }
-      } else {
-        outcome =
-          action === "export"
-            ? await BackupService.exportBackup()
-            : await BackupService.importBackup();
-        if (outcome.ok && action === "export") {
+        setBackupDir(path);
+        showNotice(
+          "Cue folder set. Automatic backups now go to backups/ inside it.",
+          "success",
+        );
+        return;
+      }
+      const outcome =
+        action === "export"
+          ? await BackupService.exportBackup()
+          : await BackupService.importBackup();
+      if (outcome.ok) {
+        if (action === "export") {
           setBackupDir(getBackupDirectoryPath());
           setLastBackup(getLastBackupDate());
         }
+        showNotice(outcome.text, "success");
+      } else {
+        setError(outcome.text);
       }
-      setResult(outcome);
       setBusy(null);
     },
     [clearNotice, showNotice],
@@ -132,16 +135,16 @@ const BackupManager = () => {
       </View>
 
       {notice && (
-        <Text className="mt-3 text-[15px] leading-[22px] text-muted-foreground">
-          {notice}
+        <Text
+          className={`mt-3 text-[15px] leading-[22px] ${notice.tone === "success" ? "text-primary" : "text-muted-foreground"}`}
+        >
+          {notice.text}
         </Text>
       )}
 
-      {result && (
-        <Text
-          className={`mt-3 text-[15px] leading-[22px] ${result.ok ? "text-primary" : "text-destructive"}`}
-        >
-          {result.text}
+      {error && (
+        <Text className="mt-3 text-[15px] leading-[22px] text-destructive">
+          {error}
         </Text>
       )}
     </View>

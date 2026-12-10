@@ -19,9 +19,9 @@ const INTERNAL_LABEL = "App internal storage (deleted on uninstall)";
 
 const DownloadStorage = () => {
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(
-    null,
-  );
+  // A failure stays until the next try, so it is never missed. A success and a
+  // cancelled picker are said in the timed note instead.
+  const [error, setError] = useState<string | null>(null);
   const [moveDialog, setMoveDialog] = useState<{
     open: boolean;
     path: string;
@@ -36,31 +36,29 @@ const DownloadStorage = () => {
 
   const applyCue = async (path: string, uri: string) => {
     await setCueDirectory(path, uri);
-    setResult({
-      ok: true,
-      text: `Cue folder set. Downloads go to ${MEDIA_DIR_NAME}/, backups to backups/.`,
-    });
+    showNotice(
+      `Cue folder set. Downloads go to ${MEDIA_DIR_NAME}/, backups to backups/.`,
+      "success",
+    );
   };
 
   const runMove = async (path: string, uri: string) => {
     try {
       await moveDownloadsStorage(path, uri);
-      setResult({
-        ok: true,
-        text: "Downloads moved into the new Cue folder. They now survive uninstalls.",
-      });
+      showNotice(
+        "Downloads moved into the new Cue folder. They now survive uninstalls.",
+        "success",
+      );
     } catch (error) {
-      setResult({
-        ok: false,
-        text:
-          error instanceof Error ? error.message : "Could not move downloads.",
-      });
+      setError(
+        error instanceof Error ? error.message : "Could not move downloads.",
+      );
     }
   };
 
   const handleChooseFolder = async () => {
     setBusy(true);
-    setResult(null);
+    setError(null);
     clearNotice();
     try {
       const result = await TorrentDaemon.pickStorageDirectory();
@@ -86,11 +84,9 @@ const DownloadStorage = () => {
         await applyCue(path, uri);
       }
     } catch (error) {
-      setResult({
-        ok: false,
-        text:
-          error instanceof Error ? error.message : "Could not choose folder.",
-      });
+      setError(
+        error instanceof Error ? error.message : "Could not choose folder.",
+      );
     } finally {
       setBusy(false);
     }
@@ -142,16 +138,16 @@ const DownloadStorage = () => {
       </Button>
 
       {notice && (
-        <Text className="mt-3 text-[15px] leading-[22px] text-muted-foreground">
-          {notice}
+        <Text
+          className={`mt-3 text-[15px] leading-[22px] ${notice.tone === "success" ? "text-primary" : "text-muted-foreground"}`}
+        >
+          {notice.text}
         </Text>
       )}
 
-      {result && (
-        <Text
-          className={`mt-3 text-[15px] leading-[22px] ${result.ok ? "text-primary" : "text-destructive"}`}
-        >
-          {result.text}
+      {error && (
+        <Text className="mt-3 text-[15px] leading-[22px] text-destructive">
+          {error}
         </Text>
       )}
 

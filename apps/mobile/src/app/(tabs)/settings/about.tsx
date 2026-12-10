@@ -1,4 +1,3 @@
-import Constants from "expo-constants";
 import { router } from "expo-router";
 import { ChevronLeft, Globe, RefreshCw } from "lucide-react-native";
 import { useState } from "react";
@@ -160,7 +159,7 @@ const AboutScreen = () => {
                   Portfolio
                 </Text>
                 <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                  karume.vercel.app
+                  karume.one
                 </Text>
               </View>
             </View>
@@ -180,7 +179,7 @@ const AboutScreen = () => {
                   GitHub
                 </Text>
                 <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                  @Karume-lab
+                  @karume-labs
                 </Text>
               </View>
             </View>

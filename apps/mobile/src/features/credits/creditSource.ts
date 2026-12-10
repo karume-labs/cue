@@ -8,7 +8,7 @@ import { BUNDLED_CREDITS, type CreditList, readCreditList } from "./types";
 // shows an error to the user.
 
 export const CREDITS_URL =
-  "https://raw.githubusercontent.com/Karume-lab/open-cue/main/attributions.json";
+  "https://raw.githubusercontent.com/karume-labs/open-cue/main/attributions.json";
 
 const LIST_KEY = "credits-list-v1";
 const ETAG_KEY = "credits-etag-v1";

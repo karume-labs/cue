@@ -10,14 +10,14 @@
     "platforms": ["ios", "android"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.karume-lab.cue"
+      "bundleIdentifier": "com.karume_labs.cue"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#1E1038",
         "foregroundImage": "public/core/adaptive-icon.png"
       },
-      "package": "com.karume_lab.cue",
+      "package": "com.karume_labs.cue",
       "versionCode": 2,
       "permissions": ["android.permission.REQUEST_INSTALL_PACKAGES"]
     },
@@ -75,7 +75,9 @@
         }
       ],
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      "react-native-blob-util",
+      "@kesha-antonov/react-native-background-downloader"
     ],
     "experiments": {
       "typedRoutes": true

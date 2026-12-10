@@ -7,7 +7,7 @@ import { BUNDLED_CUES, type Cue, readCueList, setCues } from "./cueData";
 // A slow or dead network never holds up the first screen.
 
 export const CUES_URL =
-  "https://raw.githubusercontent.com/Karume-lab/open-cue/main/cues.json";
+  "https://raw.githubusercontent.com/karume-labs/open-cue/main/cues.json";
 
 const STORE_KEY = "cues-list-v1";
 const TIMEOUT_MS = 2500;

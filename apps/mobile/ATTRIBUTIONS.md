@@ -127,7 +127,7 @@ optional ISO dates.
 ## Questions for the owner (open)
 
 1. Which repo and path should host `attributions.json`? The constant now points
-   at `https://raw.githubusercontent.com/Karume-lab/open-cue/main/attributions.json`.
+   at `https://raw.githubusercontent.com/karume-labs/open-cue/main/attributions.json`.
 2. The real tagline for Pennywise, Seiyuu, Doki, Yoink and Karume Labs (all
    five say "Placeholder: add the real tagline" now).
 3. Confirm the links: `pennywise.karume.one`, `seiyuu.karume.one`,

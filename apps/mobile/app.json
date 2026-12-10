@@ -75,9 +75,7 @@
         }
       ],
       "expo-status-bar",
-      "expo-secure-store",
-      "react-native-blob-util",
-      "@kesha-antonov/react-native-background-downloader"
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

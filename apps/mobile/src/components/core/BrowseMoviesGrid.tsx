@@ -58,7 +58,13 @@ const BrowseMoviesGrid = ({
   });
 
   const safeAreaInsets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  // The loading and error branches are measured on the first frame, when the
+  // screen above them is still small (132 px, then 1192 px on the phone). The
+  // box kept that first zero height and never got another layout, so the
+  // skeletons and the error text drew in a 0 px box. They take a real height
+  // from the window instead of from the parent.
+  const fallbackHeight = Math.max(320, Math.round(height * 0.55));
   // Skeleton cards get an explicit 2:3 height. With `aspect-2/3` alone the
   // cards collapsed and every row stacked at the top of the screen.
   const cellWidth = width / 2;
@@ -66,9 +72,21 @@ const BrowseMoviesGrid = ({
 
   if (isLoading) {
     return (
-      <View className="flex-1">
+      <View
+        style={{ flex: 1, minHeight: fallbackHeight }}
+        onLayout={(e) =>
+          console.info(
+            `[layout] grid loading box h=${Math.round(e.nativeEvent.layout.height)}`,
+          )
+        }
+      >
         <ScrollView
           style={{ flex: 1 }}
+          onLayout={(e) =>
+            console.info(
+              `[layout] grid loading scroll h=${Math.round(e.nativeEvent.layout.height)}`,
+            )
+          }
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             paddingBottom: tabBarSpace(safeAreaInsets.bottom),
@@ -92,9 +110,12 @@ const BrowseMoviesGrid = ({
 
   if (isError) {
     return (
-      <View className="flex-1">
+      <View style={{ flex: 1, minHeight: fallbackHeight }}>
         {Header}
-        <View className="flex-1 items-center justify-center gap-4 px-8">
+        <View
+          className="items-center justify-center gap-4 px-8"
+          style={{ flex: 1, minHeight: fallbackHeight }}
+        >
           <Icon as={AlertCircle} size={40} className="text-destructive" />
           <Text className="text-foreground font-bold text-[22px] leading-[28px] text-center">
             Could not load titles

@@ -55,7 +55,14 @@ export const TorrentSourceList = ({
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <View
+      style={{ flex: 1 }}
+      onLayout={(e) =>
+        console.info(
+          `[layout] source list h=${Math.round(e.nativeEvent.layout.height)} loading=${isLoading} groups=${groups.length}`,
+        )
+      }
+    >
       {isLoading ? (
         <View className="px-4 pt-4">
           <Skeleton className="w-24 h-3 mb-3" />

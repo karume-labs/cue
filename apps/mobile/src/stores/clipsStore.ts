@@ -35,6 +35,9 @@ export interface Clip {
   createdAt: string;
   /** Category id, or missing when the clip has none. */
   categoryId?: string;
+  /** Set when the clip is liked, so the reel can show only liked clips. */
+  liked?: boolean;
+  likedAt?: string;
 }
 
 interface ClipsState {
@@ -45,6 +48,7 @@ interface ClipsState {
   /** Fills in the file path once the cut finishes. */
   setPath: (id: string, path: string, galleryUri?: string) => void;
   setCategory: (id: string, categoryId?: string) => void;
+  setLiked: (id: string, liked: boolean) => void;
 }
 
 export const useClipsStore = create<ClipsState>()(
@@ -80,6 +84,18 @@ export const useClipsStore = create<ClipsState>()(
         set((state) => ({
           clips: state.clips.map((clip) =>
             clip.id === id ? { ...clip, categoryId } : clip,
+          ),
+        })),
+      setLiked: (id, liked) =>
+        set((state) => ({
+          clips: state.clips.map((clip) =>
+            clip.id === id
+              ? {
+                  ...clip,
+                  liked,
+                  likedAt: liked ? new Date().toISOString() : undefined,
+                }
+              : clip,
           ),
         })),
     }),

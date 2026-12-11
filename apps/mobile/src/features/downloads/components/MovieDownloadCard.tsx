@@ -6,11 +6,12 @@ import {
   Save,
   Trash2,
 } from "lucide-react-native";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Image, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { fileBaseName } from "@/features/media/services/packFiles";
+import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import type { DownloadState } from "@/features/shared/store/types";
 import { formatSpeed } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,8 @@ const MovieDownloadCard = ({
   onExport,
 }: MovieDownloadCardProps) => {
   const { movie, state, progress, speed } = download;
+  // Removing a download deletes its file, so it asks first.
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const progressAnim = useRef(new Animated.Value(progress)).current;
 
   useEffect(() => {
@@ -187,12 +190,29 @@ const MovieDownloadCard = ({
           </TouchableOpacity>
         )}
         <TouchableOpacity
-          onPress={onRemove}
+          onPress={() => setConfirmRemove(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Remove this download"
           className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20"
         >
           <Icon as={Trash2} size={18} className="text-destructive" />
         </TouchableOpacity>
       </View>
+
+      <ConfirmDialog
+        open={confirmRemove}
+        title="Remove download"
+        message={`Delete the file for "${label}" from this device? This cannot be undone.`}
+        actions={[
+          { label: "Cancel", variant: "outline", onPress: () => {} },
+          {
+            label: "Delete",
+            variant: "destructive",
+            onPress: () => onRemove?.(),
+          },
+        ]}
+        onOpenChange={setConfirmRemove}
+      />
     </View>
   );
 };

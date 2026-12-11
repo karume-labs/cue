@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { PLACEHOLDER } from "@/lib/colors";
 import { useOverlayRegistration } from "@/lib/overlayGate";
 import { useCategoriesStore } from "@/stores/categoriesStore";
@@ -38,12 +39,18 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
   const [editing, setEditing] = useState(false);
   const [newName, setNewName] = useState("");
   const [draft, setDraft] = useState<Record<string, string>>({});
+  // A category takes its tag off every moment, so removing one asks first.
+  const [pendingDelete, setPendingDelete] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!visible) {
       setEditing(false);
       setNewName("");
       setDraft({});
+      setPendingDelete(null);
     }
   }, [visible]);
 
@@ -154,7 +161,9 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
                 )}
                 {editing && (
                   <TouchableOpacity
-                    onPress={() => removeCategory(category.id)}
+                    onPress={() =>
+                      setPendingDelete({ id: category.id, name: category.name })
+                    }
                     accessibilityRole="button"
                     accessibilityLabel={`Delete category ${category.name}`}
                     className="size-9 items-center justify-center rounded-xs bg-muted"
@@ -207,6 +216,26 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
           </ScrollView>
         </View>
       </View>
+
+      <ConfirmDialog
+        open={pendingDelete != null}
+        title="Delete category"
+        message={`Remove "${pendingDelete?.name ?? ""}"? The moments in it stay, without a category.`}
+        actions={[
+          { label: "Cancel", variant: "outline", onPress: () => {} },
+          {
+            label: "Delete",
+            variant: "destructive",
+            onPress: () => {
+              if (pendingDelete) removeCategory(pendingDelete.id);
+              setPendingDelete(null);
+            },
+          },
+        ]}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+      />
     </Modal>
   );
 };

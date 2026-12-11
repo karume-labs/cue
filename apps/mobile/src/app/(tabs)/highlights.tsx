@@ -1,5 +1,12 @@
 import { router } from "expo-router";
-import { Film, Highlighter, Scissors, Tag, Trash2 } from "lucide-react-native";
+import {
+  Film,
+  Heart,
+  Highlighter,
+  Scissors,
+  Tag,
+  Trash2,
+} from "lucide-react-native";
 import { useMemo, useState } from "react";
 import {
   FlatList,
@@ -27,6 +34,7 @@ import { useEpisodeInfo } from "@/features/highlights/useEpisodeInfo";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { normalizeQuery } from "@/features/search/engine";
 import SearchField from "@/features/search/SearchField";
+import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
@@ -55,6 +63,15 @@ const HighlightsScreen = () => {
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
   // Text search over the title, the note and the category name.
   const [query, setQuery] = useState("");
+  // Only the moments the user liked, which is how a small set of favourites
+  // is kept without a second list.
+  const [likedOnly, setLikedOnly] = useState(false);
+  // A delete waits for a second tap: the moment is gone for good.
+  const [pendingDelete, setPendingDelete] = useState<{
+    kind: "clip" | "highlight";
+    id: string;
+    label: string;
+  } | null>(null);
   const searchText = normalizeQuery(query);
   const [categoryTarget, setCategoryTarget] = useState<{
     id: string;
@@ -75,6 +92,7 @@ const HighlightsScreen = () => {
     () =>
       highlights.filter((item) => {
         if (filterCategory && item.categoryId !== filterCategory) return false;
+        if (likedOnly && !item.liked) return false;
         if (!searchText) return true;
         const text = [
           item.title,
@@ -83,12 +101,13 @@ const HighlightsScreen = () => {
         ].join(" ");
         return normalizeQuery(text).includes(searchText);
       }),
-    [highlights, filterCategory, searchText, categoryNameById],
+    [highlights, filterCategory, likedOnly, searchText, categoryNameById],
   );
   const visibleClips = useMemo(
     () =>
       clips.filter((item) => {
         if (filterCategory && item.categoryId !== filterCategory) return false;
+        if (likedOnly && !item.liked) return false;
         if (!searchText) return true;
         const text = [
           item.title,
@@ -96,7 +115,7 @@ const HighlightsScreen = () => {
         ].join(" ");
         return normalizeQuery(text).includes(searchText);
       }),
-    [clips, filterCategory, searchText, categoryNameById],
+    [clips, filterCategory, likedOnly, searchText, categoryNameById],
   );
 
   const highlightGroups = useMemo(
@@ -109,24 +128,17 @@ const HighlightsScreen = () => {
     ? clipGroups
     : highlightGroups) as unknown as MediaGroup<Highlight | Clip>[];
 
-  const openHighlight = (item: Highlight) => {
-    if (!item.mode) {
-      router.push(`/media/${item.mediaType}/${item.tmdbId}`);
-      return;
-    }
+  // A tap plays the reel from that moment: full screen, one moment per page.
+  // The reel carries the filters, so its pages are the cards on screen.
+  const openReel = (id: string) => {
     router.push({
-      pathname: "/player/[type]/[id]",
+      pathname: "/reel",
       params: {
-        type: item.mediaType,
-        id: String(item.tmdbId),
-        mode: item.mode,
-        magnet: item.magnet ? encodeURIComponent(item.magnet) : undefined,
-        hash: item.hash,
-        downloadId: item.downloadId,
-        fileIndex: item.fileIndex != null ? String(item.fileIndex) : undefined,
-        season: item.season != null ? String(item.season) : undefined,
-        episode: item.episode != null ? String(item.episode) : undefined,
-        startAt: String(Math.floor(item.timeSeconds)),
+        kind: segment,
+        start: id,
+        q: query.trim() || undefined,
+        category: filterCategory ?? undefined,
+        liked: likedOnly ? "1" : undefined,
       },
     });
   };
@@ -150,42 +162,68 @@ const HighlightsScreen = () => {
           />
         </View>
 
-        {categories.length > 0 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="mb-3 max-h-9"
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="mb-3 max-h-9"
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+        >
+          <TouchableOpacity
+            onPress={() => setLikedOnly((value) => !value)}
+            accessibilityRole="button"
+            accessibilityLabel={
+              likedOnly ? "Show every moment" : "Show only liked moments"
+            }
+            accessibilityState={{ selected: likedOnly }}
+            className={`px-3 min-h-9 rounded-full border flex-row items-center gap-1.5 justify-center ${likedOnly ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
           >
-            {[{ id: null as string | null, name: "All" }, ...categories].map(
-              (category) => {
-                const active = filterCategory === category.id;
-                return (
-                  <TouchableOpacity
-                    key={category.id ?? "all"}
-                    onPress={() => setFilterCategory(category.id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Filter by ${category.name}`}
-                    accessibilityState={active ? { selected: true } : {}}
-                    className={`px-3 min-h-9 rounded-full border items-center justify-center ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
+            <Icon
+              as={Heart}
+              size={12}
+              className={likedOnly ? "text-primary" : "text-muted-foreground"}
+              fill={likedOnly ? "currentColor" : "transparent"}
+            />
+            <Text
+              className={`text-[13px] leading-[18px] font-semibold ${likedOnly ? "text-primary" : "text-muted-foreground"}`}
+            >
+              Liked
+            </Text>
+          </TouchableOpacity>
+          {[{ id: null as string | null, name: "All" }, ...categories].map(
+            (category) => {
+              const active = filterCategory === category.id;
+              return (
+                <TouchableOpacity
+                  key={category.id ?? "all"}
+                  onPress={() => setFilterCategory(category.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filter by ${category.name}`}
+                  accessibilityState={active ? { selected: true } : {}}
+                  className={`px-3 min-h-9 rounded-full border items-center justify-center ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
+                >
+                  <Text
+                    className={`text-[13px] leading-[18px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
                   >
-                    <Text
-                      className={`text-[13px] leading-[18px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
-                    >
-                      {category.name}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              },
-            )}
-          </ScrollView>
-        )}
+                    {category.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            },
+          )}
+        </ScrollView>
 
         {groups.length === 0 &&
           (searchText ? (
             <View className="px-5 py-10 items-center">
               <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
                 Nothing here matches "{query.trim()}".
+              </Text>
+            </View>
+          ) : likedOnly ? (
+            <View className="px-5 py-10 items-center">
+              <Icon as={Heart} size={22} className="text-muted-foreground" />
+              <Text className="mt-3 text-muted-foreground text-[15px] leading-[22px] text-center">
+                Nothing liked yet. Double tap a moment in the reel to like it.
               </Text>
             </View>
           ) : (
@@ -222,7 +260,14 @@ const HighlightsScreen = () => {
                           current: (item as Clip).categoryId,
                         })
                       }
-                      onDelete={() => removeClip(item.id)}
+                      onOpen={() => openReel(item.id)}
+                      onDelete={() =>
+                        setPendingDelete({
+                          kind: "clip",
+                          id: item.id,
+                          label: item.title,
+                        })
+                      }
                     />
                   ) : (
                     <HighlightCard
@@ -238,8 +283,14 @@ const HighlightsScreen = () => {
                           current: (item as Highlight).categoryId,
                         })
                       }
-                      onOpen={() => openHighlight(item as Highlight)}
-                      onDelete={() => removeHighlight(item.id)}
+                      onOpen={() => openReel(item.id)}
+                      onDelete={() =>
+                        setPendingDelete({
+                          kind: "highlight",
+                          id: item.id,
+                          label: item.title,
+                        })
+                      }
                     />
                   ),
                 )}
@@ -262,6 +313,34 @@ const HighlightsScreen = () => {
           )
         }
         bottom={tabBarSpace(insets.bottom)}
+      />
+
+      <ConfirmDialog
+        open={pendingDelete != null}
+        title={
+          pendingDelete?.kind === "clip" ? "Delete clip" : "Delete highlight"
+        }
+        message={
+          pendingDelete?.kind === "clip"
+            ? `Remove "${pendingDelete?.label ?? ""}" from your clips? This cannot be undone.`
+            : `Remove "${pendingDelete?.label ?? ""}" and its note? This cannot be undone.`
+        }
+        actions={[
+          { label: "Cancel", variant: "outline", onPress: () => {} },
+          {
+            label: "Delete",
+            variant: "destructive",
+            onPress: () => {
+              if (!pendingDelete) return;
+              if (pendingDelete.kind === "clip") removeClip(pendingDelete.id);
+              else removeHighlight(pendingDelete.id);
+              setPendingDelete(null);
+            },
+          },
+        ]}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
       />
 
       <CategorySheet
@@ -305,9 +384,10 @@ const MomentThumb: React.FC<{
 const ClipCard: React.FC<{
   clip: Clip;
   categoryName?: string;
+  onOpen: () => void;
   onTag: () => void;
   onDelete: () => void;
-}> = ({ clip, categoryName, onTag, onDelete }) => {
+}> = ({ clip, categoryName, onOpen, onTag, onDelete }) => {
   const info = useEpisodeInfo(
     clip.mediaType,
     clip.tmdbId,
@@ -317,17 +397,30 @@ const ClipCard: React.FC<{
   const label = episodeLabel(clip.season, clip.episode);
   return (
     <View className="bg-card border border-border/50 rounded-xl p-3 flex-row gap-3">
-      <MomentThumb
-        frameUri={clip.frameUri}
-        stillUrl={info.stillUrl}
-        icon={Film}
-      />
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={onOpen}
+        accessibilityLabel={`Play clip ${clip.title}`}
+      >
+        <MomentThumb
+          frameUri={clip.frameUri}
+          stillUrl={info.stillUrl}
+          icon={Film}
+        />
+      </TouchableOpacity>
       <View className="flex-1">
         <View className="flex-row items-start justify-between">
-          <Text className="text-primary text-[13px] leading-[18px] font-semibold flex-1">
-            {label ? `${label} · ` : ""}
-            {formatTime(clip.startSeconds)} → {formatTime(clip.endSeconds)}
-          </Text>
+          <TouchableOpacity
+            className="flex-1"
+            activeOpacity={0.7}
+            onPress={onOpen}
+            accessibilityLabel={`Play clip ${clip.title}`}
+          >
+            <Text className="text-primary text-[13px] leading-[18px] font-semibold">
+              {label ? `${label} · ` : ""}
+              {formatTime(clip.startSeconds)} → {formatTime(clip.endSeconds)}
+            </Text>
+          </TouchableOpacity>
           <View className="flex-row items-center gap-1">
             <TouchableOpacity
               onPress={onTag}

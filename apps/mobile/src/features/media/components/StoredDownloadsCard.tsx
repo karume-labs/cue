@@ -1,7 +1,9 @@
 import { Download, Save, Trash2 } from "lucide-react-native";
+import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import type { DownloadState } from "@/features/shared/store/types";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { episodeLabel } from "@/services/torrents/structure";
@@ -16,6 +18,11 @@ export const StoredDownloadsCard = ({
   downloads,
   onExport,
 }: StoredDownloadsCardProps) => {
+  // A remove deletes the file, so it asks first.
+  const [pendingRemove, setPendingRemove] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
   return (
     <View className="bg-card rounded-xl border border-border p-4">
       <Text className="text-[15px] leading-[22px] font-bold text-foreground mb-4">
@@ -58,7 +65,7 @@ export const StoredDownloadsCard = ({
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => DownloadService.cancelDownload(download.id)}
+                onPress={() => setPendingRemove({ id: download.id, label })}
                 className="flex-row items-center gap-1.5 bg-destructive/10 px-3 py-2 rounded-xl"
               >
                 <Icon as={Trash2} size={14} className="text-destructive" />
@@ -70,6 +77,27 @@ export const StoredDownloadsCard = ({
           </View>
         );
       })}
+
+      <ConfirmDialog
+        open={pendingRemove != null}
+        title="Remove download"
+        message={`Delete the file for "${pendingRemove?.label ?? ""}" from this device? This cannot be undone.`}
+        actions={[
+          { label: "Cancel", variant: "outline", onPress: () => {} },
+          {
+            label: "Delete",
+            variant: "destructive",
+            onPress: () => {
+              if (pendingRemove) {
+                DownloadService.cancelDownload(pendingRemove.id);
+              }
+            },
+          },
+        ]}
+        onOpenChange={(open) => {
+          if (!open) setPendingRemove(null);
+        }}
+      />
     </View>
   );
 };

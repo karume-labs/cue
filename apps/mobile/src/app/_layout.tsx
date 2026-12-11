@@ -322,6 +322,14 @@ const RootLayout: React.FC = () => {
           }}
         />
         <Stack.Screen
+          name="reel"
+          options={{
+            headerShown: false,
+            presentation: "fullScreenModal",
+            animation: "fade",
+          }}
+        />
+        <Stack.Screen
           name="player/[type]/[id]"
           options={{
             headerShown: false,

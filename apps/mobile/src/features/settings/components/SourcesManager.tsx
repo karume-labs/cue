@@ -21,6 +21,7 @@ import {
 } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { PLACEHOLDER } from "@/lib/colors";
 import {
   listSourceFiles,
@@ -73,6 +74,11 @@ const SourcesManager = () => {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  // A source is the way to a whole library, so removing one asks first.
+  const [pendingRemove, setPendingRemove] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   // The folder listing of one server, opened from its row.
   const [browse, setBrowse] = useState<{
     name: string;
@@ -313,7 +319,7 @@ const SourcesManager = () => {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => removeSource(source.id)}
+              onPress={() => setPendingRemove(source)}
               accessibilityRole="button"
               accessibilityLabel={`Remove ${source.name}`}
               className="min-h-8 px-3 rounded-md bg-muted border border-border/60 flex-row items-center gap-1.5"
@@ -517,6 +523,26 @@ const SourcesManager = () => {
           </View>
         </View>
       )}
+
+      <ConfirmDialog
+        open={pendingRemove != null}
+        title="Remove source"
+        message={`Remove "${pendingRemove?.name ?? ""}"? You can add it again later.`}
+        actions={[
+          { label: "Cancel", variant: "outline", onPress: () => {} },
+          {
+            label: "Remove",
+            variant: "destructive",
+            onPress: () => {
+              if (pendingRemove) removeSource(pendingRemove.id);
+              setPendingRemove(null);
+            },
+          },
+        ]}
+        onOpenChange={(open) => {
+          if (!open) setPendingRemove(null);
+        }}
+      />
     </View>
   );
 };

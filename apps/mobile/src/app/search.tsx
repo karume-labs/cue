@@ -14,6 +14,7 @@ import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
 import { useCuesRow } from "@/features/cues/useCues";
+import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import SearchField from "@/features/search/SearchField";
 import { useSearchEngine } from "@/features/search/useSearchEngine";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -156,16 +157,22 @@ const SearchScreen = () => {
             ) : null
           }
           ListEmptyComponent={
+            // The on-device hits render above this block, so a missed network
+            // answer must not claim that there is nothing at all.
             <View className="pt-16 gap-2 px-8">
-              <Text variant="title" className="text-foreground text-center">
-                No results for "{debounced}"
-              </Text>
-              <Text
-                variant="body"
-                className="text-muted-foreground text-center"
-              >
-                Try a different spelling or a more general title.
-              </Text>
+              {search.localHits.length === 0 && (
+                <>
+                  <Text variant="title" className="text-foreground text-center">
+                    No results for "{debounced}"
+                  </Text>
+                  <Text
+                    variant="body"
+                    className="text-muted-foreground text-center"
+                  >
+                    Try a different spelling or a more general title.
+                  </Text>
+                </>
+              )}
               {search.fallbackCues.length > 0 && (
                 <>
                   <Text variant="headline" className="text-foreground mt-8">
@@ -184,6 +191,7 @@ const SearchScreen = () => {
           }
         />
       )}
+      <ScreenTip tipId="search" path="/search" />
     </View>
   );
 };

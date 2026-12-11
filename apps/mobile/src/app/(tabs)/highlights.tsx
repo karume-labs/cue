@@ -24,6 +24,8 @@ import {
 } from "@/features/highlights/groupByMedia";
 import { useEpisodeInfo } from "@/features/highlights/useEpisodeInfo";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
+import { normalizeQuery } from "@/features/search/engine";
+import SearchField from "@/features/search/SearchField";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
@@ -50,27 +52,50 @@ const HighlightsScreen = () => {
 
   // Filter by category, and tag an item from its card.
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
+  // Text search over the title, the note and the category name.
+  const [query, setQuery] = useState("");
+  const searchText = normalizeQuery(query);
   const [categoryTarget, setCategoryTarget] = useState<{
     id: string;
     kind: "clip" | "highlight";
     current?: string;
   } | null>(null);
+  // Map, so the filter does not depend on a function that changes every render.
+  const categoryNameById = useMemo(
+    () => new Map(categories.map((category) => [category.id, category.name])),
+    [categories],
+  );
   const categoryName = (id?: string) =>
-    categories.find((category) => category.id === id)?.name;
+    id ? categoryNameById.get(id) : undefined;
 
+  // A card matches when its title, note or category contains the words typed,
+  // so "bunny" and "meadow" find the same moment. Both filters run together.
   const visibleHighlights = useMemo(
     () =>
-      filterCategory
-        ? highlights.filter((item) => item.categoryId === filterCategory)
-        : highlights,
-    [highlights, filterCategory],
+      highlights.filter((item) => {
+        if (filterCategory && item.categoryId !== filterCategory) return false;
+        if (!searchText) return true;
+        const text = [
+          item.title,
+          item.note,
+          (item.categoryId && categoryNameById.get(item.categoryId)) || "",
+        ].join(" ");
+        return normalizeQuery(text).includes(searchText);
+      }),
+    [highlights, filterCategory, searchText, categoryNameById],
   );
   const visibleClips = useMemo(
     () =>
-      filterCategory
-        ? clips.filter((item) => item.categoryId === filterCategory)
-        : clips,
-    [clips, filterCategory],
+      clips.filter((item) => {
+        if (filterCategory && item.categoryId !== filterCategory) return false;
+        if (!searchText) return true;
+        const text = [
+          item.title,
+          (item.categoryId && categoryNameById.get(item.categoryId)) || "",
+        ].join(" ");
+        return normalizeQuery(text).includes(searchText);
+      }),
+    [clips, filterCategory, searchText, categoryNameById],
   );
 
   const highlightGroups = useMemo(
@@ -107,11 +132,21 @@ const HighlightsScreen = () => {
 
   return (
     <View className="flex-1 bg-background">
-      <SafeAreaView edges={["top"]} className="flex-1">
+      {/* style, not className: Uniwind does not style this component, and a
+          list with flex:1 inside an auto-height box measured 0 and drew nothing. */}
+      <SafeAreaView edges={["top"]} style={{ flex: 1 }}>
         <View className="px-5 pt-4 pb-2">
           <Text variant="title" className="text-foreground">
             Highlights
           </Text>
+        </View>
+
+        <View className="px-5 pb-3 flex-row">
+          <SearchField
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search titles, notes, categories..."
+          />
         </View>
 
         <View className="flex-row gap-2 px-5 pb-3">
@@ -170,9 +205,16 @@ const HighlightsScreen = () => {
           </ScrollView>
         )}
 
-        {groups.length === 0 && (
-          <EmptyState segment={segment} credit={credit} />
-        )}
+        {groups.length === 0 &&
+          (searchText ? (
+            <View className="px-5 py-10 items-center">
+              <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
+                Nothing here matches "{query.trim()}".
+              </Text>
+            </View>
+          ) : (
+            <EmptyState segment={segment} credit={credit} />
+          ))}
 
         <FlatList
           {...tabScroll}

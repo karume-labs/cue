@@ -844,6 +844,7 @@ const PlayerDetailScreen = () => {
       <ScreenTip
         tipId="player"
         path="/player"
+        inline
         bottom={88}
         active={!state.ended}
         onVisibilityChange={setTipVisible}

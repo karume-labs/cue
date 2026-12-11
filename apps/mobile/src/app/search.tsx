@@ -18,9 +18,15 @@ import { useCuesRow } from "@/features/cues/useCues";
 import SearchField from "@/features/search/SearchField";
 import { useSearchEngine } from "@/features/search/useSearchEngine";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { useResponsive } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 const SearchScreen = () => {
+  // The result wall keeps the same card shape on a phone, a tablet or a
+  // phone on its side, so a wide screen shows more columns rather than
+  // two giant posters.
+  const { columns } = useResponsive();
+  const cellStyle = { width: `${100 / columns}%` } as const;
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   // One engine for every search bar: text, debounce, request, Cue picks, rank.
@@ -136,9 +142,10 @@ const SearchScreen = () => {
         <FlatList
           data={search.results}
           keyExtractor={(item) => item.id.toString()}
-          numColumns={2}
+          numColumns={columns}
+          key={`search-grid-${columns}`}
           renderItem={({ item }) => (
-            <View className="w-1/2 p-2">
+            <View style={cellStyle} className="p-2">
               <MovieCard movie={item} isCue={search.cueIds.has(item.id)} />
             </View>
           )}
@@ -152,7 +159,7 @@ const SearchScreen = () => {
                 </Text>
                 <View className="flex-row flex-wrap -mx-2">
                   {search.localHits.map((hit) => (
-                    <View key={hit.id} className="w-1/2 p-2">
+                    <View key={hit.id} style={cellStyle} className="p-2">
                       <MovieCard movie={hit.movie} />
                     </View>
                   ))}
@@ -184,7 +191,11 @@ const SearchScreen = () => {
                   </Text>
                   <View className="flex-row flex-wrap -mx-2">
                     {search.fallbackCues.map((candidate) => (
-                      <View key={candidate.movie.id} className="w-1/2 p-2">
+                      <View
+                        key={candidate.movie.id}
+                        style={cellStyle}
+                        className="p-2"
+                      >
                         <MovieCard movie={candidate.movie} isCue />
                       </View>
                     ))}

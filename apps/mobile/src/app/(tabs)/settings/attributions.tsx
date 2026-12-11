@@ -14,6 +14,7 @@ import { useCreditsStore } from "@/features/credits/creditsStore";
 import { useCredit } from "@/features/credits/gate";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
+import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 
 // Settings > Attributions. The user is here on purpose, so a credit is allowed
 // on this page too (surface "settings").
@@ -54,6 +55,9 @@ const AttributionsScreen = () => {
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
+          width: "100%",
+          maxWidth: MAX_CONTENT_WIDTH,
+          alignSelf: "center",
           paddingHorizontal: 20,
           paddingBottom: tabBarSpace(insets.bottom),
         }}

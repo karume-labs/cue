@@ -2,7 +2,7 @@ import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
   BottomSheetModal,
-  BottomSheetScrollView,
+  BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import {
   forwardRef,
@@ -180,86 +180,92 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
         enablePanDownToClose
         onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
       >
-        <BottomSheetScrollView
-          contentContainerStyle={{ paddingBottom: 32 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <Text variant="headline" className="text-foreground mb-4 px-6">
-            Episodes
-          </Text>
-
+        <BottomSheetView style={{ flex: 1 }}>
+          {/* The sheet's own scroll view kept the taps, so an episode row
+              never saw them. A plain ScrollView passes them on. */}
           <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="mb-3"
-            contentContainerStyle={{ paddingHorizontal: 24, gap: 8 }}
+            style={{ flex: 1 }}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingBottom: 32 }}
+            showsVerticalScrollIndicator={false}
           >
-            {seasons.map((seasonNum) => {
-              const selected = seasonNum === activeSeason;
-              return (
-                <TouchableOpacity
-                  key={seasonNum}
-                  onPress={() => {
-                    setActiveSeason(seasonNum);
-                    setSearchQuery("");
-                  }}
-                  accessibilityLabel={`Season ${seasonNum}`}
-                  accessibilityState={selected ? { selected: true } : {}}
-                  activeOpacity={0.7}
-                  className={`min-h-9 px-4 justify-center rounded-xs border ${selected ? "bg-primary border-primary" : "bg-muted border-border"}`}
-                >
-                  <Text
-                    className={`text-[15px] leading-[22px] font-semibold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
+            <Text variant="headline" className="text-foreground mb-4 px-6">
+              Episodes
+            </Text>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="mb-3"
+              contentContainerStyle={{ paddingHorizontal: 24, gap: 8 }}
+            >
+              {seasons.map((seasonNum) => {
+                const selected = seasonNum === activeSeason;
+                return (
+                  <TouchableOpacity
+                    key={seasonNum}
+                    onPress={() => {
+                      setActiveSeason(seasonNum);
+                      setSearchQuery("");
+                    }}
+                    accessibilityLabel={`Season ${seasonNum}`}
+                    accessibilityState={selected ? { selected: true } : {}}
+                    activeOpacity={0.7}
+                    className={`min-h-9 px-4 justify-center rounded-xs border ${selected ? "bg-primary border-primary" : "bg-muted border-border"}`}
                   >
-                    {seasonNum}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+                    <Text
+                      className={`text-[15px] leading-[22px] font-semibold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
+                    >
+                      {seasonNum}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {episodes && episodes.length > 0 && (
+              <EpisodesSearchToolbar
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                sortBy={sortBy}
+                onSortChange={cycleSortBy}
+              />
+            )}
+
+            {isLoading ? (
+              <View className="items-center py-10">
+                <ActivityIndicator color={PRIMARY} />
+                <Text className="text-muted-foreground text-[13px] leading-[18px] mt-3">
+                  Loading episodes…
+                </Text>
+              </View>
+            ) : rows.length === 0 ? (
+              <View className="items-center px-8 py-10 gap-2">
+                <Text className="text-foreground font-bold text-[17px] leading-[24px]">
+                  {searchQuery ? "No matching episodes" : "No episode info"}
+                </Text>
+                <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
+                  {searchQuery
+                    ? `Nothing matches "${searchQuery}". Clear the search to see the season.`
+                    : `TMDB did not return episodes for Season ${activeSeason}. You can still pick a source from the full list.`}
+                </Text>
+              </View>
+            ) : (
+              <View className="px-5">
+                {rows.map((episode) => (
+                  <EpisodeRow
+                    key={String(episode.id)}
+                    episode={episode}
+                    loading={picking === episode.episodeNumber}
+                    progress={progressFor(episode)}
+                    watched={isWatched(episode)}
+                    onPlay={() => pick(episode)}
+                  />
+                ))}
+              </View>
+            )}
           </ScrollView>
-
-          {episodes && episodes.length > 0 && (
-            <EpisodesSearchToolbar
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              sortBy={sortBy}
-              onSortChange={cycleSortBy}
-            />
-          )}
-
-          {isLoading ? (
-            <View className="items-center py-10">
-              <ActivityIndicator color={PRIMARY} />
-              <Text className="text-muted-foreground text-[13px] leading-[18px] mt-3">
-                Loading episodes…
-              </Text>
-            </View>
-          ) : rows.length === 0 ? (
-            <View className="items-center px-8 py-10 gap-2">
-              <Text className="text-foreground font-bold text-[17px] leading-[24px]">
-                {searchQuery ? "No matching episodes" : "No episode info"}
-              </Text>
-              <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
-                {searchQuery
-                  ? `Nothing matches "${searchQuery}". Clear the search to see the season.`
-                  : `TMDB did not return episodes for Season ${activeSeason}. You can still pick a source from the full list.`}
-              </Text>
-            </View>
-          ) : (
-            <View className="px-5">
-              {rows.map((episode) => (
-                <EpisodeRow
-                  key={String(episode.id)}
-                  episode={episode}
-                  loading={picking === episode.episodeNumber}
-                  progress={progressFor(episode)}
-                  watched={isWatched(episode)}
-                  onPlay={() => pick(episode)}
-                />
-              ))}
-            </View>
-          )}
-        </BottomSheetScrollView>
+        </BottomSheetView>
       </BottomSheetModal>
     );
   },

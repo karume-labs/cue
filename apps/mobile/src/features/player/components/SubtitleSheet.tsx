@@ -2,11 +2,11 @@ import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
   BottomSheetModal,
-  BottomSheetScrollView,
+  BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import { Check, Minus, Plus } from "lucide-react-native";
 import { forwardRef, useCallback, useEffect, useId, useMemo } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -76,100 +76,108 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           backgroundColor: BORDER /* --color-border */,
         }}
         enablePanDownToClose
+        // The content panning gesture took every tap on a row before the row
+        // saw it, so a track could not be picked. The handle still drags.
+        enableContentPanningGesture={false}
         onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
       >
-        <BottomSheetScrollView
-          contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <Text className="text-[22px] leading-[28px] font-bold text-foreground mb-2">
-            Subtitles
-          </Text>
-          {statusText && (
-            <Text className="text-[13px] leading-[18px] text-muted-foreground mb-4">
-              {statusText}
+        <BottomSheetView style={{ flex: 1 }}>
+          {/* A plain ScrollView, not the sheet's own: the sheet's scroll view
+              took the taps before a row could see them. */}
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text className="text-[22px] leading-[28px] font-bold text-foreground mb-2">
+              Subtitles
             </Text>
-          )}
-          {!statusText && <View className="mb-4" />}
-
-          <View className="flex-row items-center justify-between mb-6">
-            <Text className="text-foreground/80 text-[15px] leading-[22px]">
-              Enabled
-            </Text>
-            <Switch
-              checked={enabled}
-              onCheckedChange={onToggleEnabled}
-              accessibilityLabel="Toggle subtitles"
-            />
-          </View>
-
-          <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3">
-            Track
-          </Text>
-          <View className="mb-6 overflow-hidden rounded-xl border border-border/50">
-            {tracks.map((track, index) => {
-              const selected = selectedTrackId === track.id;
-              return (
-                <TouchableOpacity
-                  key={track.id}
-                  onPress={() => onSelectTrack(track.id)}
-                  activeOpacity={0.7}
-                  className={`flex-row items-center justify-between px-4 py-3.5 ${index > 0 ? "border-t border-border/40" : ""} ${selected ? "bg-accent" : "bg-muted/20"}`}
-                >
-                  <View className="flex-1">
-                    <Text
-                      className={`text-[15px] leading-[22px] font-medium ${selected ? "text-foreground font-semibold" : "text-foreground"}`}
-                    >
-                      {track.label}
-                    </Text>
-                    {track.detail && (
-                      <Text className="text-[13px] leading-[18px] text-muted-foreground mt-0.5">
-                        {track.detail}
-                      </Text>
-                    )}
-                  </View>
-                  {selected && <IconCheck />}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3">
-            Sync Delay
-          </Text>
-          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
-            <Button
-              onPress={() =>
-                onChangeDelay(Math.round((delay - 0.25) * 100) / 100)
-              }
-              variant="outline"
-              size="icon"
-              className="size-12 border-border/50"
-              disabled={!enabled}
-            >
-              <Minus size={20} color={FOREGROUND} />
-            </Button>
-            <View className="items-center">
-              <Text className="text-2xl font-bold text-foreground">
-                {formatDelay(delay)}
+            {statusText && (
+              <Text className="text-[13px] leading-[18px] text-muted-foreground mb-4">
+                {statusText}
               </Text>
-              <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                Negative = earlier
+            )}
+            {!statusText && <View className="mb-4" />}
+
+            <View className="flex-row items-center justify-between mb-6">
+              <Text className="text-foreground/80 text-[15px] leading-[22px]">
+                Enabled
               </Text>
+              <Switch
+                checked={enabled}
+                onCheckedChange={onToggleEnabled}
+                accessibilityLabel="Toggle subtitles"
+              />
             </View>
-            <Button
-              onPress={() =>
-                onChangeDelay(Math.round((delay + 0.25) * 100) / 100)
-              }
-              variant="outline"
-              size="icon"
-              className="size-12 border-border/50"
-              disabled={!enabled}
-            >
-              <Plus size={20} color={FOREGROUND} />
-            </Button>
-          </View>
-        </BottomSheetScrollView>
+
+            <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3">
+              Track
+            </Text>
+            <View className="mb-6 overflow-hidden rounded-xl border border-border/50">
+              {tracks.map((track, index) => {
+                const selected = selectedTrackId === track.id;
+                return (
+                  <TouchableOpacity
+                    key={track.id}
+                    onPress={() => onSelectTrack(track.id)}
+                    activeOpacity={0.7}
+                    className={`flex-row items-center justify-between px-4 py-3.5 ${index > 0 ? "border-t border-border/40" : ""} ${selected ? "bg-accent" : "bg-muted/20"}`}
+                  >
+                    <View className="flex-1">
+                      <Text
+                        className={`text-[15px] leading-[22px] font-medium ${selected ? "text-foreground font-semibold" : "text-foreground"}`}
+                      >
+                        {track.label}
+                      </Text>
+                      {track.detail && (
+                        <Text className="text-[13px] leading-[18px] text-muted-foreground mt-0.5">
+                          {track.detail}
+                        </Text>
+                      )}
+                    </View>
+                    {selected && <IconCheck />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3">
+              Sync Delay
+            </Text>
+            <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
+              <Button
+                onPress={() =>
+                  onChangeDelay(Math.round((delay - 0.25) * 100) / 100)
+                }
+                variant="outline"
+                size="icon"
+                className="size-12 border-border/50"
+                disabled={!enabled}
+              >
+                <Minus size={20} color={FOREGROUND} />
+              </Button>
+              <View className="items-center">
+                <Text className="text-2xl font-bold text-foreground">
+                  {formatDelay(delay)}
+                </Text>
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                  Negative = earlier
+                </Text>
+              </View>
+              <Button
+                onPress={() =>
+                  onChangeDelay(Math.round((delay + 0.25) * 100) / 100)
+                }
+                variant="outline"
+                size="icon"
+                className="size-12 border-border/50"
+                disabled={!enabled}
+              >
+                <Plus size={20} color={FOREGROUND} />
+              </Button>
+            </View>
+          </ScrollView>
+        </BottomSheetView>
       </BottomSheetModal>
     );
   },

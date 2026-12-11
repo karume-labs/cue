@@ -32,12 +32,16 @@ import {
   DEFAULT_FILTERS,
   type FilterState,
 } from "@/lib/filtering";
+import { useResponsive } from "@/lib/responsive";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 
 // J2: an empty Library explains itself and offers Cues, instead of a bare
 // "No titles found" line.
 const LibraryEmpty = () => {
   const { movies } = useCuesRow(4);
+  // The handpicked cards follow the same column count as the grid below them.
+  const { columns } = useResponsive();
+  const cellStyle = { width: `${100 / columns}%` } as const;
   // An empty Library is a rest moment: the user is not in the middle of a task.
   const credit = useCredit("library_empty");
   return (
@@ -50,7 +54,7 @@ const LibraryEmpty = () => {
       </Text>
       <View className="flex-row flex-wrap -mx-2 mt-2">
         {movies.map((movie) => (
-          <View key={movie.id} className="w-1/2 p-2">
+          <View key={movie.id} style={cellStyle} className="p-2">
             <MovieCard movie={movie} isCue />
           </View>
         ))}

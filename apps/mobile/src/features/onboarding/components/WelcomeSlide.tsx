@@ -5,6 +5,7 @@ import { Text } from "@/components/ui/text";
 import CueBadge from "@/features/cues/CueBadge";
 import { useCuesRow } from "@/features/cues/useCues";
 import { TagSelectionSlide } from "@/features/onboarding/components/TagSelectionSlide";
+import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 const FEATURES = [
@@ -17,6 +18,8 @@ interface WelcomeSlideProps {
   selectedTags: string[];
   onToggleTag: (tagId: string) => void;
   topInset: number;
+  /** Room left for the fixed controls below the pager. */
+  bottomPadding?: number;
 }
 
 // The single non-permission onboarding step: a cohesive welcome screen that
@@ -26,6 +29,7 @@ export const WelcomeSlide: React.FC<WelcomeSlideProps> = ({
   selectedTags,
   onToggleTag,
   topInset,
+  bottomPadding = 24,
 }) => {
   // J2: a first look at the picks. Empty until a TMDB key is saved, so the
   // block stays hidden on a fresh install.
@@ -36,9 +40,12 @@ export const WelcomeSlide: React.FC<WelcomeSlideProps> = ({
     <ScrollView
       style={{ flex: 1 }}
       contentContainerStyle={{
+        width: "100%",
+        maxWidth: MAX_CONTENT_WIDTH,
+        alignSelf: "center",
         paddingHorizontal: 32,
         paddingTop: topInset + 24,
-        paddingBottom: 24,
+        paddingBottom: bottomPadding,
       }}
       showsVerticalScrollIndicator={false}
     >

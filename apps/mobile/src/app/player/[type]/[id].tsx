@@ -1,11 +1,13 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { CastContext } from "react-native-google-cast";
 import Video from "react-native-video";
 import { Text } from "@/components/ui/text";
 import { setPlaybackActive } from "@/features/credits/activity";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
+import CastDeviceSheet from "@/features/player/components/CastDeviceSheet";
 import CastOverlay from "@/features/player/components/CastOverlay";
 import ClipSheet from "@/features/player/components/ClipSheet";
 import EpisodesSheet from "@/features/player/components/EpisodesSheet";
@@ -106,6 +108,11 @@ const PlayerDetailScreen = () => {
     subtitleTracks: subs.subtitleTracks,
     state,
   });
+  // The Cast button shows only when the media can reach a TV: a stream the
+  // daemon can serve, or a file on this phone it can serve over the network.
+  const canCast = route.isLocal
+    ? Boolean(route.downloadId)
+    : route.mode === "stream" && Boolean(route.magnet && route.hash);
   const seeks = useSeekGestures({
     duration: state.duration,
     currentTime: state.currentTime,
@@ -140,6 +147,7 @@ const PlayerDetailScreen = () => {
     setEmbeddedTracks: subs.setEmbeddedTracks,
   });
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
+  const castSheetRef = useRef<BottomSheetModal>(null);
   const clipSheetRef = useRef<BottomSheetModal>(null);
   const highlightSheetRef = useRef<BottomSheetModal>(null);
   const [highlightStart, setHighlightStart] = useState(0);
@@ -561,8 +569,32 @@ const PlayerDetailScreen = () => {
             : undefined
         }
         onPip={session.enterPictureInPicture}
+        showCast={canCast}
+        onOpenCast={() => castSheetRef.current?.present()}
         thumbnailSource={state.videoSource}
         onControlsInteract={controls.interactControls}
+      />
+
+      {/* The app's own device list, so casting looks like the rest of Cue. */}
+      <CastDeviceSheet
+        ref={castSheetRef}
+        currentDeviceId={
+          cast.isCasting ? (cast.castDevice?.deviceId ?? null) : null
+        }
+        currentDeviceName={
+          cast.isCasting ? (cast.castDevice?.friendlyName ?? null) : null
+        }
+        onSelectDevice={(deviceId) => {
+          castSheetRef.current?.dismiss();
+          CastContext.getSessionManager()
+            .startSession(deviceId)
+            .then((started) => console.info(`[cast] session ${started}`))
+            .catch((error) => console.warn("[cast] session failed", error));
+        }}
+        onStopCast={() => {
+          castSheetRef.current?.dismiss();
+          session.handleStopCast();
+        }}
       />
 
       <PausedCredit

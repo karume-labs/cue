@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PermissionsAndroid, Platform } from "react-native";
 import {
   CastState,
   useCastDevice,
@@ -16,10 +17,13 @@ import {
   isCastPlaying,
   resolveFileCastURL,
   resolveStreamCastURL,
+  setCastingActive,
   stopLanServing,
 } from "@/services/CastService";
 import { resolveDownloadFileUri } from "@/services/downloads/fileResolver";
+import { StreamService } from "@/services/StreamService";
 import type { Movie } from "@/types/movie";
+import TorrentDaemon from "~/modules/torrent-daemon";
 import type { PlaybackState } from "./usePlaybackState";
 
 interface PlayerCastOptions {
@@ -73,20 +77,25 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
   const wasCastingRef = useRef(false);
 
   // Sync cast connection state to local flag
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refs are stable; reading `.current` here is intentional.
   useEffect(() => {
     const connected = castState === CastState.CONNECTED;
     setIsCasting(connected);
+    setCastingActive(connected);
 
     if (!connected) {
       castLoadingRef.current = false;
 
       // If we were casting and the connection dropped unexpectedly
-      // (not via handleStopCast / handleBack), auto-resume on phone
+      // (not via handleStopCast / handleBack), auto-resume on phone.
       if (wasCastingRef.current) {
         wasCastingRef.current = false;
         const position = currentTimeRef.current;
+        // The TV is gone: the phone is the display again, so the server and the
+        // torrent have no reason to stay up.
         stopLanServing().catch(() => {});
+        if (mode === "stream" && hash) {
+          StreamService.stopStreaming(hash).catch(() => {});
+        }
         setIsPlaying(true);
         if (videoRef.current && position > 0) {
           videoRef.current.seek(position);
@@ -95,7 +104,30 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
     } else {
       wasCastingRef.current = true;
     }
-  }, [castState, setIsPlaying]);
+  }, [castState, setIsPlaying, mode, hash, currentTimeRef, videoRef]);
+
+  // A phone-side card marks the process as in use, so Android does not kill it
+  // (and the video feed) while the app is behind another screen or app.
+  useEffect(() => {
+    if (!isCasting) return;
+    const start = async () => {
+      // Android 13 and later hide the card until the user allows
+      // notifications, and the card is the only sign the cast is running.
+      if (Platform.OS === "android" && Number(Platform.Version) >= 33) {
+        await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+        ).catch(() => {});
+      }
+      await TorrentDaemon.startCastNotification(
+        movie?.title ?? "Cue",
+        castDevice?.friendlyName ?? "TV",
+      ).catch(() => {});
+    };
+    void start();
+    return () => {
+      TorrentDaemon.stopCastNotification().catch(() => {});
+    };
+  }, [isCasting, movie?.title, castDevice?.friendlyName]);
 
   // Sync cast position to player seek bar
   useEffect(() => {

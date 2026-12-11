@@ -1,6 +1,7 @@
 import Slider from "@react-native-community/slider";
 import * as Haptics from "expo-haptics";
 import {
+  Cast,
   ChevronLeft,
   ChevronRight,
   Gauge,
@@ -54,6 +55,10 @@ export interface PlayerControlsProps {
   onClip?: () => void;
   onOpenEpisodes?: () => void;
   onPip?: () => void;
+  /** Shows the Cast button. */
+  showCast?: boolean;
+  /** Opens the app's own device list. */
+  onOpenCast?: () => void;
   /** True when the video fills the screen and crops the edges. */
   isFill?: boolean;
   onToggleResize?: () => void;
@@ -99,6 +104,8 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   onClip,
   onOpenEpisodes,
   onPip,
+  showCast = false,
+  onOpenCast,
   isFill = false,
   onToggleResize,
   marks = [],
@@ -251,6 +258,22 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           className="flex-row items-center gap-3"
           pointerEvents={showControls ? "auto" : "none"}
         >
+          {showCast && (
+            // The device list is the app's own sheet, so the icon is the app's
+            // own too: one face for every button in this bar.
+            <TouchableOpacity
+              onPress={() => {
+                onOpenCast?.();
+                onControlsInteract();
+              }}
+              onLongPress={() => showTip("Cast to a TV")}
+              accessibilityRole="button"
+              accessibilityLabel="Cast to a TV"
+              className={`${BUTTON_BASE} size-10`}
+            >
+              <Icon as={Cast} size={20} className="text-white" />
+            </TouchableOpacity>
+          )}
           {onPip && Platform.OS === "android" && (
             <TouchableOpacity
               onPress={onPip}

@@ -12,7 +12,7 @@ import { useCues } from "@/features/cues/useCues";
 import {
   isSearchedQuery,
   normalizeQuery,
-  rankTitlesKeepingRest,
+  rankTitles,
   SEARCH_DEBOUNCE_MS,
 } from "@/features/search/engine";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -76,20 +76,14 @@ export const useSearchEngine = ({
   );
 
   const { items, cueIds } = useMemo(() => {
+    // A title that shares too little with the query is dropped, not kept at the
+    // end of the list: an unrelated card under a search looks like a bad answer.
+    // A query that shares nothing with any title shows the empty state instead.
+    const ranked = rankTitles(results, debounced);
     if (!withCues) {
-      return {
-        items: rankTitlesKeepingRest(results, debounced),
-        cueIds: new Set<string>(),
-      };
+      return { items: ranked, cueIds: new Set<string>() };
     }
-    // A natural-language query can return titles that share no word with it.
-    // Those results stay in TMDB's own order after the ranked ones, so the
-    // search never answers with an empty list for a real answer.
-    const placed = placeSearchCues(
-      rankTitlesKeepingRest(results, debounced),
-      matchedCues,
-      cuesLevel,
-    );
+    const placed = placeSearchCues(ranked, matchedCues, cuesLevel);
     // A pick can also come back from the TMDB search (a Naruto Cue and the
     // Naruto result, for example). The same id is one card, with the badge.
     const seen = new Set<string>();

@@ -129,6 +129,17 @@ interface TorrentDaemonInterface {
   stopLanServing(): Promise<void>;
   getLanStreamURL(infoHash: string): string;
   getLanFileURL(filePath: string): string;
+  /**
+   * The IPv4 address a TV on the same network can reach, or "". The Go daemon
+   * cannot see every interface on every Android build, so the app asks here.
+   */
+  getLanIP(): string;
+  /**
+   * Keeps the app process (and the LAN server the TV reads from) alive while a
+   * cast is connected. Android needs "Notifications" for the phone-side card.
+   */
+  startCastNotification(title: string, device: string): Promise<void>;
+  stopCastNotification(): Promise<void>;
   cleanupStreamingDirectories(): Promise<void>;
 }
 

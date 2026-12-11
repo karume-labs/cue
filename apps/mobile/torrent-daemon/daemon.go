@@ -291,15 +291,45 @@ var (
 	lanFileDir string // downloads root directory for file serving
 )
 
-// getLanIP enumerates network interfaces and returns the first non-loopback
-// IPv4 address (typically the WiFi interface).
+// lanInterfaceRank orders interfaces for casting. A TV sits on the local
+// network, so Wi-Fi, Ethernet and hotspot win; cellular and virtual links are
+// never used (-1). A phone with mobile data on and Wi-Fi on lists the mobile
+// interface first, and a TV cannot reach an address from it.
+func lanInterfaceRank(name string) int {
+	switch {
+	case strings.HasPrefix(name, "wlan"),
+		strings.HasPrefix(name, "eth"),
+		strings.HasPrefix(name, "ap"):
+		return 0
+	case strings.HasPrefix(name, "swlan"), strings.HasPrefix(name, "rndis"):
+		return 1
+	case strings.HasPrefix(name, "ccmni"),
+		strings.HasPrefix(name, "rmnet"),
+		strings.HasPrefix(name, "pdp"),
+		strings.HasPrefix(name, "dummy"),
+		strings.HasPrefix(name, "tun"),
+		strings.HasPrefix(name, "p2p"):
+		return -1
+	default:
+		return 2
+	}
+}
+
+// getLanIP returns the IPv4 address a TV on the same network can reach, and
+// "127.0.0.1" when there is no local network.
 func getLanIP() string {
 	ifaces, err := net.Interfaces()
 	if err != nil {
 		return "127.0.0.1"
 	}
+	best := ""
+	bestRank := 99
 	for _, iface := range ifaces {
 		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 {
+			continue
+		}
+		rank := lanInterfaceRank(iface.Name)
+		if rank < 0 || rank >= bestRank {
 			continue
 		}
 		addrs, err := iface.Addrs()
@@ -307,10 +337,22 @@ func getLanIP() string {
 			continue
 		}
 		for _, addr := range addrs {
-			if ipnet, ok := addr.(*net.IPNet); ok && ipnet.IP.To4() != nil {
-				return ipnet.IP.String()
+			ipnet, ok := addr.(*net.IPNet)
+			if !ok {
+				continue
 			}
+			ip := ipnet.IP.To4()
+			// A link-local address (169.254.x.x) means no network is set up.
+			if ip == nil || ip.IsLinkLocalUnicast() {
+				continue
+			}
+			best = ip.String()
+			bestRank = rank
+			break
 		}
+	}
+	if best != "" {
+		return best
 	}
 	return "127.0.0.1"
 }
@@ -335,15 +377,14 @@ func StartLANServing(fileDir string) error {
 		return nil
 	}
 
-	ip := getLanIP()
-	listener, err := net.Listen("tcp", ip+":0")
+	// Listen on every interface: a TV may reach the phone over Wi-Fi, and the
+	// address it can use is not always the one this process can name. The app
+	// swaps the host in the URL for the address Android reports.
+	listener, err := net.Listen("tcp", "0.0.0.0:0")
 	if err != nil {
-		// Fallback to all interfaces if binding to specific IP fails
-		listener, err = net.Listen("tcp", "0.0.0.0:0")
-		if err != nil {
-			return fmt.Errorf("lan server: %w", err)
-		}
+		return fmt.Errorf("lan server: %w", err)
 	}
+	ip := getLanIP()
 
 	port := listener.Addr().(*net.TCPAddr).Port
 	token := generateToken()

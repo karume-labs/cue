@@ -42,6 +42,7 @@ import {
   TMDB_ATTRIBUTION_URL,
   TWITTER_URL,
 } from "@/lib/constants";
+import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 const AboutScreen = () => {
@@ -77,7 +78,13 @@ const AboutScreen = () => {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }}
+        contentContainerStyle={{
+          width: "100%",
+          maxWidth: MAX_CONTENT_WIDTH,
+          alignSelf: "center",
+          paddingHorizontal: 20,
+          paddingVertical: 16,
+        }}
         showsVerticalScrollIndicator={false}
       >
         <View className="items-center mb-8">

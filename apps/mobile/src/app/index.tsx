@@ -27,6 +27,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageScroll } from "@/components/layout/PageScroll";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import AdvancedSearchSlide from "@/features/advanced-search/components/AdvancedSearchSlide";
@@ -34,6 +35,7 @@ import { useAdvancedSearchStore } from "@/features/advanced-search/state";
 import { FolderSelectionSlide } from "@/features/onboarding/components/FolderSelectionSlide";
 import { TmdbKeySlide } from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
+import { useResponsive } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
   getCueDirectoryPath,
@@ -139,7 +141,13 @@ const PaginatorDot: React.FC<PaginatorDotProps> = ({
 const OnboardingScreen: React.FC = () => {
   const colors = useThemeColors();
   const { width } = useWindowDimensions();
+  const { gutter } = useResponsive();
   const insets = useSafeAreaInsets();
+  // The dots, the hint and the Next button stay on screen, so every slide pays
+  // for them with this much room at the bottom of its scroll. Without it the
+  // Check key button of the TMDB step sat under the Next button on a short
+  // screen, and no scroll could reach it.
+  const bottomControlsHeight = Math.max(insets.bottom, 24) + 16 + 64 + 24 + 56;
   const router = useRouter();
   const scrollX = useSharedValue(0);
   const flatListRef = useRef<FlatList>(null);
@@ -355,33 +363,37 @@ const OnboardingScreen: React.FC = () => {
                   selectedTags={selectedTags}
                   onToggleTag={handleToggleTag}
                   topInset={insets.top}
+                  bottomPadding={bottomControlsHeight}
                 />
               </View>
             );
           }
           if (item.type === "tmdbKey") {
             return (
-              <View
-                style={{ width, paddingTop: insets.top + 24 }}
-                className="flex-1 px-8"
-              >
-                <View className="items-center mb-4">
-                  <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
-                    <Settings size={40} color={colors.primary} />
+              <View style={{ width }} className="flex-1">
+                <PageScroll
+                  topPadding={insets.top + 24}
+                  bottomPadding={bottomControlsHeight}
+                  sidePadding={gutter + 12}
+                >
+                  <View className="items-center mb-4">
+                    <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+                      <Settings size={40} color={colors.primary} />
+                    </View>
                   </View>
-                </View>
-                <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
-                  {item.title}
-                </Text>
-                <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-6">
-                  {item.description}
-                </Text>
-                <TmdbKeySlide
-                  onValidKey={async (key) => {
-                    await saveTmdbKey(key);
-                    setKeyValid(true);
-                  }}
-                />
+                  <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
+                    {item.title}
+                  </Text>
+                  <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-6">
+                    {item.description}
+                  </Text>
+                  <TmdbKeySlide
+                    onValidKey={async (key) => {
+                      await saveTmdbKey(key);
+                      setKeyValid(true);
+                    }}
+                  />
+                </PageScroll>
               </View>
             );
           }
@@ -396,54 +408,58 @@ const OnboardingScreen: React.FC = () => {
                     });
                   }}
                   topInset={insets.top}
+                  bottomPadding={bottomControlsHeight}
                 />
               </View>
             );
           }
           if (item.type === "storage") {
             return (
-              <View
-                style={{ width, paddingTop: insets.top + 24 }}
-                className="flex-1 px-8"
-              >
-                <View className="items-center mb-4">
-                  <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
-                    <FolderOpen size={40} color={colors.primary} />
+              <View style={{ width }} className="flex-1">
+                <PageScroll
+                  topPadding={insets.top + 24}
+                  bottomPadding={bottomControlsHeight}
+                  sidePadding={gutter + 12}
+                >
+                  <View className="items-center mb-4">
+                    <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+                      <FolderOpen size={40} color={colors.primary} />
+                    </View>
                   </View>
-                </View>
-                <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
-                  {item.title}
-                </Text>
-                <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-5">
-                  {item.description}
-                </Text>
-                <FolderSelectionSlide onFolderSelected={updateFolderPath} />
+                  <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
+                    {item.title}
+                  </Text>
+                  <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-5">
+                    {item.description}
+                  </Text>
+                  <FolderSelectionSlide onFolderSelected={updateFolderPath} />
 
-                {/* The gallery grant, said plainly. A "no" is fine here and
-                    the export asks again when a clip is saved. */}
-                <View className="mt-4 flex-row items-center justify-between rounded-xl border border-border/60 bg-card px-4 py-3">
-                  <View className="flex-1 pr-3">
-                    <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
-                      Save clips to your gallery
-                    </Text>
-                    <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                      {galleryAllowed
-                        ? "Allowed. Clips go to a Cue album."
-                        : "Optional. You can allow it when you save a clip."}
-                    </Text>
+                  {/* The gallery grant, said plainly. A "no" is fine here and
+                      the export asks again when a clip is saved. */}
+                  <View className="mt-4 flex-row items-center justify-between rounded-xl border border-border/60 bg-card px-4 py-3">
+                    <View className="flex-1 pr-3">
+                      <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
+                        Save clips to your gallery
+                      </Text>
+                      <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                        {galleryAllowed
+                          ? "Allowed. Clips go to a Cue album."
+                          : "Optional. You can allow it when you save a clip."}
+                      </Text>
+                    </View>
+                    <Button
+                      variant={galleryAllowed ? "secondary" : "outline"}
+                      size="sm"
+                      className="min-h-9 rounded-md"
+                      disabled={galleryAllowed}
+                      onPress={askMediaLibrary}
+                    >
+                      <Text className="text-[13px] leading-[18px] font-bold">
+                        {galleryAllowed ? "Allowed" : "Allow"}
+                      </Text>
+                    </Button>
                   </View>
-                  <Button
-                    variant={galleryAllowed ? "secondary" : "outline"}
-                    size="sm"
-                    className="min-h-9 rounded-md"
-                    disabled={galleryAllowed}
-                    onPress={askMediaLibrary}
-                  >
-                    <Text className="text-[13px] leading-[18px] font-bold">
-                      {galleryAllowed ? "Allowed" : "Allow"}
-                    </Text>
-                  </Button>
-                </View>
+                </PageScroll>
               </View>
             );
           }

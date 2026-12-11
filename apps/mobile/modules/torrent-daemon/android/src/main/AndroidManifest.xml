@@ -2,12 +2,20 @@
 
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
   <application>
     <service
       android:name=".TorrentDownloadService"
       android:exported="false"
       android:foregroundServiceType="dataSync" />
+    <!-- Casting: the TV reads the video from this process, so it must stay
+         alive while the app is in the background. It plays media, so it uses
+         mediaPlayback: dataSync is cut off after 6 hours on Android 15. -->
+    <service
+      android:name=".CastForegroundService"
+      android:exported="false"
+      android:foregroundServiceType="mediaPlayback" />
   </application>
 
 </manifest>

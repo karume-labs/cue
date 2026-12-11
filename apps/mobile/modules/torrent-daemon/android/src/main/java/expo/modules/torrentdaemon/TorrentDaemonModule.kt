@@ -277,16 +277,64 @@ class TorrentDaemonModule : Module() {
       stopService()
     }
 
-    AsyncFunction("startLanServing") { _: String -> }
-
-    AsyncFunction("stopLanServing") {}
-
-    Function("getLanStreamURL") { _: String ->
-      ""
+    // Casting: the phone serves the video over the LAN so a TV can pull it.
+    // The Go daemon owns that server; these four calls are its only door.
+    AsyncFunction("startLanServing") { fileDir: String ->
+      Daemon.startLANServing(fileDir)
     }
 
-    Function("getLanFileURL") { _: String ->
-      ""
+    AsyncFunction("stopLanServing") {
+      Daemon.stopLANServing()
+    }
+
+    // The TV reads the video from this process while the app may be in the
+    // background. The service marks the process as in use so Android keeps it.
+    AsyncFunction("startCastNotification") { title: String, device: String ->
+      val context = appContext.reactContext
+      if (context != null) {
+        val intent = Intent(context, CastForegroundService::class.java)
+          .putExtra(CastForegroundService.EXTRA_TITLE, title)
+          .putExtra(CastForegroundService.EXTRA_DEVICE, device)
+        ContextCompat.startForegroundService(context, intent)
+      }
+      null
+    }
+
+    AsyncFunction("stopCastNotification") {
+      val context = appContext.reactContext
+      if (context != null) {
+        context.stopService(Intent(context, CastForegroundService::class.java))
+      }
+      null
+    }
+
+    Function("getLanStreamURL") { infoHash: String ->
+      Daemon.getLanStreamURL(infoHash)
+    }
+
+    Function("getLanFileURL") { filePath: String ->
+      Daemon.getLanFileURL(filePath)
+    }
+
+    // The address a TV on the same network can reach. The Go daemon lists the
+    // interfaces itself, but on some Android builds that list is empty, so the
+    // app falls back to this: Wi-Fi first, then anything else that is not
+    // loopback, link-local or cellular.
+    Function("getLanIP") {
+      try {
+        val interfaces = java.net.NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+          .filter { it.isUp && !it.isLoopback }
+          .sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }
+        for (iface in interfaces) {
+          val address = iface.inetAddresses.toList().firstOrNull {
+            it is java.net.Inet4Address && !it.isLoopbackAddress && !it.isLinkLocalAddress
+          }
+          if (address != null) return@Function address.hostAddress ?: ""
+        }
+        ""
+      } catch (_: Exception) {
+        ""
+      }
     }
 
     OnActivityResult { _, payload ->

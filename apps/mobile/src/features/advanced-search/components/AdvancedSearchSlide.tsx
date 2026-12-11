@@ -1,6 +1,8 @@
 import { Check, Sparkles, WifiOff } from "lucide-react-native";
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState, TouchableOpacity, View } from "react-native";
+import { PageScroll } from "@/components/layout/PageScroll";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -13,6 +15,8 @@ interface AdvancedSearchSlideProps {
   /** Called when the user is done with this step, by any route. */
   onContinue: () => void;
   topInset: number;
+  /** Room left for a fixed button bar below the slide, in onboarding. */
+  bottomPadding?: number;
 }
 
 const EXAMPLES = ["funny cop show", "anime where the hero is a pirate"];
@@ -25,6 +29,7 @@ const EXAMPLES = ["funny cop show", "anime where the hero is a pirate"];
 export const AdvancedSearchSlide = ({
   onContinue,
   topInset,
+  bottomPadding = 24,
 }: AdvancedSearchSlideProps) => {
   const status = useAdvancedSearchStore((state) => state.status);
   const progress = useAdvancedSearchStore((state) => state.progress);
@@ -97,9 +102,21 @@ export const AdvancedSearchSlide = ({
   const percent = Math.round(progress * 100);
   const sizeLabel = useMemo(() => formatModelSize(size), [size]);
 
+  // Every state scrolls: the block is tall on a short screen and taller still
+  // with a large system font, and no button may sit out of reach.
+  const body = (children: ReactNode) => (
+    <PageScroll
+      topPadding={topInset + 24}
+      bottomPadding={bottomPadding}
+      sidePadding={32}
+    >
+      {children}
+    </PageScroll>
+  );
+
   if (status === "READY") {
-    return (
-      <View style={{ paddingTop: topInset + 24 }} className="flex-1 px-8">
+    return body(
+      <>
         <View className="items-center mb-4">
           <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
             <Icon as={Check} size={40} className="text-primary" />
@@ -117,13 +134,13 @@ export const AdvancedSearchSlide = ({
             Continue
           </Text>
         </Button>
-      </View>
+      </>,
     );
   }
 
   if (status === "DOWNLOADING") {
-    return (
-      <View style={{ paddingTop: topInset + 24 }} className="flex-1 px-8">
+    return body(
+      <>
         <View className="items-center mb-4">
           <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
             <Icon as={Sparkles} size={40} className="text-primary" />
@@ -166,13 +183,13 @@ export const AdvancedSearchSlide = ({
             Notifications are off, so keep the app open or check back here.
           </Text>
         )}
-      </View>
+      </>,
     );
   }
 
   if (status === "DOWNLOAD_FAILED") {
-    return (
-      <View style={{ paddingTop: topInset + 24 }} className="flex-1 px-8">
+    return body(
+      <>
         <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
           The download stopped.
         </Text>
@@ -201,13 +218,13 @@ export const AdvancedSearchSlide = ({
             Continue without Advanced search
           </Text>
         </TouchableOpacity>
-      </View>
+      </>,
     );
   }
 
   // The ask.
-  return (
-    <View style={{ paddingTop: topInset + 24 }} className="flex-1 px-8">
+  return body(
+    <>
       <View className="items-center mb-4">
         <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
           <Icon as={Sparkles} size={40} className="text-primary" />
@@ -260,7 +277,7 @@ export const AdvancedSearchSlide = ({
           </Text>
         </Button>
       </View>
-    </View>
+    </>,
   );
 };
 

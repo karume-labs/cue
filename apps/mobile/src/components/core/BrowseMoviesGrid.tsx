@@ -16,6 +16,7 @@ import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { isMediaDownloaded } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
+import { columnsFor } from "@/lib/responsive";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
 import type { Movie } from "@/types/movie";
 
@@ -61,6 +62,11 @@ const BrowseMoviesGrid = ({
   const safeAreaInsets = useSafeAreaInsets();
   const tabScroll = useTabBarScroll();
   const { width, height } = useWindowDimensions();
+  // A wide screen fits more posters in a row: 2 on a phone, 3 on a tablet or a
+  // phone on its side, 4 on a large tablet. The cell takes its width from the
+  // column count, so the cards keep the same shape on every screen.
+  const columns = columnsFor(width);
+  const cellStyle = { width: `${100 / columns}%` } as const;
   // The loading and error branches are measured on the first frame, when the
   // screen above them is still small (132 px, then 1192 px on the phone). The
   // box kept that first zero height and never got another layout, so the
@@ -69,7 +75,7 @@ const BrowseMoviesGrid = ({
   const fallbackHeight = Math.max(320, Math.round(height * 0.55));
   // Skeleton cards get an explicit 2:3 height. With `aspect-2/3` alone the
   // cards collapsed and every row stacked at the top of the screen.
-  const cellWidth = width / 2;
+  const cellWidth = width / columns;
   const cellHeight = Math.round((cellWidth - 16) * 1.5);
 
   if (isLoading) {
@@ -87,11 +93,13 @@ const BrowseMoviesGrid = ({
             Explore
           </Text>
           <View className="flex-row flex-wrap">
-            {Array.from({ length: 6 }, (_, i) => i.toString()).map((id) => (
-              <View key={`sk-${id}`} className="w-1/2 p-2">
-                <SkeletonCard height={cellHeight} />
-              </View>
-            ))}
+            {Array.from({ length: columns * 3 }, (_, i) => i.toString()).map(
+              (id) => (
+                <View key={`sk-${id}`} style={cellStyle} className="p-2">
+                  <SkeletonCard height={cellHeight} />
+                </View>
+              ),
+            )}
           </View>
         </ScrollView>
       </View>
@@ -129,11 +137,13 @@ const BrowseMoviesGrid = ({
   return (
     <FlatList
       {...tabScroll}
+      // A new column count needs a new list: the old one keeps its cell layout.
+      key={`grid-${columns}`}
       data={filteredMovies}
       keyExtractor={(item) => item.id.toString()}
-      numColumns={2}
+      numColumns={columns}
       renderItem={({ item }) => (
-        <View className="w-1/2 p-2">
+        <View style={cellStyle} className="p-2">
           <MovieCard isCue={cueIds?.has(item.id)} movie={item} />
         </View>
       )}
@@ -162,11 +172,13 @@ const BrowseMoviesGrid = ({
       ListFooterComponent={
         isFetchingNextPage ? (
           <View className="flex-row flex-wrap my-2">
-            {Array.from({ length: 2 }, (_, i) => i.toString()).map((id) => (
-              <View key={`skf-${id}`} className="w-1/2 p-2">
-                <SkeletonCard height={cellHeight} />
-              </View>
-            ))}
+            {Array.from({ length: columns }, (_, i) => i.toString()).map(
+              (id) => (
+                <View key={`skf-${id}`} style={cellStyle} className="p-2">
+                  <SkeletonCard height={cellHeight} />
+                </View>
+              ),
+            )}
           </View>
         ) : null
       }

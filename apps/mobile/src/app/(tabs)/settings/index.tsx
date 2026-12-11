@@ -32,6 +32,7 @@ import TmdbKeySettings from "@/features/settings/components/TmdbKeySettings";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
+import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
 import { markThemeTap } from "@/lib/themeTiming";
 import { useOnboardingStore } from "@/stores/onboardingStore";
@@ -79,7 +80,12 @@ const SettingsScreen = () => {
       <ScrollView
         {...tabScroll}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: tabBarSpace(insets.bottom) }}
+        contentContainerStyle={{
+          width: "100%",
+          maxWidth: MAX_CONTENT_WIDTH,
+          alignSelf: "center",
+          paddingBottom: tabBarSpace(insets.bottom),
+        }}
       >
         <View className="mt-2 px-5">
           <View className="bg-card border border-border/50 rounded-xl overflow-hidden">

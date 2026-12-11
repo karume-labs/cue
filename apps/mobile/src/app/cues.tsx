@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useCuesRow } from "@/features/cues/useCues";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { useResponsive } from "@/lib/responsive";
 
 const HOW_IT_WORKS = [
   {
@@ -28,6 +29,8 @@ const HOW_IT_WORKS = [
 
 // The Cues screen: the whole shelf, why it exists, and the way out to Settings.
 const CuesScreen = () => {
+  const { columns } = useResponsive();
+  const cellStyle = { width: `${100 / columns}%` } as const;
   const insets = useSafeAreaInsets();
   const { movies, cues } = useCuesRow(120);
   const level = useAppStore((state) => state.settings.cuesLevel ?? "standard");
@@ -119,7 +122,7 @@ const CuesScreen = () => {
             </Text>
             <View className="flex-row flex-wrap -mx-2">
               {movies.map((movie) => (
-                <View key={movie.id} className="w-1/2 p-2">
+                <View key={movie.id} style={cellStyle} className="p-2">
                   <MovieCard movie={movie} isCue={cues.has(movie.id)} />
                 </View>
               ))}

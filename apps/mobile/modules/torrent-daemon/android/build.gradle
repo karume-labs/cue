@@ -59,6 +59,11 @@ android {
 }
 
 dependencies {
+  // The cast card has a Stop action, so the service ends the TV session itself.
+  // Compile only: the app ships this library at runtime, and pulling it in here
+  // would also drag its dependencies into this module.
+  compileOnly "com.google.android.gms:play-services-cast-framework:22.3.1"
+
   // Gomobile bindings (classes only; native libs are wired via the jniLibs source set).
   // Using a Provider-backed FileCollection so Gradle tracks the dependency on
   // extractDaemonAar automatically (no implicit dependency warning in Gradle 8+).

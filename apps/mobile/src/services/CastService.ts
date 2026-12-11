@@ -28,16 +28,52 @@ export interface CastDeviceInfo {
 // serves content via a token-gated server bound to 0.0.0.0.
 
 let lanServing = false;
+// True from the moment a TV connects until the session ends. The TV reads the
+// video from this phone, so the server and the torrent must stay up meanwhile,
+// even while the app is in the background.
+let castingActive = false;
+
+/** Tells the service whether a TV is playing from this phone. */
+export const setCastingActive = (active: boolean): void => {
+  castingActive = active;
+};
 
 async function ensureLanServing(): Promise<void> {
   if (lanServing) return;
   const storagePath = getDownloadsStoragePath();
-  await TorrentDaemon.startLanServing(storagePath);
-  lanServing = true;
+  try {
+    await TorrentDaemon.startLanServing(storagePath);
+    lanServing = true;
+    console.info("[cast] LAN server started");
+  } catch (error) {
+    console.warn("[cast] LAN server failed", error);
+    throw error;
+  }
+}
+
+/**
+ * The same URL, on the address a TV on this network can open. The daemon binds
+ * every interface but names the host itself, and on some phones it can only
+ * name loopback, which no TV can reach.
+ */
+function forDevice(url: string): string {
+  if (!url.includes("127.0.0.1")) return url;
+  try {
+    const ip = TorrentDaemon.getLanIP();
+    if (typeof ip === "string" && ip.length > 0) {
+      return url.replace("127.0.0.1", ip);
+    }
+  } catch {
+    // An older build of the module has no such call.
+  }
+  return url;
 }
 
 export async function stopLanServing(): Promise<void> {
   if (!lanServing) return;
+  // A cast session keeps the server up: the caller here is a screen that goes
+  // away, not the end of the cast. The session end stops it.
+  if (castingActive) return;
   await TorrentDaemon.stopLanServing();
   lanServing = false;
 }
@@ -52,20 +88,30 @@ export async function resolveStreamCastURL(
 ): Promise<string> {
   await ensureLanServing();
 
+  // The daemon keys its streams by the lower-case info hash, and the route can
+  // carry the hash in upper case.
+  const infoHash = hash.toLowerCase();
+
   // Ensure the torrent is being served locally (the phone needs to have
   // an active stream reader so the Chromecast can pull bytes through it).
-  const existing = TorrentDaemon.getLanStreamURL(hash);
-  if (existing) return existing;
+  const existing = TorrentDaemon.getLanStreamURL(infoHash);
+  if (existing) {
+    const url = forDevice(existing);
+    console.info(`[cast] stream url ready ${url}`);
+    return url;
+  }
 
   // Start a new stream - this returns the localhost URL, but the LAN
   // server can proxy through the same stream entry.
   await TorrentDaemon.streamTorrent(magnet);
 
-  const lanURL = TorrentDaemon.getLanStreamURL(hash);
+  const lanURL = TorrentDaemon.getLanStreamURL(infoHash);
   if (!lanURL) {
     throw new Error("Could not resolve LAN stream URL");
   }
-  return lanURL;
+  const url = forDevice(lanURL);
+  console.info(`[cast] stream url ready ${url}`);
+  return url;
 }
 
 /**
@@ -73,7 +119,7 @@ export async function resolveStreamCastURL(
  */
 export function resolveFileCastURL(filePath: string): string {
   // File serving is synchronous - the LAN server serves files directly.
-  return TorrentDaemon.getLanFileURL(filePath);
+  return forDevice(TorrentDaemon.getLanFileURL(filePath));
 }
 
 // ── Media loading ────────────────────────────────────────────

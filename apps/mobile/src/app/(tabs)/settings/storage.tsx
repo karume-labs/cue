@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { clearTmdbCache, getTmdbCacheBytes } from "@/services/tmdb/cache";
 import { cueCacheBytes, cueCacheCount } from "@/services/tmdb/cueCache";
 import { preloadCues } from "@/services/tmdb/cuePreload";
@@ -54,7 +55,13 @@ const StorageScreen = () => {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }}
+        contentContainerStyle={{
+          width: "100%",
+          maxWidth: MAX_CONTENT_WIDTH,
+          alignSelf: "center",
+          paddingHorizontal: 20,
+          paddingVertical: 16,
+        }}
         showsVerticalScrollIndicator={false}
       >
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">

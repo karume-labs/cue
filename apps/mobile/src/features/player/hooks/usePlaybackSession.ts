@@ -9,7 +9,7 @@ import type {
 import { usePlaybackControls } from "@/features/player/hooks/usePlaybackControls";
 import { usePlaybackResume } from "@/features/player/hooks/usePlaybackResume";
 import { usePlaybackSource } from "@/features/player/hooks/usePlaybackSource";
-import { stopLanServing } from "@/services/CastService";
+import { setCastingActive, stopLanServing } from "@/services/CastService";
 import { StreamService } from "@/services/StreamService";
 import type { Movie } from "@/types/movie";
 import type { PlaybackState } from "./usePlaybackState";
@@ -105,8 +105,10 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     stopLanServing().catch(() => {});
     // Streamed data is transient: tear the torrent down and delete its files
     // the moment the player closes instead of waiting for the screen unmount
-    // or the background cleanup, so nothing is left on disk.
-    if (mode === "stream" && hash) {
+    // or the background cleanup, so nothing is left on disk. While a TV plays
+    // from this phone, it is the cast session that ends the stream, not this
+    // screen going away.
+    if (mode === "stream" && hash && !isCasting) {
       StreamService.stopStreaming(hash).catch(() => {});
     }
     // The window turns back to portrait under the player, then the screen fades
@@ -126,12 +128,18 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
 
   const handleStopCast = useCallback(async () => {
     wasCastingRef.current = false;
+    // The phone takes the picture back: nothing is reading the LAN server any
+    // more, so it and the torrent may stop.
+    setCastingActive(false);
     const position = castStreamPosition ?? currentTimeRef.current;
     if (castClient) {
       saveProgress(position);
       await castClient.stop().catch(() => {});
     }
     await stopLanServing().catch(() => {});
+    if (mode === "stream" && hash) {
+      StreamService.stopStreaming(hash).catch(() => {});
+    }
     // Resume local playback from the current position
     setIsPlaying(true);
     if (videoRef.current && position > 0) {
@@ -145,6 +153,8 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     videoRef,
     wasCastingRef,
     currentTimeRef,
+    mode,
+    hash,
   ]);
 
   // Bumped every time the app comes back from Picture-in-Picture. The video

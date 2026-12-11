@@ -1,5 +1,7 @@
+import { Play } from "lucide-react-native";
 import { useEffect, useRef } from "react";
-import { Animated } from "react-native";
+import { Animated, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
 import type { SeekDirection } from "../hooks/useSeekGestures";
@@ -10,10 +12,35 @@ interface SeekPillProps {
   direction: SeekDirection;
 }
 
-// YouTube-style seek pill: pops in on the held side with a springy overshoot,
-// pulses each time the delta ticks up, and fades out on release. The badge
-// shows the accumulated seek (e.g. ">> 35s", "1:05" past a minute).
+// One solid arrowhead: the play triangle, turned to point the way the seek
+// goes. No font characters here, so it looks the same on every device.
+const Arrowhead = ({
+  backward,
+  overlap,
+}: {
+  backward: boolean;
+  overlap?: boolean;
+}) => (
+  <Play
+    size={15}
+    color="white"
+    fill="white"
+    strokeWidth={0}
+    style={{
+      // The second head sits close to the first, the way a fast-forward mark
+      // reads as one shape.
+      marginLeft: overlap ? -5 : 0,
+      ...(backward ? { transform: [{ rotate: "180deg" }] } : null),
+    }}
+  />
+);
+
+// YouTube-style seek readout: it appears at the top centre of the screen,
+// springs in, pulses each time the delta ticks up, and fades out on release.
+// The two arrowheads in front of the time show the direction (e.g. ">> 35s",
+// "1:05" past a minute).
 const SeekPill = ({ anim, delta, direction }: SeekPillProps) => {
+  const insets = useSafeAreaInsets();
   const popAnim = useRef(new Animated.Value(0)).current;
   const prevDelta = useRef(delta);
   const isForward = direction === "forward";
@@ -49,8 +76,10 @@ const SeekPill = ({ anim, delta, direction }: SeekPillProps) => {
       pointerEvents="none"
       style={{
         position: "absolute",
-        top: "40%",
-        ...(isForward ? { right: 28 } : { left: 28 }),
+        top: insets.top + 14,
+        left: 0,
+        right: 0,
+        alignItems: "center",
         opacity: anim,
         transform: [
           {
@@ -79,9 +108,21 @@ const SeekPill = ({ anim, delta, direction }: SeekPillProps) => {
           variant="secondary"
           className="bg-black/70 border-white/20 px-3 py-1.5"
         >
-          <Text className="text-white text-[15px] leading-[22px] font-bold">
-            {isForward ? ">>" : "<<"} {label}
-          </Text>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              columnGap: 8,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Arrowhead backward={!isForward} />
+              <Arrowhead backward={!isForward} overlap />
+            </View>
+            <Text className="text-white text-[15px] leading-[22px] font-bold">
+              {label}
+            </Text>
+          </View>
         </Badge>
       </Animated.View>
     </Animated.View>

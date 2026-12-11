@@ -24,6 +24,7 @@ import {
   DEFAULT_FILTERS,
   type FilterState,
 } from "@/lib/filtering";
+import { useTabBarScroll } from "@/lib/tabBarScroll";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 const GENRE_CHIPS = [
@@ -32,6 +33,7 @@ const GENRE_CHIPS = [
 ];
 
 const DiscoverScreen = () => {
+  const tabScroll = useTabBarScroll();
   // The same engine as the search screen, without the Cues work the grid
   // already does: the field only needs the text and the settled query.
   const search = useSearchEngine({ withCues: false, withNetwork: false });
@@ -90,6 +92,7 @@ const DiscoverScreen = () => {
       </View>
 
       <ScrollView
+        {...tabScroll}
         horizontal
         showsHorizontalScrollIndicator={false}
         className="grow-0 shrink-0 py-3"

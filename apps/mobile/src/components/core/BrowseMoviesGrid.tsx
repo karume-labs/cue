@@ -16,6 +16,7 @@ import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { isMediaDownloaded } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
+import { useTabBarScroll } from "@/lib/tabBarScroll";
 import type { Movie } from "@/types/movie";
 
 interface BrowseMoviesGridProps {
@@ -58,6 +59,7 @@ const BrowseMoviesGrid = ({
   });
 
   const safeAreaInsets = useSafeAreaInsets();
+  const tabScroll = useTabBarScroll();
   const { width, height } = useWindowDimensions();
   // The loading and error branches are measured on the first frame, when the
   // screen above them is still small (132 px, then 1192 px on the phone). The
@@ -126,6 +128,7 @@ const BrowseMoviesGrid = ({
 
   return (
     <FlatList
+      {...tabScroll}
       data={filteredMovies}
       keyExtractor={(item) => item.id.toString()}
       numColumns={2}

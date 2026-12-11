@@ -18,13 +18,20 @@ import {
 } from "lucide-react-native";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Platform, TouchableOpacity, View } from "react-native";
+import {
+  Animated,
+  Image,
+  Platform,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import type { TimelineMark } from "@/features/player/lib/timelineMarks";
 import { ORCHID, PRIMARY } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
+import { thumbnailAt } from "@/services/media/thumbnails";
 
 export interface PlayerControlsProps {
   title: string;
@@ -55,6 +62,8 @@ export interface PlayerControlsProps {
   /** True when taps and gestures are locked. */
   locked?: boolean;
   onToggleLock?: () => void;
+  /** The video being played, so a scrub can show a still from it. */
+  thumbnailSource?: string | null;
   onControlsInteract: () => void;
 }
 
@@ -95,6 +104,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   marks = [],
   locked = false,
   onToggleLock,
+  thumbnailSource,
   onControlsInteract,
 }) => {
   const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -107,6 +117,28 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   // Label shown by a long press on an icon-only button.
   const [tip, setTip] = useState<string | null>(null);
   const tipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A still of the frame under the finger. It arrives after a short pause in
+  // the drag, and the decode runs natively, so the bar stays smooth.
+  const [thumb, setThumb] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!scrubbing) {
+      setThumb(null);
+      return;
+    }
+    let alive = true;
+    const timer = setTimeout(async () => {
+      const uri = await thumbnailAt({
+        sourceUri: thumbnailSource,
+        seconds: scrubTime,
+      });
+      if (alive) setThumb(uri);
+    }, 160);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [scrubbing, scrubTime, thumbnailSource]);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -540,7 +572,21 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                   elevation: 8,
                 }}
               >
-                <Text className="text-white font-semibold text-[13px] leading-[18px]">
+                {thumb && (
+                  <Image
+                    source={{ uri: thumb }}
+                    style={{
+                      width: previewWidth - 6,
+                      height: 68,
+                      borderRadius: 6,
+                    }}
+                    resizeMode="cover"
+                    accessibilityLabel={`Preview at ${formatTime(scrubTime)}`}
+                  />
+                )}
+                <Text
+                  className={`text-white font-semibold text-[13px] leading-[18px] ${thumb ? "mt-1" : ""}`}
+                >
                   {formatTime(scrubTime)}
                 </Text>
                 {marks.some((mark) => mark.start === scrubTime) && (

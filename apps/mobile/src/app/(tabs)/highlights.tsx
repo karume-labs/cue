@@ -25,6 +25,7 @@ import {
 import { useEpisodeInfo } from "@/features/highlights/useEpisodeInfo";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
+import { useTabBarScroll } from "@/lib/tabBarScroll";
 import { useCategoriesStore } from "@/stores/categoriesStore";
 import { type Clip, useClipsStore } from "@/stores/clipsStore";
 import { type Highlight, useHighlightsStore } from "@/stores/highlightsStore";
@@ -35,6 +36,7 @@ import { type Highlight, useHighlightsStore } from "@/stores/highlightsStore";
 const HighlightsScreen = () => {
   const [segment, setSegment] = useState<"highlights" | "clips">("highlights");
   const insets = useSafeAreaInsets();
+  const tabScroll = useTabBarScroll();
   const highlights = useHighlightsStore((store) => store.highlights);
   const removeHighlight = useHighlightsStore((store) => store.removeHighlight);
   const clips = useClipsStore((store) => store.clips);
@@ -172,6 +174,7 @@ const HighlightsScreen = () => {
         )}
 
         <FlatList
+          {...tabScroll}
           data={groups}
           keyExtractor={(group) => group.mediaId}
           style={{ flex: 1 }}

@@ -17,6 +17,13 @@ interface ClipExporterInterface {
     outputName: string,
     headers?: Record<string, string>,
   ): Promise<{ uri: string; atMs: number; score: number }>;
+  /** One small still at a single moment, for the seek bar preview. */
+  frameAt(
+    sourceUri: string,
+    timeMs: number,
+    outputName: string,
+    headers?: Record<string, string>,
+  ): Promise<{ uri: string; atMs: number }>;
 }
 
 export default requireNativeModule<ClipExporterInterface>("ClipExporter");

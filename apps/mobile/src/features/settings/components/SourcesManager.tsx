@@ -1,0 +1,383 @@
+import * as DocumentPicker from "expo-document-picker";
+import {
+  Check,
+  FolderOpen,
+  Pencil,
+  Plus,
+  Server,
+  Trash2,
+} from "lucide-react-native";
+import { useState } from "react";
+import { TextInput, TouchableOpacity, View } from "react-native";
+import { Icon } from "@/components/ui/icon";
+import { Text } from "@/components/ui/text";
+import { PLACEHOLDER } from "@/lib/colors";
+import { checkSource, statusLabel } from "@/services/sources/validateSource";
+import { type SourceKind, useSourcesStore } from "@/stores/sourcesStore";
+
+// Media the user brings: a video file on the phone, or their own server. Each
+// row shows the last check, and the same form adds and edits.
+
+interface Draft {
+  id?: string;
+  name: string;
+  kind: SourceKind;
+  uri: string;
+  username: string;
+  password: string;
+}
+
+const EMPTY: Draft = {
+  name: "",
+  kind: "file",
+  uri: "",
+  username: "",
+  password: "",
+};
+
+const SourcesManager = () => {
+  const sources = useSourcesStore((store) => store.sources);
+  const addSource = useSourcesStore((store) => store.addSource);
+  const updateSource = useSourcesStore((store) => store.updateSource);
+  const removeSource = useSourcesStore((store) => store.removeSource);
+  const setStatus = useSourcesStore((store) => store.setStatus);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const openNew = () => {
+    setFormError(null);
+    setDraft({ ...EMPTY });
+  };
+
+  const openEdit = (id: string) => {
+    const source = sources.find((item) => item.id === id);
+    if (!source) return;
+    setFormError(null);
+    setDraft({
+      id: source.id,
+      name: source.name,
+      kind: source.kind,
+      uri: source.uri,
+      username: source.username ?? "",
+      password: source.password ?? "",
+    });
+  };
+
+  const pickFile = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: "video/*",
+      copyToCacheDirectory: false,
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    const asset = result.assets[0];
+    setDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            uri: asset.uri,
+            name: prev.name || (asset.name ?? "").replace(/\.[^.]+$/, ""),
+          }
+        : prev,
+    );
+  };
+
+  const save = async () => {
+    if (!draft) return;
+    if (!draft.uri.trim()) {
+      setFormError("Add a file or an address first.");
+      return;
+    }
+    if (draft.kind === "server" && !/^https?:\/\//i.test(draft.uri.trim())) {
+      setFormError("The address must start with http:// or https://.");
+      return;
+    }
+    const payload = {
+      name:
+        draft.name.trim() ||
+        (draft.kind === "file" ? "Local file" : draft.uri.trim()),
+      kind: draft.kind,
+      uri: draft.uri.trim(),
+      username: draft.username.trim() || undefined,
+      password: draft.password || undefined,
+    };
+    const shell = {
+      kind: payload.kind,
+      uri: payload.uri,
+      username: payload.username,
+      password: payload.password,
+    };
+    const check = await checkSource(shell);
+    if (draft.id) {
+      updateSource(draft.id, payload);
+      setStatus(draft.id, check.status, check.message);
+    } else {
+      const entry = addSource(payload);
+      setStatus(entry.id, check.status, check.message);
+    }
+    setDraft(null);
+  };
+
+  const runCheck = async (id: string) => {
+    const source = sources.find((item) => item.id === id);
+    if (!source) return;
+    setBusy(id);
+    const check = await checkSource(source);
+    setStatus(id, check.status, check.message);
+    setBusy(null);
+  };
+
+  return (
+    <View className="p-5 gap-3">
+      <View className="flex-row items-center justify-between">
+        <View className="flex-1 pr-3">
+          <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+            My sources
+          </Text>
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">
+            Your own files and media servers
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={openNew}
+          accessibilityRole="button"
+          accessibilityLabel="Add a source"
+          className="min-h-9 px-3 rounded-md bg-primary flex-row items-center gap-1.5"
+        >
+          <Icon as={Plus} size={14} className="text-primary-foreground" />
+          <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
+            Add
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {sources.length === 0 && (
+        <Text className="text-muted-foreground text-[13px] leading-[18px]">
+          No sources yet. Add a video file on this phone, or the address of your
+          own media server.
+        </Text>
+      )}
+
+      {sources.map((source) => (
+        <View
+          key={source.id}
+          className="rounded-xl border border-border/60 bg-muted/20 p-3 gap-2"
+        >
+          <View className="flex-row items-center gap-2">
+            <Icon
+              as={source.kind === "file" ? FolderOpen : Server}
+              size={16}
+              className="text-primary"
+            />
+            <Text
+              numberOfLines={1}
+              className="text-foreground text-[15px] leading-[22px] font-semibold flex-1"
+            >
+              {source.name}
+            </Text>
+            <View
+              className={`px-2 py-0.5 rounded-full border ${
+                source.status === "ok"
+                  ? "bg-primary/15 border-primary/40"
+                  : source.status === "error"
+                    ? "bg-destructive/15 border-destructive/40"
+                    : "bg-muted border-border/60"
+              }`}
+            >
+              <Text
+                className={`text-[11px] leading-[14px] font-bold ${
+                  source.status === "ok"
+                    ? "text-primary"
+                    : source.status === "error"
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                }`}
+              >
+                {statusLabel(source.status)}
+              </Text>
+            </View>
+          </View>
+
+          <Text
+            numberOfLines={1}
+            className="text-muted-foreground text-[13px] leading-[18px]"
+          >
+            {source.uri}
+          </Text>
+          {source.statusMessage && (
+            <Text className="text-muted-foreground text-[13px] leading-[18px]">
+              {source.statusMessage}
+            </Text>
+          )}
+
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity
+              onPress={() => runCheck(source.id)}
+              disabled={busy === source.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Check ${source.name}`}
+              className="min-h-8 px-3 rounded-md bg-muted border border-border/60 flex-row items-center gap-1.5"
+            >
+              <Icon as={Check} size={13} className="text-foreground" />
+              <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                {busy === source.id ? "Checking…" : "Check"}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => openEdit(source.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Edit ${source.name}`}
+              className="min-h-8 px-3 rounded-md bg-muted border border-border/60 flex-row items-center gap-1.5"
+            >
+              <Icon as={Pencil} size={13} className="text-foreground" />
+              <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                Edit
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => removeSource(source.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Remove ${source.name}`}
+              className="min-h-8 px-3 rounded-md bg-muted border border-border/60 flex-row items-center gap-1.5"
+            >
+              <Icon as={Trash2} size={13} className="text-muted-foreground" />
+              <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold">
+                Remove
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ))}
+
+      {draft && (
+        <View className="rounded-xl border border-border/60 bg-card p-4 gap-3">
+          <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
+            {draft.id ? "Edit source" : "New source"}
+          </Text>
+
+          <View className="flex-row gap-2">
+            {(
+              [
+                ["file", "A file on this phone"],
+                ["server", "My media server"],
+              ] as const
+            ).map(([kind, label]) => {
+              const active = draft.kind === kind;
+              return (
+                <TouchableOpacity
+                  key={kind}
+                  onPress={() => setDraft({ ...draft, kind })}
+                  accessibilityRole="button"
+                  accessibilityState={active ? { selected: true } : {}}
+                  accessibilityLabel={label}
+                  className={`flex-1 min-h-9 rounded-md border items-center justify-center px-2 ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/60"}`}
+                >
+                  <Text
+                    className={`text-[13px] leading-[18px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
+                  >
+                    {label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <TextInput
+            value={draft.name}
+            onChangeText={(name) => setDraft({ ...draft, name })}
+            placeholder="Name"
+            placeholderTextColor={PLACEHOLDER}
+            accessibilityLabel="Source name"
+            className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
+          />
+
+          {draft.kind === "file" ? (
+            <TouchableOpacity
+              onPress={pickFile}
+              accessibilityRole="button"
+              accessibilityLabel="Choose a video file"
+              className="h-11 rounded-md bg-muted border border-border/60 px-3 flex-row items-center gap-2"
+            >
+              <Icon as={FolderOpen} size={15} className="text-primary" />
+              <Text
+                numberOfLines={1}
+                className="text-foreground text-[13px] leading-[18px] flex-1"
+              >
+                {draft.uri || "Choose a video file"}
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <>
+              <TextInput
+                value={draft.uri}
+                onChangeText={(uri) => setDraft({ ...draft, uri })}
+                placeholder="https://media.example.com"
+                placeholderTextColor={PLACEHOLDER}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+                accessibilityLabel="Server address"
+                className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
+              />
+              <TextInput
+                value={draft.username}
+                onChangeText={(username) => setDraft({ ...draft, username })}
+                placeholder="User name (optional)"
+                placeholderTextColor={PLACEHOLDER}
+                autoCapitalize="none"
+                autoCorrect={false}
+                accessibilityLabel="Server user name"
+                className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
+              />
+              <TextInput
+                value={draft.password}
+                onChangeText={(password) => setDraft({ ...draft, password })}
+                placeholder="Password (optional)"
+                placeholderTextColor={PLACEHOLDER}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                accessibilityLabel="Server password"
+                className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
+              />
+            </>
+          )}
+
+          {formError && (
+            <Text className="text-destructive text-[13px] leading-[18px]">
+              {formError}
+            </Text>
+          )}
+
+          <View className="flex-row justify-end gap-2">
+            <TouchableOpacity
+              onPress={() => {
+                setDraft(null);
+                setFormError(null);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Cancel"
+              className="min-h-9 px-4 rounded-md border border-border items-center justify-center"
+            >
+              <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                Cancel
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={save}
+              accessibilityRole="button"
+              accessibilityLabel="Save source"
+              className="min-h-9 px-4 rounded-md bg-primary items-center justify-center"
+            >
+              <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
+                Save
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+};
+
+export default SourcesManager;

@@ -1,5 +1,5 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Video from "react-native-video";
 import { Text } from "@/components/ui/text";
@@ -152,6 +152,21 @@ const PlayerDetailScreen = () => {
   const [clipEnd, setClipEnd] = useState<number | null>(null);
   const [clipExporting, setClipExporting] = useState(false);
   const [clipMessage, setClipMessage] = useState<string | null>(null);
+  // Preview of the marked range: the player jumps to the start, plays to the
+  // end, then pauses by itself so the user can judge the cut before saving.
+  const [clipPreviewing, setClipPreviewing] = useState(false);
+  const clipPreviewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopClipPreview = useCallback(() => {
+    if (clipPreviewTimer.current) clearTimeout(clipPreviewTimer.current);
+    clipPreviewTimer.current = null;
+    setClipPreviewing(false);
+  }, []);
+  useEffect(
+    () => () => {
+      if (clipPreviewTimer.current) clearTimeout(clipPreviewTimer.current);
+    },
+    [],
+  );
   const addClip = useClipsStore((store) => store.addClip);
   const setClipFrame = useClipsStore((store) => store.setFrame);
   const setClipPath = useClipsStore((store) => store.setPath);
@@ -297,7 +312,16 @@ const PlayerDetailScreen = () => {
             // gesture layer, so taps on the picture itself did nothing (D5).
             pointerEvents="none"
             useTextureView
-            source={{ uri: state.videoSource }}
+            source={{
+              uri: state.videoSource,
+              // Title, artist and art for the lock screen and the media
+              // notification. Without them the controls show a bare file name.
+              metadata: {
+                title: media.movie?.title ?? "Cue",
+                artist: route.episodeSubtitle ?? "Cue",
+                imageUri: media.movie?.large_cover_image,
+              },
+            }}
             style={StyleSheet.absoluteFill}
             resizeMode={playerFit === "fill" ? "cover" : "contain"}
             paused={
@@ -307,6 +331,9 @@ const PlayerDetailScreen = () => {
             selectedTextTrack={subs.videoTextTrack}
             subtitleStyle={subtitleStyle}
             playInBackground
+            // The media notification and the lock screen controls on Android,
+            // and the Now Playing panel on iOS.
+            showNotificationControls
             enterPictureInPictureOnLeave
             onPictureInPictureStatusChanged={session.handlePiPStatusChanged}
             onProgress={session.handleProgress}
@@ -458,6 +485,7 @@ const PlayerDetailScreen = () => {
             : undefined
         }
         onPip={session.enterPictureInPicture}
+        thumbnailSource={state.videoSource}
         onControlsInteract={controls.interactControls}
       />
 
@@ -487,8 +515,45 @@ const PlayerDetailScreen = () => {
         <ClipBar
           startSeconds={clipStart}
           endSeconds={clipEnd}
+          duration={state.duration}
           exporting={clipExporting}
+          previewing={clipPreviewing}
           message={clipMessage}
+          onAdjustStart={(delta) => {
+            stopClipPreview();
+            setClipStart((prev) => {
+              if (prev == null) return prev;
+              const limit = clipEnd != null ? clipEnd - 1 : state.duration;
+              return Math.max(0, Math.min(limit, prev + delta));
+            });
+          }}
+          onAdjustEnd={(delta) => {
+            stopClipPreview();
+            setClipEnd((prev) => {
+              const base = prev ?? clipStart + 10;
+              const limit = state.duration > 0 ? state.duration : base + delta;
+              return Math.max(clipStart + 1, Math.min(limit, base + delta));
+            });
+          }}
+          onPreview={() => {
+            if (clipEnd == null) return;
+            if (clipPreviewing) {
+              stopClipPreview();
+              state.setIsPlaying(false);
+              return;
+            }
+            handleSeek(clipStart);
+            state.setIsPlaying(true);
+            setClipPreviewing(true);
+            clipPreviewTimer.current = setTimeout(
+              () => {
+                state.setIsPlaying(false);
+                setClipPreviewing(false);
+                clipPreviewTimer.current = null;
+              },
+              Math.max(600, (clipEnd - clipStart) * 1000),
+            );
+          }}
           onMarkEnd={() => {
             if (state.currentTime <= clipStart) {
               setClipMessage("Move forward first, then mark the end.");
@@ -498,12 +563,14 @@ const PlayerDetailScreen = () => {
             setClipMessage(null);
           }}
           onCancel={() => {
+            stopClipPreview();
             setClipStart(null);
             setClipEnd(null);
             setClipMessage(null);
           }}
           onExport={async () => {
             if (!state.videoSource || clipEnd == null) return;
+            stopClipPreview();
             // The moment is saved before the cut runs, so the clip is in the
             // list even when the cut fails on this device.
             const startAt = clipStart;

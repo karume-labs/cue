@@ -68,6 +68,9 @@ registerBackgroundTasks().catch(() => {});
 // Keep the native splash visible until the first screen has rendered, so an
 // already-onboarded user never sees the onboarding screen flash.
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// A short crossfade instead of an abrupt swap, so the hand-off from the launch
+// window to the first screen reads as one move rather than two splash images.
+SplashScreen.setOptions({ fade: true, duration: 220 });
 
 const queryClient = new QueryClient();
 

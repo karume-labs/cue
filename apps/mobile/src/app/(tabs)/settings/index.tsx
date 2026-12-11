@@ -25,12 +25,14 @@ import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import BackupManager from "@/features/settings/components/BackupManager";
 import DownloadStorage from "@/features/settings/components/DownloadStorage";
+import SourcesManager from "@/features/settings/components/SourcesManager";
 import StorageManager from "@/features/settings/components/StorageManager";
 import SubtitlePreferencesSheet from "@/features/settings/components/SubtitlePreferencesSheet";
 import TmdbKeySettings from "@/features/settings/components/TmdbKeySettings";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
+import { useTabBarScroll } from "@/lib/tabBarScroll";
 import { markThemeTap } from "@/lib/themeTiming";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
@@ -60,6 +62,7 @@ const SettingsScreen = () => {
   const updateSettings = useAppStore((state) => state.updateSettings);
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
+  const tabScroll = useTabBarScroll();
   const preferredQuality = settings.preferredQuality ?? "720p";
   const playerFit = settings.playerFit ?? "fit";
   const cuesLevel = settings.cuesLevel ?? "standard";
@@ -74,6 +77,7 @@ const SettingsScreen = () => {
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <ScrollView
+        {...tabScroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: tabBarSpace(insets.bottom) }}
       >
@@ -320,6 +324,12 @@ const SettingsScreen = () => {
                 className="text-muted-foreground/60"
               />
             </TouchableOpacity>
+          </View>
+        </View>
+
+        <View className="mt-8 px-5">
+          <View className="bg-card border border-border/50 rounded-xl">
+            <SourcesManager />
           </View>
         </View>
 

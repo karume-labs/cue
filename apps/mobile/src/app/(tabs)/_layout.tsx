@@ -1,11 +1,27 @@
 import { Tabs } from "expo-router";
+// The bar is drawn by the tab navigator itself, wrapped in an Animated.View so
+// it can slide away while a list is read. expo-router ships this bar with the
+// navigator; the package root does not re-export it.
+import { BottomTabBar } from "expo-router/build/react-navigation/bottom-tabs";
 import { Compass, Highlighter, Library, Settings } from "lucide-react-native";
 import type React from "react";
-import { type ColorValue, View } from "react-native";
+import { Animated, type ColorValue, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from "@/lib/constants";
+import { TAB_BAR_HIDDEN_OFFSET, tabBarShift } from "@/lib/tabBarScroll";
 import { useThemeColors } from "@/lib/useThemeColors";
+
+// The slot only positions the bar: the bar itself keeps its own absolute
+// placement and margins from screenOptions.
+const styles = StyleSheet.create({
+  tabBarSlot: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+});
 
 // The active tab is an icon with no label, so it also gets a small rounded
 // pill behind it. Colour alone is too easy to miss.
@@ -36,6 +52,26 @@ const TabLayout: React.FC = () => {
   const insets = useSafeAreaInsets();
   return (
     <Tabs
+      tabBar={(props) => (
+        <Animated.View
+          pointerEvents="box-none"
+          style={[
+            styles.tabBarSlot,
+            {
+              transform: [
+                {
+                  translateY: tabBarShift.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, TAB_BAR_HIDDEN_OFFSET],
+                  }),
+                },
+              ],
+            },
+          ]}
+        >
+          <BottomTabBar {...props} />
+        </Animated.View>
+      )}
       screenOptions={{
         headerShown: false,
         // A tab that is off screen keeps its state but stops re-rendering. A

@@ -101,6 +101,51 @@ class ClipExporterModule : Module() {
       }
     }
 
+    /**
+     * One small still at a single moment, for the seek bar preview. It reads the
+     * frame on the nearest key frame, which is cheap enough to run while the
+     * finger is on the bar. The JPEG is scaled to 320 px wide.
+     */
+    AsyncFunction("frameAt") { sourceUri: String, timeMs: Double, outputName: String, headers: Map<String, String>? ->
+      val context = appContext.reactContext ?: throw CodedException("No Android context")
+      val dir = File(context.filesDir, "thumbs").apply { mkdirs() }
+      val safeName = outputName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+      val output = File(dir, "$safeName.jpg")
+      val retriever = MediaMetadataRetriever()
+      try {
+        if (sourceUri.startsWith("http")) {
+          retriever.setDataSource(sourceUri, headers ?: emptyMap())
+        } else {
+          retriever.setDataSource(sourceUri.removePrefix("file://"))
+        }
+        val at = max(0.0, timeMs)
+        val frame = retriever.getFrameAtTime(
+          (at * 1000).toLong(),
+          MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+        ) ?: throw CodedException("No frame at this moment")
+        val width = min(320, frame.width).coerceAtLeast(1)
+        val height = max(1, (width.toDouble() * frame.height / frame.width).toInt())
+        val scaled = Bitmap.createScaledBitmap(frame, width, height, true)
+        try {
+          FileOutputStream(output).use { stream ->
+            scaled.compress(Bitmap.CompressFormat.JPEG, 70, stream)
+          }
+        } finally {
+          if (scaled !== frame) scaled.recycle()
+          frame.recycle()
+        }
+        mapOf(
+          "uri" to output.absolutePath,
+          "atMs" to (at * 1000).toLong(),
+        )
+      } finally {
+        try {
+          retriever.release()
+        } catch (_: Exception) {
+        }
+      }
+    }
+
     AsyncFunction("export") { sourceUri: String, startMs: Double, endMs: Double, outputName: String, headers: Map<String, String>? ->
       val context = appContext.reactContext ?: throw CodedException("No Android context")
       val dir = File(context.filesDir, "clips").apply { mkdirs() }

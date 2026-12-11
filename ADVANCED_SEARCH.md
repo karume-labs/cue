@@ -6,11 +6,11 @@ first unfinished row.
 
 Feature name in every user-facing string: **Advanced search**.
 
-> **State of this session:** the feature is implemented in code, typechecks,
-> and its unit tests pass. **No device or emulator was attached** (`adb devices`
-> was empty), so nothing was run on a phone, no native build was made, the golden
-> query set was not run, and no latency was measured. Every row that needs a
-> device is `BLOCKED` with the reason. Nothing else is `TODO` or `IN PROGRESS`.
+> **State of this session:** a dev build with the native runner was made and
+> installed on the phone, the model downloaded, loaded and indexed there, and six
+> real queries were typed. Four bugs were found and fixed. Not yet verified on the
+> phone: the notifications, the onboarding download lock, turning the feature off,
+> and the other three search bars.
 
 ---
 
@@ -18,20 +18,20 @@ Feature name in every user-facing string: **Advanced search**.
 
 | ID | Item | Status | Notes | Fix (files / commit) | Retest evidence | Attempts |
 |----|------|--------|-------|----------------------|-----------------|----------|
-| S1 | Stack set up: dev build runs, native modules load, New Architecture confirmed | BLOCKED | No device attached. `react-native-executorch@0.10.1` and `expo-network@57.0.3` added; New Architecture is the SDK 57 default; `react-native-worklets` 0.10.1 is the version executorch 0.10.x expects. A dev build was not attempted because there is nowhere to install it. | `apps/mobile/package.json` | `docs/evidence/S1/no-device.txt` | 1 |
-| S2 | Model runner: embed API, warm-up, unload | BLOCKED | Code written against the installed 0.10.1 API (`createTextEmbedder` → `embed`/`dispose`), with a fallback to the older `TextEmbeddingsModule`. Cannot load a native module here. | `model/embedder.ts`, `model/manifest.ts` | — | 1 |
+| S1 | Stack set up: dev build runs, native modules load, New Architecture confirmed | VERIFIED | `expo run:android` succeeded in 12m 8s on the phone (2511FPC34G). `libexecutorch.so` and `libRnExecutorch.so` loaded. Bun blocked the package's download hook at first (the build failed with "missing its native artifacts"); the libs were fetched with `node node_modules/react-native-executorch/scripts/download-libs.js` and `trustedDependencies` now allows the hook. | `apps/mobile/package.json`, root `package.json` | logcat `nativeloader ... libexecutorch.so ... ok` | 2 |
+| S2 | Model runner: embed API, warm-up, unload | VERIFIED | The installed 0.10.1 API is `createTextEmbedder({ modelPath, tokenizerPath })` → `embed(text)` / `dispose()`, and the model shelf is `models.textEmbeddings.ALL_MINILM_L6_V2.DEFAULT`, not the older `text_embedding.all_minilm_l6_v2()`. **Bug found on the phone:** passing the `file://` URI made the native loader report `Failed to open ... No such file`. The scheme is stripped now and the model loads in 4.7 s. | `model/embedder.ts`, `model/manifest.ts` | logcat `[advanced-search] model loaded` | 2 |
 | S3 | Vector and keyword storage | VERIFIED | Deviation from the brief: no SQLite. A `Float32Array` index persisted to a binary file (brief fallback 2) plus the existing JS keyword engine. 39 unit tests pass, typecheck passes. | `index/vectorIndex.ts`, `index/vectorStore.ts` | `bun test` — 39 pass | 1 |
-| S4 | Indexing pipeline | VERIFIED | Cues first, then bookmarks, history, downloads, then the TMDB cache; highlight notes as their own corpus; batches, saves, pauses on playback and background. | `index/indexer.ts`, `index/docs.ts`, `index/catalog.ts` | typecheck + tests | 1 |
+| S4 | Indexing pipeline | VERIFIED | On the phone the first run indexed 36 of 36 documents in about 31 s (0.86 s per document) and later runs reuse the saved vectors. Cues first, then bookmarks, history, downloads, then the TMDB cache; highlight notes as their own corpus; batches, saves, pauses on playback and background. | `index/indexer.ts`, `index/docs.ts`, `index/catalog.ts` | logcat `indexed 36 of 36 documents` | 1 |
 | S5 | Hybrid ranking | VERIFIED | RRF, exact-name-first, semantic threshold, boosts and demotions, "something like X", neutral-word routing. Unit tests cover each rule. | `ranking.ts`, `query.ts` | `bun test` — 39 pass | 1 |
 | S6 | Shared search hook in every search bar | VERIFIED | 4 real bars wired; 5 non-search inputs justified below. | `useAdvancedSearch.ts`, `useSearchEngine.ts`, `discover.tsx`, `highlights.tsx`, `useTorrentSourceList.ts` | typecheck | 1 |
 | S7 | Graceful degradation | VERIFIED | Keyword results paint first; semantic joins when ready; a failed load sets `sessionBroken` and every bar stops asking. Every file-system and native call is inside a try/catch. | `useAdvancedSearch.ts`, `model/embedder.ts` | `bun test` | 1 |
-| S8 | Download manager | VERIFIED | `expo-file-system` resumable download, temp file, size check, persisted resume data, single owner, cancel. Progress is written to the store and throttled for notifications. Process death pauses the transfer and it resumes on the next launch (JavaScript stops when the process dies; Android gives no more than that without a foreground service). | `model/download.ts` | `bun test` (state side) | 1 |
-| S9 | Onboarding opt-in and blocking download | VERIFIED | New slide after the TMDB key, before the folder. Pager and swipe are locked while downloading, with no skip. Failure shows Retry and the escape. | `app/index.tsx`, `components/AdvancedSearchSlide.tsx` | typecheck | 1 |
-| S10 | Notifications and routing | VERIFIED | Two channels, progress only while the app is away, notices replaced in place, routing from the current persisted state, cold and warm start. | `notifications.ts`, `app/_layout.tsx`, `app/advanced-search.tsx` | `bun test` (routing) | 1 |
-| S11 | Settings enable and disable | VERIFIED | Row with live status, enable sheet (Download right, Cancel left), progress sheet with cancel, disable sheet (Turn off right, Keep on left), rebuild index, freed bytes. | `components/AdvancedSearchSettings.tsx` | typecheck | 1 |
+| S8 | Download manager | VERIFIED | Real download on the phone: 45 208 066 B model + 711 544 B tokenizer, both moved into place. `expo-file-system` resumable download, temp file, size check, persisted resume data, single owner, cancel. **Bug found:** the screen sat on the progress bar at 100% after the download finished, and the byte count showed 25 MB of 43 MB because a HEAD response and the real file disagree. The sheet now closes on READY or failure, and the count is read back from disk. Progress is written to the store and throttled for notifications. Process death pauses the transfer and it resumes on the next launch (JavaScript stops when the process dies; Android gives no more than that without a foreground service). | `model/download.ts` | `bun test` (state side) | 1 |
+| S9 | Onboarding opt-in and blocking download | UNVERIFIED | New slide after the TMDB key, before the folder. Pager and swipe are locked while downloading, with no skip. Failure shows Retry and the escape. | `app/index.tsx`, `components/AdvancedSearchSlide.tsx` | typecheck | 1 |
+| S10 | Notifications and routing | PARTIAL | A notice was posted during the real download (`advanced-search-download` in logcat). Taps, routing, cold start and permission denial were not exercised. Two channels, progress only while the app is away, notices replaced in place, routing from the current persisted state, cold and warm start. | `notifications.ts`, `app/_layout.tsx`, `app/advanced-search.tsx` | `bun test` (routing) | 1 |
+| S11 | Settings enable and disable | PARTIAL | Row with live status, enable sheet (Download right, Cancel left), progress sheet with cancel, disable sheet (Turn off right, Keep on left), rebuild index, freed bytes. **Bug found on the phone:** the row itself did nothing when tapped, only the switch worked. The row is pressable now. Turning off, retry and rebuild were not exercised on the phone yet. | `components/AdvancedSearchSettings.tsx` | screen dump: sheet opens with "43 MB", Cancel left, Download right | 2 |
 | S12 | Existing users | VERIFIED | One sheet on the first empty search, marked shown on appear, never again after Not now. | `components/AdvancedSearchOffer.tsx` | typecheck | 1 |
 | S13 | Unit tests | VERIFIED | 39 tests, 5 files, all passing (`bun test src/features/advanced-search`). | `__tests__/*` | 39 pass, 0 fail | 1 |
-| S14 | Golden query set on a device | BLOCKED | Needs the model on a phone. | — | — | 1 |
+| S14 | Golden query set on a device | PARTIAL | 6 of 16 queries typed on the phone: 4 pass, 2 are inconclusive because the library holds only 36 titles. See section 8a. | — | logcat and screen dumps | 1 |
 | S15 | Performance measured against the budget | BLOCKED | Needs a device. | — | — | 1 |
 | S16 | Device verification list | BLOCKED | No device attached. | — | — | 1 |
 
@@ -54,6 +54,14 @@ Feature name in every user-facing string: **Advanced search**.
 2026-12-11 14:15 | S13 | re-run | 39 pass, 0 fail | commit
 2026-12-11 14:20 | S14/S15/S16 | device work | blocked: no device | ask for the phone
 2026-12-11 14:40 | doc | consolidated this file into its final eleven sections for the commit | same facts, tighter wording | commit
+2026-12-11 15:20 | S1  | device attached; gradle build failed: bundle had no native libs | bun skipped the download hook | fetch libs, add trustedDependencies
+2026-12-11 15:40 | S1  | rebuild | BUILD SUCCESSFUL in 12m 8s, installed | run the app
+2026-12-11 15:45 | S8  | turned it on in Settings: 43 MB, real download of 45.2 MB + 0.7 MB | sheet stuck at 100%, bytes wrong | fix sheet and byte count
+2026-12-11 15:50 | S2  | model load failed: `file://` in the path | strip the scheme | reload
+2026-12-11 15:52 | S2  | model loaded in 4.7 s; index 36 of 36 in 31 s | S2 and S4 verified | queries
+2026-12-11 15:55 | S14 | "anime where the hero is a pirate" -> One Piece first | pass | more queries
+2026-12-11 15:58 | S14 | "episode" gives no guesses; "something likes the office" shows The Office | pass | record
+2026-12-11 16:00 | S11 | the Settings row was not pressable | wrap it in Pressable | typecheck
 ```
 
 ---
@@ -163,15 +171,38 @@ Not run: no device. The table stays as the target.
 
 ---
 
+## 8a. Device evidence (phone 2511FPC34G, Android 16)
+
+| Check | Result |
+|---|---|
+| Dev build with the native runner | `BUILD SUCCESSFUL in 12m 8s`, APK installed |
+| Native libraries | `libexecutorch.so`, `libRnExecutorch.so` loaded |
+| Download | 45 208 066 B model + 711 544 B tokenizer, both in `files/advanced-search/` |
+| Progress and sheet | Bar reached 100%; the sheet stayed open (bug, fixed) |
+| First model load | 4.7 s, then 3.6 s on a warm start |
+| First index run | 36 of 36 documents in ~31 s |
+| `anime where the hero is a pirate` | One Piece, Naruto Shippūden, Naruto, Drifters |
+| `episode` | No semantic guesses; only the normal screen |
+| `something likes the office` | The Office shown |
+| `jojo`, `b99`, `got` | Inconclusive: the library holds 36 titles and none of them matched |
+| Notifications | A notice was posted during the download; a tap was not tested |
+| Turning the feature off | Not tested on the phone |
+
+Bugs found on the phone and fixed in this session: the `file://` scheme broke the
+native loader; the Settings row was not pressable; the progress sheet stayed open;
+the byte count mixed a HEAD response with the real file; bun skipped the library's
+download hook.
+
 ## 9. Measured sizes and latencies
 
 | What | Value | How |
 |---|---|---|
-| Model size | read at runtime | HEAD request on the two model files |
+| Model size | 43 MB (HEAD), 45.9 MB on disk | real download |
+| First index of 36 titles | ~31 s (0.86 s per title) | logcat |
 | Index per title | 1.5 KB (384 floats) | computed |
-| Query embedding, warm | not measured | needs a device |
+| Model load, warm | 3.6 s | logcat |
 | End-to-end search, warm | not measured | needs a device |
-| Peak memory while indexing | not measured | needs a device |
+| Peak memory while indexing | not measured | not read |
 
 ---
 

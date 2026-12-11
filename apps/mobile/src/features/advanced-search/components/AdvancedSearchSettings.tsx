@@ -1,6 +1,6 @@
 import { RefreshCw, Sparkles } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Modal, TouchableOpacity, View } from "react-native";
+import { Modal, Pressable, TouchableOpacity, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
@@ -52,6 +52,14 @@ export const AdvancedSearchSettings = () => {
     [],
   );
 
+  // The transfer can finish while the sheet is open, and a paused one must not
+  // leave a dead progress bar behind. Both close the sheet; the row tells the
+  // result.
+  useEffect(() => {
+    if (sheet !== "progress") return;
+    if (status === "READY" || status === "DOWNLOAD_FAILED") setSheet(null);
+  }, [sheet, status]);
+
   const on = status === "READY" || status === "DOWNLOADING";
   const percent = Math.round(progress * 100);
   const sizeLabel = useMemo(() => formatModelSize(size), [size]);
@@ -91,7 +99,12 @@ export const AdvancedSearchSettings = () => {
 
   return (
     <View className="rounded-xl border border-border/60 bg-card px-4 py-3">
-      <View className="flex-row items-center gap-3">
+      <Pressable
+        onPress={() => setSheet(on ? "off" : "intro")}
+        accessibilityRole="button"
+        accessibilityLabel={`Advanced search, ${statusLine()}`}
+        className="flex-row items-center gap-3"
+      >
         <View className="size-9 rounded-lg bg-primary/15 items-center justify-center">
           <Icon as={Sparkles} size={16} className="text-primary" />
         </View>
@@ -111,7 +124,7 @@ export const AdvancedSearchSettings = () => {
           }}
           accessibilityLabel="Advanced search"
         />
-      </View>
+      </Pressable>
 
       {status === "DOWNLOAD_FAILED" && (
         <TouchableOpacity

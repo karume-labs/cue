@@ -15,6 +15,21 @@ export interface Embedder {
 let current: Embedder | null = null;
 let loading: Promise<Embedder | null> | null = null;
 
+/**
+ * A file that was just moved into place can still be missing from the native
+ * side for a moment. One short retry covers it.
+ */
+// biome-ignore lint/suspicious/noExplicitAny: optional native module
+const loadWithRetry = async (mod: any, config: unknown): Promise<any> => {
+  try {
+    return await mod.createTextEmbedder(config);
+  } catch (error) {
+    console.warn("[advanced-search] first load failed, retrying", error);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return await mod.createTextEmbedder(config);
+  }
+};
+
 const create = async (): Promise<Embedder | null> => {
   try {
     const model = modelFile("model.pte");
@@ -27,16 +42,18 @@ const create = async (): Promise<Embedder | null> => {
     const mod: any = require("react-native-executorch");
     // Local paths: the download manager already fetched the files, so the
     // runner never reaches the network.
+    // The native loader opens the path as a file, so it must not carry the
+    // `file://` scheme: with the scheme it reports a missing file.
     const config = {
-      modelPath: model.uri,
-      tokenizerPath: tokenizer.uri,
+      modelPath: model.uri.replace(/^file:\/\//, ""),
+      tokenizerPath: tokenizer.uri.replace(/^file:\/\//, ""),
     };
     console.info("[advanced-search] loading model from disk");
 
     // 0.10.x exposes a task runner; older builds exposed a module class. Both
     // are supported so the feature survives a library bump.
     if (typeof mod.createTextEmbedder === "function") {
-      const runner = await mod.createTextEmbedder(config);
+      const runner = await loadWithRetry(mod, config);
       console.info("[advanced-search] model loaded");
       return {
         embed: async (text: string) => runner.embed(text),

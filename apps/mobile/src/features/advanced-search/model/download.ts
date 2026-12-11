@@ -124,7 +124,12 @@ class AdvancedSearchDownloader {
         total,
       );
       if (!done) return;
-      completedBytes += modelFile(name).size ?? 0;
+      // Count what is actually on disk: a resumed or short file must not
+      // leave the count behind the truth.
+      completedBytes = MODEL_FILES.reduce(
+        (sum, file) => sum + (modelFile(file).size ?? 0),
+        0,
+      );
     }
 
     if (!modelPresent()) {
@@ -132,9 +137,11 @@ class AdvancedSearchDownloader {
       return;
     }
 
+    // Never show less than what is on disk, and never a total below it: a
+    // HEAD response can disagree with the file the server sends.
     useAdvancedSearchStore
       .getState()
-      .setProgress(completedBytes, completedBytes || total);
+      .setProgress(completedBytes, Math.max(completedBytes, total));
     useAdvancedSearchStore.getState().setStatus("READY");
     await dismissNotices();
     void postComplete();

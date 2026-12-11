@@ -29,6 +29,8 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import AdvancedSearchSlide from "@/features/advanced-search/components/AdvancedSearchSlide";
+import { useAdvancedSearchStore } from "@/features/advanced-search/state";
 import { FolderSelectionSlide } from "@/features/onboarding/components/FolderSelectionSlide";
 import { TmdbKeySlide } from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
@@ -42,7 +44,7 @@ import { useOnboardingStore } from "@/stores/onboardingStore";
 
 // Three slides only: hello, the key, and where files go. Notifications and the
 // brightness permission wait for the moment they are needed, or for Settings.
-type SlideType = "welcome" | "tmdbKey" | "storage";
+type SlideType = "welcome" | "tmdbKey" | "advancedSearch" | "storage";
 
 interface OnboardingSlide {
   id: string;
@@ -67,6 +69,14 @@ const BASE_SLIDES: OnboardingSlide[] = [
       "Cue needs a free TMDB API key to load movie and show info. Get one at themoviedb.org, then paste it here. It is stored encrypted on this device.",
     type: "tmdbKey",
     icon: Settings,
+  },
+  {
+    id: "advancedSearch",
+    title: "Search that understands you.",
+    description:
+      "Advanced search finds a title from a description, not only from its name. It runs on this phone, so it works offline.",
+    type: "advancedSearch",
+    icon: Sparkles,
   },
   {
     id: "storage",
@@ -133,7 +143,16 @@ const OnboardingScreen: React.FC = () => {
   const router = useRouter();
   const scrollX = useSharedValue(0);
   const flatListRef = useRef<FlatList>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // A download in progress holds the pager: the user cannot swipe away from a
+  // step whose whole job is that download. Someone who already answered this
+  // step (or finished it from a notification) starts after it.
+  const advancedStatus = useAdvancedSearchStore((state) => state.status);
+  const advancedBlocking = advancedStatus === "DOWNLOADING";
+  const advancedAnswered =
+    advancedStatus === "READY" ||
+    advancedStatus === "OPTED_OUT" ||
+    advancedStatus === "DISABLED";
+  const [currentIndex, setCurrentIndex] = useState(advancedAnswered ? 3 : 0);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [folderPath, setFolderPath] = useState<string | null>(
     () => getCueDirectoryPath() ?? null,
@@ -200,8 +219,11 @@ const OnboardingScreen: React.FC = () => {
 
   // Only the key blocks the way forward. Everything else can be skipped and
   // asked for later, where the user needs it.
-  const isSlideReady = (slide: OnboardingSlide): boolean =>
-    slide.type === "tmdbKey" ? keyValid : true;
+  const isSlideReady = (slide: OnboardingSlide): boolean => {
+    if (slide.type === "tmdbKey") return keyValid;
+    if (slide.type === "advancedSearch") return !advancedBlocking;
+    return true;
+  };
 
   const currentSlideReady = isSlideReady(slides[currentIndex]);
 
@@ -319,6 +341,12 @@ const OnboardingScreen: React.FC = () => {
         scrollEventThrottle={16}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
+        initialScrollIndex={advancedAnswered ? 3 : 0}
+        getItemLayout={(_, index) => ({
+          length: width,
+          offset: width * index,
+          index,
+        })}
         renderItem={({ item }) => {
           if (item.type === "welcome") {
             return (
@@ -353,6 +381,21 @@ const OnboardingScreen: React.FC = () => {
                     await saveTmdbKey(key);
                     setKeyValid(true);
                   }}
+                />
+              </View>
+            );
+          }
+          if (item.type === "advancedSearch") {
+            return (
+              <View style={{ width }} className="flex-1">
+                <AdvancedSearchSlide
+                  onContinue={() => {
+                    flatListRef.current?.scrollToIndex({
+                      index: currentIndex + 1,
+                      animated: true,
+                    });
+                  }}
+                  topInset={insets.top}
                 />
               </View>
             );

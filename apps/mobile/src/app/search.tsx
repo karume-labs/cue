@@ -11,6 +11,7 @@ import MediaRow from "@/components/core/MediaRow";
 import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import AdvancedSearchOffer from "@/features/advanced-search/components/AdvancedSearchOffer";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
 import { useCuesRow } from "@/features/cues/useCues";
@@ -190,6 +191,10 @@ const SearchScreen = () => {
           }
         />
       )}
+
+      {/* One showing, on an empty search, for people who finished onboarding
+          before Advanced search existed. */}
+      {!debounced && <AdvancedSearchOffer />}
     </View>
   );
 };

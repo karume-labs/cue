@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { matchesText } from "@/features/advanced-search/textMatch";
 import {
   buildTorrentGroups,
   type TorrentFilter,
@@ -51,7 +52,7 @@ export const useTorrentSourceList = (
       );
     });
     const matches = base
-      .filter((torrent) => torrentSearchText(torrent).includes(q))
+      .filter((torrent) => matchesText(torrentSearchText(torrent), q))
       .sort((a, b) => b.seeds - a.seeds);
     if (hasSeasonTarget) return matches;
     if (filter === "seasons")

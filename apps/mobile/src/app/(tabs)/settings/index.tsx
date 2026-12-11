@@ -22,6 +22,7 @@ import { Uniwind } from "uniwind";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
+import AdvancedSearchSettings from "@/features/advanced-search/components/AdvancedSearchSettings";
 import BackupManager from "@/features/settings/components/BackupManager";
 import DownloadStorage from "@/features/settings/components/DownloadStorage";
 import SourcesManager from "@/features/settings/components/SourcesManager";
@@ -126,6 +127,10 @@ const SettingsScreen = () => {
                 size={18}
               />
             </TouchableOpacity>
+
+            <View className="p-5 border-t border-border/10">
+              <AdvancedSearchSettings />
+            </View>
 
             <View className="p-5 border-t border-border/10 gap-3">
               <View className="flex-row items-center gap-4">

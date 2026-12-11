@@ -20,7 +20,8 @@
     "check": "biome check",
     "clean": "biome check --write",
     "ios": "expo run:ios",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src/features/advanced-search"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -70,6 +71,7 @@
     "expo-linear-gradient": "~57.0.2",
     "expo-linking": "~57.0.14",
     "expo-media-library": "~57.0.6",
+    "expo-network": "~57.0.0",
     "expo-notifications": "~57.0.25",
     "expo-router": "~57.0.31",
     "expo-screen-orientation": "~57.0.3",
@@ -84,6 +86,7 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
+    "react-native-executorch": "0.10.1",
     "react-native-gesture-handler": "~2.32.0",
     "react-native-google-cast": "^4.9.1",
     "react-native-keyboard-controller": "1.21.9",

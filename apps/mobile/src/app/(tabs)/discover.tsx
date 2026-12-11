@@ -8,6 +8,10 @@ import MediaRow from "@/components/core/MediaRow";
 
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
+import {
+  useAdvancedSearch,
+  useCatalogDocs,
+} from "@/features/advanced-search/useAdvancedSearch";
 import { CuesSection } from "@/features/cues/components/CuesSection";
 import { useCueRow } from "@/features/cues/useCues";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
@@ -80,8 +84,26 @@ const DiscoverScreen = () => {
     [movies, filters, downloads],
   );
 
+  // A description ("funny cop show") is answered by the on-device index first,
+  // then by the network list. With the feature off this is an empty list and
+  // the grid is exactly what it was.
+  const catalogDocs = useCatalogDocs();
+  const advanced = useAdvancedSearch({
+    query: debouncedQuery,
+    docs: catalogDocs,
+  });
+  const gridMovies = useMemo(() => {
+    if (!advanced.semantic || advanced.movies.length === 0)
+      return filteredMovies;
+    const seen = new Set(advanced.movies.map((movie) => movie.id));
+    return [
+      ...advanced.movies,
+      ...filteredMovies.filter((movie) => !seen.has(movie.id)),
+    ];
+  }, [advanced.semantic, advanced.movies, filteredMovies]);
+
   // J2/J3: Cues take fixed slots in the grid and in the trending row.
-  const gridBlend = useCueRow(filteredMovies);
+  const gridBlend = useCueRow(gridMovies);
   const trendingBlend = useCueRow(trendingMovies ?? []);
 
   return (

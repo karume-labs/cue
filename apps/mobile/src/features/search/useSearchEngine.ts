@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Keyboard } from "react-native";
+import {
+  useAdvancedSearch,
+  useCatalogDocs,
+} from "@/features/advanced-search/useAdvancedSearch";
 import { useLocalIndex } from "@/features/advanced-search/useLocalIndex";
 import { cueKey, placeSearchCues } from "@/features/cues/blend";
 import { matchCues, relatedCues } from "@/features/cues/search";
@@ -102,6 +106,12 @@ export const useSearchEngine = ({
     [withCues, visibleCues, results],
   );
 
+  // Advanced search: the same corpus, ranked by meaning as well as by name.
+  // It returns keyword results at once and semantic ones when the model is
+  // ready, so this line never delays a keystroke.
+  const catalogDocs = useCatalogDocs();
+  const advanced = useAdvancedSearch({ query: debounced, docs: catalogDocs });
+
   // Titles the app already holds, found in JS: a typo, a short name or a title
   // that the network answer missed still shows up.
   const localIndex = useLocalIndex();
@@ -109,6 +119,25 @@ export const useSearchEngine = ({
     () => (withCues ? localIndex.search(debounced, results) : []),
     [withCues, localIndex, debounced, results],
   );
+
+  // When the model contributed, its order leads: it is the only list that
+  // understood a description. The network answer follows, without duplicates.
+  const finalItems = useMemo(() => {
+    if (!advanced.semantic || advanced.movies.length === 0) return items;
+    const seen = new Set<string>();
+    const merged: Movie[] = [];
+    for (const movie of advanced.movies) {
+      if (seen.has(movie.id)) continue;
+      seen.add(movie.id);
+      merged.push(movie);
+    }
+    for (const movie of items) {
+      if (seen.has(movie.id)) continue;
+      seen.add(movie.id);
+      merged.push(movie);
+    }
+    return merged;
+  }, [items, advanced.semantic, advanced.movies]);
 
   const submit = () => {
     if (query.trim()) useAppStore.getState().addRecentSearch(query);
@@ -125,7 +154,7 @@ export const useSearchEngine = ({
     setQuery,
     debounced,
     searched,
-    results: items,
+    results: finalItems,
     cueIds,
     localHits,
     fallbackCues,

@@ -33,6 +33,12 @@ import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { AppState } from "react-native";
 import { Uniwind } from "uniwind";
+import { startIndexing } from "@/features/advanced-search/index/indexer";
+import { reconcileAdvancedSearch } from "@/features/advanced-search/model/download";
+import { loadEmbedder } from "@/features/advanced-search/model/embedder";
+import { noticeKind } from "@/features/advanced-search/notifications";
+import { useAdvancedSearchStore } from "@/features/advanced-search/state";
+import { destinationForNotice } from "@/features/advanced-search/state-machine";
 import {
   clearCreditsCache,
   readCredits,
@@ -198,6 +204,26 @@ const RootLayout: React.FC = () => {
     };
   }, []);
 
+  // Advanced search: repair the saved state against the disk, then warm the
+  // model and pick the index back up. All of it is background work.
+  useEffect(() => {
+    void reconcileAdvancedSearch().then(() => {
+      if (useAdvancedSearchStore.getState().status !== "READY") return;
+      void loadEmbedder().then((embedder) => {
+        if (embedder) void startIndexing();
+      });
+    });
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (
+        state === "active" &&
+        useAdvancedSearchStore.getState().status === "READY"
+      ) {
+        void startIndexing();
+      }
+    });
+    return () => subscription.remove();
+  }, []);
+
   useEffect(() => {
     runStartupBackups();
     // Clear files left behind by a stream that was cut off by a crash or a
@@ -235,23 +261,35 @@ const RootLayout: React.FC = () => {
       router.push(route as never);
     };
 
+    // Advanced search notices decide their destination from the state that is
+    // true now, so a stale progress tap after a finished download lands on the
+    // "continue" screen instead of a progress bar.
+    const handleData = (data: unknown) => {
+      const kind = noticeKind(data);
+      if (kind) {
+        const status = useAdvancedSearchStore.getState().status;
+        router.push(destinationForNotice(kind, status) as never);
+        return;
+      }
+      const route =
+        typeof data === "object" && data !== null
+          ? (data as Record<string, unknown>)[NOTIFICATION_ROUTE_KEY]
+          : undefined;
+      openRoute(route);
+    };
+
     // Cold start: the app launched from a notification tap.
     Notifications.getLastNotificationResponseAsync()
       .then((response) => {
-        if (response)
-          openRoute(
-            response.notification.request.content.data?.[
-              NOTIFICATION_ROUTE_KEY
-            ],
-          );
+        if (response) {
+          handleData(response.notification.request.content.data);
+        }
       })
       .catch(() => {});
 
     const subscription = Notifications.addNotificationResponseReceivedListener(
       (response) => {
-        openRoute(
-          response.notification.request.content.data?.[NOTIFICATION_ROUTE_KEY],
-        );
+        handleData(response.notification.request.content.data);
       },
     );
     return () => subscription.remove();
@@ -319,6 +357,14 @@ const RootLayout: React.FC = () => {
           name="media/[type]/[id]/sources"
           options={{
             headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="advanced-search"
+          options={{
+            headerShown: false,
+            presentation: "fullScreenModal",
+            animation: "fade",
           }}
         />
         <Stack.Screen

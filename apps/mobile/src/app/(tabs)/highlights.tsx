@@ -22,6 +22,10 @@ import {
 import FloatingSwitch from "@/components/core/FloatingSwitch";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import {
+  type SearchDoc,
+  useAdvancedSearch,
+} from "@/features/advanced-search/useAdvancedSearch";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
 import CategorySheet from "@/features/highlights/CategorySheet";
@@ -118,9 +122,40 @@ const HighlightsScreen = () => {
     [clips, filterCategory, likedOnly, searchText, categoryNameById],
   );
 
+  // Notes are their own corpus: a note is a sentence the user wrote, so it is
+  // matched by meaning as well as by word.
+  const noteDocs = useMemo<SearchDoc[]>(
+    () =>
+      highlights.map((item) => ({
+        id: `note:${item.id}`,
+        names: [item.title],
+        text: [
+          item.note,
+          (item.categoryId && categoryNameById.get(item.categoryId)) || "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+      })),
+    [highlights, categoryNameById],
+  );
+  const advanced = useAdvancedSearch({ query, docs: noteDocs });
+
+  // The engine's order wins when it has one, so a note found by meaning sits
+  // where it belongs instead of at the end.
+  const orderedHighlights = useMemo(() => {
+    if (!searchText || advanced.ids.length === 0) return visibleHighlights;
+    const order = new Map(
+      advanced.ids.map((id, index) => [id.replace(/^note:/, ""), index]),
+    );
+    const ranked = visibleHighlights
+      .filter((item) => order.has(item.id))
+      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    return ranked.length > 0 ? ranked : visibleHighlights;
+  }, [visibleHighlights, advanced.ids, searchText]);
+
   const highlightGroups = useMemo(
-    () => groupByMedia(visibleHighlights),
-    [visibleHighlights],
+    () => groupByMedia(orderedHighlights),
+    [orderedHighlights],
   );
   const clipGroups = useMemo(() => groupByMedia(visibleClips), [visibleClips]);
   // One list at a time; the two kinds differ, so the union is spelled out.

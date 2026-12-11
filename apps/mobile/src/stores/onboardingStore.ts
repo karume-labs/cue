@@ -56,7 +56,10 @@ export interface OnboardingState {
   markTipSeen: (id: string) => void;
   /** "Turn off tips" on a note: every tip is treated as seen. */
   markAllTipsSeen: () => void;
-  /** The Settings switch. Turning it on shows every tip again. */
+  /**
+   * The Settings switch. Turning it back on brings back only the tips the user
+   * has not seen yet: a tip that was seen stays gone.
+   */
   setTipsEnabled: (enabled: boolean) => void;
 }
 
@@ -83,13 +86,9 @@ export const useOnboardingStore = create<OnboardingState>()(
         ),
       markAllTipsSeen: () =>
         set({ seenTips: Object.keys(TIPS), tipsEnabled: false }),
-      // On clears the seen list, so the notes come back on their screens.
-      setTipsEnabled: (enabled: boolean) =>
-        set(
-          enabled
-            ? { tipsEnabled: true, seenTips: [] }
-            : { tipsEnabled: false },
-        ),
+      // The seen list stays as it is: a tip shows once, and the switch is not
+      // a way to make the user read the same notes again.
+      setTipsEnabled: (enabled: boolean) => set({ tipsEnabled: enabled }),
     }),
     {
       name: "onboarding-storage",

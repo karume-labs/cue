@@ -55,8 +55,9 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
   // The note lives in the root portal, so it also watches the route: a tab
   // that keeps its state must not float a note over another screen.
   const onRoute = path == null || pathname.startsWith(path);
-  const visible =
-    tipsEnabled && shown && !seen && active && !blocked && onRoute;
+  // Once the note is up it stays up until the user closes it or leaves the
+  // screen, even though it counts as seen from the moment it appears.
+  const visible = tipsEnabled && shown && active && !blocked && onRoute;
 
   const notifyRef = useRef(onVisibilityChange);
   notifyRef.current = onVisibilityChange;
@@ -71,6 +72,9 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
     // content it points at.
     const timer = setTimeout(() => {
       setShown(true);
+      // Seen as soon as it is on screen: leaving the screen without a tap must
+      // not bring the same note back on the next visit.
+      markTipSeen(tipId);
       Animated.timing(anim, {
         toValue: 1,
         duration: 220,
@@ -78,7 +82,24 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
       }).start();
     }, 700);
     return () => clearTimeout(timer);
-  }, [active, anim, blocked, hasSeenOnboarding, seen, tipsEnabled]);
+  }, [
+    active,
+    anim,
+    blocked,
+    hasSeenOnboarding,
+    seen,
+    tipsEnabled,
+    markTipSeen,
+    tipId,
+  ]);
+
+  // Leaving the screen takes the note away for good. It is already counted as
+  // seen, so a return to the tab must not put it back.
+  useEffect(() => {
+    if (onRoute) return;
+    setShown(false);
+    anim.setValue(0);
+  }, [onRoute, anim]);
 
   if (!visible) return null;
 
@@ -86,7 +107,6 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
   const offset = bottom ?? TAB_BAR_HEIGHT + TAB_BAR_MARGIN + insets.bottom + 12;
 
   const dismiss = () => {
-    markTipSeen(tipId);
     Animated.timing(anim, {
       toValue: 0,
       duration: 160,

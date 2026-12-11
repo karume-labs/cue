@@ -167,7 +167,11 @@ const DownloadsScreen = () => {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={["top"]}
+      className="flex-1 bg-background"
+      style={{ flex: 1 }}
+    >
       <TabView
         navigationState={{ index, routes }}
         renderScene={renderScene}

@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Film, Highlighter, Tag, Trash2 } from "lucide-react-native";
+import { Film, Highlighter, Scissors, Tag, Trash2 } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import {
   FlatList,
@@ -12,6 +12,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import FloatingSwitch from "@/components/core/FloatingSwitch";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
@@ -149,31 +150,6 @@ const HighlightsScreen = () => {
           />
         </View>
 
-        <View className="flex-row gap-2 px-5 pb-3">
-          {(
-            [
-              ["highlights", `Highlights (${visibleHighlights.length})`],
-              ["clips", `Clips (${visibleClips.length})`],
-            ] as const
-          ).map(([value, label]) => {
-            const active = segment === value;
-            return (
-              <TouchableOpacity
-                key={value}
-                onPress={() => setSegment(value)}
-                accessibilityState={active ? { selected: true } : {}}
-                className={`px-4 min-h-9 rounded-xs border items-center justify-center ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
-              >
-                <Text
-                  className={`text-[15px] leading-[22px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
-                >
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
         {categories.length > 0 && (
           <ScrollView
             horizontal
@@ -223,7 +199,8 @@ const HighlightsScreen = () => {
           style={{ flex: 1 }}
           contentContainerStyle={{
             paddingHorizontal: 20,
-            paddingBottom: tabBarSpace(insets.bottom),
+            // Room for the floating switch, so it never covers the last card.
+            paddingBottom: tabBarSpace(insets.bottom) + 72,
           }}
           showsVerticalScrollIndicator={false}
           renderItem={({ item: group }) => (
@@ -272,6 +249,20 @@ const HighlightsScreen = () => {
         />
         <ScreenTip tipId="highlights" path="/highlights" />
       </SafeAreaView>
+
+      <FloatingSwitch
+        label={segment === "highlights" ? "Clips" : "Highlights"}
+        icon={segment === "highlights" ? Scissors : Highlighter}
+        accessibilityLabel={
+          segment === "highlights" ? "Show your clips" : "Show your highlights"
+        }
+        onPress={() =>
+          setSegment((current) =>
+            current === "highlights" ? "clips" : "highlights",
+          )
+        }
+        bottom={tabBarSpace(insets.bottom)}
+      />
 
       <CategorySheet
         visible={categoryTarget != null}

@@ -1,11 +1,19 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { Search as SearchIcon } from "lucide-react-native";
+import {
+  Download as DownloadIcon,
+  Library as LibraryIcon,
+  Search as SearchIcon,
+} from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
+import FloatingSwitch from "@/components/core/FloatingSwitch";
 import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -18,6 +26,7 @@ import { ExploreRecommendations } from "@/features/discover/components/ExploreRe
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { tabBarSpace } from "@/lib/constants";
 import {
   applyFilters,
   DEFAULT_FILTERS,
@@ -86,79 +95,74 @@ const LibraryScreen = () => {
   const activeDownloads = Object.values(downloads).filter(
     (d) => d.state === "downloading" || d.state === "paused",
   ).length;
+  const insets = useSafeAreaInsets();
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
-      <View className="flex-row items-center gap-3 pt-6 px-4">
-        <TouchableOpacity
-          onPress={() => router.push("/search")}
-          className="flex-1 flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xs px-4 h-12"
-          accessibilityRole="button"
-          accessibilityLabel="Search"
-        >
-          <Icon
-            as={SearchIcon}
-            className="text-muted-foreground/70"
-            size={16}
+    <View className="flex-1 bg-background">
+      <SafeAreaView
+        edges={["top"]}
+        className="flex-1 bg-background"
+        style={{ flex: 1 }}
+      >
+        <View className="flex-row items-center gap-3 pt-6 px-4">
+          <TouchableOpacity
+            onPress={() => router.push("/search")}
+            className="flex-1 flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xs px-4 h-12"
+            accessibilityRole="button"
+            accessibilityLabel="Search"
+          >
+            <Icon
+              as={SearchIcon}
+              className="text-muted-foreground/70"
+              size={16}
+            />
+            <Text className="text-muted-foreground text-[15px] leading-[22px]">
+              Search movies, shows, anime…
+            </Text>
+          </TouchableOpacity>
+          {segment === "library" && (
+            <FilterBottomSheetButton onFilterChange={setFilters} />
+          )}
+        </View>
+
+        <View className="pt-3" />
+
+        {segment === "downloads" ? (
+          <DownloadsScreen />
+        ) : (
+          <BrowseMoviesGrid
+            movies={movies}
+            emptyComponent={<LibraryEmpty />}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            Header={
+              <>
+                <ContinueWatchingCarousel />
+                <CuesSection />
+                <PlaylistCarousel />
+                <ExploreRecommendations />
+              </>
+            }
           />
-          <Text className="text-muted-foreground text-[15px] leading-[22px]">
-            Search movies, shows, anime…
-          </Text>
-        </TouchableOpacity>
-        {segment === "library" && (
-          <FilterBottomSheetButton onFilterChange={setFilters} />
         )}
-      </View>
+        <ScreenTip tipId="library" path="/library" />
+      </SafeAreaView>
 
-      {/* Library | Downloads segments. Downloads left the bottom bar (I2). */}
-      <View className="flex-row gap-2 px-4 pt-4 pb-2">
-        {(
-          [
-            ["library", "Library"],
-            ["downloads", "Downloads"],
-          ] as const
-        ).map(([value, label]) => {
-          const active = segment === value;
-          return (
-            <TouchableOpacity
-              key={value}
-              onPress={() => setSegment(value)}
-              accessibilityState={active ? { selected: true } : {}}
-              className={`flex-row items-center gap-2 px-4 min-h-9 rounded-xs border ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
-            >
-              <Text
-                className={`text-[15px] leading-[22px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
-              >
-                {label}
-              </Text>
-              {value === "downloads" && activeDownloads > 0 && (
-                <View className="size-2 rounded-full bg-primary" />
-              )}
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      {segment === "downloads" ? (
-        <DownloadsScreen />
-      ) : (
-        <BrowseMoviesGrid
-          movies={movies}
-          emptyComponent={<LibraryEmpty />}
-          refreshing={refreshing}
-          onRefresh={handleRefresh}
-          Header={
-            <>
-              <ContinueWatchingCarousel />
-              <CuesSection />
-              <PlaylistCarousel />
-              <ExploreRecommendations />
-            </>
-          }
-        />
-      )}
-      <ScreenTip tipId="library" path="/library" />
-    </SafeAreaView>
+      <FloatingSwitch
+        label={segment === "library" ? "Downloads" : "Library"}
+        icon={segment === "library" ? DownloadIcon : LibraryIcon}
+        badge={segment === "library" && activeDownloads > 0}
+        accessibilityLabel={
+          segment === "library" ? "Show your downloads" : "Show your library"
+        }
+        onPress={() =>
+          setSegment((current) =>
+            current === "library" ? "downloads" : "library",
+          )
+        }
+        bottom={tabBarSpace(insets.bottom)}
+      />
+    </View>
   );
 };
 

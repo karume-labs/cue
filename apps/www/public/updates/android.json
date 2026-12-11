@@ -3,28 +3,28 @@
   "version": "1.0.1",
   "versionCode": 2,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-10T18:23:29.188Z",
+  "releasedAt": "2026-12-11T13:41:18.260Z",
   "notes": [],
   "apks": {
     "arm64-v8a": {
-      "url": "https://cue.karume.one/updates/app-arm64-v8a-release.apk",
-      "size": 34926582,
-      "sha256": "4750200361d1e278d2cd853c3614eb7f3bb0646c855ce88f34a43667f74c42c7"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.1/app-arm64-v8a-release.apk",
+      "size": 46777479,
+      "sha256": "14dfcd7f6508353c5f965c93996ea0ce991d99aee3117d2a5b3b0ee4c0814bc1"
     },
     "armeabi-v7a": {
-      "url": "https://cue.karume.one/updates/app-armeabi-v7a-release.apk",
-      "size": 27924887,
-      "sha256": "16a5f1ad80f7ca51d8d7aa2e44fba4e287f2816f3aa6a8909c7bf146bb1b9561"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.1/app-armeabi-v7a-release.apk",
+      "size": 28493819,
+      "sha256": "dddf4b93bb75f97b2ea7dee33ece4d0cea40528a88d19de935378468073b2b9b"
     },
     "x86_64": {
-      "url": "https://cue.karume.one/updates/app-x86_64-release.apk",
-      "size": 29398377,
-      "sha256": "54a5d1ab125e3725d9037673593c16df4ac442b7fd4f59b527848bbce8ee36be"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.1/app-x86_64-release.apk",
+      "size": 42496006,
+      "sha256": "c2d3ef7cc0d12c770dc6f1d0ddfa51a28c5e2d1f08a98e22cd0f76522b60fce4"
     },
     "universal": {
-      "url": "https://cue.karume.one/updates/app-universal-release.apk",
-      "size": 63138287,
-      "sha256": "c8fe42e5ec3be2d19dd012a95f63a9c570e43f4974ac532722666ffe1b343795"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.1/app-universal-release.apk",
+      "size": 87539037,
+      "sha256": "fdd29a93cb28e887726a6019261b185ad346ccb1204bcd35b389ccf805aefa13"
     }
   }
 }

@@ -27,13 +27,19 @@ Android version is not a build split: one APK covers Android 7.0 and newer
 2. `bun run publish:android`. This copies the four APKs to
    `apps/www/public/updates/` and writes `apps/www/public/updates/android.json`
    with the version, the version code, the size and the SHA-256 of each file.
-3. Deploy `apps/www`. The APKs and the JSON file go with it, because they are in
-   its `public/` folder.
-4. The script prints the `gh release create` command for the same files, for the
-   people who download from GitHub instead of the site.
+   The download URLs in it point at the GitHub Release for that version, not at
+   the site.
+3. Upload the four APKs to that release. The script prints the ready
+   `gh release create` command for the version in `apps/mobile/app.json`. Use
+   `UPDATE_VERSION` and `UPDATE_VERSION_CODE` when the APKs were built before a
+   version bump, so the file matches the build.
+4. Commit and push `android.json`. The deploy of `apps/www` carries it, because
+   it is in its `public/` folder.
 
-The APK files are not kept in git (`.gitignore`); the JSON file is small and can
-stay.
+The APK files are not kept in git (`.gitignore`), so the site never serves them.
+A deploy holds only the files in git: that is why a URL under
+`cue.karume.one/updates/` for an APK gave 404. The release is the only home for
+the builds; `android.json` is served by the site.
 
 ## How the app updates itself
 

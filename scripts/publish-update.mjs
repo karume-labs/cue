@@ -17,11 +17,21 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const appJson = JSON.parse(readFileSync(join(root, "apps/mobile/app.json"), "utf8")).expo;
-const version = appJson.version;
-const versionCode = appJson.android?.versionCode ?? 1;
+// The version comes from app.json by default. UPDATE_VERSION and
+// UPDATE_VERSION_CODE let a run publish an already built pair of APKs whose
+// native version is older than app.json (a bump that was not prebuilt yet).
+const version = process.env.UPDATE_VERSION ?? appJson.version;
+const versionCode = Number(
+  process.env.UPDATE_VERSION_CODE ?? appJson.android?.versionCode ?? 1,
+);
 const apkDir = join(root, "apps/mobile/android/app/build/outputs/apk/release");
 const outDir = join(root, "apps/www/public/updates");
-const baseUrl = process.env.UPDATE_BASE_URL ?? "https://cue.karume.one/updates";
+// The site does not carry the APKs (see .gitignore), so the default download
+// place is the GitHub Release for this version. UPDATE_BASE_URL points a run at
+// another host, such as the local test server in docs/UPDATES.md.
+const baseUrl =
+  process.env.UPDATE_BASE_URL ??
+  `https://github.com/karume-labs/cue/releases/download/v${version}`;
 
 // The four files the ABI splits produce, and the name each one gets on the site.
 const FILES = [

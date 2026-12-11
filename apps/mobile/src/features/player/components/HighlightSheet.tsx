@@ -1,78 +1,131 @@
-import { useEffect, useState } from "react";
-import { Modal, TextInput, TouchableOpacity, View } from "react-native";
+import {
+  BottomSheetBackdrop,
+  type BottomSheetBackdropProps,
+  BottomSheetModal,
+  BottomSheetScrollView,
+  BottomSheetTextInput,
+} from "@gorhom/bottom-sheet";
+import { Highlighter } from "lucide-react-native";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+} from "react";
+import { TouchableOpacity, View } from "react-native";
+import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { BORDER, POPOVER } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
-import { useOverlayRegistration } from "@/lib/overlayGate";
+import { setOverlayOpen } from "@/lib/overlayGate";
 
 interface HighlightSheetProps {
-  visible: boolean;
   /** Where the highlight starts: the moment of the tap. */
   startSeconds: number;
-  /** Suggested end, when the player already has one. */
+  /** End picked with "Set end here", when the user picked one. */
   endSeconds?: number | null;
+  /** Where the picture is now, for "Set end here". */
+  currentTime: number;
   duration: number;
   episodeLabel?: string | null;
-  onClose: () => void;
+  message?: string | null;
+  onSetEndHere: () => void;
   onSave: (startSeconds: number, endSeconds: number, note: string) => void;
+  onClose: () => void;
 }
 
 const DEFAULT_LENGTH = 15;
 const STEPS = [-5, -1, 1, 5];
 
-// Note editor shown from the player's highlight button. The highlight is a
-// range: the start is the moment of the tap, and the end is picked here with
-// the steppers, like a clip. Both times stay inside the video.
-export const HighlightSheet: React.FC<HighlightSheetProps> = ({
-  visible,
-  startSeconds,
-  endSeconds,
-  duration,
-  episodeLabel,
-  onClose,
-  onSave,
-}) => {
-  useOverlayRegistration(visible);
-  const [note, setNote] = useState("");
-  const [start, setStart] = useState(0);
-  const [end, setEnd] = useState(0);
+// The highlight editor, as a bottom sheet like the subtitles. The highlight is
+// a range: the start is the moment of the tap, and the end comes from the
+// steppers or from the moment on screen. The picture keeps playing behind it.
+const HighlightSheet = forwardRef<BottomSheetModal, HighlightSheetProps>(
+  (
+    {
+      startSeconds,
+      endSeconds,
+      currentTime,
+      duration,
+      episodeLabel,
+      message,
+      onSetEndHere,
+      onSave,
+      onClose,
+    },
+    ref,
+  ) => {
+    const overlayId = useId();
+    useEffect(() => () => setOverlayOpen(overlayId, false), [overlayId]);
 
-  const limit = duration > 0 ? duration : startSeconds + DEFAULT_LENGTH;
+    const [note, setNote] = useState("");
+    const [start, setStart] = useState(0);
+    const [end, setEnd] = useState(0);
 
-  useEffect(() => {
-    if (!visible) return;
-    const nextStart = Math.max(0, Math.min(startSeconds, limit));
-    const wanted =
-      endSeconds != null && endSeconds > nextStart
-        ? endSeconds
-        : nextStart + DEFAULT_LENGTH;
-    setStart(nextStart);
-    setEnd(Math.min(limit, Math.max(nextStart + 1, wanted)));
-  }, [visible, startSeconds, endSeconds, limit]);
+    const limit = duration > 0 ? duration : startSeconds + DEFAULT_LENGTH;
 
-  const shift = (which: "start" | "end", delta: number) => {
-    if (which === "start") {
-      const next = Math.max(0, Math.min(start + delta, end - 1));
-      setStart(next);
-      return;
-    }
-    setEnd(Math.max(start + 1, Math.min(limit, end + delta)));
-  };
+    // The parent sets the start on the tap and the end on "Set end here", so
+    // the editor follows both without losing the note.
+    useEffect(() => {
+      const nextStart = Math.max(0, Math.min(startSeconds, limit));
+      setStart(nextStart);
+      const wanted =
+        endSeconds != null && endSeconds > nextStart
+          ? endSeconds
+          : nextStart + DEFAULT_LENGTH;
+      setEnd(Math.min(limit, Math.max(nextStart + 1, wanted)));
+    }, [startSeconds, endSeconds, limit]);
 
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      {/* A panel at the bottom, not a box in the middle: the picture stays in
-          view behind it while the range and the note are edited. */}
-      <View className="flex-1 justify-end bg-black/40">
-        <View className="w-full bg-card border-t border-border rounded-t-xl p-5 pb-8">
-          <Text className="text-foreground font-bold text-[17px] leading-[24px]">
-            Save highlight
-          </Text>
-          <Text className="text-muted-foreground text-[13px] leading-[18px] mt-1">
+    const shift = (which: "start" | "end", delta: number) => {
+      if (which === "start") {
+        setStart(Math.max(0, Math.min(start + delta, end - 1)));
+        return;
+      }
+      setEnd(Math.max(start + 1, Math.min(limit, end + delta)));
+    };
+
+    const renderBackdrop = useCallback(
+      (props: BottomSheetBackdropProps) => (
+        <BottomSheetBackdrop
+          {...props}
+          disappearsOnIndex={-1}
+          appearsOnIndex={0}
+          pressBehavior="close"
+        />
+      ),
+      [],
+    );
+
+    const snapPoints = useMemo(() => ["92%"], []);
+
+    return (
+      <BottomSheetModal
+        ref={ref}
+        snapPoints={snapPoints}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={{ backgroundColor: POPOVER }}
+        handleIndicatorStyle={{ backgroundColor: BORDER }}
+        enablePanDownToClose
+        android_keyboardInputMode="adjustResize"
+        onDismiss={() => {
+          setNote("");
+          onClose();
+        }}
+        onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
+      >
+        <BottomSheetScrollView
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="flex-row items-center gap-2 mb-1">
+            <Icon as={Highlighter} size={18} className="text-foreground" />
+            <Text className="text-[22px] leading-[28px] font-bold text-foreground">
+              Save highlight
+            </Text>
+          </View>
+          <Text className="text-[13px] leading-[18px] text-muted-foreground mb-5">
             {episodeLabel ? `${episodeLabel} · ` : ""}
             {formatTime(start)} → {formatTime(end)} · {formatTime(end - start)}
           </Text>
@@ -85,7 +138,7 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
           ).map(([which, label, value]) => (
             <View
               key={which}
-              className="flex-row items-center justify-between mt-3"
+              className="flex-row items-center justify-between mb-3"
             >
               <Text className="text-muted-foreground text-[13px] leading-[18px] w-10">
                 {label}
@@ -99,7 +152,7 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
                     key={`${which}-${step}`}
                     onPress={() => shift(which, step)}
                     accessibilityLabel={`${label} ${step > 0 ? "add" : "subtract"} ${Math.abs(step)} seconds`}
-                    className="size-8 rounded-xs bg-muted border border-border/60 items-center justify-center"
+                    className="size-9 rounded-xs bg-muted border border-border/60 items-center justify-center"
                   >
                     <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
                       {step > 0 ? `+${step}` : step}
@@ -110,24 +163,31 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
             </View>
           ))}
 
-          <TextInput
-            value={note}
-            onChangeText={setNote}
-            placeholder="What happens here?"
-            placeholderTextColor="#A1A1AA"
-            multiline
-            className="mt-4 bg-muted border border-border/60 rounded-xl px-3 py-2 text-foreground min-h-24"
-            style={{ textAlignVertical: "top" }}
-            accessibilityLabel="Highlight note"
-          />
+          <TouchableOpacity
+            onPress={onSetEndHere}
+            accessibilityLabel="Set the end at the current moment"
+            className="h-11 rounded-xl border border-border bg-muted/40 items-center justify-center mt-1"
+          >
+            <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
+              Set end here · {formatTime(currentTime)}
+            </Text>
+          </TouchableOpacity>
 
-          <View className="flex-row justify-end gap-2 mt-4">
+          {message && (
+            <Text
+              className="text-muted-foreground text-[13px] leading-[18px] mt-3 text-center"
+              accessibilityLiveRegion="polite"
+            >
+              {message}
+            </Text>
+          )}
+
+          {/* The buttons come before the note: the note opens the keyboard, and
+              the row must stay where a finger reaches it. */}
+          <View className="flex-row gap-2 mt-4">
             <TouchableOpacity
-              onPress={() => {
-                setNote("");
-                onClose();
-              }}
-              className="px-4 py-2 rounded-xl border border-border"
+              onPress={onClose}
+              className="flex-1 h-11 rounded-xl border border-border items-center justify-center"
             >
               <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
                 Cancel
@@ -138,15 +198,30 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
                 onSave(start, end, note.trim());
                 setNote("");
               }}
-              className="px-4 py-2 rounded-xl bg-primary"
+              className="flex-1 h-11 rounded-xl bg-primary items-center justify-center"
             >
               <Text className="text-primary-foreground text-[15px] leading-[22px] font-bold">
                 Save
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
-      </View>
-    </Modal>
-  );
-};
+
+          <BottomSheetTextInput
+            value={note}
+            onChangeText={setNote}
+            placeholder="What happens here?"
+            placeholderTextColor="#A1A1AA"
+            multiline
+            className="mt-4 bg-muted border border-border/60 rounded-xl px-3 py-2 text-foreground min-h-24"
+            style={{ textAlignVertical: "top" }}
+            accessibilityLabel="Highlight note"
+          />
+        </BottomSheetScrollView>
+      </BottomSheetModal>
+    );
+  },
+);
+
+HighlightSheet.displayName = "HighlightSheet";
+
+export default HighlightSheet;

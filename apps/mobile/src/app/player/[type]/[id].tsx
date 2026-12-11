@@ -7,12 +7,11 @@ import { setPlaybackActive } from "@/features/credits/activity";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
 import CastOverlay from "@/features/player/components/CastOverlay";
-import ClipBar from "@/features/player/components/ClipBar";
+import ClipSheet from "@/features/player/components/ClipSheet";
 import EpisodesSheet from "@/features/player/components/EpisodesSheet";
 import GestureHud from "@/features/player/components/GestureHud";
 import GestureLayer from "@/features/player/components/GestureLayer";
-import HighlightBar from "@/features/player/components/HighlightBar";
-import { HighlightSheet } from "@/features/player/components/HighlightSheet";
+import HighlightSheet from "@/features/player/components/HighlightSheet";
 import { PausedCredit } from "@/features/player/components/PausedCredit";
 import PlayerControls from "@/features/player/components/PlayerControls";
 import PlayerSpinnerOverlay from "@/features/player/components/PlayerSpinnerOverlay";
@@ -140,10 +139,9 @@ const PlayerDetailScreen = () => {
     setEmbeddedTracks: subs.setEmbeddedTracks,
   });
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
-  const [highlightOpen, setHighlightOpen] = useState(false);
+  const clipSheetRef = useRef<BottomSheetModal>(null);
+  const highlightSheetRef = useRef<BottomSheetModal>(null);
   const [highlightStart, setHighlightStart] = useState(0);
-  // Mark the start, keep watching or seek, then mark the end, like a clip.
-  const [highlightArmed, setHighlightArmed] = useState(false);
   const [highlightEnd, setHighlightEnd] = useState<number | null>(null);
   const [highlightMessage, setHighlightMessage] = useState<string | null>(null);
   // Taps and gestures off: the controls stay up so the lock can be released.
@@ -529,19 +527,24 @@ const PlayerDetailScreen = () => {
           subtitleSheetRef.current?.present();
         }}
         onClip={() => {
+          // One sheet at a time: the two editors would fight the same range.
+          highlightSheetRef.current?.dismiss();
+          stopClipPreview();
           setClipStart(state.currentTime);
           setClipEnd(null);
           setClipMessage(null);
+          clipSheetRef.current?.present();
         }}
         onHighlight={() => {
-          // A clip in progress would fight the same bar; drop it.
+          clipSheetRef.current?.dismiss();
+          stopClipPreview();
           setClipStart(null);
           setClipEnd(null);
           setClipMessage(null);
           setHighlightStart(state.currentTime);
           setHighlightEnd(null);
           setHighlightMessage(null);
-          setHighlightArmed(true);
+          highlightSheetRef.current?.present();
         }}
         onOpenEpisodes={
           route.mediaType === "tv"
@@ -578,114 +581,117 @@ const PlayerDetailScreen = () => {
 
       <PlayerSpinnerOverlay show={route.isSwitchLoading} dimmed />
 
-      {clipStart != null && (
-        <ClipBar
-          startSeconds={clipStart}
-          endSeconds={clipEnd}
-          duration={state.duration}
-          exporting={clipExporting}
-          previewing={clipPreviewing}
-          message={clipMessage}
-          onAdjustStart={(delta) => {
+      <ClipSheet
+        ref={clipSheetRef}
+        startSeconds={clipStart ?? 0}
+        endSeconds={clipEnd}
+        currentTime={state.currentTime}
+        duration={state.duration}
+        exporting={clipExporting}
+        previewing={clipPreviewing}
+        message={clipMessage}
+        onAdjustStart={(delta) => {
+          if (clipStart == null) return;
+          stopClipPreview();
+          const limit = clipEnd != null ? clipEnd - 1 : state.duration;
+          setClipStart(Math.max(0, Math.min(limit, clipStart + delta)));
+        }}
+        onAdjustEnd={(delta) => {
+          if (clipStart == null) return;
+          stopClipPreview();
+          setClipEnd((prev) => {
+            const base = prev ?? clipStart + 10;
+            const limit = state.duration > 0 ? state.duration : base + delta;
+            return Math.max(clipStart + 1, Math.min(limit, base + delta));
+          });
+        }}
+        onSetEndHere={() => {
+          if (clipStart == null) return;
+          if (state.currentTime <= clipStart) {
+            setClipMessage("Let it play a little, then set the end.");
+            return;
+          }
+          setClipEnd(state.currentTime);
+          setClipMessage(null);
+        }}
+        onPreview={() => {
+          if (clipEnd == null || clipStart == null) return;
+          if (clipPreviewing) {
             stopClipPreview();
-            setClipStart((prev) => {
-              if (prev == null) return prev;
-              const limit = clipEnd != null ? clipEnd - 1 : state.duration;
-              return Math.max(0, Math.min(limit, prev + delta));
-            });
-          }}
-          onAdjustEnd={(delta) => {
-            stopClipPreview();
-            setClipEnd((prev) => {
-              const base = prev ?? clipStart + 10;
-              const limit = state.duration > 0 ? state.duration : base + delta;
-              return Math.max(clipStart + 1, Math.min(limit, base + delta));
-            });
-          }}
-          onPreview={() => {
-            if (clipEnd == null) return;
-            if (clipPreviewing) {
-              stopClipPreview();
+            state.setIsPlaying(false);
+            return;
+          }
+          handleSeek(clipStart);
+          state.setIsPlaying(true);
+          setClipPreviewing(true);
+          clipPreviewTimer.current = setTimeout(
+            () => {
               state.setIsPlaying(false);
-              return;
-            }
-            handleSeek(clipStart);
-            state.setIsPlaying(true);
-            setClipPreviewing(true);
-            clipPreviewTimer.current = setTimeout(
-              () => {
-                state.setIsPlaying(false);
-                setClipPreviewing(false);
-                clipPreviewTimer.current = null;
-              },
-              Math.max(600, (clipEnd - clipStart) * 1000),
+              setClipPreviewing(false);
+              clipPreviewTimer.current = null;
+            },
+            Math.max(600, (clipEnd - clipStart) * 1000),
+          );
+        }}
+        onExport={async () => {
+          if (!state.videoSource || clipEnd == null || clipStart == null)
+            return;
+          if (clipExporting) return;
+          stopClipPreview();
+          // The moment is saved before the cut runs, so the clip is in the
+          // list even when the cut fails on this device.
+          const startAt = clipStart;
+          const endAt = clipEnd;
+          const entry = addClip({
+            mediaId: route.mediaId,
+            mediaType: route.mediaType,
+            tmdbId: route.tmdbId,
+            title: media.movie?.title ?? "clip",
+            season: route.activeSeason,
+            episode: route.activeEpisodeNum,
+            startSeconds: startAt,
+            endSeconds: endAt,
+            path: "",
+          });
+          setClipExporting(true);
+          setClipMessage("Cutting the clip…");
+          try {
+            console.info(
+              `[clip] export ${startAt}s-${endAt}s from ${state.videoSource?.slice(0, 60) ?? "none"}`,
             );
-          }}
-          onMarkEnd={() => {
-            if (state.currentTime <= clipStart) {
-              setClipMessage("Move forward first, then mark the end.");
-              return;
-            }
-            setClipEnd(state.currentTime);
-            setClipMessage(null);
-          }}
-          onCancel={() => {
-            stopClipPreview();
-            setClipStart(null);
-            setClipEnd(null);
-            setClipMessage(null);
-          }}
-          onExport={async () => {
-            if (!state.videoSource || clipEnd == null) return;
-            stopClipPreview();
-            // The moment is saved before the cut runs, so the clip is in the
-            // list even when the cut fails on this device.
-            const startAt = clipStart;
-            const endAt = clipEnd;
-            const entry = addClip({
-              mediaId: route.mediaId,
-              mediaType: route.mediaType,
-              tmdbId: route.tmdbId,
-              title: media.movie?.title ?? "clip",
-              season: route.activeSeason,
-              episode: route.activeEpisodeNum,
+            const result = await exportClip({
+              sourceUri: state.videoSource,
               startSeconds: startAt,
               endSeconds: endAt,
-              path: "",
+              title: media.movie?.title ?? "clip",
             });
-            setClipStart(null);
-            setClipEnd(null);
-            setClipExporting(true);
-            setClipMessage("Cutting the clip…");
-            try {
-              console.info(
-                `[clip] export ${startAt}s-${endAt}s from ${state.videoSource?.slice(0, 60) ?? "none"}`,
-              );
-              const result = await exportClip({
-                sourceUri: state.videoSource,
-                startSeconds: startAt,
-                endSeconds: endAt,
-                title: media.movie?.title ?? "clip",
-              });
-              setClipPath(entry.id, result.path, result.galleryUri);
-              void attachFrame("clip", entry.id, startAt, endAt);
-              setClipMessage(
-                result.galleryUri
-                  ? "Clip saved to your gallery."
-                  : "Clip saved. Gallery save failed.",
-              );
-            } catch (error) {
-              console.error("Clip export failed:", error);
-              void attachFrame("clip", entry.id, startAt, endAt);
-              setClipMessage(
-                "The clip is saved in Highlights, but the file cut failed.",
-              );
-            } finally {
-              setClipExporting(false);
-            }
-          }}
-        />
-      )}
+            setClipPath(entry.id, result.path, result.galleryUri);
+            void attachFrame("clip", entry.id, startAt, endAt);
+            clipSheetRef.current?.dismiss();
+            brightnessNote.showNotice(
+              result.galleryUri
+                ? "Clip saved to your gallery."
+                : "Clip saved. Gallery save failed.",
+            );
+          } catch (error) {
+            console.error("Clip export failed:", error);
+            void attachFrame("clip", entry.id, startAt, endAt);
+            clipSheetRef.current?.dismiss();
+            brightnessNote.showNotice(
+              "The clip is in Highlights, but the file cut failed.",
+            );
+          } finally {
+            setClipExporting(false);
+          }
+        }}
+        onClose={() => {
+          stopClipPreview();
+          setClipStart(null);
+          setClipEnd(null);
+          setClipMessage(null);
+          clipSheetRef.current?.dismiss();
+        }}
+      />
 
       {subs.selectedSubtitleTrack === "external" && (
         <SubtitleOverlay
@@ -700,73 +706,54 @@ const PlayerDetailScreen = () => {
         />
       )}
 
-      {highlightArmed && !highlightOpen && (
-        <HighlightBar
-          startSeconds={highlightStart}
-          endSeconds={highlightEnd}
-          message={highlightMessage}
-          onMarkEnd={() => {
-            if (state.currentTime <= highlightStart + 0.5) {
-              setHighlightMessage("Move forward first, then mark the end.");
-              return;
-            }
-            console.info(
-              `[highlight] end at ${Math.floor(state.currentTime)}s`,
-            );
-            setHighlightEnd(state.currentTime);
-            setHighlightMessage(null);
-            state.setIsPlaying(false);
-            setHighlightOpen(true);
-          }}
-          onCancel={() => {
-            setHighlightArmed(false);
-            setHighlightEnd(null);
-            setHighlightMessage(null);
-          }}
-        />
-      )}
-
       <HighlightSheet
-        visible={highlightOpen}
+        ref={highlightSheetRef}
         startSeconds={highlightStart}
         endSeconds={highlightEnd}
+        currentTime={state.currentTime}
         duration={state.duration}
         episodeLabel={route.episodeSubtitle}
+        message={highlightMessage}
+        onSetEndHere={() => {
+          if (state.currentTime <= highlightStart + 0.5) {
+            setHighlightMessage("Let it play a little, then set the end.");
+            return;
+          }
+          console.info(`[highlight] end at ${Math.floor(state.currentTime)}s`);
+          setHighlightEnd(state.currentTime);
+          setHighlightMessage(null);
+        }}
         onClose={() => {
-          setHighlightOpen(false);
-          setHighlightArmed(false);
           setHighlightEnd(null);
           setHighlightMessage(null);
-          state.setIsPlaying(true);
+          highlightSheetRef.current?.dismiss();
         }}
         onSave={(start, end, note) => {
-          if (media.movie) {
-            const entry = addHighlight({
-              mediaId: route.mediaId,
-              mediaType: route.mediaType,
-              tmdbId: route.tmdbId,
-              title: media.movie.title,
-              season: route.activeSeason,
-              episode: route.activeEpisodeNum,
-              timeSeconds: start,
-              endSeconds: end,
-              note,
-              mode: route.mode,
-              magnet: route.magnet,
-              hash: route.hash,
-              downloadId: route.downloadId,
-              fileIndex: route.activeFileIndex,
-            });
-            void attachFrame("highlight", entry.id, start, end);
-          }
+          // A direct link has no TMDB title, so the name the user gave the
+          // stream stands in and the moment is kept all the same.
+          const entry = addHighlight({
+            mediaId: route.mediaId,
+            mediaType: route.mediaType,
+            tmdbId: route.tmdbId,
+            title: media.movie?.title ?? title,
+            season: route.activeSeason,
+            episode: route.activeEpisodeNum,
+            timeSeconds: start,
+            endSeconds: end,
+            note,
+            mode: route.mode,
+            magnet: route.magnet,
+            hash: route.hash,
+            downloadId: route.downloadId,
+            fileIndex: route.activeFileIndex,
+          });
+          void attachFrame("highlight", entry.id, start, end);
           console.info(
             `[highlight] saved ${Math.floor(start)}s-${Math.floor(end)}s "${note}"`,
           );
-          setHighlightOpen(false);
-          setHighlightArmed(false);
+          highlightSheetRef.current?.dismiss();
           setHighlightEnd(null);
           setHighlightMessage(null);
-          state.setIsPlaying(true);
         }}
       />
 

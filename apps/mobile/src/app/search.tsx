@@ -14,7 +14,6 @@ import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
 import { useCuesRow } from "@/features/cues/useCues";
-import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import SearchField from "@/features/search/SearchField";
 import { useSearchEngine } from "@/features/search/useSearchEngine";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -191,7 +190,6 @@ const SearchScreen = () => {
           }
         />
       )}
-      <ScreenTip tipId="search" path="/search" />
     </View>
   );
 };

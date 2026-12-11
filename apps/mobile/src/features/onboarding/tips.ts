@@ -1,15 +1,9 @@
-import {
-  Compass,
-  Hand,
-  Highlighter,
-  Library,
-  Search as SearchIcon,
-} from "lucide-react-native";
+import { Compass, Hand, Highlighter, Library } from "lucide-react-native";
 
 // One short tip per place in the app. A tip shows the first time the user
 // reaches that place, so every sentence is about the screen they can see.
 // Nothing is taught from another screen, and nothing arrives all at once.
-export type TipId = "home" | "library" | "highlights" | "player" | "search";
+export type TipId = "home" | "library" | "highlights" | "player";
 
 export interface TipContent {
   icon: typeof Compass;
@@ -21,7 +15,7 @@ export const TIPS: Record<TipId, TipContent> = {
   home: {
     icon: Compass,
     title: "Find something to watch",
-    body: "Search for any title at the top. Continue Watching holds what you stopped. Cues are the titles you saved, ready to pick up again.",
+    body: "Search for any title at the top; a mistyped word still finds what you keep. Continue Watching holds what you stopped. Cues are the titles you saved, ready to pick up again.",
   },
   library: {
     icon: Library,
@@ -32,11 +26,6 @@ export const TIPS: Record<TipId, TipContent> = {
     icon: Highlighter,
     title: "The moments you keep",
     body: "Highlights are moments with a note. Clips are the short videos you cut in the player. Both stay here, grouped by title.",
-  },
-  search: {
-    icon: SearchIcon,
-    title: "Search forgives a typo",
-    body: "Type a title, a place or a person. Titles you keep or watched come first, and a misspelled word still finds them without the network.",
   },
   player: {
     icon: Hand,

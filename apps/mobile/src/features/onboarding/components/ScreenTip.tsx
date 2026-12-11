@@ -1,0 +1,132 @@
+import { Portal } from "@rn-primitives/portal";
+import { useEffect, useRef, useState } from "react";
+import { Animated, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Icon } from "@/components/ui/icon";
+import { Text } from "@/components/ui/text";
+import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from "@/lib/constants";
+import { useOnboardingStore } from "@/stores/onboardingStore";
+import { TIPS, type TipId } from "../tips";
+
+interface ScreenTipProps {
+  tipId: TipId;
+  /** Space from the bottom of the screen, in dp. Defaults to above the tab bar. */
+  bottom?: number;
+  /** False keeps the tip away while the screen is busy (e.g. the end card). */
+  active?: boolean;
+}
+
+// A short note on the screen it talks about. It shows the first time the user
+// reaches this place and never again, so the guidance is where the work is.
+// The note sits over the content and never blocks the whole screen.
+const ScreenTip: React.FC<ScreenTipProps> = ({
+  tipId,
+  bottom,
+  active = true,
+}) => {
+  const insets = useSafeAreaInsets();
+  const hasSeenOnboarding = useOnboardingStore(
+    (store) => store.hasSeenOnboarding,
+  );
+  const seen = useOnboardingStore((store) => store.seenTips.includes(tipId));
+  const markTipSeen = useOnboardingStore((store) => store.markTipSeen);
+  const markAllTipsSeen = useOnboardingStore((store) => store.markAllTipsSeen);
+  const [shown, setShown] = useState(false);
+  const anim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!hasSeenOnboarding || seen || !active) return;
+    // Wait for the screen to settle. A card on the first frame covers the very
+    // content it points at.
+    const timer = setTimeout(() => {
+      setShown(true);
+      Animated.timing(anim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: true,
+      }).start();
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [active, anim, hasSeenOnboarding, seen]);
+
+  if (!shown || seen || !active) return null;
+
+  const { icon, title, body } = TIPS[tipId];
+  const offset = bottom ?? TAB_BAR_HEIGHT + TAB_BAR_MARGIN + insets.bottom + 12;
+
+  const dismiss = () => {
+    markTipSeen(tipId);
+    Animated.timing(anim, {
+      toValue: 0,
+      duration: 160,
+      useNativeDriver: true,
+    }).start(() => setShown(false));
+  };
+
+  // The root portal keeps the note above the tab bar. Inside the screen the bar
+  // is drawn later and covered the buttons.
+  return (
+    <Portal name={`screen-tip-${tipId}`}>
+      <Animated.View
+        pointerEvents="box-none"
+        accessibilityLiveRegion="polite"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: offset,
+          opacity: anim,
+          transform: [
+            {
+              translateY: anim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [12, 0],
+              }),
+            },
+          ],
+        }}
+        className="px-4 items-center"
+      >
+        <View className="w-full max-w-[560px] bg-card border border-border rounded-xl p-4">
+          <View className="flex-row items-center gap-3">
+            <View className="size-10 rounded-full bg-primary/15 items-center justify-center">
+              <Icon as={icon} size={20} className="text-primary" />
+            </View>
+            <Text className="flex-1 text-foreground font-bold text-[17px] leading-[24px]">
+              {title}
+            </Text>
+          </View>
+
+          <Text className="text-muted-foreground text-[15px] leading-[22px] mt-2">
+            {body}
+          </Text>
+
+          <View className="flex-row items-center justify-between mt-4">
+            <TouchableOpacity
+              onPress={markAllTipsSeen}
+              accessibilityRole="button"
+              accessibilityLabel="Turn off these tips"
+              className="px-2 py-2"
+            >
+              <Text className="text-muted-foreground text-[15px] leading-[22px] font-semibold">
+                Turn off tips
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={dismiss}
+              accessibilityRole="button"
+              accessibilityLabel="Close this tip"
+              className="px-5 py-2.5 rounded-md bg-primary"
+            >
+              <Text className="text-primary-foreground text-[15px] leading-[22px] font-bold">
+                Got it
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Animated.View>
+    </Portal>
+  );
+};
+
+export default ScreenTip;

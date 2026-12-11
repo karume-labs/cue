@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import {
   ChevronRight,
   Gauge,
-  Hand,
   Info,
   Maximize,
   Moon,
@@ -57,7 +56,7 @@ const THEMES = [
 
 const SettingsScreen = () => {
   const { isOfflineMode, setOfflineMode } = useSettings();
-  const { resetOnboarding, resetTour } = useOnboardingStore();
+  const { resetOnboarding, resetTips } = useOnboardingStore();
   const settings = useAppStore((state) => state.settings);
   const updateSettings = useAppStore((state) => state.updateSettings);
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
@@ -383,21 +382,21 @@ const SettingsScreen = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={resetTour}
+              onPress={resetTips}
               activeOpacity={0.7}
-              accessibilityLabel="Replay the feature tour"
+              accessibilityLabel="Show the tips again"
               className="flex-row items-center justify-between p-5 border-t border-border/10"
             >
               <View className="flex-row items-center gap-4">
                 <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
-                  <Icon as={Hand} className="text-primary" size={20} />
+                  <Icon as={Sparkles} className="text-primary" size={20} />
                 </View>
                 <View>
                   <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
-                    Replay the feature tour
+                    Show the tips again
                   </Text>
                   <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    Player gestures, clips and highlights
+                    One short note on each screen, shown once
                   </Text>
                 </View>
               </View>

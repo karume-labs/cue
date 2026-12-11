@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import Video from "react-native-video";
 import { Text } from "@/components/ui/text";
 import { setPlaybackActive } from "@/features/credits/activity";
+import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
 import CastOverlay from "@/features/player/components/CastOverlay";
 import ClipBar from "@/features/player/components/ClipBar";
@@ -832,6 +833,9 @@ const PlayerDetailScreen = () => {
         ]}
         onOpenChange={state.setShowResumeDialog}
       />
+
+      {/* The end card owns the bottom of the player, so the tip waits. */}
+      <ScreenTip tipId="player" bottom={88} active={!state.ended} />
     </View>
   );
 };

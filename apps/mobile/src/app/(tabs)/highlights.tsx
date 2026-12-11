@@ -23,6 +23,7 @@ import {
   type MediaGroup,
 } from "@/features/highlights/groupByMedia";
 import { useEpisodeInfo } from "@/features/highlights/useEpisodeInfo";
+import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
@@ -227,6 +228,7 @@ const HighlightsScreen = () => {
             </View>
           )}
         />
+        <ScreenTip tipId="highlights" />
       </SafeAreaView>
 
       <CategorySheet

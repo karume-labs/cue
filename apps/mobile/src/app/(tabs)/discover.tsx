@@ -15,6 +15,7 @@ import {
   useDiscoverMoviesInfiniteQuery,
   useTrendingQuery,
 } from "@/features/discover/services/queries";
+import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { AVAILABLE_TAGS } from "@/features/onboarding/components/TagSelectionSlide";
 import SearchField from "@/features/search/SearchField";
 import { useSearchEngine } from "@/features/search/useSearchEngine";
@@ -162,6 +163,7 @@ const DiscoverScreen = () => {
           </>
         }
       />
+      <ScreenTip tipId="home" />
     </SafeAreaView>
   );
 };

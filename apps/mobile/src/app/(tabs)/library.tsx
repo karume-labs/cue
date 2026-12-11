@@ -15,6 +15,7 @@ import { CuesSection } from "@/features/cues/components/CuesSection";
 import { useCuesRow } from "@/features/cues/useCues";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
 import { ExploreRecommendations } from "@/features/discover/components/ExploreRecommendations";
+import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
@@ -156,6 +157,7 @@ const LibraryScreen = () => {
           }
         />
       )}
+      <ScreenTip tipId="library" />
     </SafeAreaView>
   );
 };

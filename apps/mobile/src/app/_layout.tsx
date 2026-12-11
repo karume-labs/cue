@@ -41,7 +41,6 @@ import {
 import { useCreditsStore } from "@/features/credits/creditsStore";
 import { BUNDLED_CREDITS } from "@/features/credits/types";
 import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
-import FeatureTour from "@/features/onboarding/components/FeatureTour";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import UpdateGate from "@/features/updates/UpdateGate";
 import { themeTapAt } from "@/lib/themeTiming";
@@ -83,7 +82,9 @@ Uniwind.setTheme(savedTheme);
 const RootLayout: React.FC = () => {
   const router = useRouter();
   const segments = useSegments() as string[];
-  const { hasSeenOnboarding, hasSeenTour, completeTour } = useOnboardingStore();
+  const hasSeenOnboarding = useOnboardingStore(
+    (store) => store.hasSeenOnboarding,
+  );
   // The Cues list is asked for before the splash goes away, so the first
   // screen already shows the current shelf.
   const [cuesReady, setCuesReady] = useState(false);
@@ -353,11 +354,6 @@ const RootLayout: React.FC = () => {
           {/* The update check runs after the first screen, and its dialog sits
               above every route so an update is offered wherever the user is. */}
           {bootReady ? <UpdateGate /> : null}
-          {/* A short tour after onboarding. It can be skipped, and Settings
-              replays it. */}
-          {bootReady && hasSeenOnboarding && !hasSeenTour ? (
-            <FeatureTour onDone={completeTour} />
-          ) : null}
           <PortalHost />
         </SettingsProvider>
       </QueryClientProvider>

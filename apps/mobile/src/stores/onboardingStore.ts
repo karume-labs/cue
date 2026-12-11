@@ -4,6 +4,7 @@ import {
   persist,
   type StateStorage,
 } from "zustand/middleware";
+import { TIPS } from "@/features/onboarding/tips";
 import { storage } from "@/features/shared/store/storage";
 
 const zustandStorage: StateStorage = {
@@ -42,21 +43,26 @@ export const isOnboarded = (): boolean =>
 
 export interface OnboardingState {
   hasSeenOnboarding: boolean;
-  /** True once the short guided tour was shown or skipped. */
-  hasSeenTour: boolean;
+  /**
+   * Tips the user has already seen. Each tip shows once, on its own screen,
+   * the first time the user gets there.
+   */
+  seenTips: string[];
   preferences: string[];
   completeOnboarding: (preferences: string[]) => void;
   resetOnboarding: () => void;
-  completeTour: () => void;
-  /** Replay from Settings: the tour shows again on the next screen. */
-  resetTour: () => void;
+  markTipSeen: (id: string) => void;
+  /** "Turn off tips": every tip is treated as seen. */
+  markAllTipsSeen: () => void;
+  /** Replay from Settings: the tips show again, each on its own screen. */
+  resetTips: () => void;
 }
 
 export const useOnboardingStore = create<OnboardingState>()(
   persist(
     (set) => ({
       hasSeenOnboarding: isOnboarded(),
-      hasSeenTour: false,
+      seenTips: [],
       preferences: [],
       completeOnboarding: (preferences: string[]) => {
         storage.set(ONBOARDED_KEY, true);
@@ -66,8 +72,14 @@ export const useOnboardingStore = create<OnboardingState>()(
         storage.set(ONBOARDED_KEY, false);
         return set(() => ({ hasSeenOnboarding: false, preferences: [] }));
       },
-      completeTour: () => set({ hasSeenTour: true }),
-      resetTour: () => set({ hasSeenTour: false }),
+      markTipSeen: (id: string) =>
+        set((state) =>
+          state.seenTips.includes(id)
+            ? state
+            : { seenTips: [...state.seenTips, id] },
+        ),
+      markAllTipsSeen: () => set({ seenTips: Object.keys(TIPS) }),
+      resetTips: () => set({ seenTips: [] }),
     }),
     {
       name: "onboarding-storage",

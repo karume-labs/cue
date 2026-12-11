@@ -1,19 +1,48 @@
 import * as DocumentPicker from "expo-document-picker";
+import { router } from "expo-router";
 import {
   Check,
   FolderOpen,
+  FolderSearch,
   Pencil,
+  Play,
   Plus,
   Server,
   Trash2,
 } from "lucide-react-native";
 import { useState } from "react";
-import { TextInput, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { PLACEHOLDER } from "@/lib/colors";
+import {
+  listSourceFiles,
+  type RemoteFile,
+} from "@/services/sources/browseSource";
 import { checkSource, statusLabel } from "@/services/sources/validateSource";
 import { type SourceKind, useSourcesStore } from "@/stores/sourcesStore";
+
+// Opens the player on a link the user brought. It needs no TMDB record, so the
+// id is a placeholder and the player goes straight to the URL.
+const playUrl = (uri: string, name: string) => {
+  router.push({
+    pathname: "/player/[type]/[id]",
+    params: {
+      type: "movie",
+      id: "0",
+      mode: "url",
+      url: encodeURIComponent(uri),
+      name: encodeURIComponent(name),
+    },
+  });
+};
 
 // Media the user brings: a video file on the phone, or their own server. Each
 // row shows the last check, and the same form adds and edits.
@@ -44,6 +73,13 @@ const SourcesManager = () => {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  // The folder listing of one server, opened from its row.
+  const [browse, setBrowse] = useState<{
+    name: string;
+    loading: boolean;
+    files: RemoteFile[];
+    error?: string;
+  } | null>(null);
 
   const openNew = () => {
     setFormError(null);
@@ -116,6 +152,19 @@ const SourcesManager = () => {
       setStatus(entry.id, check.status, check.message);
     }
     setDraft(null);
+  };
+
+  const openBrowse = async (id: string) => {
+    const source = sources.find((item) => item.id === id);
+    if (!source) return;
+    setBrowse({ name: source.name, loading: true, files: [] });
+    const result = await listSourceFiles(source);
+    setBrowse({
+      name: source.name,
+      loading: false,
+      files: result.files,
+      error: result.error,
+    });
   };
 
   const runCheck = async (id: string) => {
@@ -210,7 +259,36 @@ const SourcesManager = () => {
             </Text>
           )}
 
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
+            {source.kind === "file" ? (
+              <TouchableOpacity
+                onPress={() => playUrl(source.uri, source.name)}
+                accessibilityRole="button"
+                accessibilityLabel={`Play ${source.name}`}
+                className="min-h-8 px-3 rounded-md bg-primary flex-row items-center gap-1.5"
+              >
+                <Icon as={Play} size={13} className="text-primary-foreground" />
+                <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
+                  Play
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => openBrowse(source.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`Browse ${source.name}`}
+                className="min-h-8 px-3 rounded-md bg-primary flex-row items-center gap-1.5"
+              >
+                <Icon
+                  as={FolderSearch}
+                  size={13}
+                  className="text-primary-foreground"
+                />
+                <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
+                  Browse
+                </Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
               onPress={() => runCheck(source.id)}
               disabled={busy === source.id}
@@ -248,6 +326,69 @@ const SourcesManager = () => {
           </View>
         </View>
       ))}
+
+      <Modal
+        visible={browse != null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setBrowse(null)}
+      >
+        <View className="flex-1 justify-end bg-black/50">
+          <View className="bg-card border-t border-border rounded-t-xl px-5 pt-4 pb-8 max-h-[80%]">
+            <View className="flex-row items-center justify-between mb-2">
+              <Text className="text-foreground font-bold text-[17px] leading-[24px] flex-1 pr-3">
+                {browse?.name ?? "Files"}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setBrowse(null)}
+                accessibilityRole="button"
+                accessibilityLabel="Close the file list"
+                className="px-3 py-1.5 rounded-xs border border-border"
+              >
+                <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                  Close
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {browse?.loading ? (
+              <View className="items-center py-8">
+                <ActivityIndicator />
+                <Text className="text-muted-foreground text-[13px] leading-[18px] mt-3">
+                  Reading the folder…
+                </Text>
+              </View>
+            ) : browse?.error ? (
+              <Text className="text-muted-foreground text-[13px] leading-[18px] py-4">
+                {browse.error}
+              </Text>
+            ) : (
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {(browse?.files ?? []).map((file) => (
+                  <TouchableOpacity
+                    key={file.url}
+                    onPress={() => {
+                      setBrowse(null);
+                      playUrl(file.url, file.name);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Play ${file.name}`}
+                    className="flex-row items-center gap-3 py-3 border-b border-border/40"
+                  >
+                    <Icon as={Play} size={14} className="text-primary" />
+                    <Text
+                      numberOfLines={1}
+                      className="text-foreground text-[15px] leading-[22px] flex-1"
+                    >
+                      {file.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </Modal>
 
       {draft && (
         <View className="rounded-xl border border-border/60 bg-card p-4 gap-3">

@@ -18,7 +18,15 @@ export const usePlaybackSource = ({
   route,
   state,
 }: UsePlaybackSourceOptions) => {
-  const { mode, magnet, hash, activeFileIndex, downloadId } = route;
+  const {
+    mode,
+    magnet,
+    hash,
+    activeFileIndex,
+    downloadId,
+    isDirect,
+    directUrl,
+  } = route;
   const { setVideoSource, setIsPreparing, setPlaybackError } = state;
 
   useEffect(() => {
@@ -32,7 +40,22 @@ export const usePlaybackSource = ({
     };
 
     const resolveSource = async () => {
+      // A new source replaces whatever the last one said: an old failure must
+      // not sit over a video that now plays fine (for example when the player
+      // stays open and only the link changes).
+      setPlaybackError(null);
       try {
+        // A URL the user brought: their own file, or a file picked from their
+        // own server. Nothing is resolved: the player gets the link itself.
+        if (isDirect) {
+          if (!directUrl) {
+            fail("Playback unavailable", "This source has no file to play.");
+            return;
+          }
+          if (!cancelled) setVideoSource(directUrl);
+          return;
+        }
+
         if (mode === "stream" && hash) {
           const magnetUri = decodeParam(magnet);
           if (!magnetUri) {
@@ -105,6 +128,8 @@ export const usePlaybackSource = ({
     hash,
     activeFileIndex,
     downloadId,
+    isDirect,
+    directUrl,
     setIsPreparing,
     setPlaybackError,
     setVideoSource,

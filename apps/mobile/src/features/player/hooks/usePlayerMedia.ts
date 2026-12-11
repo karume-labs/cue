@@ -10,6 +10,8 @@ interface PlayerMediaOptions {
   mediaType: MediaType;
   tmdbId: number;
   isLocal: boolean;
+  /** A link from the user's own source: no TMDB record exists for it. */
+  isDirect?: boolean;
   mediaId: string;
   downloadId?: string;
   activeSeason?: number;
@@ -19,14 +21,22 @@ interface PlayerMediaOptions {
 // network, so it reads the persisted download/watch-history snapshot instead
 // of the TMDB query; only the stream flow waits for remote metadata.
 export const usePlayerMedia = (options: PlayerMediaOptions) => {
-  const { mediaType, tmdbId, isLocal, mediaId, downloadId, activeSeason } =
-    options;
+  const {
+    mediaType,
+    tmdbId,
+    isLocal,
+    isDirect,
+    mediaId,
+    downloadId,
+    activeSeason,
+  } = options;
   const { downloads, watchHistory } = useAppStore();
 
+  // A direct link has no TMDB id, so never ask the API for it.
   const { data: queryMovie, isLoading: isQueryLoading } = useMovieDetailsQuery(
     mediaType,
     tmdbId,
-    { enabled: !isLocal },
+    { enabled: !isLocal && !isDirect },
   );
 
   // Episode metadata for the active season - powers the "Up Next" card and the
@@ -35,7 +45,7 @@ export const usePlayerMedia = (options: PlayerMediaOptions) => {
     tmdbId,
     activeSeason,
     {
-      enabled: mediaType === "tv" && activeSeason != null,
+      enabled: !isDirect && mediaType === "tv" && activeSeason != null,
     },
   );
 

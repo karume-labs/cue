@@ -34,7 +34,8 @@
       [
         "react-native-video",
         {
-          "enableAndroidPictureInPicture": true
+          "enableAndroidPictureInPicture": true,
+          "enableNotificationControls": true
         }
       ],
       [
@@ -76,7 +77,22 @@
         }
       ],
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "CuePlayback",
+              "displayName": "Now playing",
+              "description": "What is playing in Cue, on the Lock Screen and in the Dynamic Island.",
+              "supportedFamilies": [],
+              "contentMarginsDisabled": true,
+              "android": null
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

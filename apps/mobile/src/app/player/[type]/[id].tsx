@@ -32,9 +32,16 @@ import { useStallDetector } from "@/features/player/hooks/useStallDetector";
 import { useSubtitleSession } from "@/features/player/hooks/useSubtitleSession";
 import { useUpNext } from "@/features/player/hooks/useUpNext";
 import { buildTimelineMarks } from "@/features/player/lib/timelineMarks";
+import {
+  endPlaybackActivity,
+  isLiveActivitySupported,
+  startPlaybackActivity,
+  updatePlaybackActivity,
+} from "@/features/player/liveActivity";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { MessageDialog } from "@/features/shared/components/MessageDialog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { formatTime } from "@/lib/format";
 import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
 import {
   castSeek,
@@ -53,6 +60,7 @@ const PlayerDetailScreen = () => {
     mediaType: route.mediaType,
     tmdbId: route.tmdbId,
     isLocal: route.isLocal,
+    isDirect: route.isDirect,
     mediaId: route.mediaId,
     downloadId: route.downloadId,
     activeSeason: route.activeSeason,
@@ -262,9 +270,56 @@ const PlayerDetailScreen = () => {
     }
   };
 
-  const title = route.episodeSubtitle
-    ? `${media.movie?.title ?? ""} · ${route.episodeSubtitle}`
-    : (media.movie?.title ?? "");
+  const title = route.isDirect
+    ? (route.directTitle ?? "Video")
+    : route.episodeSubtitle
+      ? `${media.movie?.title ?? ""} · ${route.episodeSubtitle}`
+      : (media.movie?.title ?? "");
+
+  // iOS Live Activity: it starts when the player opens and ends when the
+  // player closes. Android shows a media notification instead, so these calls
+  // return at once there. The first values are read once; after that the
+  // update effect below keeps the activity in step.
+  const startActivityRef = useRef({ isPlaying: state.isPlaying });
+  startActivityRef.current = { isPlaying: state.isPlaying };
+  const startClockRef = useRef({ currentTime: state.currentTime });
+  startClockRef.current = { currentTime: state.currentTime };
+  const firstDurationRef = useRef(state.duration);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one start per title, the refs carry the rest
+  useEffect(() => {
+    if (!isLiveActivitySupported) return;
+    void startPlaybackActivity({
+      title: title || "Cue",
+      subtitle: route.episodeSubtitle ?? "",
+      playing: startActivityRef.current.isPlaying,
+      elapsed: formatTime(startClockRef.current.currentTime),
+      total:
+        firstDurationRef.current > 0
+          ? `of ${formatTime(firstDurationRef.current)}`
+          : "",
+    });
+    return () => {
+      void endPlaybackActivity();
+    };
+  }, [title]);
+
+  const elapsedWhole = Math.floor(state.currentTime);
+  useEffect(() => {
+    if (!isLiveActivitySupported) return;
+    void updatePlaybackActivity({
+      title: title || "Cue",
+      subtitle: route.episodeSubtitle ?? "",
+      playing: state.isPlaying,
+      elapsed: formatTime(elapsedWhole),
+      total: state.duration > 0 ? `of ${formatTime(state.duration)}` : "",
+    });
+  }, [
+    elapsedWhole,
+    state.isPlaying,
+    state.duration,
+    title,
+    route.episodeSubtitle,
+  ]);
 
   // Styling for the native-rendered embedded subtitle tracks. color and
   // backgroundColor are applied via a local patch to react-native-video's
@@ -278,12 +333,17 @@ const PlayerDetailScreen = () => {
   };
 
   // Local playback resolves its movie from persisted state, so never block on
-  // the network query; only the stream flow waits for TMDB metadata.
-  if (route.isLocal && !media.movie) {
+  // the network query; only the stream flow waits for TMDB metadata. A direct
+  // link from the user's own source needs no record at all.
+  if (route.isLocal && !media.movie && !route.isDirect) {
     return <PlayerUnavailable onBack={session.handleBack} />;
   }
 
-  if (!route.isLocal && (media.isQueryLoading || !media.movie)) {
+  if (
+    !route.isLocal &&
+    !route.isDirect &&
+    (media.isQueryLoading || !media.movie)
+  ) {
     return <View className="flex-1 bg-black" />;
   }
 
@@ -317,7 +377,7 @@ const PlayerDetailScreen = () => {
               // Title, artist and art for the lock screen and the media
               // notification. Without them the controls show a bare file name.
               metadata: {
-                title: media.movie?.title ?? "Cue",
+                title: route.directTitle ?? media.movie?.title ?? "Cue",
                 artist: route.episodeSubtitle ?? "Cue",
                 imageUri: media.movie?.large_cover_image,
               },

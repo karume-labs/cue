@@ -33,6 +33,8 @@ export const usePlayerRoute = () => {
     queue,
     resume,
     startAt,
+    url,
+    name,
   } = useLocalSearchParams<{
     type: string;
     id: string;
@@ -46,6 +48,10 @@ export const usePlayerRoute = () => {
     queue?: string;
     resume?: string;
     startAt?: string;
+    /** A direct or server URL, used by the user's own sources. */
+    url?: string;
+    /** The name to show for a direct URL. */
+    name?: string;
   }>();
 
   const mediaType: MediaType =
@@ -53,6 +59,11 @@ export const usePlayerRoute = () => {
   const tmdbId = Number(Array.isArray(id) ? id[0] : id);
   const mediaId = `${mediaType}:${tmdbId}`;
   const isLocal = mode === "local";
+  // A link the user brought: their own file or their own server. It needs no
+  // TMDB record, so the player does not wait for one.
+  const isDirect = mode === "url";
+  const directUrl = isDirect ? decodeParam(url) : undefined;
+  const directTitle = isDirect ? (decodeParam(name) ?? "Video") : undefined;
 
   const { downloads, watchHistory } = useAppStore();
 
@@ -156,6 +167,9 @@ export const usePlayerRoute = () => {
     tmdbId,
     mediaId,
     isLocal,
+    isDirect,
+    directUrl,
+    directTitle,
     mode,
     magnet,
     hash,

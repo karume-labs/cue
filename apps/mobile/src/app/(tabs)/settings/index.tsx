@@ -56,7 +56,7 @@ const THEMES = [
 
 const SettingsScreen = () => {
   const { isOfflineMode, setOfflineMode } = useSettings();
-  const { resetOnboarding, resetTips } = useOnboardingStore();
+  const { resetOnboarding, tipsEnabled, setTipsEnabled } = useOnboardingStore();
   const settings = useAppStore((state) => state.settings);
   const updateSettings = useAppStore((state) => state.updateSettings);
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
@@ -381,31 +381,26 @@ const SettingsScreen = () => {
               />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={resetTips}
-              activeOpacity={0.7}
-              accessibilityLabel="Show the tips again"
-              className="flex-row items-center justify-between p-5 border-t border-border/10"
-            >
-              <View className="flex-row items-center gap-4">
+            <View className="flex-row items-center justify-between p-5 border-t border-border/10">
+              <View className="flex-row items-center gap-4 flex-1 pr-3">
                 <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                   <Icon as={Sparkles} className="text-primary" size={20} />
                 </View>
-                <View>
+                <View className="flex-1">
                   <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
-                    Show the tips again
+                    Show tips
                   </Text>
                   <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     One short note on each screen, shown once
                   </Text>
                 </View>
               </View>
-              <Icon
-                as={ChevronRight}
-                className="text-muted-foreground/50"
-                size={18}
+              <Switch
+                checked={tipsEnabled}
+                onCheckedChange={setTipsEnabled}
+                accessibilityLabel="Show tips"
               />
-            </TouchableOpacity>
+            </View>
           </View>
         </View>
 

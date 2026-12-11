@@ -37,6 +37,7 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
     (store) => store.hasSeenOnboarding,
   );
   const seen = useOnboardingStore((store) => store.seenTips.includes(tipId));
+  const tipsEnabled = useOnboardingStore((store) => store.tipsEnabled);
   const markTipSeen = useOnboardingStore((store) => store.markTipSeen);
   const markAllTipsSeen = useOnboardingStore((store) => store.markAllTipsSeen);
   const [shown, setShown] = useState(false);
@@ -47,7 +48,8 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
   // The note lives in the root portal, so it also watches the route: a tab
   // that keeps its state must not float a note over another screen.
   const onRoute = path == null || pathname.startsWith(path);
-  const visible = shown && !seen && active && !blocked && onRoute;
+  const visible =
+    tipsEnabled && shown && !seen && active && !blocked && onRoute;
 
   const notifyRef = useRef(onVisibilityChange);
   notifyRef.current = onVisibilityChange;
@@ -56,7 +58,8 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
   }, [visible]);
 
   useEffect(() => {
-    if (!hasSeenOnboarding || seen || !active || blocked) return;
+    if (!hasSeenOnboarding || !tipsEnabled || seen || !active || blocked)
+      return;
     // Wait for the screen to settle. A card on the first frame covers the very
     // content it points at.
     const timer = setTimeout(() => {
@@ -68,7 +71,7 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
       }).start();
     }, 700);
     return () => clearTimeout(timer);
-  }, [active, anim, blocked, hasSeenOnboarding, seen]);
+  }, [active, anim, blocked, hasSeenOnboarding, seen, tipsEnabled]);
 
   if (!visible) return null;
 

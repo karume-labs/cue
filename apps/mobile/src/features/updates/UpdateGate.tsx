@@ -51,6 +51,15 @@ const UpdateGate: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  // Coming back to the app is a natural moment to look again, but the store
+  // keeps it to one check every few hours.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void checkForUpdates();
+    });
+    return () => subscription.remove();
+  }, []);
+
   // Coming back from the installer means the user chose "Cancel" there, or the
   // install finished. Either way the file is done with; a new copy is offered
   // on the next check.

@@ -4,7 +4,7 @@ import {
   BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
-import { Play, RotateCcw, Scissors } from "lucide-react-native";
+import { ChevronDown, Play, RotateCcw, Scissors } from "lucide-react-native";
 import { forwardRef, useCallback, useEffect, useId, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
@@ -28,6 +28,10 @@ interface ClipSheetProps {
   onSetEndHere: () => void;
   onPreview: () => void;
   onExport: () => void;
+  /** Hides the sheet and lets the recording run in the player. */
+  onMinimise: () => void;
+  /** Leaves the editor and throws the marked range away. */
+  onCancel: () => void;
   onClose: () => void;
 }
 
@@ -50,6 +54,8 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
       onSetEndHere,
       onPreview,
       onExport,
+      onMinimise,
+      onCancel,
       onClose,
     },
     ref,
@@ -73,6 +79,9 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
     const length =
       endSeconds != null ? Math.max(0, endSeconds - startSeconds) : null;
     const canExport = endSeconds != null && !exporting;
+    // No end yet means the recording is still running: it can be hidden and
+    // left to run, and it has not finished, so it cannot be exported.
+    const recording = endSeconds == null;
 
     return (
       <BottomSheetModal
@@ -96,15 +105,34 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
                 Clip
               </Text>
             </View>
-            <TouchableOpacity
-              onPress={onClose}
-              accessibilityLabel="Cancel the clip"
-              className="px-2 py-1"
-            >
-              <Text className="text-muted-foreground text-[15px] leading-[22px]">
-                Cancel
-              </Text>
-            </TouchableOpacity>
+            <View className="flex-row items-center gap-3">
+              {recording && (
+                <TouchableOpacity
+                  onPress={onMinimise}
+                  accessibilityRole="button"
+                  accessibilityLabel="Minimise the clip and keep recording"
+                  className="flex-row items-center gap-1 rounded-md border border-border px-2 py-1"
+                >
+                  <Icon
+                    as={ChevronDown}
+                    size={14}
+                    className="text-foreground"
+                  />
+                  <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                    Minimise
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                onPress={onCancel}
+                accessibilityLabel="Cancel the clip"
+                className="px-2 py-1"
+              >
+                <Text className="text-muted-foreground text-[15px] leading-[22px]">
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
           <Text className="text-[13px] leading-[18px] text-muted-foreground mb-5">
             {formatTime(startSeconds)}

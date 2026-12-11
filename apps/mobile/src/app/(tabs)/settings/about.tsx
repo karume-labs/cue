@@ -27,7 +27,14 @@ import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCreditsStore } from "@/features/credits/creditsStore";
 import { currentVersion } from "@/features/updates/manifest";
-import { checkForUpdates } from "@/features/updates/service";
+import {
+  cancelDownload,
+  checkForUpdates,
+  installUpdate,
+  sizeLabel,
+  startDownload,
+} from "@/features/updates/service";
+import { useUpdatesStore } from "@/features/updates/store";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
@@ -41,6 +48,12 @@ const AboutScreen = () => {
   const colors = useThemeColors();
   const { version, versionCode } = currentVersion();
   const [checking, setChecking] = useState(false);
+  const phase = useUpdatesStore((state) => state.phase);
+  const manifest = useUpdatesStore((state) => state.manifest);
+  const remoteSize = useUpdatesStore((state) => state.remoteSize);
+  const progress = useUpdatesStore((state) => state.progress);
+  const updateError = useUpdatesStore((state) => state.error);
+  const percent = Math.round(progress * 100);
   // The permanent list, shown even when the credits toggle is off: the user
   // came here looking for it.
   const projects = useCreditsStore((state) => state.list).items;
@@ -163,32 +176,105 @@ const AboutScreen = () => {
           Updates
         </Text>
         <View className="bg-card border border-border/50 rounded-xl overflow-hidden mb-6">
+          {/* The same life cycle as the dialog, in one row: what is happening,
+              and the one button that moves it on. */}
           <TouchableOpacity
             onPress={async () => {
-              if (checking) return;
+              if (checking || phase === "downloading") return;
               setChecking(true);
               await checkForUpdates(true);
               setChecking(false);
             }}
-            activeOpacity={0.7}
+            activeOpacity={phase === "available" || phase === "ready" ? 1 : 0.7}
             className="flex-row items-center justify-between p-5"
           >
-            <View className="flex-row items-center gap-4">
+            <View className="flex-row items-center gap-4 flex-1">
               <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
                 <Icon as={RefreshCw} className="text-primary" size={20} />
               </View>
-              <View>
+              <View className="flex-1">
                 <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
-                  Check for updates
+                  {phase === "available" && manifest
+                    ? `Version ${manifest.version} is ready`
+                    : phase === "downloading"
+                      ? `Downloading update · ${percent}%`
+                      : phase === "ready"
+                        ? "Update downloaded"
+                        : "Check for updates"}
                 </Text>
                 <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                  {checking
+                  {checking || phase === "checking"
                     ? "Asking the update server…"
-                    : "Cue also checks at each start"}
+                    : phase === "available"
+                      ? `${sizeLabel(remoteSize)} · tap to download`
+                      : phase === "downloading"
+                        ? "Tap Cancel to stop the download"
+                        : phase === "ready"
+                          ? "Tap to install it"
+                          : phase === "error"
+                            ? (updateError ?? "The server did not answer.")
+                            : `You are on ${version} (${versionCode}). Cue checks at each start.`}
                 </Text>
               </View>
             </View>
           </TouchableOpacity>
+
+          {phase === "downloading" && (
+            <View className="px-5 pb-4">
+              <View className="h-2 overflow-hidden rounded-full bg-muted">
+                <View
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${Math.max(2, percent)}%` }}
+                />
+              </View>
+              <TouchableOpacity
+                onPress={cancelDownload}
+                className="self-start pt-3"
+                accessibilityRole="button"
+                accessibilityLabel="Cancel the update download"
+              >
+                <Text className="text-[13px] leading-[18px] font-semibold text-destructive">
+                  Cancel download
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {phase === "available" && manifest?.notes?.length ? (
+            <View className="px-5 pb-4 gap-1">
+              {manifest.notes.map((note) => (
+                <Text
+                  key={note}
+                  className="text-[13px] leading-[18px] text-muted-foreground"
+                >
+                  • {note}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+
+          {(phase === "available" ||
+            phase === "ready" ||
+            phase === "error") && (
+            <View className="flex-row gap-3 px-5 pb-5">
+              <Button
+                className="flex-1 min-h-11 rounded-md"
+                onPress={() => {
+                  if (phase === "available") void startDownload();
+                  else if (phase === "ready") void installUpdate(() => {});
+                  else void checkForUpdates(true);
+                }}
+              >
+                <Text className="text-[15px] leading-[22px] font-bold text-primary-foreground">
+                  {phase === "available"
+                    ? `Download ${sizeLabel(remoteSize)}`
+                    : phase === "ready"
+                      ? "Install now"
+                      : "Try again"}
+                </Text>
+              </Button>
+            </View>
+          )}
         </View>
 
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">

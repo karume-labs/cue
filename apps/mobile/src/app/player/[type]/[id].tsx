@@ -16,6 +16,7 @@ import { PausedCredit } from "@/features/player/components/PausedCredit";
 import PlayerControls from "@/features/player/components/PlayerControls";
 import PlayerSpinnerOverlay from "@/features/player/components/PlayerSpinnerOverlay";
 import PlayerUnavailable from "@/features/player/components/PlayerUnavailable";
+import RecordingPill from "@/features/player/components/RecordingPill";
 import SeekPill from "@/features/player/components/SeekPill";
 import SubtitleOverlay from "@/features/player/components/SubtitleOverlay";
 import SubtitleSheet from "@/features/player/components/SubtitleSheet";
@@ -162,6 +163,11 @@ const PlayerDetailScreen = () => {
   const [clipEnd, setClipEnd] = useState<number | null>(null);
   const [clipExporting, setClipExporting] = useState(false);
   const [clipMessage, setClipMessage] = useState<string | null>(null);
+  // A clip with no end yet is a recording that is still running. Hiding the
+  // sheet leaves it running and puts a pill over the picture instead, so a
+  // long relay leg can be watched while it is marked.
+  const [clipMinimised, setClipMinimised] = useState(false);
+  const [confirmDiscardClip, setConfirmDiscardClip] = useState(false);
   // Preview of the marked range: the player jumps to the start, plays to the
   // end, then pauses by itself so the user can judge the cut before saving.
   const [clipPreviewing, setClipPreviewing] = useState(false);
@@ -581,6 +587,30 @@ const PlayerDetailScreen = () => {
 
       <PlayerSpinnerOverlay show={route.isSwitchLoading} dimmed />
 
+      {clipMinimised && clipStart != null && (
+        <RecordingPill
+          elapsed={Math.max(0, state.currentTime - clipStart)}
+          paused={!state.isPlaying}
+          onTogglePause={session.handlePlayPause}
+          onOpen={() => {
+            setClipMinimised(false);
+            clipSheetRef.current?.present();
+          }}
+          onStop={() => {
+            const limit = state.duration > 0 ? state.duration : Infinity;
+            const endAt = Math.min(
+              limit,
+              Math.max(state.currentTime, clipStart + 1),
+            );
+            setClipEnd(endAt);
+            setClipMessage(null);
+            setClipMinimised(false);
+            clipSheetRef.current?.present();
+          }}
+          onDiscard={() => setConfirmDiscardClip(true)}
+        />
+      )}
+
       <ClipSheet
         ref={clipSheetRef}
         startSeconds={clipStart ?? 0}
@@ -684,11 +714,28 @@ const PlayerDetailScreen = () => {
             setClipExporting(false);
           }
         }}
-        onClose={() => {
+        onMinimise={() => clipSheetRef.current?.dismiss()}
+        onCancel={() => {
           stopClipPreview();
           setClipStart(null);
           setClipEnd(null);
           setClipMessage(null);
+          setClipMinimised(false);
+          clipSheetRef.current?.dismiss();
+        }}
+        onClose={() => {
+          stopClipPreview();
+          setClipMessage(null);
+          // Swiping the sheet away must not kill a running recording: it
+          // minimises into the pill instead. A finished or empty clip is
+          // dropped as before.
+          if (clipStart != null && clipEnd == null) {
+            setClipMinimised(true);
+            return;
+          }
+          setClipStart(null);
+          setClipEnd(null);
+          setClipMinimised(false);
           clipSheetRef.current?.dismiss();
         }}
       />
@@ -808,6 +855,33 @@ const PlayerDetailScreen = () => {
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={confirmDiscardClip}
+        title="Discard the recording?"
+        message="It has not been saved, so the marked moments are lost. The video keeps playing."
+        actions={[
+          {
+            label: "Keep recording",
+            variant: "outline",
+            onPress: () => setConfirmDiscardClip(false),
+          },
+          {
+            label: "Discard",
+            variant: "destructive",
+            onPress: () => {
+              setConfirmDiscardClip(false);
+              setClipMinimised(false);
+              setClipStart(null);
+              setClipEnd(null);
+              setClipMessage(null);
+            },
+          },
+        ]}
+        onOpenChange={(open) => {
+          if (!open) setConfirmDiscardClip(false);
+        }}
+      />
 
       <ConfirmDialog
         open={state.showResumeDialog}

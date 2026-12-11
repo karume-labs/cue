@@ -18,6 +18,7 @@ import {
 } from "@/features/discover/services/queries";
 import { ContinueWatchingProgress } from "@/features/media/components/ContinueWatchingProgress";
 import { EpisodesSection } from "@/features/media/components/EpisodesSection";
+import { MediaDetailError } from "@/features/media/components/MediaDetailError";
 import { MediaDetailSkeleton } from "@/features/media/components/MediaDetailSkeleton";
 import { MediaHero } from "@/features/media/components/MediaHero";
 import { MediaPrimaryAction } from "@/features/media/components/MediaPrimaryAction";
@@ -49,6 +50,7 @@ const MediaDetailScreen = () => {
   const {
     data: movie,
     isLoading,
+    isError,
     refetch,
     isRefetching,
   } = useMovieDetailsQuery(mediaType, tmdbId);
@@ -100,7 +102,19 @@ const MediaDetailScreen = () => {
     setLoadingEpisode,
   });
 
-  if (isLoading || !movie) return <MediaDetailSkeleton />;
+  // A failed fetch must not leave the skeleton pulsing: it would promise a page
+  // that is never coming. The error screen keeps the back button and the retry.
+  if (isLoading) return <MediaDetailSkeleton />;
+  if (isError || !movie) {
+    return (
+      <MediaDetailError
+        isRetrying={isRefetching}
+        onRetry={() => {
+          void refetch();
+        }}
+      />
+    );
+  }
 
   const isBookmarked = bookmarks.some((b) => b.id === movie.id);
   const mediaDownloads = downloadsForMedia(downloads, movie.id);

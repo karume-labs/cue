@@ -54,7 +54,7 @@ const SearchScreen = () => {
       {!debounced ? (
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16 }}
           showsVerticalScrollIndicator={false}
         >
           {recentSearches.length > 0 && (
@@ -101,7 +101,11 @@ const SearchScreen = () => {
             </>
           )}
           {!search.cuesOff && picksRow.movies.length > 0 && (
-            <View className="mt-6 -mx-4">
+            // The padding above is the gap when this is the first block; the
+            // extra margin only separates it from Recent searches.
+            <View
+              className={recentSearches.length > 0 ? "mt-6 -mx-4" : "-mx-4"}
+            >
               <MediaRow
                 title="Cues"
                 movies={picksRow.movies}

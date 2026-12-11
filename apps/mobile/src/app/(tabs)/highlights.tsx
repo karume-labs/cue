@@ -228,7 +228,7 @@ const HighlightsScreen = () => {
             </View>
           )}
         />
-        <ScreenTip tipId="highlights" />
+        <ScreenTip tipId="highlights" path="/highlights" />
       </SafeAreaView>
 
       <CategorySheet

@@ -157,7 +157,7 @@ const LibraryScreen = () => {
           }
         />
       )}
-      <ScreenTip tipId="library" />
+      <ScreenTip tipId="library" path="/library" />
     </SafeAreaView>
   );
 };

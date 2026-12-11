@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Text } from "@/components/ui/text";
+import { useOverlayRegistration } from "@/lib/overlayGate";
 
 interface ConfirmDialogAction {
   label: string;
@@ -31,6 +32,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   actions,
   onOpenChange,
 }) => {
+  // A tip waits while this dialog is up: two layers never stack.
+  useOverlayRegistration(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>

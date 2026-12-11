@@ -5,7 +5,14 @@ import {
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { ListFilterIcon } from "lucide-react-native";
-import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +26,7 @@ import {
   type FilterState,
   type SortOption,
 } from "@/lib/filtering";
+import { setOverlayOpen } from "@/lib/overlayGate";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 // Raw hex values for native-only props - must match global.css
@@ -59,6 +67,11 @@ const FilterBottomSheetButton = ({
 }: FilterBottomSheetButtonProps) => {
   const colors = useThemeColors();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
+  // A tip hides while this sheet is open: two layers never stack.
+  const overlayId = useId();
+  // A sheet that is open when its screen goes away must not leave a mark.
+  useEffect(() => () => setOverlayOpen(overlayId, false), [overlayId]);
+
   const snapPoints = useMemo(() => ["75%"], []);
 
   const [applied, setApplied] = useState<FilterState>(DEFAULT_FILTERS);
@@ -136,6 +149,7 @@ const FilterBottomSheetButton = ({
         ref={bottomSheetRef}
         snapPoints={snapPoints}
         enablePanDownToClose
+        onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
         index={0}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}

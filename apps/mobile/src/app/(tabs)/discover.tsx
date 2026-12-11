@@ -163,7 +163,7 @@ const DiscoverScreen = () => {
           </>
         }
       />
-      <ScreenTip tipId="home" />
+      <ScreenTip tipId="home" path="/discover" />
     </SafeAreaView>
   );
 };

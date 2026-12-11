@@ -5,12 +5,13 @@ import {
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { Check, Minus, Plus } from "lucide-react-native";
-import { forwardRef, useCallback, useMemo } from "react";
+import { forwardRef, useCallback, useEffect, useId, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { BACKGROUND, BORDER, FOREGROUND, POPOVER } from "@/lib/colors";
+import { setOverlayOpen } from "@/lib/overlayGate";
 
 export interface SubtitleTrackOption {
   id: string;
@@ -44,6 +45,10 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
     },
     ref,
   ) => {
+    const overlayId = useId();
+    // A sheet that is open when its screen goes away must not leave a mark.
+    useEffect(() => () => setOverlayOpen(overlayId, false), [overlayId]);
+
     const snapPoints = useMemo(() => ["55%"], []);
 
     const renderBackdrop = useCallback(
@@ -71,6 +76,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           backgroundColor: BORDER /* --color-border */,
         }}
         enablePanDownToClose
+        onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
       >
         <BottomSheetScrollView
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}

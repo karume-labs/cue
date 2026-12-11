@@ -26,6 +26,7 @@ import {
   useUpdatesStore,
 } from "@/features/updates/store";
 import { APP_PACKAGE } from "@/lib/constants";
+import { useOverlayRegistration } from "@/lib/overlayGate";
 
 // The whole update life cycle in one dialog: it opens when a newer build
 // exists, shows the size before spending mobile data, draws the download, then
@@ -98,6 +99,8 @@ const UpdateGate: React.FC = () => {
       ? `${sizeLabel(remoteSize)} download${required ? "" : " · mobile data may cost you"}`
       : null;
 
+  // A tip waits while the update dialog is up: two layers never stack.
+  useOverlayRegistration(visible);
   return (
     <Dialog
       open={visible}

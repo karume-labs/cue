@@ -157,6 +157,9 @@ const PlayerDetailScreen = () => {
   }, []);
   const savedClips = useClipsStore((store) => store.clips);
   const savedHighlights = useHighlightsStore((store) => store.highlights);
+  // The first tip covers the picture. The film waits while it is up, so the
+  // user does not have to rewind what played under the note.
+  const [tipVisible, setTipVisible] = useState(false);
   const [clipStart, setClipStart] = useState<number | null>(null);
   const [clipEnd, setClipEnd] = useState<number | null>(null);
   const [clipExporting, setClipExporting] = useState(false);
@@ -386,7 +389,10 @@ const PlayerDetailScreen = () => {
             style={StyleSheet.absoluteFill}
             resizeMode={playerFit === "fill" ? "cover" : "contain"}
             paused={
-              !state.isPlaying || state.isPreparing || state.showResumeDialog
+              !state.isPlaying ||
+              state.isPreparing ||
+              state.showResumeDialog ||
+              tipVisible
             }
             rate={state.rate}
             selectedTextTrack={subs.videoTextTrack}
@@ -835,7 +841,13 @@ const PlayerDetailScreen = () => {
       />
 
       {/* The end card owns the bottom of the player, so the tip waits. */}
-      <ScreenTip tipId="player" bottom={88} active={!state.ended} />
+      <ScreenTip
+        tipId="player"
+        path="/player"
+        bottom={88}
+        active={!state.ended}
+        onVisibilityChange={setTipVisible}
+      />
     </View>
   );
 };

@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Text } from "@/components/ui/text";
+import { useOverlayRegistration } from "@/lib/overlayGate";
 
 interface MessageDialogProps {
   open: boolean;
@@ -28,6 +29,8 @@ export const MessageDialog: React.FC<MessageDialogProps> = ({
   onOpenChange,
   actionLabel = "OK",
 }) => {
+  // A tip waits while this dialog is up: two layers never stack.
+  useOverlayRegistration(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>

@@ -1,10 +1,12 @@
 import { Portal } from "@rn-primitives/portal";
+import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Animated, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from "@/lib/constants";
+import { useAnyOverlayOpen } from "@/lib/overlayGate";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 import { TIPS, type TipId } from "../tips";
 
@@ -14,6 +16,10 @@ interface ScreenTipProps {
   bottom?: number;
   /** False keeps the tip away while the screen is busy (e.g. the end card). */
   active?: boolean;
+  /** Tells the screen when the note is on the screen, so it can hold still. */
+  onVisibilityChange?: (visible: boolean) => void;
+  /** The route this note belongs to. The note leaves with its screen. */
+  path?: string;
 }
 
 // A short note on the screen it talks about. It shows the first time the user
@@ -23,6 +29,8 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
   tipId,
   bottom,
   active = true,
+  onVisibilityChange,
+  path,
 }) => {
   const insets = useSafeAreaInsets();
   const hasSeenOnboarding = useOnboardingStore(
@@ -33,9 +41,22 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
   const markAllTipsSeen = useOnboardingStore((store) => store.markAllTipsSeen);
   const [shown, setShown] = useState(false);
   const anim = useRef(new Animated.Value(0)).current;
+  // A dialog has the screen: the note waits instead of stacking on top of it.
+  const blocked = useAnyOverlayOpen();
+  const pathname = usePathname();
+  // The note lives in the root portal, so it also watches the route: a tab
+  // that keeps its state must not float a note over another screen.
+  const onRoute = path == null || pathname.startsWith(path);
+  const visible = shown && !seen && active && !blocked && onRoute;
+
+  const notifyRef = useRef(onVisibilityChange);
+  notifyRef.current = onVisibilityChange;
+  useEffect(() => {
+    notifyRef.current?.(visible);
+  }, [visible]);
 
   useEffect(() => {
-    if (!hasSeenOnboarding || seen || !active) return;
+    if (!hasSeenOnboarding || seen || !active || blocked) return;
     // Wait for the screen to settle. A card on the first frame covers the very
     // content it points at.
     const timer = setTimeout(() => {
@@ -47,9 +68,9 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
       }).start();
     }, 700);
     return () => clearTimeout(timer);
-  }, [active, anim, hasSeenOnboarding, seen]);
+  }, [active, anim, blocked, hasSeenOnboarding, seen]);
 
-  if (!shown || seen || !active) return null;
+  if (!visible) return null;
 
   const { icon, title, body } = TIPS[tipId];
   const offset = bottom ?? TAB_BAR_HEIGHT + TAB_BAR_MARGIN + insets.bottom + 12;

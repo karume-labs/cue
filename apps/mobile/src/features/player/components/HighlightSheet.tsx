@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Modal, TextInput, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { formatTime } from "@/lib/format";
+import { useOverlayRegistration } from "@/lib/overlayGate";
 
 interface HighlightSheetProps {
   visible: boolean;
@@ -30,6 +31,7 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
   onClose,
   onSave,
 }) => {
+  useOverlayRegistration(visible);
   const [note, setNote] = useState("");
   const [start, setStart] = useState(0);
   const [end, setEnd] = useState(0);

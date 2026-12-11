@@ -4,7 +4,14 @@ import {
   BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
-import { forwardRef, useCallback, useMemo, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -19,6 +26,7 @@ import type { SortKey } from "@/features/media/components/SeasonEpisodesSection"
 import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { BORDER, POPOVER, PRIMARY } from "@/lib/colors";
+import { setOverlayOpen } from "@/lib/overlayGate";
 import type { Movie, TvEpisode } from "@/types/movie";
 
 interface EpisodesSheetProps {
@@ -54,6 +62,10 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
         return keys[(idx + 1) % keys.length];
       });
     };
+
+    const overlayId = useId();
+    // A sheet that is open when its screen goes away must not leave a mark.
+    useEffect(() => () => setOverlayOpen(overlayId, false), [overlayId]);
 
     const snapPoints = useMemo(() => ["75%"], []);
 
@@ -166,6 +178,7 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
           backgroundColor: BORDER /* --color-border */,
         }}
         enablePanDownToClose
+        onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
       >
         <BottomSheetScrollView
           contentContainerStyle={{ paddingBottom: 32 }}

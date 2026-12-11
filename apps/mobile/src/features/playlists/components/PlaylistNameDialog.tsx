@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
+import { useOverlayRegistration } from "@/lib/overlayGate";
 
 interface PlaylistNameDialogProps {
   open: boolean;
@@ -42,6 +43,8 @@ export const PlaylistNameDialog: React.FC<PlaylistNameDialogProps> = ({
     onSubmit(trimmed);
   };
 
+  // A tip waits while this dialog is up: two layers never stack.
+  useOverlayRegistration(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>

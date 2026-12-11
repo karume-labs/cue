@@ -10,6 +10,7 @@ import {
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { PLACEHOLDER } from "@/lib/colors";
+import { useOverlayRegistration } from "@/lib/overlayGate";
 import { useCategoriesStore } from "@/stores/categoriesStore";
 
 interface CategorySheetProps {
@@ -33,6 +34,7 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
   const addCategory = useCategoriesStore((store) => store.addCategory);
   const renameCategory = useCategoriesStore((store) => store.renameCategory);
   const removeCategory = useCategoriesStore((store) => store.removeCategory);
+  useOverlayRegistration(visible);
   const [editing, setEditing] = useState(false);
   const [newName, setNewName] = useState("");
   const [draft, setDraft] = useState<Record<string, string>>({});

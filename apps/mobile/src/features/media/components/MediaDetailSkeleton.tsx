@@ -1,13 +1,15 @@
-import { Dimensions, ScrollView, StatusBar, View } from "react-native";
+import { router } from "expo-router";
+import { ChevronLeft } from "lucide-react-native";
+import { ScrollView, StatusBar, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import { HERO_HEIGHT } from "@/features/media/components/MediaHero";
 
-const { height } = Dimensions.get("window");
-const HERO_HEIGHT = height * 0.62;
-
-// Placeholders that mirror the real detail page: hero art with the back and
-// bookmark buttons, the title block on the art, the two action buttons
-// (Download left, Watch right), the overview, then three episode rows.
+// The first screen of this page is the backdrop, so that is the one thing the
+// page fetches and the one thing that gets a placeholder. The title, the
+// buttons and the text below arrive with the record and get no fake bars. The
+// back button is real, so the user can leave while the page loads.
 export const MediaDetailSkeleton = () => {
   const insets = useSafeAreaInsets();
 
@@ -18,79 +20,23 @@ export const MediaDetailSkeleton = () => {
         backgroundColor="transparent"
         barStyle="light-content"
       />
+
+      <TouchableOpacity
+        onPress={() => router.back()}
+        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-xl border border-border/10"
+        style={{ top: insets.top + 12, zIndex: 10 }}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+      >
+        <Icon as={ChevronLeft} size={20} className="text-foreground" />
+      </TouchableOpacity>
+
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={{ height: HERO_HEIGHT }}>
-          <Skeleton
-            className="w-full rounded-none"
-            style={{ height: HERO_HEIGHT }}
-          />
-
-          <Skeleton
-            className="absolute left-4 size-10 rounded-xl"
-            style={{ top: insets.top + 12 }}
-          />
-          <Skeleton
-            className="absolute right-4 size-10 rounded-xl"
-            style={{ top: insets.top + 12 }}
-          />
-
-          <View className="absolute bottom-0 left-0 right-0 px-5 pb-6">
-            <View className="flex-row items-center gap-2 mb-3">
-              <Skeleton className="size-7 rounded" />
-              <Skeleton className="w-10 h-3" />
-              <Skeleton className="size-1.5 rounded-full" />
-              <Skeleton className="w-14 h-3" />
-            </View>
-            <Skeleton className="w-3/4 h-8 mb-3" />
-            <View className="flex-row flex-wrap gap-2">
-              <Skeleton className="w-16 h-6 rounded-xl" />
-              <Skeleton className="w-20 h-6 rounded-xl" />
-              <Skeleton className="w-14 h-6 rounded-xl" />
-            </View>
-          </View>
-        </View>
-
-        <View className="px-5 pt-6 pb-16">
-          {/* Download (left) and Watch (right), same sizes as the real row */}
-          <View className="flex-row gap-3 mb-8">
-            <Skeleton className="flex-1 h-12 rounded-md" />
-            <Skeleton className="flex-1 h-12 rounded-md" />
-          </View>
-
-          <View className="mb-8">
-            <Skeleton className="w-24 h-5 mb-3" />
-            <Skeleton className="w-full h-4 mb-2" />
-            <Skeleton className="w-full h-4 mb-2" />
-            <Skeleton className="w-4/5 h-4 mb-2" />
-            <Skeleton className="w-2/5 h-4" />
-          </View>
-
-          {/* Episode list */}
-          <Skeleton className="w-28 h-5 mb-3" />
-          {[0, 1, 2].map((row) => (
-            <View
-              key={`ep-skeleton-${row}`}
-              className="flex-row gap-3 py-3 border-b border-border/40"
-            >
-              <View className="size-24 rounded-lg bg-muted/40 overflow-hidden">
-                <Skeleton className="w-8 h-4 m-1 rounded-md" />
-              </View>
-              <View className="flex-1 justify-center gap-2">
-                <Skeleton className="w-32 h-4" />
-                <View className="flex-row items-center gap-2">
-                  <Skeleton className="w-10 h-3" />
-                  <Skeleton className="w-16 h-3" />
-                </View>
-                <Skeleton className="w-full h-3" />
-              </View>
-              <View className="flex-row items-center gap-1.5">
-                <Skeleton className="size-10 rounded-xl" />
-                <Skeleton className="size-10 rounded-xl" />
-                <Skeleton className="size-10 rounded-xl" />
-              </View>
-            </View>
-          ))}
-        </View>
+        <Skeleton
+          className="w-full rounded-none"
+          style={{ height: HERO_HEIGHT }}
+        />
       </ScrollView>
     </View>
   );

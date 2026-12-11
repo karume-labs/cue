@@ -135,17 +135,10 @@ const MediaRow = ({
               className="mr-3"
               style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
             >
-              <View
-                className="w-full rounded-xl bg-muted/40 overflow-hidden justify-end p-2 gap-1.5"
+              <Skeleton
+                className="w-full rounded-xl"
                 style={{ height: CARD_HEIGHT }}
-              >
-                <Skeleton className="w-4/5 h-3" />
-                <Skeleton className="w-3/5 h-3" />
-                <View className="flex-row items-center justify-between pt-0.5">
-                  <Skeleton className="w-6 h-2.5" />
-                  <Skeleton className="w-9 h-4 rounded-full" />
-                </View>
-              </View>
+              />
             </View>
           ))}
         </ScrollView>

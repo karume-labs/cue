@@ -21,26 +21,11 @@ export const SORT_LABELS: Record<SortKey, string> = {
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
-// Mirrors EpisodeRow: thumbnail with the episode number badge, title, rating
-// and date line, two summary lines, and the more and play buttons.
+// Mirrors EpisodeRow: only the still is fetched. The name, rating, date and
+// buttons arrive with the episode, so they get no placeholder bars.
 const EpisodeRowSkeleton = () => (
   <View className="flex-row gap-3 py-3 px-5 border-b border-border/40">
-    <View className="size-24 rounded-lg bg-muted/40 overflow-hidden">
-      <Skeleton className="w-8 h-4 m-1 rounded-md" />
-    </View>
-    <View className="flex-1 justify-center gap-2">
-      <Skeleton className="w-32 h-4" />
-      <View className="flex-row items-center gap-2">
-        <Skeleton className="w-10 h-3" />
-        <Skeleton className="w-16 h-3" />
-      </View>
-      <Skeleton className="w-full h-3" />
-      <Skeleton className="w-3/4 h-3" />
-    </View>
-    <View className="items-center justify-center gap-2">
-      <Skeleton className="size-10 rounded-xl" />
-      <Skeleton className="size-11 rounded-xl" />
-    </View>
+    <Skeleton className="size-24 rounded-lg" />
   </View>
 );
 

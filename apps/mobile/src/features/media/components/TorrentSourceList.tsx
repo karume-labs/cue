@@ -58,17 +58,14 @@ export const TorrentSourceList = ({
     <View style={{ flex: 1 }}>
       {isLoading ? (
         <View className="px-4 pt-4">
-          <Skeleton className="w-24 h-3 mb-3" />
+          {/* One bar per source row: the row text is fetched, the play button
+              is a control and gets no placeholder. */}
           {Array.from({ length: 4 }, (_, i) => i.toString()).map((id) => (
             <View
               key={`tsk-${id}`}
-              className="flex-row items-center justify-between py-4 border-b border-border/40"
+              className="flex-row items-center py-4 border-b border-border/40"
             >
-              <View className="flex-1 pr-3 gap-2">
-                <Skeleton className="w-40 h-4" />
-                <Skeleton className="w-24 h-3" />
-              </View>
-              <Skeleton className="size-11 rounded-xl" />
+              <Skeleton className="w-40 h-4" />
             </View>
           ))}
         </View>

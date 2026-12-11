@@ -53,21 +53,10 @@ interface MovieCardProps {
 export const SkeletonCard = ({ height }: { height?: number }) => {
   return (
     <View className="w-full">
-      <View
-        className={`w-full rounded-xl bg-muted/40 overflow-hidden justify-end p-2 gap-1.5 ${height ? "" : "aspect-2/3"}`}
+      <Skeleton
+        className={`w-full rounded-xl ${height ? "" : "aspect-2/3"}`}
         style={height ? { height } : undefined}
-      >
-        <Skeleton className="w-4/5 h-3" />
-        <Skeleton className="w-3/5 h-3" />
-        <View className="flex-row items-center justify-between pt-0.5">
-          <Skeleton className="w-7 h-2.5" />
-          <Skeleton className="w-9 h-4 rounded-full" />
-        </View>
-        <View className="flex-row gap-2 pt-0.5">
-          <Skeleton className="flex-1 h-8 rounded-xl" />
-          <Skeleton className="flex-1 h-8 rounded-xl" />
-        </View>
-      </View>
+      />
     </View>
   );
 };

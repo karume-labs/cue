@@ -5,6 +5,12 @@ date: 2026-12-10
 readingTime: "6 min read"
 ---
 
+import Shot from "@/components/blog/Shot.astro";
+import player from "@/assets/blog/screens/player.webp";
+import library from "@/assets/blog/screens/library.webp";
+import highlights from "@/assets/blog/screens/highlights.webp";
+import sheet from "@/assets/blog/screens/highlight-sheet.webp";
+
 Cue was built one annoyance at a time. This is the list of what exists, with
 the reason each part earned its place.
 
@@ -23,11 +29,23 @@ kept raising small problems.
 - **Fit or fill**, because some films are wider than the screen and some should
   fill it.
 
+<Shot
+  src={player}
+  alt="The player in landscape: title at the top, seek bar at the bottom and the picture in between."
+  caption="The player on a phone held sideways. The picture keeps the screen, and the controls come and go with a tap."
+/>
+
 ## The library
 
 Bookmarks, history and playlists came from a simple failure: I could not
 remember what I had watched. It is one screen, it is local, and it never asks
 you to sign in.
+
+<Shot
+  src={library}
+  alt="The library screen: a search field, Continue Watching, the Cues row and a row of suggestions."
+  caption="The library: what you are watching, the Cues you keep, and what follows from them."
+/>
 
 ## Downloads
 
@@ -44,6 +62,9 @@ one scene from a show, and every time I had to explain where it was.
 So: play something, mark the **start**, let it run, mark the **end**, and Cue cuts
 that range into a short video you can keep or share. The clip is cut on the
 phone, from the file you already have.
+
+The clip editor is a sheet at the bottom of the player. The film keeps playing
+behind it, so you can wait for the right moment and take it with one tap.
 
 The part that took the longest is the still on the card. A clip taken from a
 fade, a dark scene or a white flash shows an empty rectangle. Cue samples
@@ -62,6 +83,18 @@ player, it is kept as a highlight with its own note and its own still, so the
 moments you liked are in one place instead of lost in a timeline. Clips and
 highlights are grouped by the show or film they came from, so everything about
 one title sits together.
+
+<Shot
+  src={sheet}
+  alt="The save highlight sheet over a paused film, with From and To times, a Set end here button and a note field."
+  caption="A moment saved from the player: the range, the exact end, and a note in your own words."
+/>
+
+<Shot
+  src={highlights}
+  alt="The highlights screen: one moment under the heading President Curtis, with a still, a time range and a note."
+  caption="Highlights, grouped by title. One button at the bottom swaps to your clips."
+/>
 
 ## Subtitles
 

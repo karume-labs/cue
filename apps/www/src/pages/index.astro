@@ -1,6 +1,7 @@
 ---
 import BlogTeaser from "@/components/home/BlogTeaser.astro";
 import Cta from "@/components/home/Cta.astro";
+import Demo from "@/components/home/Demo.astro";
 import Developer from "@/components/home/Developer.astro";
 import Faq from "@/components/home/Faq.astro";
 import Features from "@/components/home/Features.astro";
@@ -15,6 +16,7 @@ import { FAQS } from "@/lib/faqs";
 
 <BaseLayout faq={FAQS}>
   <Hero />
+  <Demo />
   <GetTheApp />
   <Features />
   <HowItWorks />

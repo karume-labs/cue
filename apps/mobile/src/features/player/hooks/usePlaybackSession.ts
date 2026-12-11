@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import * as ScreenOrientation from "expo-screen-orientation";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, BackHandler, Platform, StatusBar } from "react-native";
 import type {
   OnPictureInPictureStatusChangedData,
@@ -147,6 +147,11 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     currentTimeRef,
   ]);
 
+  // Bumped every time the app comes back from Picture-in-Picture. The video
+  // surface can come back blank (the system destroys and recreates it), so the
+  // player uses this to force one redraw instead of showing a gray page.
+  const [pipRevision, setPipRevision] = useState(0);
+
   const enterPictureInPicture = useCallback(() => {
     if (Platform.OS !== "android") return;
     videoRef.current?.enterPictureInPicture();
@@ -164,6 +169,7 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
       console.info("[pip] returned, keep playing");
       setIsPlaying(true);
       setShowControls(true);
+      setPipRevision((value) => value + 1);
     },
     [setIsPlaying, setShowControls],
   );
@@ -191,18 +197,23 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
       if (state === "active") {
         console.info("[bars] app active, immersive re-applied");
         applyImmersive();
+        return;
       }
+      // Leaving the app writes the position now. A later swipe-away or a kill
+      // then keeps the right place in Continue Watching.
+      saveProgress(currentTimeRef.current);
     });
 
     return () => {
       subscription.remove();
+      saveProgress(currentTimeRef.current);
       // Also covers an unmount that did not go through handleBack. Portrait, not
       // "follow the sensor": a second rotation after the player closes is what
       // made the page jump.
       restoreWindow();
       stopLanServing().catch(() => {});
     };
-  }, [restoreWindow]);
+  }, [restoreWindow, saveProgress, currentTimeRef]);
 
   const handleBackRef = useRef(handleBack);
   handleBackRef.current = handleBack;
@@ -240,5 +251,6 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     handleStopCast,
     enterPictureInPicture,
     handlePiPStatusChanged,
+    pipRevision,
   };
 };

@@ -60,11 +60,13 @@ export const HighlightSheet: React.FC<HighlightSheetProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType="slide"
       onRequestClose={onClose}
     >
-      <View className="flex-1 bg-black/60 items-center justify-center px-6">
-        <View className="w-full bg-card border border-border rounded-lg p-5">
+      {/* A panel at the bottom, not a box in the middle: the picture stays in
+          view behind it while the range and the note are edited. */}
+      <View className="flex-1 justify-end bg-black/40">
+        <View className="w-full bg-card border-t border-border rounded-t-xl p-5 pb-8">
           <Text className="text-foreground font-bold text-[17px] leading-[24px]">
             Save highlight
           </Text>

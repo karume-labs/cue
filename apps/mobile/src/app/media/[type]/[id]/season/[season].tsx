@@ -67,7 +67,7 @@ const EpisodeSeasonScreen = () => {
   } = useSeasonEpisodesQuery(tmdbId, season);
   const { downloads, settings } = useAppStore();
   const [loadingEpisode, setLoadingEpisode] = useState<number | null>(null);
-  const preferredQuality = settings.preferredQuality ?? "1080p";
+  const preferredQuality = settings.preferredQuality ?? "720p";
 
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("episode");

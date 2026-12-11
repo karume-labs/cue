@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { findActiveCue, type SubtitleCue } from "@/lib/subtitles";
 
 export interface SubtitleOverlayProps {
@@ -10,11 +11,14 @@ export interface SubtitleOverlayProps {
   fontSize: number;
   color: string;
   backgroundOpacity: number;
+  /** True when the video fills the screen and crops the edges. */
+  isFill?: boolean;
 }
 
 // Renders the active external subtitle cue above the player's bottom control
 // bar. Sits outside PlayerControls so it is always visible while playing, and
-// ignores touches so it never intercepts gestures.
+// ignores touches so it never intercepts gestures. The line stays inside the
+// safe area, and fill mode lifts it higher because the picture is cropped.
 const SubtitleOverlay = ({
   cues,
   currentTime,
@@ -23,7 +27,9 @@ const SubtitleOverlay = ({
   fontSize,
   color,
   backgroundOpacity,
+  isFill = false,
 }: SubtitleOverlayProps) => {
+  const insets = useSafeAreaInsets();
   const active = useMemo(
     () => (enabled ? findActiveCue(cues, currentTime, delay) : null),
     [cues, currentTime, delay, enabled],
@@ -35,7 +41,7 @@ const SubtitleOverlay = ({
     <View
       pointerEvents="none"
       className="absolute left-4 right-4 items-center"
-      style={{ bottom: 150 }}
+      style={{ bottom: insets.bottom + (isFill ? 132 : 104) }}
     >
       <Text
         style={{
@@ -52,6 +58,7 @@ const SubtitleOverlay = ({
           textShadowColor: "rgba(0,0,0,0.9)",
           textShadowOffset: { width: 1, height: 1 },
           textShadowRadius: 3,
+          maxWidth: "100%",
         }}
       >
         {active.text}

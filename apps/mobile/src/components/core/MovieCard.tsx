@@ -74,9 +74,14 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
 
 const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
   const openPickMenu = useCueMenu();
-  const { watchHistory, downloads, bookmarks, settings, toggleBookmark } =
-    useAppStore();
-  const preferredQuality = settings.preferredQuality ?? "1080p";
+  // One selector per slice: a progress write during playback no longer
+  // re-renders every card in every row on the Home screen.
+  const watchHistory = useAppStore((state) => state.watchHistory);
+  const downloads = useAppStore((state) => state.downloads);
+  const bookmarks = useAppStore((state) => state.bookmarks);
+  const settings = useAppStore((state) => state.settings);
+  const toggleBookmark = useAppStore((state) => state.toggleBookmark);
+  const preferredQuality = settings.preferredQuality ?? "720p";
 
   const isBookmarked = bookmarks.some((b) => b.id === movie.id);
   const mediaDownloads = downloadsForMedia(downloads, movie.id);

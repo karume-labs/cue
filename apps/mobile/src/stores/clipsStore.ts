@@ -26,12 +26,15 @@ export interface Clip {
   episode?: number;
   startSeconds: number;
   endSeconds: number;
+  /** Empty when the cut failed but the moment is still saved. */
   path: string;
   galleryUri?: string;
   /** A still picked from inside the clip, for the card. */
   frameUri?: string;
   frameAt?: number;
   createdAt: string;
+  /** Category id, or missing when the clip has none. */
+  categoryId?: string;
 }
 
 interface ClipsState {
@@ -39,6 +42,9 @@ interface ClipsState {
   addClip: (clip: Omit<Clip, "id" | "createdAt">) => Clip;
   removeClip: (id: string) => void;
   setFrame: (id: string, frameUri: string, frameAt: number) => void;
+  /** Fills in the file path once the cut finishes. */
+  setPath: (id: string, path: string, galleryUri?: string) => void;
+  setCategory: (id: string, categoryId?: string) => void;
 }
 
 export const useClipsStore = create<ClipsState>()(
@@ -62,6 +68,18 @@ export const useClipsStore = create<ClipsState>()(
         set((state) => ({
           clips: state.clips.map((clip) =>
             clip.id === id ? { ...clip, frameUri, frameAt } : clip,
+          ),
+        })),
+      setPath: (id, path, galleryUri) =>
+        set((state) => ({
+          clips: state.clips.map((clip) =>
+            clip.id === id ? { ...clip, path, galleryUri } : clip,
+          ),
+        })),
+      setCategory: (id, categoryId) =>
+        set((state) => ({
+          clips: state.clips.map((clip) =>
+            clip.id === id ? { ...clip, categoryId } : clip,
           ),
         })),
     }),

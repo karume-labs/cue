@@ -42,15 +42,21 @@ export const isOnboarded = (): boolean =>
 
 export interface OnboardingState {
   hasSeenOnboarding: boolean;
+  /** True once the short guided tour was shown or skipped. */
+  hasSeenTour: boolean;
   preferences: string[];
   completeOnboarding: (preferences: string[]) => void;
   resetOnboarding: () => void;
+  completeTour: () => void;
+  /** Replay from Settings: the tour shows again on the next screen. */
+  resetTour: () => void;
 }
 
 export const useOnboardingStore = create<OnboardingState>()(
   persist(
     (set) => ({
       hasSeenOnboarding: isOnboarded(),
+      hasSeenTour: false,
       preferences: [],
       completeOnboarding: (preferences: string[]) => {
         storage.set(ONBOARDED_KEY, true);
@@ -60,6 +66,8 @@ export const useOnboardingStore = create<OnboardingState>()(
         storage.set(ONBOARDED_KEY, false);
         return set(() => ({ hasSeenOnboarding: false, preferences: [] }));
       },
+      completeTour: () => set({ hasSeenTour: true }),
+      resetTour: () => set({ hasSeenTour: false }),
     }),
     {
       name: "onboarding-storage",

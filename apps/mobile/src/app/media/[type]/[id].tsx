@@ -71,7 +71,7 @@ const MediaDetailScreen = () => {
   const handleToggleBookmark = useDebounceCallback(() => {
     if (movie) toggleBookmark(movie);
   }, 300);
-  const preferredQuality = settings.preferredQuality ?? "1080p";
+  const preferredQuality = settings.preferredQuality ?? "720p";
 
   const {
     seasons,

@@ -8,7 +8,7 @@ import { useCues } from "@/features/cues/useCues";
 import {
   isSearchedQuery,
   normalizeQuery,
-  rankTitles,
+  rankTitlesKeepingRest,
   SEARCH_DEBOUNCE_MS,
 } from "@/features/search/engine";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -74,11 +74,18 @@ export const useSearchEngine = ({
   const { items, cueIds } = useMemo(() => {
     if (!withCues) {
       return {
-        items: rankTitles(results, debounced),
+        items: rankTitlesKeepingRest(results, debounced),
         cueIds: new Set<string>(),
       };
     }
-    const placed = placeSearchCues(results, matchedCues, cuesLevel);
+    // A natural-language query can return titles that share no word with it.
+    // Those results stay in TMDB's own order after the ranked ones, so the
+    // search never answers with an empty list for a real answer.
+    const placed = placeSearchCues(
+      rankTitlesKeepingRest(results, debounced),
+      matchedCues,
+      cuesLevel,
+    );
     // A pick can also come back from the TMDB search (a Naruto Cue and the
     // Naruto result, for example). The same id is one card, with the badge.
     const seen = new Set<string>();

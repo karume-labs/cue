@@ -40,7 +40,9 @@ export const useAppStore = create<AppState>()(
         isOfflineMode: false,
         subtitlePrefs: DEFAULT_SUBTITLE_PREFS,
         playbackRate: 1,
-        preferredQuality: "1080p",
+        // 720p plays on every phone and keeps the stream light. The user can
+        // pick another quality in Settings and that choice wins.
+        preferredQuality: "720p",
         playerFit: "fit",
         cuesLevel: "standard",
         theme: "dark",
@@ -225,7 +227,7 @@ export const useAppStore = create<AppState>()(
         const settings = {
           ...state.settings,
           subtitlePrefs: prefs,
-          preferredQuality: state.settings?.preferredQuality ?? "1080p",
+          preferredQuality: state.settings?.preferredQuality ?? "720p",
           playerFit: state.settings?.playerFit ?? "fit",
           // "Cue picks" became "Cues"; keep the old saved level.
           creditsEnabled: state.settings?.creditsEnabled !== false,

@@ -80,6 +80,23 @@ export const rankTitles = <T extends Movie>(
   return scored.map((row) => row.item);
 };
 
+/**
+ * Ranks items by score, then keeps the items that scored 0 at the end instead
+ * of dropping them. The network already picked those titles for the words in
+ * the query, so a natural-language search ("film about a heist in space") still
+ * shows its answer even when no title matches the words one by one.
+ */
+export const rankTitlesKeepingRest = <T extends Movie>(
+  items: T[],
+  query: string,
+  aliasesFor: (item: T) => string[] = () => [],
+): T[] => {
+  const ranked = rankTitles(items, query, aliasesFor);
+  if (ranked.length === items.length) return ranked;
+  const seen = new Set(ranked.map((item) => item.id));
+  return [...ranked, ...items.filter((item) => !seen.has(item.id))];
+};
+
 /** True when the query is long enough to send to the network. */
 export const isSearchedQuery = (text: string): boolean =>
   normalizeQuery(text).length > 0;

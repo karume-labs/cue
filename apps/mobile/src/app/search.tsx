@@ -1,6 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
 import { Clock, X } from "lucide-react-native";
-import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,

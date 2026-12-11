@@ -1,5 +1,11 @@
 import { router } from "expo-router";
-import { ChevronLeft, Globe, RefreshCw } from "lucide-react-native";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Globe,
+  RefreshCw,
+  Sparkles,
+} from "lucide-react-native";
 import { useState } from "react";
 import {
   Image,
@@ -89,29 +95,54 @@ const AboutScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Credits
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl p-5 mb-6">
+        <View className="bg-card border border-border/50 rounded-xl p-5 mb-6 gap-2">
+          {/* Wording and link follow the TMDB attribution guide. */}
+          <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
+            TMDB
+          </Text>
           <Text className="text-[15px] leading-[22px] text-muted-foreground">
             This product uses the TMDB API but is not endorsed or certified by
-            TMDB. Film and TV images and data come from TMDB.
+            TMDB.
           </Text>
           <Button
             variant="link"
-            className="self-start px-0 mt-2"
+            className="self-start px-0"
+            accessibilityLabel="TMDB logos and attribution"
             onPress={() => Linking.openURL(TMDB_ATTRIBUTION_URL)}
           >
-            <Text>TMDB logos and attribution</Text>
+            <Text>themoviedb.org · logos and attribution</Text>
           </Button>
         </View>
 
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
-          Developer
+          Made by
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl p-5 mb-6">
-          <Text className="text-[15px] leading-[22px] text-muted-foreground">
-            Powered by{" "}
-            <Text className="line-through">coffee and sleepless nights</Text>{" "}
-            <Text className="underline">karume-lab.</Text>
-          </Text>
+        <View className="bg-card border border-border/50 rounded-xl overflow-hidden mb-6">
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/settings/attributions")}
+            activeOpacity={0.7}
+            accessibilityLabel="Karume Labs, credits for my other projects"
+            className="flex-row items-center justify-between p-5"
+          >
+            <View className="flex-row items-center gap-4 flex-1">
+              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <Icon as={Sparkles} className="text-primary" size={20} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                  Karume Labs
+                </Text>
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                  Credits for my other projects
+                </Text>
+              </View>
+            </View>
+            <Icon
+              as={ChevronRight}
+              className="text-muted-foreground/50"
+              size={18}
+            />
+          </TouchableOpacity>
         </View>
 
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">

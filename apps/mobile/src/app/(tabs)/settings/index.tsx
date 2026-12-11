@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import {
   ChevronRight,
   Gauge,
+  Hand,
   Info,
   Maximize,
   Moon,
@@ -54,12 +55,12 @@ const THEMES = [
 
 const SettingsScreen = () => {
   const { isOfflineMode, setOfflineMode } = useSettings();
-  const { resetOnboarding } = useOnboardingStore();
+  const { resetOnboarding, resetTour } = useOnboardingStore();
   const settings = useAppStore((state) => state.settings);
   const updateSettings = useAppStore((state) => state.updateSettings);
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
-  const preferredQuality = settings.preferredQuality ?? "1080p";
+  const preferredQuality = settings.preferredQuality ?? "720p";
   const playerFit = settings.playerFit ?? "fit";
   const cuesLevel = settings.cuesLevel ?? "standard";
   const theme = settings.theme ?? "dark";
@@ -104,8 +105,8 @@ const SettingsScreen = () => {
               className="flex-row items-center justify-between p-5"
             >
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-secondary/20 items-center justify-center">
-                  <Icon as={Subtitles} className="text-foreground" size={20} />
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                  <Icon as={Subtitles} className="text-primary" size={20} />
                 </View>
                 <View>
                   <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
@@ -323,34 +324,6 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <TouchableOpacity
-            onPress={() => router.push("/(tabs)/settings/attributions")}
-            activeOpacity={0.7}
-            accessibilityLabel="Attributions, credits for my other projects"
-            className="bg-card border border-border/50 rounded-xl overflow-hidden flex-row items-center justify-between p-5"
-          >
-            <View className="flex-row items-center gap-4 flex-1">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
-                <Icon as={Sparkles} className="text-primary" size={20} />
-              </View>
-              <View className="flex-1">
-                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
-                  Made by Karume Labs
-                </Text>
-                <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                  Credits for my other projects
-                </Text>
-              </View>
-            </View>
-            <Icon
-              as={ChevronRight}
-              className="text-muted-foreground/50"
-              size={18}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View className="mt-8 px-5">
           <StorageManager />
         </View>
 
@@ -380,8 +353,8 @@ const SettingsScreen = () => {
               className="flex-row items-center justify-between p-5"
             >
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-secondary/20 items-center justify-center">
-                  <Icon as={RotateCcw} className="text-foreground" size={20} />
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                  <Icon as={RotateCcw} className="text-primary" size={20} />
                 </View>
                 <View>
                   <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
@@ -389,6 +362,32 @@ const SettingsScreen = () => {
                   </Text>
                   <Text className="text-[13px] leading-[18px] text-muted-foreground">
                     Start the introduction again
+                  </Text>
+                </View>
+              </View>
+              <Icon
+                as={ChevronRight}
+                className="text-muted-foreground/50"
+                size={18}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={resetTour}
+              activeOpacity={0.7}
+              accessibilityLabel="Replay the feature tour"
+              className="flex-row items-center justify-between p-5 border-t border-border/10"
+            >
+              <View className="flex-row items-center gap-4">
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                  <Icon as={Hand} className="text-primary" size={20} />
+                </View>
+                <View>
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                    Replay the feature tour
+                  </Text>
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                    Player gestures, clips and highlights
                   </Text>
                 </View>
               </View>

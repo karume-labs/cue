@@ -1,8 +1,12 @@
 import * as MediaLibrary from "expo-media-library";
-import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import { Bell, FolderOpen, Settings } from "lucide-react-native";
+import {
+  FolderOpen,
+  HardDriveDownload,
+  Settings,
+  Sparkles,
+} from "lucide-react-native";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -10,7 +14,6 @@ import {
   type GestureResponderEvent,
   PanResponder,
   type PanResponderGestureState,
-  Platform,
   useWindowDimensions,
   View,
   type ViewToken,
@@ -24,18 +27,12 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnUI } from "react-native-worklets";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { FolderSelectionSlide } from "@/features/onboarding/components/FolderSelectionSlide";
-import {
-  PermissionSlide,
-  type PermissionSlideType,
-} from "@/features/onboarding/components/PermissionSlide";
 import { TmdbKeySlide } from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
 import { useThemeColors } from "@/lib/useThemeColors";
-import { requestNotificationPermissions } from "@/services/NotificationService";
 import {
   getCueDirectoryPath,
   setDefaultCueDirectory,
@@ -43,7 +40,9 @@ import {
 import { saveTmdbKey } from "@/services/TmdbKeyStore";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
-type SlideType = "welcome" | "tmdbKey" | "folder" | PermissionSlideType;
+// Three slides only: hello, the key, and where files go. Notifications and the
+// brightness permission wait for the moment they are needed, or for Settings.
+type SlideType = "welcome" | "tmdbKey" | "storage";
 
 interface OnboardingSlide {
   id: string;
@@ -59,7 +58,7 @@ const BASE_SLIDES: OnboardingSlide[] = [
     title: "Welcome to Cue",
     description: "",
     type: "welcome",
-    icon: Bell,
+    icon: Sparkles,
   },
   {
     id: "tmdbKey",
@@ -70,40 +69,14 @@ const BASE_SLIDES: OnboardingSlide[] = [
     icon: Settings,
   },
   {
-    id: "folder",
-    title: "Pick your storage folder.",
+    id: "storage",
+    title: "Where your files live.",
     description:
-      "Choose where Cue stores your downloaded movies and backups. You can change this later in Settings.",
-    type: "folder",
-    icon: FolderOpen,
-  },
-  {
-    id: "notifications",
-    title: "Don't miss a release.",
-    description:
-      "Cue can let you know when a bookmarked movie gets a new 4K release, even when the app is closed.",
-    type: "notifications",
-    icon: Bell,
-  },
-  {
-    id: "mediaLibrary",
-    title: "Save your clips.",
-    description: "Export puts your clips in a Cue album in your photo library.",
-    type: "mediaLibrary",
-    icon: FolderOpen,
+      "Cue saves downloads, clips and backups on this device. Pick a folder, and allow saving to your gallery so a clip can leave the app. You can change both later.",
+    type: "storage",
+    icon: HardDriveDownload,
   },
 ];
-
-// WRITE_SETTINGS is an Android-only permission (granted from the system
-// settings screen), so the slide only exists on Android.
-const WRITE_SETTINGS_SLIDE: OnboardingSlide = {
-  id: "writeSettings",
-  title: "Own the playback experience.",
-  description:
-    "Swipe on the left edge of the screen to adjust brightness while streaming.",
-  type: "writeSettings",
-  icon: Settings,
-};
 
 interface PaginatorDotProps {
   index: number;
@@ -176,9 +149,9 @@ const OnboardingScreen: React.FC = () => {
   // must answer, so it points the user at the grant button on the slide.
   const [lockedHint, setLockedHint] = useState(false);
   const [keyValid, setKeyValid] = useState(false);
-  const [permissions, setPermissions] = useState<
-    Record<PermissionSlideType, boolean>
-  >({ notifications: false, writeSettings: false, mediaLibrary: false });
+  // Saving to the gallery is offered here, but a "no" never blocks the way
+  // forward: export asks again at the moment the user saves a clip.
+  const [galleryAllowed, setGalleryAllowed] = useState(false);
   const { completeOnboarding } = useOnboardingStore();
 
   const updateFolderPath = (path: string | null) => {
@@ -186,49 +159,14 @@ const OnboardingScreen: React.FC = () => {
     setFolderPath(path);
   };
 
-  const slides = useMemo(
-    () =>
-      Platform.OS === "android"
-        ? [...BASE_SLIDES, WRITE_SETTINGS_SLIDE]
-        : BASE_SLIDES,
-    [],
-  );
+  const slides = BASE_SLIDES;
 
-  // Pre-check permissions on mount so an already-granted permission is
-  // reflected right away (e.g. when replaying onboarding from Settings).
+  // Pre-check the gallery permission on mount so an already-granted one shows
+  // as granted (e.g. when replaying onboarding from Settings).
   useEffect(() => {
-    (async () => {
-      try {
-        const { status } = await Notifications.getPermissionsAsync();
-        setPermissions((prev) => ({
-          ...prev,
-          notifications: status === "granted",
-        }));
-      } catch {
-        // ignore
-      }
-      try {
-        const media = await MediaLibrary.getPermissionsAsync(true);
-        setPermissions((prev) => ({
-          ...prev,
-          mediaLibrary: media.granted,
-        }));
-      } catch {
-        // ignore
-      }
-      if (Platform.OS === "android") {
-        try {
-          const SettingsPermission =
-            require("~/modules/settings-permission").default;
-          setPermissions((prev) => ({
-            ...prev,
-            writeSettings: SettingsPermission.isWriteSettingsGranted(),
-          }));
-        } catch {
-          // ignore
-        }
-      }
-    })();
+    MediaLibrary.getPermissionsAsync(true)
+      .then((media) => setGalleryAllowed(media.granted))
+      .catch(() => {});
   }, []);
 
   const scrollHandler = useAnimatedScrollHandler({
@@ -260,24 +198,10 @@ const OnboardingScreen: React.FC = () => {
     );
   };
 
-  // Permission slides require an explicit grant before the user can advance.
-  // Welcome and folder slides are always ready (free scrolling).
-  const isSlideReady = (slide: OnboardingSlide): boolean => {
-    switch (slide.type) {
-      case "tmdbKey":
-        return keyValid;
-      case "notifications":
-        return permissions.notifications;
-      case "writeSettings":
-        // This grant sends the user out of the app, so it never blocks the
-        // way forward: the slide offers the button, and Next moves on.
-        return true;
-      case "mediaLibrary":
-        return permissions.mediaLibrary;
-      default:
-        return true;
-    }
-  };
+  // Only the key blocks the way forward. Everything else can be skipped and
+  // asked for later, where the user needs it.
+  const isSlideReady = (slide: OnboardingSlide): boolean =>
+    slide.type === "tmdbKey" ? keyValid : true;
 
   const currentSlideReady = isSlideReady(slides[currentIndex]);
 
@@ -333,62 +257,14 @@ const OnboardingScreen: React.FC = () => {
     router.replace("/(tabs)/discover");
   };
 
-  // Opens the Android "modify system settings" screen and records the answer.
-  // Only the "Go to settings" button on the slide calls this: the screen that
-  // leaves the app never opens on its own.
-  const requestWriteSettings = useCallback(async () => {
-    permissionLockRef.current = currentIndex;
-    const SettingsPermission = require("~/modules/settings-permission").default;
-    // The system screen has no callback when the user backs out without
-    // toggling, so race the native promise against a timeout. Without this the
-    // flow could wait forever and leave every later tap ignored.
-    const granted = await Promise.race([
-      SettingsPermission.requestWriteSettings().catch(() => false),
-      new Promise<boolean>((resolve) =>
-        setTimeout(() => resolve(false), 120_000),
-      ),
-    ]);
-    // Restore scroll position and snap dots back.
-    flatListRef.current?.scrollToIndex({
-      index: currentIndex,
-      animated: false,
-    });
-    const lockedIndex = currentIndex;
-    scheduleOnUI(() => {
-      scrollX.value = lockedIndex * width;
-    });
-    permissionLockRef.current = null;
-    setPermissions((prev) => ({ ...prev, writeSettings: granted }));
-    return granted;
-  }, [currentIndex, width, scrollX]);
-
-  // Notifications and the photo library ask in place with a system dialog.
-  // Both run only from a tap on the slide button, after the user has read it.
-  const askNotifications = useCallback(async () => {
-    permissionLockRef.current = currentIndex;
-    const granted = await requestNotificationPermissions();
-    // The system dialog can shift the FlatList, so put the slide back where it
-    // was and snap the dots back with it.
-    flatListRef.current?.scrollToIndex({
-      index: currentIndex,
-      animated: false,
-    });
-    const lockedIndex = currentIndex;
-    scheduleOnUI(() => {
-      scrollX.value = lockedIndex * width;
-    });
-    permissionLockRef.current = null;
-    setPermissions((prev) => ({ ...prev, notifications: granted }));
-    if (granted) setLockedHint(false);
-    return granted;
-  }, [currentIndex, width, scrollX]);
-
+  // The gallery dialog. It runs from a tap on the slide button only, and a
+  // refusal just leaves the toggle off.
   const askMediaLibrary = useCallback(async () => {
     const media = await MediaLibrary.requestPermissionsAsync(true).catch(
       () => null,
     );
     const granted = media?.granted === true;
-    setPermissions((prev) => ({ ...prev, mediaLibrary: granted }));
+    setGalleryAllowed(granted);
     if (granted) setLockedHint(false);
     return granted;
   }, []);
@@ -399,25 +275,15 @@ const OnboardingScreen: React.FC = () => {
   // creates the default Cue folder when the user didn't pick one.
   const handleNext = async () => {
     if (busy) return;
-    // A permission slide that is still waiting for its grant cannot move on.
-    // Say so where the user is looking, instead of leaving the tap silent.
-    const blocked =
-      (slides[currentIndex].type === "notifications" &&
-        !permissions.notifications) ||
-      (slides[currentIndex].type === "mediaLibrary" &&
-        !permissions.mediaLibrary);
-    if (blocked) {
-      setLockedHint(true);
-      return;
-    }
     setBusy(true);
     try {
       const slide = slides[currentIndex];
       if (slide.type === "tmdbKey" && !keyValid) {
         // The key must pass the TMDB check before the user can continue.
+        setLockedHint(true);
         return;
       }
-      if (slide.type === "folder" && !folderPath) {
+      if (slide.type === "storage" && !folderPath) {
         const defaultPath = await setDefaultCueDirectory();
         updateFolderPath(defaultPath);
       }
@@ -491,7 +357,7 @@ const OnboardingScreen: React.FC = () => {
               </View>
             );
           }
-          if (item.type === "folder") {
+          if (item.type === "storage") {
             return (
               <View
                 style={{ width, paddingTop: insets.top + 24 }}
@@ -505,43 +371,40 @@ const OnboardingScreen: React.FC = () => {
                 <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
                   {item.title}
                 </Text>
-                <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-6">
+                <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-5">
                   {item.description}
                 </Text>
                 <FolderSelectionSlide onFolderSelected={updateFolderPath} />
+
+                {/* The gallery grant, said plainly. A "no" is fine here and
+                    the export asks again when a clip is saved. */}
+                <View className="mt-4 flex-row items-center justify-between rounded-xl border border-border/60 bg-card px-4 py-3">
+                  <View className="flex-1 pr-3">
+                    <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
+                      Save clips to your gallery
+                    </Text>
+                    <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                      {galleryAllowed
+                        ? "Allowed. Clips go to a Cue album."
+                        : "Optional. You can allow it when you save a clip."}
+                    </Text>
+                  </View>
+                  <Button
+                    variant={galleryAllowed ? "secondary" : "outline"}
+                    size="sm"
+                    className="min-h-9 rounded-md"
+                    disabled={galleryAllowed}
+                    onPress={askMediaLibrary}
+                  >
+                    <Text className="text-[13px] leading-[18px] font-bold">
+                      {galleryAllowed ? "Allowed" : "Allow"}
+                    </Text>
+                  </Button>
+                </View>
               </View>
             );
           }
-          const IconComponent = item.icon;
-          return (
-            <View
-              style={{ width, paddingTop: insets.top + 24 }}
-              className="flex-1 px-8"
-            >
-              <View className="items-center mb-4">
-                <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
-                  <IconComponent size={40} color={colors.primary} />
-                </View>
-              </View>
-              <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
-                {item.title}
-              </Text>
-              <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-6">
-                {item.description}
-              </Text>
-              <PermissionSlide
-                type={item.type}
-                granted={permissions[item.type]}
-                onRequest={
-                  item.type === "notifications"
-                    ? askNotifications
-                    : item.type === "mediaLibrary"
-                      ? askMediaLibrary
-                      : requestWriteSettings
-                }
-              />
-            </View>
-          );
+          return null;
         }}
       />
 
@@ -568,7 +431,7 @@ const OnboardingScreen: React.FC = () => {
               className="text-[13px] leading-[18px] text-muted-foreground text-center"
               accessibilityLiveRegion="polite"
             >
-              Tap the button on this slide first, then press Next.
+              Add a valid TMDB key on this slide first, then press Next.
             </Text>
           )}
         </View>

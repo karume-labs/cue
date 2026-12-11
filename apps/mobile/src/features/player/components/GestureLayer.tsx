@@ -20,8 +20,9 @@ const MAX_PERCENT = 200;
 type SwipeSide = "brightness" | "volume";
 
 interface GestureLayerProps {
+  /** Single tap on free space: show or hide the controls. */
   onSingleTap: () => void;
-  /** Tap in the middle third of the screen (H1: play/pause). */
+  /** Double tap in the middle third of the screen (play/pause). */
   onCenterTap: () => void;
   onDoubleTapLeft: () => void;
   onDoubleTapRight: () => void;
@@ -164,7 +165,9 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
       }
       onControlsInteract();
       if (inMiddle) {
-        console.info("[gesture] double tap center (ignored)");
+        // Double tap in the middle plays or pauses. A single tap never does.
+        console.info("[gesture] double tap center play/pause");
+        onCenterTap();
         return;
       }
       console.info(
@@ -178,9 +181,9 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     lastTapAt.current = now;
     pendingTap.current = setTimeout(() => {
       pendingTap.current = null;
-      console.info(`[gesture] single tap ${inMiddle ? "center" : "side"}`);
-      if (inMiddle) onCenterTap();
-      else onSingleTap();
+      // A single tap anywhere on free space only shows or hides the controls.
+      console.info("[gesture] single tap toggle controls");
+      onSingleTap();
     }, DOUBLE_TAP_WINDOW_MS);
   };
 

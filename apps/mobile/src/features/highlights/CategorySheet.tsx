@@ -1,0 +1,212 @@
+import { Pencil, Plus, Trash2 } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import {
+  Modal,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Icon } from "@/components/ui/icon";
+import { Text } from "@/components/ui/text";
+import { PLACEHOLDER } from "@/lib/colors";
+import { useCategoriesStore } from "@/stores/categoriesStore";
+
+interface CategorySheetProps {
+  visible: boolean;
+  /** The category the item has now, so the row shows a check. */
+  selectedId?: string;
+  onSelect: (categoryId: string | null) => void;
+  onClose: () => void;
+}
+
+// One panel for two jobs: give a clip or highlight a category, and keep the
+// list of categories (add, rename, remove). Rows pick a category; the pencil
+// turns the panel into the editor.
+const CategorySheet: React.FC<CategorySheetProps> = ({
+  visible,
+  selectedId,
+  onSelect,
+  onClose,
+}) => {
+  const categories = useCategoriesStore((store) => store.categories);
+  const addCategory = useCategoriesStore((store) => store.addCategory);
+  const renameCategory = useCategoriesStore((store) => store.renameCategory);
+  const removeCategory = useCategoriesStore((store) => store.removeCategory);
+  const [editing, setEditing] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [draft, setDraft] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!visible) {
+      setEditing(false);
+      setNewName("");
+      setDraft({});
+    }
+  }, [visible]);
+
+  const create = () => {
+    const entry = addCategory(newName);
+    setNewName("");
+    if (entry) onSelect(entry.id);
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View className="flex-1 justify-end bg-black/50">
+        <View className="bg-card border-t border-border rounded-t-xl px-5 pt-4 pb-8 max-h-[75%]">
+          <View className="flex-row items-center justify-between mb-3">
+            <Text className="text-foreground font-bold text-[17px] leading-[24px]">
+              {editing ? "Edit categories" : "Category"}
+            </Text>
+            <View className="flex-row items-center gap-3">
+              <TouchableOpacity
+                onPress={() => setEditing((value) => !value)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  editing ? "Done editing categories" : "Edit categories"
+                }
+                className="size-9 items-center justify-center rounded-xs bg-muted"
+              >
+                <Icon
+                  as={editing ? Plus : Pencil}
+                  size={16}
+                  className="text-foreground"
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                className="px-3 py-1.5 rounded-xs border border-border"
+              >
+                <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                  Close
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {!editing && (
+              <TouchableOpacity
+                onPress={() => onSelect(null)}
+                accessibilityRole="button"
+                accessibilityLabel="No category"
+                className="flex-row items-center justify-between py-3 border-b border-border/40"
+              >
+                <Text className="text-foreground text-[15px] leading-[22px]">
+                  No category
+                </Text>
+                {!selectedId && (
+                  <Text className="text-primary text-[13px] leading-[18px] font-bold">
+                    Current
+                  </Text>
+                )}
+              </TouchableOpacity>
+            )}
+
+            {categories.map((category) => (
+              <View
+                key={category.id}
+                className="flex-row items-center gap-3 py-2 border-b border-border/40"
+              >
+                {editing ? (
+                  <TextInput
+                    value={draft[category.id] ?? category.name}
+                    onChangeText={(text) =>
+                      setDraft((prev) => ({ ...prev, [category.id]: text }))
+                    }
+                    onEndEditing={() =>
+                      renameCategory(
+                        category.id,
+                        draft[category.id] ?? category.name,
+                      )
+                    }
+                    onSubmitEditing={() =>
+                      renameCategory(
+                        category.id,
+                        draft[category.id] ?? category.name,
+                      )
+                    }
+                    accessibilityLabel={`Rename ${category.name}`}
+                    className="flex-1 h-10 rounded-xs bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
+                    placeholderTextColor={PLACEHOLDER}
+                  />
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => onSelect(category.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Use category ${category.name}`}
+                    className="flex-1 py-2"
+                  >
+                    <Text className="text-foreground text-[15px] leading-[22px]">
+                      {category.name}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+                {editing && (
+                  <TouchableOpacity
+                    onPress={() => removeCategory(category.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Delete category ${category.name}`}
+                    className="size-9 items-center justify-center rounded-xs bg-muted"
+                  >
+                    <Icon
+                      as={Trash2}
+                      size={16}
+                      className="text-muted-foreground"
+                    />
+                  </TouchableOpacity>
+                )}
+                {!editing && selectedId === category.id && (
+                  <Text className="text-primary text-[13px] leading-[18px] font-bold">
+                    Current
+                  </Text>
+                )}
+              </View>
+            ))}
+
+            {categories.length === 0 && (
+              <Text className="text-muted-foreground text-[13px] leading-[18px] py-4">
+                No categories yet. Type a name below to make the first one.
+              </Text>
+            )}
+
+            <View className="flex-row items-center gap-2 mt-4">
+              <TextInput
+                value={newName}
+                onChangeText={setNewName}
+                onSubmitEditing={create}
+                placeholder="New category name"
+                placeholderTextColor={PLACEHOLDER}
+                accessibilityLabel="New category name"
+                className="flex-1 h-11 rounded-xs bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
+              />
+              <TouchableOpacity
+                onPress={create}
+                disabled={!newName.trim()}
+                accessibilityRole="button"
+                accessibilityLabel="Add category"
+                className={`h-11 px-4 rounded-xs items-center justify-center ${newName.trim() ? "bg-primary" : "bg-muted"}`}
+              >
+                <Text
+                  className={`text-[15px] leading-[22px] font-bold ${newName.trim() ? "text-primary-foreground" : "text-muted-foreground"}`}
+                >
+                  Add
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+export default CategorySheet;

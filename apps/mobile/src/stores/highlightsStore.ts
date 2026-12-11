@@ -29,6 +29,8 @@ export interface Highlight {
   endSeconds?: number;
   note: string;
   createdAt: string;
+  /** Category id, or missing when the moment has none. */
+  categoryId?: string;
   /** A still picked from inside the range, for the card. */
   frameUri?: string;
   frameAt?: number;
@@ -61,6 +63,7 @@ interface HighlightsState {
   highlights: Highlight[];
   addHighlight: (highlight: NewHighlight) => Highlight;
   updateNote: (id: string, note: string) => void;
+  setCategory: (id: string, categoryId?: string) => void;
   removeHighlight: (id: string) => void;
   setFrame: (id: string, frameUri: string, frameAt: number) => void;
 }
@@ -82,6 +85,12 @@ export const useHighlightsStore = create<HighlightsState>()(
         set((state) => ({
           highlights: state.highlights.map((item) =>
             item.id === id ? { ...item, note } : item,
+          ),
+        })),
+      setCategory: (id, categoryId) =>
+        set((state) => ({
+          highlights: state.highlights.map((item) =>
+            item.id === id ? { ...item, categoryId } : item,
           ),
         })),
       removeHighlight: (id) =>

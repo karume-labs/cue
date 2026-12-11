@@ -1,7 +1,13 @@
 import { router } from "expo-router";
-import { Film, Highlighter, Trash2 } from "lucide-react-native";
+import { Film, Highlighter, Tag, Trash2 } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { FlatList, Image, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -10,6 +16,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
+import CategorySheet from "@/features/highlights/CategorySheet";
 import {
   episodeLabel,
   groupByMedia,
@@ -18,6 +25,7 @@ import {
 import { useEpisodeInfo } from "@/features/highlights/useEpisodeInfo";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
+import { useCategoriesStore } from "@/stores/categoriesStore";
 import { type Clip, useClipsStore } from "@/stores/clipsStore";
 import { type Highlight, useHighlightsStore } from "@/stores/highlightsStore";
 
@@ -31,11 +39,42 @@ const HighlightsScreen = () => {
   const removeHighlight = useHighlightsStore((store) => store.removeHighlight);
   const clips = useClipsStore((store) => store.clips);
   const removeClip = useClipsStore((store) => store.removeClip);
+  const setClipCategory = useClipsStore((store) => store.setCategory);
+  const setHighlightCategory = useHighlightsStore((store) => store.setCategory);
+  const categories = useCategoriesStore((store) => store.categories);
   // An empty Highlights list is a rest moment: nothing is in progress.
   const credit = useCredit("highlights_empty");
 
-  const highlightGroups = useMemo(() => groupByMedia(highlights), [highlights]);
-  const clipGroups = useMemo(() => groupByMedia(clips), [clips]);
+  // Filter by category, and tag an item from its card.
+  const [filterCategory, setFilterCategory] = useState<string | null>(null);
+  const [categoryTarget, setCategoryTarget] = useState<{
+    id: string;
+    kind: "clip" | "highlight";
+    current?: string;
+  } | null>(null);
+  const categoryName = (id?: string) =>
+    categories.find((category) => category.id === id)?.name;
+
+  const visibleHighlights = useMemo(
+    () =>
+      filterCategory
+        ? highlights.filter((item) => item.categoryId === filterCategory)
+        : highlights,
+    [highlights, filterCategory],
+  );
+  const visibleClips = useMemo(
+    () =>
+      filterCategory
+        ? clips.filter((item) => item.categoryId === filterCategory)
+        : clips,
+    [clips, filterCategory],
+  );
+
+  const highlightGroups = useMemo(
+    () => groupByMedia(visibleHighlights),
+    [visibleHighlights],
+  );
+  const clipGroups = useMemo(() => groupByMedia(visibleClips), [visibleClips]);
   // One list at a time; the two kinds differ, so the union is spelled out.
   const groups = (segment === "clips"
     ? clipGroups
@@ -75,8 +114,8 @@ const HighlightsScreen = () => {
         <View className="flex-row gap-2 px-5 pb-3">
           {(
             [
-              ["highlights", `Highlights (${highlights.length})`],
-              ["clips", `Clips (${clips.length})`],
+              ["highlights", `Highlights (${visibleHighlights.length})`],
+              ["clips", `Clips (${visibleClips.length})`],
             ] as const
           ).map(([value, label]) => {
             const active = segment === value;
@@ -96,6 +135,37 @@ const HighlightsScreen = () => {
             );
           })}
         </View>
+
+        {categories.length > 0 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="mb-3 max-h-9"
+            contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+          >
+            {[{ id: null as string | null, name: "All" }, ...categories].map(
+              (category) => {
+                const active = filterCategory === category.id;
+                return (
+                  <TouchableOpacity
+                    key={category.id ?? "all"}
+                    onPress={() => setFilterCategory(category.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Filter by ${category.name}`}
+                    accessibilityState={active ? { selected: true } : {}}
+                    className={`px-3 min-h-9 rounded-full border items-center justify-center ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
+                  >
+                    <Text
+                      className={`text-[13px] leading-[18px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
+                    >
+                      {category.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              },
+            )}
+          </ScrollView>
+        )}
 
         {groups.length === 0 && (
           <EmptyState segment={segment} credit={credit} />
@@ -121,12 +191,30 @@ const HighlightsScreen = () => {
                     <ClipCard
                       key={item.id}
                       clip={item as Clip}
+                      categoryName={categoryName((item as Clip).categoryId)}
+                      onTag={() =>
+                        setCategoryTarget({
+                          id: item.id,
+                          kind: "clip",
+                          current: (item as Clip).categoryId,
+                        })
+                      }
                       onDelete={() => removeClip(item.id)}
                     />
                   ) : (
                     <HighlightCard
                       key={item.id}
                       highlight={item as Highlight}
+                      categoryName={categoryName(
+                        (item as Highlight).categoryId,
+                      )}
+                      onTag={() =>
+                        setCategoryTarget({
+                          id: item.id,
+                          kind: "highlight",
+                          current: (item as Highlight).categoryId,
+                        })
+                      }
                       onOpen={() => openHighlight(item as Highlight)}
                       onDelete={() => removeHighlight(item.id)}
                     />
@@ -137,6 +225,22 @@ const HighlightsScreen = () => {
           )}
         />
       </SafeAreaView>
+
+      <CategorySheet
+        visible={categoryTarget != null}
+        selectedId={categoryTarget?.current}
+        onSelect={(categoryId) => {
+          if (!categoryTarget) return;
+          if (categoryTarget.kind === "clip") {
+            setClipCategory(categoryTarget.id, categoryId ?? undefined);
+          } else {
+            setHighlightCategory(categoryTarget.id, categoryId ?? undefined);
+          }
+          setFilterCategory(null);
+          setCategoryTarget(null);
+        }}
+        onClose={() => setCategoryTarget(null)}
+      />
     </View>
   );
 };
@@ -160,10 +264,12 @@ const MomentThumb: React.FC<{
   );
 };
 
-const ClipCard: React.FC<{ clip: Clip; onDelete: () => void }> = ({
-  clip,
-  onDelete,
-}) => {
+const ClipCard: React.FC<{
+  clip: Clip;
+  categoryName?: string;
+  onTag: () => void;
+  onDelete: () => void;
+}> = ({ clip, categoryName, onTag, onDelete }) => {
   const info = useEpisodeInfo(
     clip.mediaType,
     clip.tmdbId,
@@ -184,13 +290,30 @@ const ClipCard: React.FC<{ clip: Clip; onDelete: () => void }> = ({
             {label ? `${label} · ` : ""}
             {formatTime(clip.startSeconds)} → {formatTime(clip.endSeconds)}
           </Text>
-          <TouchableOpacity
-            onPress={onDelete}
-            accessibilityLabel="Delete clip"
-            className="size-8 items-center justify-center bg-muted rounded-xs"
-          >
-            <Icon as={Trash2} size={14} className="text-muted-foreground" />
-          </TouchableOpacity>
+          <View className="flex-row items-center gap-1">
+            <TouchableOpacity
+              onPress={onTag}
+              accessibilityLabel={
+                categoryName ? `Category: ${categoryName}` : "Add a category"
+              }
+              className="size-8 items-center justify-center bg-muted rounded-xs"
+            >
+              <Icon
+                as={Tag}
+                size={14}
+                className={
+                  categoryName ? "text-primary" : "text-muted-foreground"
+                }
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={onDelete}
+              accessibilityLabel="Delete clip"
+              className="size-8 items-center justify-center bg-muted rounded-xs"
+            >
+              <Icon as={Trash2} size={14} className="text-muted-foreground" />
+            </TouchableOpacity>
+          </View>
         </View>
         {info.name ? (
           <Text
@@ -201,7 +324,12 @@ const ClipCard: React.FC<{ clip: Clip; onDelete: () => void }> = ({
           </Text>
         ) : null}
         <Text className="text-muted-foreground text-[13px] leading-[18px] mt-1">
-          {clip.galleryUri ? "Saved to gallery" : "Saved in app storage"} ·{" "}
+          {clip.path
+            ? clip.galleryUri
+              ? "Saved to gallery"
+              : "Saved in app storage"
+            : "Cut failed, moment kept"}
+          {categoryName ? ` · ${categoryName}` : ""} ·{" "}
           {new Date(clip.createdAt).toLocaleDateString()}
         </Text>
       </View>
@@ -211,9 +339,11 @@ const ClipCard: React.FC<{ clip: Clip; onDelete: () => void }> = ({
 
 const HighlightCard: React.FC<{
   highlight: Highlight;
+  categoryName?: string;
+  onTag: () => void;
   onOpen: () => void;
   onDelete: () => void;
-}> = ({ highlight, onOpen, onDelete }) => {
+}> = ({ highlight, categoryName, onTag, onOpen, onDelete }) => {
   const info = useEpisodeInfo(
     highlight.mediaType,
     highlight.tmdbId,
@@ -268,17 +398,33 @@ const HighlightCard: React.FC<{
             </Text>
           )}
           <Text className="text-muted-foreground text-[13px] leading-[18px] mt-1">
+            {categoryName ? `${categoryName} · ` : ""}
             {new Date(highlight.createdAt).toLocaleDateString()}
           </Text>
         </TouchableOpacity>
       </View>
-      <TouchableOpacity
-        onPress={onDelete}
-        accessibilityLabel="Delete highlight"
-        className="size-8 self-start items-center justify-center bg-muted rounded-xs"
-      >
-        <Icon as={Trash2} size={14} className="text-muted-foreground" />
-      </TouchableOpacity>
+      <View className="self-start gap-1">
+        <TouchableOpacity
+          onPress={onTag}
+          accessibilityLabel={
+            categoryName ? `Category: ${categoryName}` : "Add a category"
+          }
+          className="size-8 items-center justify-center bg-muted rounded-xs"
+        >
+          <Icon
+            as={Tag}
+            size={14}
+            className={categoryName ? "text-primary" : "text-muted-foreground"}
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={onDelete}
+          accessibilityLabel="Delete highlight"
+          className="size-8 items-center justify-center bg-muted rounded-xs"
+        >
+          <Icon as={Trash2} size={14} className="text-muted-foreground" />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };

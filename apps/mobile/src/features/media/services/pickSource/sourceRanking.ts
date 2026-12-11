@@ -22,7 +22,7 @@ export const scoreTorrent = (
   preferredQuality?: string,
   durationSeconds?: number,
 ): number => {
-  const preferred = (preferredQuality ?? "1080p").toUpperCase();
+  const preferred = (preferredQuality ?? "720p").toUpperCase();
   const preferredBonus =
     torrent.quality.toUpperCase() === preferred ? 100000 : 0;
   const cap = maxComfortableBytes(durationSeconds ?? 0);

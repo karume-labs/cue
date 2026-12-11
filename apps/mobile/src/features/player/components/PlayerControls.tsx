@@ -1,6 +1,8 @@
 import Slider from "@react-native-community/slider";
+import * as Haptics from "expo-haptics";
 import {
   ChevronLeft,
+  ChevronRight,
   Gauge,
   Hand,
   Highlighter,
@@ -59,6 +61,15 @@ export interface PlayerControlsProps {
 // Preview chip that follows the finger on the seek bar. Compact, with a border
 // and a shadow so it reads over any video.
 const PREVIEW_WIDTH = 120;
+// A scrub near a clip or highlight slides onto it: how close, in pixels.
+const SNAP_PX = 18;
+// How long a long-press label stays on screen.
+const TOOLTIP_MS = 1600;
+
+// The four zones of the top bar and the bottom bar use the same face, so a
+// theme change cannot make one icon look different from the next.
+const BUTTON_BASE =
+  "rounded-full bg-black/40 items-center justify-center border border-white/10";
 
 const PlayerControls: React.FC<PlayerControlsProps> = ({
   title,
@@ -93,6 +104,9 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   const [scrubbing, setScrubbing] = useState(false);
   const [scrubTime, setScrubTime] = useState(0);
   const [trackWidth, setTrackWidth] = useState(0);
+  // Label shown by a long press on an icon-only button.
+  const [tip, setTip] = useState<string | null>(null);
+  const tipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -101,6 +115,20 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
       useNativeDriver: true,
     }).start();
   }, [showControls, fadeAnim]);
+
+  useEffect(
+    () => () => {
+      if (tipTimer.current) clearTimeout(tipTimer.current);
+    },
+    [],
+  );
+
+  const showTip = (label: string) => {
+    setTip(label);
+    if (tipTimer.current) clearTimeout(tipTimer.current);
+    // The label is a hint, not a state: it fades away on its own.
+    tipTimer.current = setTimeout(() => setTip(null), TOOLTIP_MS);
+  };
 
   const span = duration > 0 ? duration : 1;
   const previewTime = scrubbing ? scrubTime : currentTime;
@@ -112,6 +140,44 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
       Math.max(0, trackWidth - previewWidth),
     ),
   );
+
+  // Closest mark start to a time, in seconds, or null when nothing is close.
+  const snapTarget = (time: number): number | null => {
+    if (trackWidth <= 0 || marks.length === 0) return null;
+    const secondsPerPixel = span / trackWidth;
+    let best: number | null = null;
+    let bestDistance = SNAP_PX * secondsPerPixel;
+    for (const mark of marks) {
+      const distance = Math.abs(mark.start - time);
+      if (distance < bestDistance) {
+        best = mark.start;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  };
+
+  const nearestMark = (direction: "prev" | "next"): number | null => {
+    if (marks.length === 0) return null;
+    const starts = marks
+      .map((mark) => mark.start)
+      .sort((a, b) => a - b)
+      .filter((start, index, list) => index === 0 || list[index - 1] !== start);
+    if (direction === "next") {
+      // A few seconds of slack so the current mark is skipped, not caught.
+      return starts.find((start) => start > currentTime + 2) ?? null;
+    }
+    const before = starts.filter((start) => start < currentTime - 2);
+    return before.length > 0 ? before[before.length - 1] : null;
+  };
+
+  const jumpToMark = (direction: "prev" | "next") => {
+    const target = nearestMark(direction);
+    if (target == null) return;
+    Haptics.selectionAsync().catch(() => {});
+    onSeek(target);
+    onControlsInteract();
+  };
 
   return (
     <Animated.View
@@ -134,8 +200,10 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
         <View pointerEvents={showControls ? "auto" : "none"}>
           <TouchableOpacity
             onPress={onBack}
+            onLongPress={() => showTip("Back")}
+            accessibilityRole="button"
             accessibilityLabel="Back"
-            className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+            className={`${BUTTON_BASE} size-10`}
           >
             <Icon as={ChevronLeft} size={20} className="text-white" />
           </TouchableOpacity>
@@ -154,7 +222,10 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {onPip && Platform.OS === "android" && (
             <TouchableOpacity
               onPress={onPip}
-              className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+              onLongPress={() => showTip("Picture in picture")}
+              accessibilityRole="button"
+              accessibilityLabel="Picture in picture"
+              className={`${BUTTON_BASE} size-10`}
             >
               <Icon as={PictureInPicture2} size={20} className="text-white" />
             </TouchableOpacity>
@@ -162,7 +233,10 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {!ended && (
             <TouchableOpacity
               onPress={onCycleRate}
-              className="h-10 px-3 rounded-full bg-black/40 flex-row items-center justify-center gap-1.5 border border-white/10"
+              onLongPress={() => showTip("Playback speed")}
+              accessibilityRole="button"
+              accessibilityLabel={`Playback speed ${rate} times`}
+              className={`${BUTTON_BASE} h-10 px-3 flex-row gap-1.5`}
             >
               <Icon as={Gauge} size={16} className="text-white" />
               <Text className="text-white font-semibold text-[13px] leading-[18px]">
@@ -173,7 +247,10 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {onOpenEpisodes && !ended && (
             <TouchableOpacity
               onPress={onOpenEpisodes}
-              className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+              onLongPress={() => showTip("Episodes")}
+              accessibilityRole="button"
+              accessibilityLabel="Episodes"
+              className={`${BUTTON_BASE} size-10`}
             >
               <Icon as={ListVideo} size={20} className="text-white" />
             </TouchableOpacity>
@@ -181,6 +258,8 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {onToggleLock && (
             <TouchableOpacity
               onPress={onToggleLock}
+              onLongPress={() => showTip(locked ? "Unlock" : "Lock controls")}
+              accessibilityRole="button"
               accessibilityLabel={
                 locked ? "Unlock taps and gestures" : "Lock taps and gestures"
               }
@@ -214,8 +293,10 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {onClip && !ended && (
             <TouchableOpacity
               onPress={onClip}
+              onLongPress={() => showTip("Make a clip")}
+              accessibilityRole="button"
               accessibilityLabel="Clip this moment"
-              className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+              className={`${BUTTON_BASE} size-10`}
             >
               <Icon as={Scissors} size={18} className="text-white" />
             </TouchableOpacity>
@@ -223,8 +304,10 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {onHighlight && !ended && (
             <TouchableOpacity
               onPress={onHighlight}
+              onLongPress={() => showTip("Save a highlight")}
+              accessibilityRole="button"
               accessibilityLabel="Save highlight"
-              className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+              className={`${BUTTON_BASE} size-10`}
             >
               <Icon as={Highlighter} size={20} className="text-white" />
             </TouchableOpacity>
@@ -232,10 +315,14 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {onToggleResize && (
             <TouchableOpacity
               onPress={onToggleResize}
+              onLongPress={() =>
+                showTip(isFill ? "Fit to screen" : "Fill screen")
+              }
+              accessibilityRole="button"
               accessibilityLabel={
                 isFill ? "Fit video in the screen" : "Fill the screen"
               }
-              className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+              className={`${BUTTON_BASE} size-10`}
             >
               <Icon
                 as={isFill ? Minimize : Maximize}
@@ -246,7 +333,10 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           )}
           <TouchableOpacity
             onPress={onOpenSubtitles}
-            className="size-10 rounded-full bg-black/40 items-center justify-center border border-white/10"
+            onLongPress={() => showTip("Subtitles")}
+            accessibilityRole="button"
+            accessibilityLabel="Subtitles"
+            className={`${BUTTON_BASE} size-10`}
           >
             <Icon as={Subtitles} size={20} className="text-white" />
           </TouchableOpacity>
@@ -260,16 +350,29 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
       >
         {ended ? (
           <TouchableOpacity
-            onPress={onReplay}
+            onPress={() => {
+              onReplay();
+              onControlsInteract();
+            }}
+            onLongPress={() => showTip("Watch again")}
             disabled={!showControls}
+            accessibilityRole="button"
+            accessibilityLabel="Watch again"
             className="size-20 rounded-full bg-black/50 items-center justify-center border border-white/20"
           >
             <Icon as={RotateCcw} size={32} className="text-white" />
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
-            onPress={onPlayPause}
+            onPress={() => {
+              onPlayPause();
+              // A button press acts and keeps the controls up.
+              onControlsInteract();
+            }}
+            onLongPress={() => showTip(isPlaying ? "Pause" : "Play")}
             disabled={!showControls}
+            accessibilityRole="button"
+            accessibilityLabel={isPlaying ? "Pause" : "Play"}
             className="size-20 rounded-full bg-black/50 items-center justify-center border border-white/20"
           >
             <Icon
@@ -282,6 +385,19 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
         )}
       </View>
 
+      {/* Long-press label for icon-only buttons. */}
+      {tip && (
+        <View
+          pointerEvents="none"
+          className="absolute left-0 right-0 items-center"
+          style={{ bottom: insets.bottom + 148 }}
+        >
+          <Text className="rounded-md bg-black/90 px-3 py-1.5 text-[13px] leading-[18px] text-white border border-white/20">
+            {tip}
+          </Text>
+        </View>
+      )}
+
       {/* Bottom Bar */}
       <View
         className="px-8 pb-8 pt-4 bg-black/30"
@@ -292,8 +408,36 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           <Text className="text-white font-medium text-[15px] leading-[22px]">
             {formatTime(previewTime)}
           </Text>
+          {/* Previous and next clip or highlight, when this episode has any. */}
+          {marks.length > 0 && (
+            <View className="flex-row items-center gap-2">
+              <TouchableOpacity
+                onPress={() => jumpToMark("prev")}
+                onLongPress={() => showTip("Previous clip")}
+                accessibilityRole="button"
+                accessibilityLabel="Previous clip or highlight"
+                className={`${BUTTON_BASE} size-8`}
+              >
+                <Icon as={ChevronLeft} size={16} className="text-white" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => jumpToMark("next")}
+                onLongPress={() => showTip("Next clip")}
+                accessibilityRole="button"
+                accessibilityLabel="Next clip or highlight"
+                className={`${BUTTON_BASE} size-8`}
+              >
+                <Icon as={ChevronRight} size={16} className="text-white" />
+              </TouchableOpacity>
+            </View>
+          )}
           <TouchableOpacity
             onPress={() => setShowRemaining((prev) => !prev)}
+            onLongPress={() => showTip("Time left or total time")}
+            accessibilityRole="button"
+            accessibilityLabel={
+              showRemaining ? "Show total time" : "Show time left"
+            }
             activeOpacity={0.7}
           >
             <Text className="text-white/60 font-medium text-[15px] leading-[22px]">
@@ -368,7 +512,8 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
             </View>
           )}
 
-          {/* Scrub preview: follows the finger, and the video moves on release */}
+          {/* Scrub preview: follows the finger, and the video moves on release.
+              The time is shown, and the mark it snapped to is named. */}
           {scrubbing && (
             <View
               pointerEvents="none"
@@ -398,6 +543,11 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                 <Text className="text-white font-semibold text-[13px] leading-[18px]">
                   {formatTime(scrubTime)}
                 </Text>
+                {marks.some((mark) => mark.start === scrubTime) && (
+                  <Text className="text-white/70 text-[11px] leading-[14px] text-center">
+                    Clip marker
+                  </Text>
+                )}
               </View>
             </View>
           )}
@@ -413,12 +563,21 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               onControlsInteract();
             }}
             onValueChange={(value) => {
-              setScrubTime(value);
+              // A scrub near a marker slides onto it, like a guide in a design
+              // tool, and gives one light tap so the pull is felt.
+              const snapped = snapTarget(value);
+              if (snapped != null && snapped !== scrubTime) {
+                Haptics.selectionAsync().catch(() => {});
+                setScrubTime(snapped);
+              } else if (snapped == null) {
+                setScrubTime(value);
+              }
               onControlsInteract();
             }}
             onSlidingComplete={(val) => {
               setScrubbing(false);
-              onSeek(val);
+              const snapped = snapTarget(val) ?? val;
+              onSeek(snapped);
               onControlsInteract();
             }}
             minimumTrackTintColor={PRIMARY} // Lavender

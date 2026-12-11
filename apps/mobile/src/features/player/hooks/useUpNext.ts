@@ -119,7 +119,7 @@ export const useUpNext = (options: UpNextOptions) => {
         }
       }
       const preferredQuality =
-        useAppStore.getState().settings.preferredQuality ?? "1080p";
+        useAppStore.getState().settings.preferredQuality ?? "720p";
       playEpisode(movie, targetSeason, targetEpisode, { preferredQuality });
     },
     [

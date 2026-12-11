@@ -154,6 +154,7 @@ const PlayerDetailScreen = () => {
   const [clipMessage, setClipMessage] = useState<string | null>(null);
   const addClip = useClipsStore((store) => store.addClip);
   const setClipFrame = useClipsStore((store) => store.setFrame);
+  const setClipPath = useClipsStore((store) => store.setPath);
   const setHighlightFrame = useHighlightsStore((store) => store.setFrame);
   const stalled = useStallDetector({
     playing: state.isPlaying,
@@ -278,7 +279,15 @@ const PlayerDetailScreen = () => {
     >
       {/* Video source - hidden when casting (TV is the display) */}
       {state.videoSource && !cast.isCasting && (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <View
+          pointerEvents="none"
+          // A PiP round trip can leave the surface blank. This tiny change
+          // makes the system draw it again, without reloading the video.
+          style={[
+            StyleSheet.absoluteFill,
+            { opacity: session.pipRevision % 2 === 0 ? 1 : 0.999 },
+          ]}
+        >
           <Video
             // A new key makes a new player when the file inside a pack changes,
             // so the next episode never reuses the old, ended instance (D2).
@@ -495,38 +504,48 @@ const PlayerDetailScreen = () => {
           }}
           onExport={async () => {
             if (!state.videoSource || clipEnd == null) return;
+            // The moment is saved before the cut runs, so the clip is in the
+            // list even when the cut fails on this device.
+            const startAt = clipStart;
+            const endAt = clipEnd;
+            const entry = addClip({
+              mediaId: route.mediaId,
+              mediaType: route.mediaType,
+              tmdbId: route.tmdbId,
+              title: media.movie?.title ?? "clip",
+              season: route.activeSeason,
+              episode: route.activeEpisodeNum,
+              startSeconds: startAt,
+              endSeconds: endAt,
+              path: "",
+            });
+            setClipStart(null);
+            setClipEnd(null);
             setClipExporting(true);
             setClipMessage("Cutting the clip…");
             try {
               console.info(
-                `[clip] export ${clipStart}s-${clipEnd ?? state.currentTime}s from ${state.videoSource?.slice(0, 60) ?? "none"}`,
+                `[clip] export ${startAt}s-${endAt}s from ${state.videoSource?.slice(0, 60) ?? "none"}`,
               );
               const result = await exportClip({
                 sourceUri: state.videoSource,
-                startSeconds: clipStart,
-                endSeconds: clipEnd,
+                startSeconds: startAt,
+                endSeconds: endAt,
                 title: media.movie?.title ?? "clip",
               });
-              const entry = addClip({
-                mediaId: route.mediaId,
-                mediaType: route.mediaType,
-                tmdbId: route.tmdbId,
-                title: media.movie?.title ?? "clip",
-                season: route.activeSeason,
-                episode: route.activeEpisodeNum,
-                startSeconds: clipStart,
-                endSeconds: clipEnd,
-                path: result.path,
-                galleryUri: result.galleryUri,
-              });
-              void attachFrame("clip", entry.id, clipStart, clipEnd);
+              setClipPath(entry.id, result.path, result.galleryUri);
+              void attachFrame("clip", entry.id, startAt, endAt);
               setClipMessage(
                 result.galleryUri
                   ? "Clip saved to your gallery."
                   : "Clip saved. Gallery save failed.",
               );
             } catch (error) {
-              setClipMessage(`Export failed: ${String(error)}`);
+              console.error("Clip export failed:", error);
+              void attachFrame("clip", entry.id, startAt, endAt);
+              setClipMessage(
+                "The clip is saved in Highlights, but the file cut failed.",
+              );
             } finally {
               setClipExporting(false);
             }
@@ -543,6 +562,7 @@ const PlayerDetailScreen = () => {
           fontSize={subs.subtitlePrefs.fontSize}
           color={subs.subtitlePrefs.color}
           backgroundOpacity={subs.subtitlePrefs.backgroundOpacity}
+          isFill={playerFit === "fill"}
         />
       )}
 

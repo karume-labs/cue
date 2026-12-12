@@ -1,40 +1,19 @@
 import { useCallback } from "react";
-import { Alert } from "react-native";
-import { useAppStore } from "@/features/shared/store/useAppStore";
 import { cueKey } from "./blend";
+import { useCueMenuStore } from "./cueMenuStore";
 
-// Long-press menu for a Cue card. "Not interested" hides the Cue and offers an
-// immediate undo in the same dialog.
+// Long-press menu for a Cue card. The menu is a bottom sheet (CueMenuSheet),
+// not a system alert: "Not interested" hides the Cue and the same sheet then
+// offers an immediate Undo.
 export const useCueMenu = () => {
-  const hideCue = useAppStore((state) => state.hideCue);
-  const unhideCue = useAppStore((state) => state.unhideCue);
+  const openMenu = useCueMenuStore((state) => state.open);
 
   return useCallback(
     (title: string, type: string, tmdbId: number) => {
       const key = cueKey({ type, tmdbId });
       console.info(`[cues] menu open ${key}`);
-      Alert.alert(title, "This title is a Cue.", [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Not interested",
-          style: "destructive",
-          onPress: () => {
-            hideCue(key);
-            console.info(`[cues] hidden ${key}`);
-            Alert.alert("Hidden", `${title} will not be shown as a Cue.`, [
-              {
-                text: "Undo",
-                onPress: () => {
-                  unhideCue(key);
-                  console.info(`[cues] unhidden ${key}`);
-                },
-              },
-              { text: "OK" },
-            ]);
-          },
-        },
-      ]);
+      openMenu({ key, title });
     },
-    [hideCue, unhideCue],
+    [openMenu],
   );
 };

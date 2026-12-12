@@ -46,6 +46,7 @@ import {
 } from "@/features/credits/creditSource";
 import { useCreditsStore } from "@/features/credits/creditsStore";
 import { BUNDLED_CREDITS } from "@/features/credits/types";
+import CueMenuSheet from "@/features/cues/CueMenuSheet";
 import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import UpdateGate from "@/features/updates/UpdateGate";
@@ -403,6 +404,9 @@ const RootLayout: React.FC = () => {
                   painted it in Inter: headings lost their tops and chip labels
                   lost their last letters. The splash still covers this wait. */}
               {bootReady ? screens : null}
+              {/* The Cue long-press sheet sits above every screen, so a card
+                  in any list opens the same sheet. */}
+              <CueMenuSheet />
             </ThemeProvider>
           </BottomSheetModalProvider>
           {/* The update check runs after the first screen, and its dialog sits

@@ -1,36 +1,33 @@
 {
   "app": "cue",
-  "version": "1.0.2",
-  "versionCode": 3,
+  "version": "1.0.3",
+  "versionCode": 4,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-12T07:37:37.709Z",
+  "releasedAt": "2026-12-12T13:58:23.695Z",
   "notes": [
-    "Films play the title you tap, because the year is checked too",
-    "The season screen shows its episodes again",
-    "The more button on an episode opens its actions",
-    "Loading placeholders have the right size and colour",
-    "Cast a video from the player to your TV"
+    "The Cue menu opens in a bottom sheet, not a system alert",
+    "Undo sits in the same sheet after \"Not interested\""
   ],
   "apks": {
     "arm64-v8a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.2/app-arm64-v8a-release.apk",
-      "size": 46783339,
-      "sha256": "f8a78fdb72883e0c4158d808cbf445f4a31cc97f8c00e9fd7701c8ecd9d4c0c9"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.3/app-arm64-v8a-release.apk",
+      "size": 46784811,
+      "sha256": "fa447edf6ee01fb407ceaf73ece76acdd687fb138c1456b3c3baa4b5fc86790b"
     },
     "armeabi-v7a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.2/app-armeabi-v7a-release.apk",
-      "size": 28499643,
-      "sha256": "13701033709c90bc0c2a3843dff2aeb7865881cd5b72c53ff6bb044536ecd559"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.3/app-armeabi-v7a-release.apk",
+      "size": 28501111,
+      "sha256": "8a3b4a16c6fe4285f3a1db16998abbcc68276e80bde6c1ab70b5935b83ed4e84"
     },
     "x86_64": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.2/app-x86_64-release.apk",
-      "size": 42501830,
-      "sha256": "c031ca8512b6c461500230c2a4a4971f0e8606aaff5b0adbd5040d1615012118"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.3/app-x86_64-release.apk",
+      "size": 42503302,
+      "sha256": "ca41ed1a61118840c152aeb2f7553404883323e2ee39e796d08208c76d4cbfad"
     },
     "universal": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.2/app-universal-release.apk",
-      "size": 87544897,
-      "sha256": "c4f90e5977a31477fcab01a0334b963159330a0621852d1aa445284f63e05d19"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.3/app-universal-release.apk",
+      "size": 87546369,
+      "sha256": "eff3be70d4a94b7df034cb7633c0e620e8a9763422340d3475a38cbc7384022f"
     }
   }
 }

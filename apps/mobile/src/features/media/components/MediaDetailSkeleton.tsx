@@ -1,10 +1,20 @@
 import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import { ScrollView, StatusBar, TouchableOpacity, View } from "react-native";
+import {
+  Dimensions,
+  ScrollView,
+  StatusBar,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HERO_HEIGHT } from "@/features/media/components/MediaHero";
+
+// The hero is as wide as the window, so the placeholder takes the same width.
+// `w-full` inside a scroll view measured 0 and the block was not drawn.
+const { width } = Dimensions.get("window");
 
 // The first screen of this page is the backdrop, so that is the one thing the
 // page fetches and the one thing that gets a placeholder. The title, the
@@ -34,8 +44,8 @@ export const MediaDetailSkeleton = () => {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <Skeleton
-          className="w-full rounded-none"
-          style={{ height: HERO_HEIGHT }}
+          className="rounded-none"
+          style={{ width, height: HERO_HEIGHT }}
         />
       </ScrollView>
     </View>

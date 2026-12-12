@@ -44,7 +44,13 @@ const fetchTpbTorrents = async (
   }
   console.info(`[sources] tpb items=${results.length}`);
 
-  return results.slice(0, 25).map((torrent) => ({
+  // A movie query also returns other films that carry the same word
+  // ("Home" also finds "Daddy's Home", "Home Sweet Hell"). A release name
+  // starts with the film title, so keep those and drop the rest.
+  const matched =
+    movie.mediaType === "movie" ? sameMovie(results, movie) : results;
+
+  return matched.slice(0, 25).map((torrent) => ({
     url: magnetFromHash(torrent.info_hash, torrent.name),
     magnet: magnetFromHash(torrent.info_hash, torrent.name),
     hash: torrent.info_hash,
@@ -60,5 +66,24 @@ const fetchTpbTorrents = async (
 };
 
 const pad2 = (n: number): string => String(n).padStart(2, "0");
+
+const normalize = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+// Keeps the releases that name this film first. Nothing is dropped when no
+// release matches: an empty list would hide the sources the user can still try.
+const sameMovie = (results: TpbResult[], movie: Movie): TpbResult[] => {
+  const title = normalize(movie.title);
+  if (!title) return results;
+  const kept = results.filter((result) => {
+    const name = normalize(result.name);
+    if (!name.startsWith(title)) return false;
+    return movie.year <= 0 || name.includes(String(movie.year));
+  });
+  return kept.length > 0 ? kept : results;
+};
 
 export { fetchTpbTorrents };

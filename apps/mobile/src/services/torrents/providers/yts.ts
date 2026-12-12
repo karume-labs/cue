@@ -2,6 +2,35 @@ import { YTS_API_BASE_URL } from "@/lib/constants";
 import { fetchWithTimeout } from "@/services/torrents/http";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
+interface YtsMovie {
+  title: string;
+  year?: number;
+  torrents?: MovieTorrent[];
+}
+
+// YTS searches the whole title, so a query for "Home" also returns "Chasing
+// Home", "Welcome Home" and so on. Taking the first result played a different
+// film: the wrong torrent, and no peers for the film the user opened. Only a
+// record with the same name counts, and then the same year wins.
+const normalizeTitle = (title: string): string =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const pickMovie = (results: YtsMovie[], movie: Movie): YtsMovie | undefined => {
+  const wanted = normalizeTitle(movie.title);
+  const sameTitle = results.filter((r) => normalizeTitle(r.title) === wanted);
+  if (sameTitle.length === 0) return undefined;
+  if (movie.year <= 0) return sameTitle[0];
+  // Closest year wins; a record with no year is the last choice.
+  return sameTitle.reduce((best, result) => {
+    const distance = Math.abs((result.year ?? 0) - movie.year);
+    const bestDistance = Math.abs((best.year ?? 0) - movie.year);
+    return distance < bestDistance ? result : best;
+  }, sameTitle[0]);
+};
+
 // Movies: YTS
 const fetchYtsTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
   const url = `${YTS_API_BASE_URL}/list_movies.json?query_term=${encodeURIComponent(
@@ -11,14 +40,11 @@ const fetchYtsTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
   if (!response.ok) return [];
 
   const data = await response.json();
-  const results: Array<{ title: string; torrents?: MovieTorrent[] }> =
-    data?.data?.movies ?? [];
-  if (results.length === 0) return [];
-
-  const exact =
-    results.find(
-      (result) => result.title.toLowerCase() === movie.title.toLowerCase(),
-    ) ?? results[0];
+  const results: YtsMovie[] = data?.data?.movies ?? [];
+  const exact = pickMovie(results, movie);
+  // No record with this name: the caller then uses The Pirate Bay instead of
+  // streaming a different film's torrent.
+  if (!exact) return [];
 
   return (exact.torrents ?? []).map((torrent) => ({
     url: torrent.url,

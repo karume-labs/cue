@@ -1,8 +1,11 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { StatusBar, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StatusBar, TouchableOpacity, View } from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import {
@@ -71,6 +74,7 @@ const EpisodeSeasonScreen = () => {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("episode");
+  const insets = useSafeAreaInsets();
 
   const cycleSortBy = () => {
     setSortBy((prev) => {
@@ -158,45 +162,57 @@ const EpisodeSeasonScreen = () => {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={["top"]}
+      // A style, not only the class: Uniwind does not style this component, and
+      // the list inside an auto-height box measured 0 and drew nothing.
+      style={{ flex: 1 }}
+      className="bg-background"
+    >
       <StatusBar
         barStyle="light-content"
         backgroundColor="transparent"
         translucent
       />
 
-      {/* Header */}
-      <View className="flex-row items-center px-4 pt-14 pb-3 gap-3 border-b border-border/40 bg-background">
+      {/* Header. The title block sets its own height: the subtitle was being
+          drawn under the search bar below it. */}
+      <View className="flex-row items-center px-4 py-3 gap-3 border-b border-border/40 bg-background">
         <TouchableOpacity
           onPress={() => router.back()}
           className="size-10 bg-muted items-center justify-center rounded-xl border border-border/10"
         >
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
         </TouchableOpacity>
-        <View className="flex-1">
+        <View className="flex-1 justify-center">
           <Text
             className="text-foreground font-bold text-[17px] leading-[24px]"
             numberOfLines={1}
           >
             {movie?.title ?? ""}
           </Text>
-          <Text className="text-muted-foreground text-[13px] leading-[18px]">
+          <Text
+            className="text-muted-foreground text-[13px] leading-[18px]"
+            numberOfLines={1}
+          >
             Season {season}
           </Text>
         </View>
       </View>
 
       {isLoading ? (
-        <SeasonEpisodesSection
-          movie={movie ?? null}
-          season={season}
-          episodes={undefined}
-          isLoading
-          loadingEpisode={null}
-          onPlayEpisode={() => {}}
-          searchQuery={searchQuery}
-          sortBy={sortBy}
-        />
+        <View className="flex-1">
+          <SeasonEpisodesSection
+            movie={movie ?? null}
+            season={season}
+            episodes={undefined}
+            isLoading
+            loadingEpisode={null}
+            onPlayEpisode={() => {}}
+            searchQuery={searchQuery}
+            sortBy={sortBy}
+          />
+        </View>
       ) : isError || !episodes || episodes.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8 gap-2">
           <Text className="text-foreground font-bold text-[17px] leading-[24px]">
@@ -208,7 +224,14 @@ const EpisodeSeasonScreen = () => {
           </Text>
         </View>
       ) : (
-        <View className="flex-1">
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingTop: 12,
+            paddingBottom: insets.bottom + 24,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
           <EpisodesSearchToolbar
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -225,7 +248,7 @@ const EpisodeSeasonScreen = () => {
             searchQuery={searchQuery}
             sortBy={sortBy}
           />
-        </View>
+        </ScrollView>
       )}
     </SafeAreaView>
   );

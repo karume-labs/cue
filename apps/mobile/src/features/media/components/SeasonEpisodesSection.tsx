@@ -1,6 +1,6 @@
-import { FlashList } from "@shopify/flash-list";
-import { useMemo, useState } from "react";
-import { View } from "react-native";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { useMemo, useRef, useState } from "react";
+import { TouchableOpacity, View } from "react-native";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { EpisodeActionsSheet } from "@/features/media/components/EpisodeActionsSheet";
@@ -62,6 +62,14 @@ export const SeasonEpisodesSection = ({
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   // The row opened its "more" sheet. `null` means the sheet is closed.
   const [actionEpisode, setActionEpisode] = useState<TvEpisode | null>(null);
+  const actionsSheetRef = useRef<BottomSheetModal>(null);
+
+  // Set the episode first so the sheet has its content, then open it from the
+  // press itself. Both happen in the same render batch.
+  const openActions = (episode: TvEpisode) => {
+    setActionEpisode(episode);
+    actionsSheetRef.current?.present();
+  };
 
   const progressFor = (episode: TvEpisode): number | undefined => {
     if (!mediaId) return undefined;
@@ -127,15 +135,6 @@ export const SeasonEpisodesSection = ({
     [processedEpisodes, visibleCount],
   );
 
-  // FlashList skips re-rendering cells unless `data` or `extraData` changes.
-  // Progress (watchHistory) and the per-row spinner (loadingEpisode) are state
-  // outside the data array, so surface them here or rows go stale (buttons keep
-  // showing the old spinner / progress appears late after leaving the player).
-  const extraData = useMemo(
-    () => ({ watchHistory, loadingEpisode, mediaId, season }),
-    [watchHistory, loadingEpisode, mediaId, season],
-  );
-
   const hasMore = visibleCount < processedEpisodes.length;
 
   if (isLoading) {
@@ -162,54 +161,55 @@ export const SeasonEpisodesSection = ({
     );
   }
 
+  // Plain rows, not a FlashList: a virtualized list cannot measure itself in
+  // every parent this section lives in (the season screen and the detail
+  // screen's scroll view), and the rows it failed to draw left the page blank.
   return (
     <>
-      <FlashList
-        data={visibleEpisodes}
-        keyExtractor={(item) => String(item.id)}
-        extraData={extraData}
-        onEndReached={() => {
-          if (hasMore) setVisibleCount((c) => c + PAGE_SIZE);
-        }}
-        onEndReachedThreshold={0.5}
-        renderItem={({ item: episode }) => (
+      <View className="px-5">
+        {visibleEpisodes.map((episode) => (
           <EpisodeRow
+            key={String(episode.id)}
             episode={episode}
             loading={loadingEpisode === episode.episodeNumber}
             progress={progressFor(episode)}
             onPlay={() => onPlayEpisode(episode)}
-            onMore={() => setActionEpisode(episode)}
+            onMore={() => openActions(episode)}
             watched={isWatched(episode)}
           />
-        )}
-        ListFooterComponent={
-          hasMore ? (
-            <View className="py-4 items-center">
-              <Text className="text-muted-foreground text-[13px] leading-[18px]">
-                {visibleCount} of {processedEpisodes.length}
-              </Text>
-            </View>
-          ) : processedEpisodes.length > 0 ? (
-            <View className="py-4 items-center">
-              <Text className="text-muted-foreground text-[13px] leading-[18px]">
-                {processedEpisodes.length} episodes
-              </Text>
-            </View>
-          ) : null
-        }
-        ListEmptyComponent={
-          searchQuery ? (
-            <View className="items-center py-10 px-8">
-              <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
-                No episodes match "{searchQuery}"
-              </Text>
-            </View>
-          ) : null
-        }
-        contentContainerStyle={{ paddingHorizontal: 20 }}
-      />
+        ))}
+      </View>
+
+      {hasMore ? (
+        <View className="py-4 items-center">
+          <TouchableOpacity
+            onPress={() => setVisibleCount((count) => count + PAGE_SIZE)}
+            activeOpacity={0.7}
+            className="min-h-10 px-4 justify-center bg-muted border border-border/60 rounded-xs"
+          >
+            <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+              Show more ({processedEpisodes.length - visibleCount} left)
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : processedEpisodes.length > 0 ? (
+        <View className="py-4 items-center">
+          <Text className="text-muted-foreground text-[13px] leading-[18px]">
+            {processedEpisodes.length} episodes
+          </Text>
+        </View>
+      ) : null}
+
+      {processedEpisodes.length === 0 && searchQuery ? (
+        <View className="items-center py-10 px-8">
+          <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
+            No episodes match "{searchQuery}"
+          </Text>
+        </View>
+      ) : null}
 
       <EpisodeActionsSheet
+        ref={actionsSheetRef}
         episode={actionEpisode}
         watched={actionEpisode ? isWatched(actionEpisode) : false}
         onClose={() => setActionEpisode(null)}

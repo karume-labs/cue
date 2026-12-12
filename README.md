@@ -5,6 +5,10 @@ torrents while they download, keeps a local library and history, downloads for
 offline viewing, cuts clips, and has an optional on-device Advanced search.
 There is no Cue account and no Cue server that holds your media.
 
+<div align="center">
+  <img src="thanos.gif" alt="Thanos GIF" width="358">
+</div>
+
 This repository is a bun workspace with two apps.
 
 ```

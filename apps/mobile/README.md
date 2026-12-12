@@ -3,7 +3,7 @@
 A movie/TV streaming and download app for Android, built with Expo and React Native. It discovers titles via TMDB, finds torrents for them, and plays them live over a local streaming server backed by a native Go BitTorrent daemon - or downloads them for offline playback.
 
 <div align="center">
-  <img src="thanos.gif" alt="Thanos GIF">
+  <img src="../../thanos.gif" alt="Thanos GIF" width="358">
 </div>
 
 ## Features

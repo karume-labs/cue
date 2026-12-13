@@ -5,14 +5,7 @@ import {
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { Download, RefreshCw } from "lucide-react-native";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -44,7 +37,6 @@ import { useThemeColors } from "@/lib/useThemeColors";
 // file is ready.
 const UpdateGate: React.FC = () => {
   const colors = useThemeColors();
-  const overlayId = useId();
   const sheetRef = useRef<BottomSheetModal>(null);
   const phase = useUpdatesStore((s) => s.phase);
   const manifest = useUpdatesStore((s) => s.manifest);

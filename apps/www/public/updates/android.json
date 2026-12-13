@@ -1,10 +1,14 @@
 {
   "app": "cue",
-  "version": "1.0.5",
-  "versionCode": 6,
+  "version": "1.0.4",
+  "versionCode": 5,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-13T16:08:17.737Z",
-  "notes": ["Sheet test entry, removed right after"],
+  "releasedAt": "2026-12-13T15:55:36.252Z",
+  "notes": [
+    "Unreleased films and episodes no longer play",
+    "The update prompt is a bottom sheet that keeps working in the background",
+    "Fix a bug where the update sheet never drew"
+  ],
   "apks": {
     "arm64-v8a": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-arm64-v8a-release.apk",

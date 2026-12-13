@@ -59,6 +59,8 @@ export interface Movie {
   description_full: string;
   language: string;
   status?: string;
+  /** Full release date (`YYYY-MM-DD`) when the source has it. */
+  releaseDate?: string;
   numberOfSeasons?: number;
   /** Air date of the latest episode (TV only), as `YYYY-MM-DD`. */
   lastEpisodeAir?: string;

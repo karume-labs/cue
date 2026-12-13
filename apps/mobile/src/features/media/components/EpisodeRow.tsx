@@ -18,6 +18,8 @@ interface EpisodeRowProps {
   onMore?: () => void;
   /** True when the episode is finished or was marked watched by hand. */
   watched?: boolean;
+  /** True while the air date is in the future: the episode cannot play. */
+  notAired?: boolean;
 }
 
 // The row keeps one action (play) so the episode text keeps its width. The
@@ -30,6 +32,7 @@ export const EpisodeRow = memo(
     onPlay,
     onMore,
     watched,
+    notAired,
   }: EpisodeRowProps) => (
     <View>
       <View className="flex-row gap-3 py-3 border-b border-border/40">
@@ -73,6 +76,13 @@ export const EpisodeRow = memo(
                 </Text>
               </View>
             )}
+            {notAired && (
+              <View className="flex-row items-center gap-1">
+                <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold">
+                  Not aired yet
+                </Text>
+              </View>
+            )}
             {watched && (
               <View
                 className="flex-row items-center gap-1"
@@ -112,14 +122,20 @@ export const EpisodeRow = memo(
             </TouchableOpacity>
           )}
           <TouchableOpacity
-            onPress={onPlay}
-            disabled={loading}
+            onPress={notAired ? undefined : onPlay}
+            disabled={loading || notAired}
             activeOpacity={0.7}
-            accessibilityLabel={`Play episode ${episode.episodeNumber}`}
-            className="size-11 rounded-xl bg-primary/10 items-center justify-center"
+            accessibilityLabel={
+              notAired
+                ? `Episode ${episode.episodeNumber} has not aired yet`
+                : `Play episode ${episode.episodeNumber}`
+            }
+            className={`size-11 rounded-xl items-center justify-center ${notAired ? "bg-muted" : "bg-primary/10"}`}
           >
             {loading ? (
               <ActivityIndicator size="small" color={PRIMARY} />
+            ) : notAired ? (
+              <Icon as={Calendar} size={18} className="text-muted-foreground" />
             ) : (
               <Icon as={Play} size={18} className="text-primary fill-primary" />
             )}

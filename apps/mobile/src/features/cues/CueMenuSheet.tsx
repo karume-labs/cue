@@ -32,10 +32,17 @@ export const CueMenuSheet = () => {
   // A sheet that is open when its screen goes away must not leave a mark.
   useEffect(() => () => setOverlayOpen(overlayId, false), [overlayId]);
 
+  // The sheet library locks a modal that is dismissed before it was presented:
+  // its status then stays "dismissing", and every later present() draws
+  // nothing. So dismiss() runs only while the sheet is really open, and a
+  // finished dismiss clears the mark first.
+  const isPresented = useRef(false);
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isPresented.current) {
+      isPresented.current = true;
       sheetRef.current?.present();
-    } else {
+    } else if (!isOpen && isPresented.current) {
+      isPresented.current = false;
       sheetRef.current?.dismiss();
     }
   }, [isOpen]);
@@ -63,9 +70,11 @@ export const CueMenuSheet = () => {
       backgroundStyle={{ backgroundColor: colors.popover }}
       handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose
-      onChange={(index) => {
-        setOverlayOpen(overlayId, index >= 0);
-        if (index < 0) close();
+      onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
+      // A drag down closes the sheet. A programmatic dismiss lands here too.
+      onDismiss={() => {
+        isPresented.current = false;
+        close();
       }}
     >
       <BottomSheetView

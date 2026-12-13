@@ -407,11 +407,12 @@ const RootLayout: React.FC = () => {
               {/* The Cue long-press sheet sits above every screen, so a card
                   in any list opens the same sheet. */}
               <CueMenuSheet />
+              {/* The update check runs after the first screen, and its sheet
+                  sits above every route so an update is offered wherever the
+                  user is. It needs the sheet provider above it. */}
+              {bootReady ? <UpdateGate /> : null}
             </ThemeProvider>
           </BottomSheetModalProvider>
-          {/* The update check runs after the first screen, and its dialog sits
-              above every route so an update is offered wherever the user is. */}
-          {bootReady ? <UpdateGate /> : null}
           <PortalHost />
         </SettingsProvider>
       </QueryClientProvider>

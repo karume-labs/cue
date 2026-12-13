@@ -1,8 +1,9 @@
 import { router } from "expo-router";
-import { Download, Pause, Play } from "lucide-react-native";
+import { CalendarClock, Download, Pause, Play } from "lucide-react-native";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
 import type { DownloadState } from "@/features/shared/store/types";
 import { FOREGROUND } from "@/lib/colors";
 import { CONTINUE_WATCHING_MIN_PERCENT } from "@/lib/constants";
@@ -18,6 +19,8 @@ interface MediaPrimaryActionProps {
   isPlayLoading?: boolean;
   isDownloadLoading?: boolean;
   playLabel?: string;
+  /** True when the next episode has not aired yet. */
+  playDisabled?: boolean;
   onPrimaryPlay: () => void;
   onDownloadPress: () => void;
 }
@@ -89,9 +92,23 @@ export const MediaPrimaryAction = ({
   isPlayLoading,
   isDownloadLoading,
   playLabel,
+  playDisabled,
   onPrimaryPlay,
   onDownloadPress,
 }: MediaPrimaryActionProps) => {
+  // A title that is not out yet has nothing to play or download: the seat is
+  // taken by the release date instead of a button that cannot work.
+  if (isUnreleased(movie)) {
+    return (
+      <View className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-md border border-border/60 bg-muted/40 px-4">
+        <Icon as={CalendarClock} size={20} className="text-muted-foreground" />
+        <Text className="text-muted-foreground text-[15px] leading-[22px] font-semibold">
+          {releaseLabel(movie)}
+        </Text>
+      </View>
+    );
+  }
+
   if (activeDownload) return <ActiveDownloadView download={activeDownload} />;
 
   if (pausedDownload) return <PausedDownloadView download={pausedDownload} />;
@@ -144,20 +161,26 @@ export const MediaPrimaryAction = ({
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        onPress={onPrimaryPlay}
-        disabled={isPlayLoading || isDownloadLoading}
-        className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-primary rounded-md"
+        onPress={playDisabled ? undefined : onPrimaryPlay}
+        disabled={isPlayLoading || isDownloadLoading || playDisabled}
+        className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-md ${playDisabled ? "bg-muted" : "bg-primary"}`}
       >
         {isPlayLoading ? (
           <ActivityIndicator size="small" color={FOREGROUND} />
         ) : (
           <Icon
-            as={Play}
+            as={playDisabled ? CalendarClock : Play}
             size={20}
-            className="text-primary-foreground fill-primary-foreground"
+            className={
+              playDisabled
+                ? "text-muted-foreground"
+                : "text-primary-foreground fill-primary-foreground"
+            }
           />
         )}
-        <Text className="text-primary-foreground font-bold text-[17px] leading-[24px]">
+        <Text
+          className={`font-bold text-[17px] leading-[24px] ${playDisabled ? "text-muted-foreground" : "text-primary-foreground"}`}
+        >
           {playLabel ?? "Watch Now"}
         </Text>
       </TouchableOpacity>

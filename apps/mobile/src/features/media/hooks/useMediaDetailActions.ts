@@ -11,6 +11,11 @@ import {
   openSources,
   pushToPlayer,
 } from "@/features/media/services/pickSource/routeBuilder";
+import {
+  hasAired,
+  isUnreleased,
+  shortDateLabel,
+} from "@/features/media/utils/release";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import type { Movie, TvEpisode } from "@/types/movie";
 
@@ -64,15 +69,44 @@ export const useMediaDetailActions = ({
               season: targetSeason,
               count:
                 activeEpisodes && activeEpisodes.length > 0
-                  ? activeEpisodes.length
+                  ? // Only episodes that are out can be watched, so a show
+                    // with an upcoming episode still starts at an aired one.
+                    Math.max(
+                      activeEpisodes.filter((ep) => hasAired(ep.airDate))
+                        .length,
+                      1,
+                    )
                   : Number.MAX_SAFE_INTEGER,
             },
           ],
           seasonWatchHistory,
         ) ?? { season: targetSeason, episode: 1 })
       : undefined;
+
+  // The episode data for the season on screen tells whether a target episode
+  // has aired. No data means unknown, and then the old behaviour stays.
+  const episodeInfo = (
+    season: number,
+    episode: number,
+  ): TvEpisode | undefined =>
+    season === activeSeason
+      ? activeEpisodes?.find((item) => item.episodeNumber === episode)
+      : undefined;
+  const isAired = (season: number, episode: number): boolean => {
+    const info = episodeInfo(season, episode);
+    return info ? hasAired(info.airDate) : true;
+  };
+
+  const nextEpisodeIsOut = nextEpisode
+    ? isAired(nextEpisode.season, nextEpisode.episode)
+    : true;
+  const nextEpisodeAirDate = nextEpisode
+    ? episodeInfo(nextEpisode.season, nextEpisode.episode)?.airDate
+    : undefined;
   const primaryPlayLabel = nextEpisode
-    ? `Watch S${nextEpisode.season}E${nextEpisode.episode}`
+    ? nextEpisodeIsOut
+      ? `Watch S${nextEpisode.season}E${nextEpisode.episode}`
+      : `Airs ${shortDateLabel(nextEpisodeAirDate)}`
     : undefined;
 
   // Saved progress for one episode, so a tap on the primary action resumes
@@ -85,7 +119,8 @@ export const useMediaDetailActions = ({
     ]?.currentTime ?? 0;
 
   const playEpisodeRef = async (season: number, episode: number) => {
-    if (movie?.mediaType !== "tv") return;
+    if (movie?.mediaType !== "tv" || isUnreleased(movie)) return;
+    if (!isAired(season, episode)) return;
     const resume = savedTimeFor(season, episode) > 0;
     const local = findLocalEpisodeDownload(movie, season, episode, downloads);
     if (local) {
@@ -106,7 +141,7 @@ export const useMediaDetailActions = ({
   };
 
   const handlePrimaryPlay = async () => {
-    if (!movie) return;
+    if (!movie || isUnreleased(movie)) return;
     setIsPlayLoading(true);
     try {
       if (movie.mediaType === "movie") {
@@ -122,6 +157,8 @@ export const useMediaDetailActions = ({
         season: targetSeason ?? seasons[0],
         episode: 1,
       };
+      // The next episode is not out yet: the button waits for its air date.
+      if (!isAired(target.season, target.episode)) return;
 
       const local = findLocalEpisodeDownload(
         movie,
@@ -152,6 +189,7 @@ export const useMediaDetailActions = ({
 
   const handleDownloadEpisode = async (episode: TvEpisode) => {
     if (movie?.mediaType !== "tv" || activeSeason == null) return;
+    if (isUnreleased(movie) || !hasAired(episode.airDate)) return;
     const started = await downloadEpisode(
       movie,
       activeSeason,
@@ -168,6 +206,7 @@ export const useMediaDetailActions = ({
 
   const handleOpenEpisodeSources = (episode: TvEpisode) => {
     if (movie?.mediaType !== "tv" || activeSeason == null) return;
+    if (isUnreleased(movie) || !hasAired(episode.airDate)) return;
     openSources(movie, "stream", {
       season: activeSeason,
       episode: episode.episodeNumber,
@@ -175,7 +214,7 @@ export const useMediaDetailActions = ({
   };
 
   const handleDownloadPress = async () => {
-    if (!movie) return;
+    if (!movie || isUnreleased(movie)) return;
     setIsDownloadLoading(true);
     try {
       openSources(
@@ -194,6 +233,7 @@ export const useMediaDetailActions = ({
     isPlayLoading,
     isDownloadLoading,
     primaryPlayLabel,
+    primaryPlayDisabled: !nextEpisodeIsOut,
     playEpisodeRef,
     handlePrimaryPlay,
     handleDownloadEpisode,

@@ -1,6 +1,7 @@
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { checkForUpdates } from "@/features/updates/service";
 import { runDailyBackupIfDue } from "@/services/BackupService";
 import {
   routeNotificationData,
@@ -26,6 +27,14 @@ TaskManager.defineTask(BACKGROUND_MOVIE_UPDATER, async () => {
       await StreamService.cleanupInactiveStreams();
     } catch (error) {
       console.error("Streaming cleanup failed:", error);
+    }
+
+    // The update check also runs while the app is closed. When a newer build is
+    // there, the update sheet opens the next time the app is in front.
+    try {
+      await checkForUpdates();
+    } catch (error) {
+      console.error("Background update check failed:", error);
     }
 
     // 1. Fetch bookmarked movies from Zustand Store

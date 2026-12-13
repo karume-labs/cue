@@ -23,6 +23,17 @@ import {
 // A download in flight. Set false by Cancel; the file is removed.
 let cancelToken: { cancelled: boolean } | null = null;
 
+// True after the Android installer was opened. The sheet then knows that a
+// return to the app means the install step is over.
+let installerOpened = false;
+
+/** Reads and clears the "installer was opened" mark. */
+export const takeInstallerOpened = (): boolean => {
+  if (!installerOpened) return false;
+  installerOpened = false;
+  return true;
+};
+
 const messageOf = (error: unknown): string =>
   error instanceof Error && error.message
     ? error.message
@@ -93,7 +104,14 @@ export const startDownload = async (): Promise<void> => {
         setUpdatesState({ progress: Math.min(1, Math.max(0, fraction)) }),
       cancelToken,
     );
-    setUpdatesState({ phase: "ready", downloadedPath: uri, progress: 1 });
+    // A download that ran while the sheet was closed brings the sheet back:
+    // the update is ready, so the app says so.
+    setUpdatesState({
+      phase: "ready",
+      downloadedPath: uri,
+      progress: 1,
+      visible: true,
+    });
   } catch (error) {
     setUpdatesState({
       phase: "available",
@@ -114,8 +132,10 @@ export const installUpdate = async (onPermissionNeeded: () => void) => {
   const { downloadedPath } = useUpdatesStore.getState();
   if (!downloadedPath) return;
   try {
+    installerOpened = true;
     await runInstaller(downloadedPath);
   } catch {
+    installerOpened = false;
     // The usual cause is the missing "install unknown apps" right: Android
     // refuses to open the installer for this app until the user allows it.
     onPermissionNeeded();

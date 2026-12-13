@@ -7,6 +7,7 @@ import {
   openSources,
   pushToPlayer,
 } from "@/features/media/services/pickSource/routeBuilder";
+import { isUnreleased } from "@/features/media/utils/release";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import type { Movie } from "@/types/movie";
 
@@ -21,6 +22,8 @@ export const playMovie = (
   preferredQuality?: string,
   resume = false,
 ): void => {
+  // Not out yet: there is no source to play, so the tap does nothing.
+  if (isUnreleased(movie)) return;
   const source = resolveMovieSource(movie, preferredQuality);
   if (!source) {
     openSources(movie, "stream");

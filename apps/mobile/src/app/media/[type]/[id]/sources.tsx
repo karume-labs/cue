@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ChevronLeft, Search, X } from "lucide-react-native";
+import { CalendarClock, ChevronLeft, Search, X } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,6 +13,7 @@ import { TorrentSourceList } from "@/features/media/components/TorrentSourceList
 import { useTorrentSelection } from "@/features/media/hooks/useTorrentSelection";
 import { useTorrentSourceList } from "@/features/media/hooks/useTorrentSourceList";
 import { pushToPlayer } from "@/features/media/services/pickSource/routeBuilder";
+import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
 import { TORRENT_FILTERS } from "@/features/media/utils/torrentGroups";
 import { MessageDialog } from "@/features/shared/components/MessageDialog";
 import { PLACEHOLDER } from "@/lib/colors";
@@ -119,7 +120,7 @@ const SourcesScreen = () => {
 
   const handleSelect = useCallback(
     (torrent: MovieTorrent, selectedMode: "stream" | "download") => {
-      if (!movie) return;
+      if (!movie || isUnreleased(movie)) return;
 
       // Season/series packs hold many episodes - stream via the season screen
       // (probes the pack), download the whole pack directly.
@@ -170,7 +171,7 @@ const SourcesScreen = () => {
   );
 
   const handleBulkDownload = useCallback(() => {
-    if (!movie || selectedTorrents.length === 0) return;
+    if (!movie || isUnreleased(movie) || selectedTorrents.length === 0) return;
     let failed = 0;
     const errors: string[] = [];
     (async () => {
@@ -320,23 +321,40 @@ const SourcesScreen = () => {
         </TouchableOpacity>
       )}
 
-      {/* List */}
-      <TorrentSourceList
-        isLoading={isLoading}
-        groups={groups}
-        filteredGroups={filteredGroups}
-        results={results}
-        query={query}
-        mode={mode}
-        selectionMode={selectionMode}
-        selection={selection}
-        target={target}
-        onRetry={handleRetry}
-        onShowAll={handleClearTarget}
-        onSelect={handleSelect}
-        onToggle={toggleTorrent}
-        onOpenSeason={handleOpenSeason}
-      />
+      {/* List: a title that is not out yet has nothing to pick. */}
+      {movie && isUnreleased(movie) ? (
+        <View className="flex-1 items-center justify-center gap-2 px-8">
+          <Icon
+            as={CalendarClock}
+            size={28}
+            className="text-muted-foreground"
+          />
+          <Text className="text-foreground text-[17px] leading-[24px] font-bold text-center">
+            {releaseLabel(movie)}
+          </Text>
+          <Text className="text-muted-foreground text-[13px] leading-[18px] text-center">
+            This title is not out yet, so there is no source to play or
+            download.
+          </Text>
+        </View>
+      ) : (
+        <TorrentSourceList
+          isLoading={isLoading}
+          groups={groups}
+          filteredGroups={filteredGroups}
+          results={results}
+          query={query}
+          mode={mode}
+          selectionMode={selectionMode}
+          selection={selection}
+          target={target}
+          onRetry={handleRetry}
+          onShowAll={handleClearTarget}
+          onSelect={handleSelect}
+          onToggle={toggleTorrent}
+          onOpenSeason={handleOpenSeason}
+        />
+      )}
 
       {selectionMode && selectedTorrents.length > 0 && (
         <BulkDownloadBar

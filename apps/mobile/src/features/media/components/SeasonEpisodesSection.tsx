@@ -6,6 +6,7 @@ import { Text } from "@/components/ui/text";
 import { EpisodeActionsSheet } from "@/features/media/components/EpisodeActionsSheet";
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
+import { hasAired } from "@/features/media/utils/release";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import type { Movie, TvEpisode } from "@/types/movie";
 
@@ -167,17 +168,23 @@ export const SeasonEpisodesSection = ({
   return (
     <>
       <View className="px-5">
-        {visibleEpisodes.map((episode) => (
-          <EpisodeRow
-            key={String(episode.id)}
-            episode={episode}
-            loading={loadingEpisode === episode.episodeNumber}
-            progress={progressFor(episode)}
-            onPlay={() => onPlayEpisode(episode)}
-            onMore={() => openActions(episode)}
-            watched={isWatched(episode)}
-          />
-        ))}
+        {visibleEpisodes.map((episode) => {
+          // An episode whose air date is in the future has no source to play or
+          // download, so its row offers only the date.
+          const aired = hasAired(episode.airDate);
+          return (
+            <EpisodeRow
+              key={String(episode.id)}
+              episode={episode}
+              loading={loadingEpisode === episode.episodeNumber}
+              progress={progressFor(episode)}
+              onPlay={() => onPlayEpisode(episode)}
+              onMore={() => openActions(episode)}
+              watched={isWatched(episode)}
+              notAired={!aired}
+            />
+          );
+        })}
       </View>
 
       {hasMore ? (
@@ -214,12 +221,12 @@ export const SeasonEpisodesSection = ({
         watched={actionEpisode ? isWatched(actionEpisode) : false}
         onClose={() => setActionEpisode(null)}
         onOpenSources={
-          onOpenSources && actionEpisode
+          onOpenSources && actionEpisode && hasAired(actionEpisode.airDate)
             ? () => onOpenSources(actionEpisode)
             : undefined
         }
         onDownload={
-          onDownloadEpisode && actionEpisode
+          onDownloadEpisode && actionEpisode && hasAired(actionEpisode.airDate)
             ? () => onDownloadEpisode(actionEpisode)
             : undefined
         }

@@ -24,6 +24,7 @@ import {
 import { findLocalEpisodeDownload } from "@/features/media/services/pickSource/nextEpisode";
 import { playEpisode } from "@/features/media/services/pickSource/playActions";
 import { pushToPlayer } from "@/features/media/services/pickSource/routeBuilder";
+import { hasAired } from "@/features/media/utils/release";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { ensureTorrentDaemon } from "@/services/daemon";
 import { magnetFromHash } from "@/services/torrents/magnet";
@@ -90,6 +91,7 @@ const EpisodeSeasonScreen = () => {
   // 3) Auto-pick the best source; falls back to the targeted Sources screen.
   const handlePlay = async (episode: TvEpisode) => {
     if (!movie) return;
+    if (!hasAired(episode.airDate)) return;
     const seasonNum = episode.seasonNumber ?? season;
 
     const local = findLocalEpisodeDownload(

@@ -1,7 +1,7 @@
 ---
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { APK_FILES, APP_VERSION, DOWNLOAD_URL, REPO_URL, UPDATES_BASE_URL } from "@/lib/constants";
+import { APK_FILES, APP_VERSION, DOWNLOAD_URL, REPO_URL } from "@/lib/constants";
 
 // The main question this page answers. Kept honest: the build ships as an APK
 // from GitHub Releases, not from a store, because there is no store listing yet.
@@ -49,6 +49,11 @@ const sizeFor = (key: string): string | null => {
     ? `${(size / 1024 / 1024).toFixed(1)} MB`
     : null;
 };
+
+// The file itself lives where the update file points: the GitHub release. A
+// copy on this site would break the link every time a new release goes out.
+const hrefFor = (key: string): string =>
+  manifest?.apks?.[key]?.url ?? DOWNLOAD_URL;
 
 const FILES = [
   {
@@ -194,7 +199,7 @@ const STEPS = [
                 </span>
               )}
               <a
-                href={`${UPDATES_BASE_URL}/${item.file}`}
+                href={hrefFor(item.key)}
                 rel="noopener noreferrer"
                 class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-orchid"
               >

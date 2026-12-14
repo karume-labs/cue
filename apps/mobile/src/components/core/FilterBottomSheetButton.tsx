@@ -27,6 +27,7 @@ import {
   type SortOption,
 } from "@/lib/filtering";
 import { setOverlayOpen } from "@/lib/overlayGate";
+import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 // Raw hex values for native-only props - must match global.css
@@ -66,6 +67,8 @@ const FilterBottomSheetButton = ({
   onFilterChange,
 }: FilterBottomSheetButtonProps) => {
   const colors = useThemeColors();
+  // The Apply button clears the phone's navigation bar.
+  const sheetBottom = useBottomInset();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   // A tip hides while this sheet is open: two layers never stack.
   const overlayId = useId();
@@ -158,7 +161,10 @@ const FilterBottomSheetButton = ({
         }}
       >
         <BottomSheetScrollView
-          contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}
+          contentContainerStyle={{
+            paddingHorizontal: 24,
+            paddingBottom: sheetBottom,
+          }}
           showsVerticalScrollIndicator={false}
         >
           <View className="flex-row items-center justify-between mb-6 mt-2">

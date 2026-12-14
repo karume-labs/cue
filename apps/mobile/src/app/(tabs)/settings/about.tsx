@@ -15,7 +15,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import {
   GithubIcon,
   LinkedinIcon,
@@ -46,6 +49,8 @@ import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 const AboutScreen = () => {
+  // The last card clears the phone's navigation bar.
+  const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const { version, versionCode } = currentVersion();
   const [checking, setChecking] = useState(false);
@@ -83,7 +88,8 @@ const AboutScreen = () => {
           maxWidth: MAX_CONTENT_WIDTH,
           alignSelf: "center",
           paddingHorizontal: 20,
-          paddingVertical: 16,
+          paddingTop: 16,
+          paddingBottom: insets.bottom + 24,
         }}
         showsVerticalScrollIndicator={false}
       >

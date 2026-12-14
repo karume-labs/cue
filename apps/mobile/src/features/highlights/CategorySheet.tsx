@@ -12,6 +12,7 @@ import { Text } from "@/components/ui/text";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { PLACEHOLDER } from "@/lib/colors";
 import { useOverlayRegistration } from "@/lib/overlayGate";
+import { useBottomInset } from "@/lib/safeArea";
 import { useCategoriesStore } from "@/stores/categoriesStore";
 
 interface CategorySheetProps {
@@ -31,6 +32,8 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
   onSelect,
   onClose,
 }) => {
+  // The last row clears the phone's navigation bar.
+  const sheetBottom = useBottomInset();
   const categories = useCategoriesStore((store) => store.categories);
   const addCategory = useCategoriesStore((store) => store.addCategory);
   const renameCategory = useCategoriesStore((store) => store.renameCategory);
@@ -68,7 +71,10 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
       onRequestClose={onClose}
     >
       <View className="flex-1 justify-end bg-black/50">
-        <View className="bg-card border-t border-border rounded-t-xl px-5 pt-4 pb-8 max-h-[75%]">
+        <View
+          className="bg-card border-t border-border rounded-t-xl px-5 pt-4 max-h-[75%]"
+          style={{ paddingBottom: sheetBottom }}
+        >
           <View className="flex-row items-center justify-between mb-3">
             <Text className="text-foreground font-bold text-[17px] leading-[24px]">
               {editing ? "Edit categories" : "Category"}

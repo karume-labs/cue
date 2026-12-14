@@ -2,7 +2,10 @@ import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { ScrollView, StatusBar, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -14,6 +17,8 @@ import { preloadCues } from "@/services/tmdb/cuePreload";
 const calculateSizeMB = (runtime: number) => runtime * 15;
 
 const StorageScreen = () => {
+  // The last block clears the phone's navigation bar.
+  const insets = useSafeAreaInsets();
   const downloads = useAppStore((state) => state.downloads);
   const downloadedMovies = Object.values(downloads)
     .filter((d) => d.state === "complete")
@@ -60,7 +65,8 @@ const StorageScreen = () => {
           maxWidth: MAX_CONTENT_WIDTH,
           alignSelf: "center",
           paddingHorizontal: 20,
-          paddingVertical: 16,
+          paddingTop: 16,
+          paddingBottom: insets.bottom + 24,
         }}
         showsVerticalScrollIndicator={false}
       >

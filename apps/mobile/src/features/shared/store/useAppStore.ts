@@ -212,7 +212,8 @@ export const useAppStore = create<AppState>()(
     {
       name: APP_STORAGE_NAME,
       storage: createJSONStorage(() => zustandStorage),
-      version: 5,
+      // v6 adds the subtitle position, which the merge below fills in.
+      version: 6,
       migrate: (persistedState, version) => {
         const state = (persistedState ?? {}) as Partial<AppState>;
         const prefs = {

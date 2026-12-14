@@ -9,6 +9,7 @@ import { forwardRef, useCallback, useMemo } from "react";
 import { TouchableOpacity } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 import type { TvEpisode } from "@/types/movie";
 
@@ -37,6 +38,8 @@ export const EpisodeActionsSheet = forwardRef<
     ref,
   ) => {
     const colors = useThemeColors();
+    // The last row clears the phone's navigation bar.
+    const sheetBottom = useBottomInset();
     const snapPoints = useMemo(() => ["40%"], []);
 
     const renderBackdrop = useCallback(
@@ -93,7 +96,11 @@ export const EpisodeActionsSheet = forwardRef<
         onDismiss={onClose}
       >
         <BottomSheetView
-          style={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 32 }}
+          style={{
+            paddingHorizontal: 24,
+            paddingTop: 8,
+            paddingBottom: sheetBottom,
+          }}
         >
           {episode && (
             <>

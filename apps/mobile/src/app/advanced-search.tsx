@@ -44,7 +44,11 @@ const AdvancedSearchRoute = () => {
   return (
     <View className="flex-1 bg-background">
       <StatusBar style="light" />
-      <AdvancedSearchSlide onContinue={leave} topInset={insets.top} />
+      <AdvancedSearchSlide
+        onContinue={leave}
+        topInset={insets.top}
+        bottomPadding={insets.bottom + 24}
+      />
     </View>
   );
 };

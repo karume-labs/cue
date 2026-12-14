@@ -376,6 +376,10 @@ const RootLayout: React.FC = () => {
             animation: "fade",
           }}
         />
+        {/* Both screens draw their own header, so the stack adds none: with the
+            default one the title appeared twice. */}
+        <Stack.Screen name="playlists" options={{ headerShown: false }} />
+        <Stack.Screen name="playlist/[id]" options={{ headerShown: false }} />
         <Stack.Screen
           name="player/[type]/[id]"
           options={{

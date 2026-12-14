@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useOverlayRegistration } from "@/lib/overlayGate";
+import { useBottomInset } from "@/lib/safeArea";
 import { advancedSearchDownloader } from "../model/download";
 import { formatModelSize, measureModelBytes } from "../model/manifest";
 import { requestNotificationPermission } from "../notifications";
@@ -15,6 +16,8 @@ import { useAdvancedSearchStore } from "../state";
  * existed. It appears once, on an empty search, and never again after "Not now".
  */
 export const AdvancedSearchOffer = () => {
+  // The buttons clear the phone's navigation bar.
+  const sheetBottom = useBottomInset();
   const status = useAdvancedSearchStore((state) => state.status);
   const offerShownAt = useAdvancedSearchStore((state) => state.offerShownAt);
   const offerDismissed = useAdvancedSearchStore(
@@ -63,7 +66,10 @@ export const AdvancedSearchOffer = () => {
       onRequestClose={notNow}
     >
       <View className="flex-1 justify-end bg-black/50">
-        <View className="bg-card border-t border-border rounded-t-xl px-5 pt-4 pb-8">
+        <View
+          className="bg-card border-t border-border rounded-t-xl px-5 pt-4"
+          style={{ paddingBottom: sheetBottom }}
+        >
           <View className="flex-row items-center gap-3">
             <View className="size-10 rounded-lg bg-primary/15 items-center justify-center">
               <Icon as={Sparkles} size={18} className="text-primary" />

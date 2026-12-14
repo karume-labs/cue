@@ -23,6 +23,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
 import { PLACEHOLDER } from "@/lib/colors";
+import { useBottomInset } from "@/lib/safeArea";
 import {
   listSourceFiles,
   type RemoteFile,
@@ -66,6 +67,8 @@ const EMPTY: Draft = {
 };
 
 const SourcesManager = () => {
+  // The last row clears the phone's navigation bar.
+  const sheetBottom = useBottomInset();
   const sources = useSourcesStore((store) => store.sources);
   const addSource = useSourcesStore((store) => store.addSource);
   const updateSource = useSourcesStore((store) => store.updateSource);
@@ -340,7 +343,10 @@ const SourcesManager = () => {
         onRequestClose={() => setBrowse(null)}
       >
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-card border-t border-border rounded-t-xl px-5 pt-4 pb-8 max-h-[80%]">
+          <View
+            className="bg-card border-t border-border rounded-t-xl px-5 pt-4 max-h-[80%]"
+            style={{ paddingBottom: sheetBottom }}
+          >
             <View className="flex-row items-center justify-between mb-2">
               <Text className="text-foreground font-bold text-[17px] leading-[24px] flex-1 pr-3">
                 {browse?.name ?? "Files"}

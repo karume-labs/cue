@@ -2,7 +2,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, ListVideo, Play, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList, TouchableOpacity, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { PlaylistEpisodeRow } from "@/features/playlists/components/PlaylistEpisodeRow";
@@ -30,7 +33,7 @@ const PlaylistDetailScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <View className="flex-row items-center gap-3 px-4 pt-6 pb-2">
         <TouchableOpacity onPress={() => router.back()} hitSlop={8}>
           <Icon as={ChevronLeft} size={22} className="text-foreground" />
@@ -133,7 +136,7 @@ const PlaylistDetailScreen = () => {
           if (!open) setPendingDelete(false);
         }}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

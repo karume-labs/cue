@@ -12,6 +12,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { BACKGROUND, BORDER, POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlayGate";
+import { useBottomInset } from "@/lib/safeArea";
 
 // The device list for casting, in the app's own sheet instead of the system
 // dialog. The Cast framework keeps the list fresh while the app is in front,
@@ -29,6 +30,8 @@ interface CastDeviceSheetProps {
 const CastDeviceSheet = forwardRef<BottomSheetModal, CastDeviceSheetProps>(
   ({ currentDeviceId, currentDeviceName, onSelectDevice, onStopCast }, ref) => {
     const overlayId = useId();
+    // The last row clears the phone's navigation bar.
+    const sheetBottom = useBottomInset();
     const devices = useDevices();
     const snapPoints = useMemo(() => ["48%"], []);
 
@@ -64,7 +67,9 @@ const CastDeviceSheet = forwardRef<BottomSheetModal, CastDeviceSheetProps>(
         enablePanDownToClose
         onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
       >
-        <BottomSheetView style={{ paddingHorizontal: 24, paddingBottom: 32 }}>
+        <BottomSheetView
+          style={{ paddingHorizontal: 24, paddingBottom: sheetBottom }}
+        >
           <Text className="text-[22px] leading-[28px] font-bold text-foreground mb-1">
             Cast to a TV
           </Text>

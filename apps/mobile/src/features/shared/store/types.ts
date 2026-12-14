@@ -23,6 +23,9 @@ export interface SubtitlePreferences {
   backgroundOpacity: number; // 0.0–1.0
   enabled: boolean;
   delay: number; // seconds, applied at cue lookup time
+  /** Where the subtitle line sits: percent of the screen height measured
+      from the bottom edge (2 = lowest, 80 = near the top). */
+  position: number;
 }
 
 export const DEFAULT_SUBTITLE_PREFS: SubtitlePreferences = {
@@ -31,6 +34,7 @@ export const DEFAULT_SUBTITLE_PREFS: SubtitlePreferences = {
   backgroundOpacity: 0.6,
   enabled: true,
   delay: 0,
+  position: 10,
 };
 
 /** How often a Cue takes a slot in a row. "off" keeps Cues out of the rows. */

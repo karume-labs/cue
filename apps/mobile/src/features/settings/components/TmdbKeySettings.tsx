@@ -15,6 +15,7 @@ import {
   type KeyCheckStatus,
 } from "@/features/onboarding/components/KeyCheckButton";
 import { checkTmdbKey } from "@/features/onboarding/components/TmdbKeySlide";
+import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 import { loadTmdbKey, saveTmdbKey } from "@/services/TmdbKeyStore";
 import { preloadCues } from "@/services/tmdb/cuePreload";
@@ -25,6 +26,8 @@ import { preloadCues } from "@/services/tmdb/cuePreload";
 const TmdbKeySettings: React.FC = () => {
   const sheetRef = useRef<BottomSheetModal>(null);
   const colors = useThemeColors();
+  // The Cancel row clears the phone's navigation bar.
+  const sheetBottom = useBottomInset();
   const snapPoints = useMemo(() => ["55%"], []);
 
   const [hasKey, setHasKey] = useState(false);
@@ -124,7 +127,7 @@ const TmdbKeySettings: React.FC = () => {
           contentContainerStyle={{
             paddingHorizontal: 24,
             paddingTop: 8,
-            paddingBottom: 32,
+            paddingBottom: sheetBottom,
           }}
           keyboardShouldPersistTaps="handled"
         >

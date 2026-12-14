@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Video, { type VideoRef } from "react-native-video";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -39,6 +40,9 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
   onLike,
   onOpenPlayer,
 }) => {
+  // The details and the actions stay above the phone's navigation bar.
+  const insets = useSafeAreaInsets();
+  const bottomOffset = insets.bottom + 16;
   const videoRef = useRef<VideoRef>(null);
   const { uri, error, loading } = useReelSource(active ? entry : null);
   const [position, setPosition] = useState(entry.start);
@@ -162,8 +166,8 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
           and how long it runs. */}
       <View
         pointerEvents="none"
-        className="absolute left-4 right-20 bottom-10"
-        style={{ gap: 4 }}
+        className="absolute left-4 right-20"
+        style={{ bottom: bottomOffset, gap: 4 }}
       >
         {entry.label && (
           <Text className="text-[13px] leading-[18px] font-semibold text-primary">
@@ -210,8 +214,8 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
       </View>
 
       <View
-        className="absolute right-3 bottom-10 items-center"
-        style={{ gap: 18 }}
+        className="absolute right-3 items-center"
+        style={{ bottom: bottomOffset, gap: 18 }}
       >
         <TouchableOpacity
           onPress={() => onLike(entry)}

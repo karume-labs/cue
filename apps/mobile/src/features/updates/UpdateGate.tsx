@@ -28,6 +28,7 @@ import {
 } from "@/features/updates/store";
 import { APP_PACKAGE } from "@/lib/constants";
 import { useOverlayRegistration } from "@/lib/overlayGate";
+import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 // The whole update life cycle in one sheet: it opens when a newer build
@@ -37,6 +38,8 @@ import { useThemeColors } from "@/lib/useThemeColors";
 // file is ready.
 const UpdateGate: React.FC = () => {
   const colors = useThemeColors();
+  // The action buttons clear the phone's navigation bar.
+  const sheetBottom = useBottomInset();
   const sheetRef = useRef<BottomSheetModal>(null);
   const phase = useUpdatesStore((s) => s.phase);
   const manifest = useUpdatesStore((s) => s.manifest);
@@ -172,7 +175,10 @@ const UpdateGate: React.FC = () => {
       }}
     >
       <BottomSheetScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}
+        contentContainerStyle={{
+          paddingHorizontal: 24,
+          paddingBottom: sheetBottom,
+        }}
       >
         <View>
           <View className="mb-3 flex-row items-center gap-3">

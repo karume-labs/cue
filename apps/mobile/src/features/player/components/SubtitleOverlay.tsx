@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Text, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { findActiveCue, type SubtitleCue } from "@/lib/subtitles";
 
@@ -11,6 +11,8 @@ export interface SubtitleOverlayProps {
   fontSize: number;
   color: string;
   backgroundOpacity: number;
+  /** Percent of the screen height, measured from the bottom edge. */
+  position: number;
   /** True when the video fills the screen and crops the edges. */
   isFill?: boolean;
 }
@@ -27,9 +29,11 @@ const SubtitleOverlay = ({
   fontSize,
   color,
   backgroundOpacity,
+  position,
   isFill = false,
 }: SubtitleOverlayProps) => {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const active = useMemo(
     () => (enabled ? findActiveCue(cues, currentTime, delay) : null),
     [cues, currentTime, delay, enabled],
@@ -41,7 +45,11 @@ const SubtitleOverlay = ({
     <View
       pointerEvents="none"
       className="absolute left-4 right-4 items-center"
-      style={{ bottom: insets.bottom + (isFill ? 132 : 104) }}
+      style={{
+        // The user's position, plus a little more in fill mode because the
+        // picture is cropped there.
+        bottom: insets.bottom + (position / 100) * height + (isFill ? 24 : 0),
+      }}
     >
       <Text
         style={{

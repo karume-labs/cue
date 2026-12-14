@@ -203,6 +203,7 @@ const DownloadsScreen = () => {
         <ToggleDownloadStatus
           isAllPaused={isAllPaused}
           onToggle={handleToggleAll}
+          bottom={tabBarSpace(insets.bottom)}
         />
       )}
       {exportResult && (

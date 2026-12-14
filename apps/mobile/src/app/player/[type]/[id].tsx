@@ -781,6 +781,7 @@ const PlayerDetailScreen = () => {
           fontSize={subs.subtitlePrefs.fontSize}
           color={subs.subtitlePrefs.color}
           backgroundOpacity={subs.subtitlePrefs.backgroundOpacity}
+          position={subs.subtitlePrefs.position}
           isFill={playerFit === "fill"}
         />
       )}
@@ -856,6 +857,12 @@ const PlayerDetailScreen = () => {
         onChangeDelay={(delay) =>
           subs.updateSubtitlePrefs({
             delay: Math.min(10, Math.max(-10, delay)),
+          })
+        }
+        position={subs.subtitlePrefs.position}
+        onChangePosition={(position) =>
+          subs.updateSubtitlePrefs({
+            position: Math.min(80, Math.max(2, position)),
           })
         }
       />

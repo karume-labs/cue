@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { setOverlayOpen } from "@/lib/overlayGate";
+import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 import { useCueMenuStore } from "./cueMenuStore";
 
@@ -19,6 +20,8 @@ import { useCueMenuStore } from "./cueMenuStore";
 // sheet offers Undo. Mounted once in the root layout.
 export const CueMenuSheet = () => {
   const colors = useThemeColors();
+  // The last row clears the phone's navigation bar.
+  const sheetBottom = useBottomInset();
   const overlayId = useId();
   const sheetRef = useRef<BottomSheetModal>(null);
   const target = useCueMenuStore((state) => state.target);
@@ -78,7 +81,11 @@ export const CueMenuSheet = () => {
       }}
     >
       <BottomSheetView
-        style={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 32 }}
+        style={{
+          paddingHorizontal: 24,
+          paddingTop: 8,
+          paddingBottom: sheetBottom,
+        }}
       >
         {target ? (
           target.hidden ? (

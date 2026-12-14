@@ -4,12 +4,13 @@ import {
   BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
-import { Minus, Plus } from "lucide-react-native";
+import { ChevronDown, ChevronUp, Minus, Plus } from "lucide-react-native";
 import { forwardRef, useCallback, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
+import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 const SUBTITLE_COLORS = [
@@ -30,6 +31,8 @@ const BACKGROUND_OPACITIES = [
 const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
   const { subtitlePrefs, updateSubtitlePrefs } = useSettings();
   const colors = useThemeColors();
+  // The last block clears the phone's navigation bar.
+  const sheetBottom = useBottomInset();
 
   const snapPoints = useMemo(() => ["50%"], []);
 
@@ -58,7 +61,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
         contentContainerStyle={{
           paddingHorizontal: 24,
           paddingTop: 16,
-          paddingBottom: 32,
+          paddingBottom: sheetBottom,
         }}
       >
         <Text className="text-[22px] leading-[28px] font-bold text-foreground mb-6">
@@ -156,6 +159,53 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
                 </TouchableOpacity>
               );
             })}
+          </View>
+        </View>
+
+        {/* Position Section */}
+        <View className="mb-8">
+          <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-4">
+            Position
+          </Text>
+          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
+            <Button
+              onPress={() =>
+                updateSubtitlePrefs({
+                  position: Math.max(2, subtitlePrefs.position - 5),
+                })
+              }
+              variant="outline"
+              size="icon"
+              className="size-12 border-border/50"
+              disabled={subtitlePrefs.position <= 2}
+              accessibilityLabel="Move subtitles down"
+            >
+              <ChevronDown size={20} color={colors.foreground} />
+            </Button>
+
+            <View className="items-center">
+              <Text className="text-2xl font-bold text-foreground">
+                {subtitlePrefs.position}%
+              </Text>
+              <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                From the bottom
+              </Text>
+            </View>
+
+            <Button
+              onPress={() =>
+                updateSubtitlePrefs({
+                  position: Math.min(80, subtitlePrefs.position + 5),
+                })
+              }
+              variant="outline"
+              size="icon"
+              className="size-12 border-border/50"
+              disabled={subtitlePrefs.position >= 80}
+              accessibilityLabel="Move subtitles up"
+            >
+              <ChevronUp size={20} color={colors.foreground} />
+            </Button>
           </View>
         </View>
 

@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { useOverlayRegistration } from "@/lib/overlayGate";
+import { useBottomInset } from "@/lib/safeArea";
 import { deleteCatalog } from "../index/catalog";
 import { rebuildIndex, subscribeIndexProgress } from "../index/indexer";
 import { closeVectorIndex } from "../index/vectorStore";
@@ -26,6 +27,8 @@ type SheetView = "intro" | "progress" | "off" | "cancel";
  * sheets do the two destructive-ish things: a download, and a delete.
  */
 export const AdvancedSearchSettings = () => {
+  // The buttons clear the phone's navigation bar.
+  const sheetBottom = useBottomInset();
   const status = useAdvancedSearchStore((state) => state.status);
   const progress = useAdvancedSearchStore((state) => state.progress);
   const bytes = useAdvancedSearchStore((state) => state.bytes);
@@ -169,7 +172,10 @@ export const AdvancedSearchSettings = () => {
         onRequestClose={() => setSheet(null)}
       >
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-card border-t border-border rounded-t-xl px-5 pt-4 pb-8">
+          <View
+            className="bg-card border-t border-border rounded-t-xl px-5 pt-4"
+            style={{ paddingBottom: sheetBottom }}
+          >
             {sheet === "intro" && (
               <>
                 <Text className="text-[17px] leading-[24px] font-bold text-foreground">

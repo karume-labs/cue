@@ -31,6 +31,8 @@ interface PlayerCastOptions {
   mode?: string;
   magnet?: string;
   hash?: string;
+  /** The file of a pack the phone plays, so the TV gets the same one. */
+  fileIndex?: number;
   isLocal: boolean;
   downloadId?: string;
   savedCurrentTime: number;
@@ -47,6 +49,7 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
     mode,
     magnet,
     hash,
+    fileIndex,
     isLocal,
     downloadId,
     savedCurrentTime,
@@ -164,12 +167,20 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
     const loadCastMedia = async () => {
       try {
         let url: string;
+        let contentType: string | undefined;
 
         if (mode === "stream" && magnet && hash) {
-          url = await resolveStreamCastURL(decodeParam(magnet) ?? magnet, hash);
+          const source = await resolveStreamCastURL(
+            decodeParam(magnet) ?? magnet,
+            hash,
+            fileIndex,
+          );
+          url = source.url;
+          contentType = source.contentType;
         } else if (isLocal && downloadId) {
           const download = useAppStore.getState().downloads[downloadId];
           if (!download?.localVideoPath) {
+            castLoadingRef.current = false;
             setPlaybackError({
               title: "Cast unavailable",
               message: "Could not locate the downloaded file for casting.",
@@ -178,13 +189,16 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
           }
           const fileUri = await resolveDownloadFileUri(download);
           if (!fileUri) {
+            castLoadingRef.current = false;
             setPlaybackError({
               title: "Cast unavailable",
               message: "Could not access the downloaded file.",
             });
             return;
           }
-          url = resolveFileCastURL(fileUri.replace("file://", ""));
+          const source = resolveFileCastURL(fileUri.replace("file://", ""));
+          url = source.url;
+          contentType = source.contentType;
         } else {
           return;
         }
@@ -201,6 +215,7 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
         const request = buildMediaRequest({
           movie,
           url,
+          contentType,
           subtitleTracks: subtitleTrackOptions,
           startTime: savedCurrentTime,
         });
@@ -213,6 +228,9 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
         }
       } catch (error) {
         console.error("Failed to load cast media:", error);
+        // A failed load must be retryable: a second tap on the cast button
+        // would otherwise do nothing for the rest of the session.
+        castLoadingRef.current = false;
         if (!cancelled) {
           setPlaybackError({
             title: "Cast failed",
@@ -237,6 +255,7 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
     mode,
     magnet,
     hash,
+    fileIndex,
     isLocal,
     downloadId,
     savedCurrentTime,

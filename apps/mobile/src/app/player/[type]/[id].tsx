@@ -102,6 +102,8 @@ const PlayerDetailScreen = () => {
     mode: route.mode,
     magnet: route.magnet,
     hash: route.hash,
+    // The TV must get the same episode the phone plays out of a pack.
+    fileIndex: route.activeFileIndex,
     isLocal: route.isLocal,
     downloadId: route.downloadId,
     savedCurrentTime: route.savedCurrentTime,

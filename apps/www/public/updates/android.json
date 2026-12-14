@@ -1,34 +1,37 @@
 {
   "app": "cue",
-  "version": "1.0.4",
-  "versionCode": 5,
+  "version": "1.0.5",
+  "versionCode": 6,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-13T15:55:36.252Z",
+  "releasedAt": "2026-12-14T07:38:26.000Z",
   "notes": [
-    "Unreleased films and episodes no longer play",
-    "The update prompt is a bottom sheet that keeps working in the background",
-    "Fix a bug where the update sheet never drew"
+    "Cast: the TV is told the real file type, so MKV and other files load",
+    "Cast from a season pack plays the episode you picked",
+    "Tap the cast button again if a cast fails",
+    "Controls and sheets stay above the phone bars",
+    "New Subtitle Position setting",
+    "The app is 16 KB page safe, so Android shows no compatibility warning"
   ],
   "apks": {
     "arm64-v8a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-arm64-v8a-release.apk",
-      "size": 46788387,
-      "sha256": "245e251389a725bf71b546fba99e540ffaeb99ccccd7e7341c332e6549241f24"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.5/app-arm64-v8a-release.apk",
+      "size": 103747927,
+      "sha256": "5abfea294d6da47c0327a4fe4c7eab7376a5b6d6fbcc41374a4062354b843f3c"
     },
     "armeabi-v7a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-armeabi-v7a-release.apk",
-      "size": 28504687,
-      "sha256": "fcc03ec5502ccf7f68c30868363821551d129a7c517b6df18e61351bfc53c5f8"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.5/app-armeabi-v7a-release.apk",
+      "size": 41569271,
+      "sha256": "67f32b7983d021564c6f9414aaacf3c42d83aea34a60a8d3bc4ed73a8af40397"
     },
     "x86_64": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-x86_64-release.apk",
-      "size": 42506878,
-      "sha256": "285be4bfb6ce76aaaa681e6d0180b6f07da36833c49e8ff2db6353841098255f"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.5/app-x86_64-release.apk",
+      "size": 94460790,
+      "sha256": "18f071fb9ea155d7d374ddac22b0c812b4001e3050e8034586875f2b6143d04f"
     },
     "universal": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-universal-release.apk",
-      "size": 87549941,
-      "sha256": "ee2ae8defc4c56e91d33fd3ae77a17da2c6f9575deac090067d859d6d1c69493"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.5/app-universal-release.apk",
+      "size": 223147961,
+      "sha256": "ed9f96962729678851d0ff541bd60be03cc243459dd55d26990f0fc4f82df346"
     }
   }
 }

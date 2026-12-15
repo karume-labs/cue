@@ -1,4 +1,8 @@
-import { getDownloadsStoragePath } from "@/services/StorageLocation";
+import {
+  getCueDirectoryPath,
+  getDownloadsStoragePath,
+  hideCueFromGallery,
+} from "@/services/StorageLocation";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
 // Starts the native torrent daemon once. The Go side is idempotent, but
@@ -9,6 +13,9 @@ let started = false;
 export const ensureTorrentDaemon = async (): Promise<void> => {
   if (started) return;
   const storagePath = getDownloadsStoragePath();
+  // Folders made before this fix have no .nomedia file yet.
+  const cuePath = getCueDirectoryPath();
+  if (cuePath) await hideCueFromGallery(cuePath);
   await TorrentDaemon.startDaemon(storagePath);
   started = true;
 };

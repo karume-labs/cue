@@ -104,6 +104,17 @@ export const setCueDirectory = async (
   storage.set(CUE_DIR_URI_KEY, uri);
   await ensureCueSubdirectory(MEDIA_DIR_NAME);
   await ensureCueSubdirectory(BACKUPS_DIR_NAME);
+  await hideCueFromGallery(path);
+};
+
+// The Cue folder holds downloads and backups, not the user's photos. Without
+// a .nomedia file the phone gallery lists every image a torrent carries and
+// every video in media/, and after an app update Android scans it again.
+export const hideCueFromGallery = async (cuePath: string): Promise<void> => {
+  await TorrentDaemon.hideFromGallery(cuePath).catch(() => {});
+  await TorrentDaemon.hideFromGallery(`${cuePath}/${MEDIA_DIR_NAME}`).catch(
+    () => {},
+  );
 };
 
 // Creates (or reuses) a "Cue" folder at the root of external shared storage

@@ -64,6 +64,11 @@ interface TorrentDaemonInterface {
    * and returns whether it succeeded. Used for backup files.
    */
   writeTextFile(filePath: string, content: string): Promise<boolean>;
+  /**
+   * Writes a `.nomedia` file into a folder on shared storage and rescans its
+   * files, so the phone gallery stops listing them.
+   */
+  hideFromGallery(dirPath: string): Promise<boolean>;
   addMagnet(uri: string): Promise<string>;
   /**
    * Adds a torrent but downloads only the pieces of the file at `index`

@@ -1,6 +1,7 @@
 package expo.modules.torrentdaemon
 
 import android.content.Intent
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -151,6 +152,26 @@ class TorrentDaemonModule : Module() {
         val file = java.io.File(filePath)
         file.parentFile?.mkdirs()
         file.writeText(content)
+        true
+      } catch (_: Exception) {
+        false
+      }
+    }
+
+    // Keeps a folder on shared storage out of the phone gallery. Writes an
+    // empty .nomedia file and asks the media scanner to read the folder again,
+    // so the files in it (downloads, thumbnail images from torrents) leave the
+    // gallery instead of showing up as photos or 0:00 videos.
+    AsyncFunction("hideFromGallery") Coroutine { dirPath: String ->
+      try {
+        val dir = java.io.File(dirPath)
+        if (!dir.isDirectory) return@Coroutine false
+        java.io.File(dir, ".nomedia").writeText("")
+        val files = dir.walkTopDown().filter { it.isFile }.map { it.absolutePath }.toList()
+        val context = appContext.reactContext
+        if (context != null && files.isNotEmpty()) {
+          MediaScannerConnection.scanFile(context, files.toTypedArray(), null, null)
+        }
         true
       } catch (_: Exception) {
         false

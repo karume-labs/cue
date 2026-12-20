@@ -10,7 +10,7 @@
     "platforms": ["ios", "android"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.karume_labs.cue"
+      "bundleIdentifier": "com.karume-lab.cue"
     },
     "android": {
       "adaptiveIcon": {

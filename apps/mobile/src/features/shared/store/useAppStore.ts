@@ -36,6 +36,7 @@ export const useAppStore = create<AppState>()(
       recentSearches: [],
       playlists: [],
       hiddenCues: [],
+      lastCuesResetAt: 0,
       settings: {
         isOfflineMode: false,
         subtitlePrefs: DEFAULT_SUBTITLE_PREFS,
@@ -127,6 +128,12 @@ export const useAppStore = create<AppState>()(
           hiddenCues: state.hiddenCues.filter((k) => k !== key),
         })),
       resetHiddenCues: () => set({ hiddenCues: [] }),
+      resetCuesPreferences: (at = Date.now()) =>
+        set((state) => ({
+          hiddenCues: [],
+          lastCuesResetAt: at,
+          settings: { ...state.settings, cuesLevel: "heavy" },
+        })),
 
       updateSettings: (settings) =>
         set((state) => ({
@@ -250,6 +257,7 @@ export const useAppStore = create<AppState>()(
             ...state,
             settings,
             hiddenCues,
+            lastCuesResetAt: state.lastCuesResetAt ?? 0,
             recentSearches: state.recentSearches ?? [],
             playlists: state.playlists ?? [],
           } as AppState;
@@ -266,6 +274,7 @@ export const useAppStore = create<AppState>()(
           ...state,
           settings,
           hiddenCues,
+          lastCuesResetAt: state.lastCuesResetAt ?? 0,
           watchHistory,
           recentSearches: state.recentSearches ?? [],
           playlists: state.playlists ?? [],

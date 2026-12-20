@@ -75,6 +75,8 @@ export interface AppState {
   recentSearches: string[];
   /** Pick keys (`movie:123`) the user marked "Not interested". */
   hiddenCues: string[];
+  /** Last automatic monthly Cue reset (ms since epoch). */
+  lastCuesResetAt?: number;
   playlists: Playlist[];
 
   toggleBookmark: (movie: Movie) => void;
@@ -96,6 +98,8 @@ export interface AppState {
   hideCue: (key: string) => void;
   unhideCue: (key: string) => void;
   resetHiddenCues: () => void;
+  /** Puts Cues back to their strongest settings (Heavy, nothing hidden). */
+  resetCuesPreferences: (at?: number) => void;
   updateSubtitlePrefs: (prefs: Partial<SubtitlePreferences>) => void;
   addRecentSearch: (query: string) => void;
   removeRecentSearch: (query: string) => void;

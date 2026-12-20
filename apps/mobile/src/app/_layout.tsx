@@ -48,6 +48,7 @@ import { useCreditsStore } from "@/features/credits/creditsStore";
 import { BUNDLED_CREDITS } from "@/features/credits/types";
 import CueMenuSheet from "@/features/cues/CueMenuSheet";
 import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
+import { runMonthlyCuesResetIfDue } from "@/features/cues/monthlyReset";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import UpdateGate from "@/features/updates/UpdateGate";
 import { themeTapAt } from "@/lib/themeTiming";
@@ -226,6 +227,7 @@ const RootLayout: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    runMonthlyCuesResetIfDue();
     runStartupBackups();
     // Clear files left behind by a stream that was cut off by a crash or a
     // swipe-away. Nothing else runs this, so the files would stay forever.
@@ -233,6 +235,7 @@ const RootLayout: React.FC = () => {
     void measureThroughput();
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
+        runMonthlyCuesResetIfDue();
         DownloadService.reconcileDownloads();
         runStartupBackups();
         StreamService.cleanupOrphanedStreamData();

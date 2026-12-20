@@ -1,5 +1,6 @@
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
+import { runMonthlyCuesResetIfDue } from "@/features/cues/monthlyReset";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { checkForUpdates } from "@/features/updates/service";
 import { runDailyBackupIfDue } from "@/services/BackupService";
@@ -15,6 +16,13 @@ const BACKGROUND_MOVIE_UPDATER = "BACKGROUND_MOVIE_UPDATER";
 // Define the background task using expo-task-manager
 TaskManager.defineTask(BACKGROUND_MOVIE_UPDATER, async () => {
   try {
+    // Reset Cue preferences once a month even if the app stays closed.
+    try {
+      runMonthlyCuesResetIfDue();
+    } catch (error) {
+      console.error("Monthly Cue reset failed:", error);
+    }
+
     // Daily backup (silent, only when a folder is configured and a day passed).
     try {
       await runDailyBackupIfDue();

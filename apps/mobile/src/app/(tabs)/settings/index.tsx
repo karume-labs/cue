@@ -288,7 +288,8 @@ const SettingsScreen = () => {
                     Cues
                   </Text>
                   <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    How often my handpicked titles take a slot in a row
+                    How often my handpicked titles take a slot in a row. Resets
+                    to Heavy every 30 days.
                   </Text>
                 </View>
               </View>

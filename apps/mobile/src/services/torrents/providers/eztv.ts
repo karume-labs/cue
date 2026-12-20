@@ -1,7 +1,7 @@
 import { EZTV_API_BASE_URLS } from "@/lib/constants";
 import { formatSize } from "@/lib/format";
 import { fetchWithTimeout } from "@/services/torrents/http";
-import { magnetFromHash } from "@/services/torrents/magnet";
+import { magnetFromHash, normalizeInfoHash } from "@/services/torrents/magnet";
 import { parseQuality, parseSizeBytes } from "@/services/torrents/parsing";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
@@ -47,11 +47,12 @@ const fetchEztvTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
       if (matched.length === 0) continue;
 
       return matched.slice(0, 80).map((torrent) => {
-        const magnet = magnetFromHash(torrent.hash, torrent.filename);
+        const hash = normalizeInfoHash(torrent.hash);
+        const magnet = magnetFromHash(hash, torrent.filename);
         return {
           url: magnet,
           magnet,
-          hash: torrent.hash,
+          hash,
           quality: parseQuality(torrent.filename),
           type: "video",
           seeds: Number(torrent.seeds) || 0,

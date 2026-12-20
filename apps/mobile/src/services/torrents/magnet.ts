@@ -30,7 +30,12 @@ const TRACKERS = [
   "http://tracker.gbitt.info:80/announce",
 ];
 
+// BitTorrent info hashes are hex and case-insensitive, but the daemon works in
+// lowercase. Providers return a mix (YTS is uppercase), so settle on one form.
+export const normalizeInfoHash = (hash: string): string =>
+  hash.trim().toLowerCase();
+
 export const magnetFromHash = (hash: string, title: string): string => {
   const tr = TRACKERS.map((t) => `&tr=${encodeURIComponent(t)}`).join("");
-  return `magnet:?xt=urn:btih:${hash}&dn=${encodeURIComponent(title)}${tr}`;
+  return `magnet:?xt=urn:btih:${normalizeInfoHash(hash)}&dn=${encodeURIComponent(title)}${tr}`;
 };

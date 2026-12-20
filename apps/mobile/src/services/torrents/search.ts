@@ -1,4 +1,5 @@
 import { withTorrentTimeout } from "@/services/torrents/http";
+import { normalizeInfoHash } from "@/services/torrents/magnet";
 import { fetchEztvTorrents } from "@/services/torrents/providers/eztv";
 import { fetchNyaaTorrents } from "@/services/torrents/providers/nyaa";
 import { fetchTpbTorrents } from "@/services/torrents/providers/tpb";
@@ -21,9 +22,10 @@ const dedupeTorrents = (torrents: MovieTorrent[]): MovieTorrent[] => {
   const byHash = new Map<string, MovieTorrent>();
   for (const torrent of torrents) {
     if (!torrent.hash) continue;
-    const existing = byHash.get(torrent.hash);
+    const hash = normalizeInfoHash(torrent.hash);
+    const existing = byHash.get(hash);
     if (!existing || torrent.seeds > existing.seeds) {
-      byHash.set(torrent.hash, torrent);
+      byHash.set(hash, torrent);
     }
   }
   return [...byHash.values()].sort((a, b) => b.seeds - a.seeds);

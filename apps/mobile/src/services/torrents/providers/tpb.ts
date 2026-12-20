@@ -1,7 +1,7 @@
 import { THEPIRATEBAY_API_BASE_URL } from "@/lib/constants";
 import { formatSize } from "@/lib/format";
 import { fetchWithTimeout } from "@/services/torrents/http";
-import { magnetFromHash } from "@/services/torrents/magnet";
+import { magnetFromHash, normalizeInfoHash } from "@/services/torrents/magnet";
 import { parseQuality, parseSizeBytes } from "@/services/torrents/parsing";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
@@ -50,19 +50,23 @@ const fetchTpbTorrents = async (
   const matched =
     movie.mediaType === "movie" ? sameMovie(results, movie) : results;
 
-  return matched.slice(0, 25).map((torrent) => ({
-    url: magnetFromHash(torrent.info_hash, torrent.name),
-    magnet: magnetFromHash(torrent.info_hash, torrent.name),
-    hash: torrent.info_hash,
-    quality: parseQuality(torrent.name),
-    type: "video",
-    seeds: Number(torrent.seeders) || 0,
-    peers: Number(torrent.leechers) || 0,
-    size: formatSize(parseSizeBytes(torrent.size)),
-    size_bytes: parseSizeBytes(torrent.size),
-    date_uploaded: "",
-    date_uploaded_unix: 0,
-  }));
+  return matched.slice(0, 25).map((torrent) => {
+    const hash = normalizeInfoHash(torrent.info_hash);
+    const magnet = magnetFromHash(hash, torrent.name);
+    return {
+      url: magnet,
+      magnet,
+      hash,
+      quality: parseQuality(torrent.name),
+      type: "video",
+      seeds: Number(torrent.seeders) || 0,
+      peers: Number(torrent.leechers) || 0,
+      size: formatSize(parseSizeBytes(torrent.size)),
+      size_bytes: parseSizeBytes(torrent.size),
+      date_uploaded: "",
+      date_uploaded_unix: 0,
+    };
+  });
 };
 
 const pad2 = (n: number): string => String(n).padStart(2, "0");

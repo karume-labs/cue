@@ -1,5 +1,6 @@
 import { YTS_API_BASE_URL } from "@/lib/constants";
 import { fetchWithTimeout } from "@/services/torrents/http";
+import { normalizeInfoHash } from "@/services/torrents/magnet";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
 interface YtsMovie {
@@ -48,7 +49,7 @@ const fetchYtsTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
 
   return (exact.torrents ?? []).map((torrent) => ({
     url: torrent.url,
-    hash: torrent.hash,
+    hash: normalizeInfoHash(torrent.hash),
     quality: torrent.quality,
     type: torrent.type,
     seeds: torrent.seeds,

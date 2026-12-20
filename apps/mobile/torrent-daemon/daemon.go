@@ -45,6 +45,13 @@ const streamMarkerFile = ".cue-stream"
 // keeps fetching while streaming, giving a comfortable playback buffer.
 const streamReadahead = 20 * 1024 * 1024
 
+// Info hashes reach the daemon from JS providers in mixed case (YTS returns
+// uppercase), while anacrolix's InfoHash().HexString() is lowercase. Normalize
+// every hash before comparing it or using it as a map key.
+func normalizeHash(infoHashHex string) string {
+	return strings.ToLower(strings.TrimSpace(infoHashHex))
+}
+
 var (
 	client        *torrent.Client
 	dataDir       string
@@ -165,7 +172,7 @@ func stopStreamServer() {
 // handleStreamRequest serves an active stream with byte-range support.
 func handleStreamRequest(w http.ResponseWriter, r *http.Request) {
 	hash := strings.TrimPrefix(r.URL.Path, "/stream/")
-	hash = strings.Trim(hash, "/")
+	hash = normalizeHash(strings.Trim(hash, "/"))
 
 	streamsMu.RLock()
 	entry := streams[hash]
@@ -431,7 +438,7 @@ func GetLanStreamURL(infoHashHex string) string {
 	if !lanActive || lanAddr == "" {
 		return ""
 	}
-	return fmt.Sprintf("%s/cast/stream/%s/%s", lanAddr, lanToken, infoHashHex)
+	return fmt.Sprintf("%s/cast/stream/%s/%s", lanAddr, lanToken, normalizeHash(infoHashHex))
 }
 
 // GetLanFileURL returns the full LAN URL for a local downloaded file.
@@ -634,13 +641,14 @@ var (
 
 func clearDownloadTarget(infoHashHex string) {
 	downloadTargetsMu.Lock()
-	delete(downloadTargets, infoHashHex)
+	delete(downloadTargets, normalizeHash(infoHashHex))
 	downloadTargetsMu.Unlock()
 }
 
 // downloadTargetIndices returns the torrent's enabled file indices. Callers
 // must hold mu when calling this (it takes downloadTargetsMu itself).
 func downloadTargetIndices(infoHashHex string) (indices []int, ok bool) {
+	infoHashHex = normalizeHash(infoHashHex)
 	downloadTargetsMu.Lock()
 	defer downloadTargetsMu.Unlock()
 	set, exists := downloadTargets[infoHashHex]
@@ -736,6 +744,7 @@ func AddMagnetFile(uri string, index int) (string, error) {
 // resumes or deletes one episode of a multi-file download. Returns the number
 // of enabled files remaining after the change.
 func SetFileEnabled(infoHashHex string, index int, enabled bool) (int, error) {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	if client == nil {
 		mu.RUnlock()
@@ -745,7 +754,7 @@ func SetFileEnabled(infoHashHex string, index int, enabled bool) (int, error) {
 	mu.RUnlock()
 
 	for _, t := range clientRef.Torrents() {
-		if t.InfoHash().HexString() != infoHashHex {
+		if normalizeHash(t.InfoHash().HexString()) != infoHashHex {
 			continue
 		}
 		if t.Info() == nil {
@@ -775,10 +784,15 @@ func SetFileEnabled(infoHashHex string, index int, enabled bool) (int, error) {
 		}
 		downloadTargetsMu.Unlock()
 
+		file := files[index]
 		if enabled {
-			files[index].Download()
+			file.Download()
 		} else {
-			files[index].SetPriority(torrent.PiecePriorityNone)
+			// Clear both direct piece priorities and the file's own priority:
+			// AddMagnetFiles set the file priority, so CancelPieces alone
+			// leaves the pieces wanted through the file.
+			t.CancelPieces(file.BeginPieceIndex(), file.EndPieceIndex())
+			file.SetPriority(torrent.PiecePriorityNone)
 		}
 		return remaining, nil
 	}
@@ -789,6 +803,7 @@ func SetFileEnabled(infoHashHex string, index int, enabled bool) (int, error) {
 // within a torrent, so each episode of a multi-file download reports its own
 // progress.
 func GetFileProgress(infoHashHex string, index int) float64 {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
@@ -859,42 +874,37 @@ func torrentFileInfoList(t *torrent.Torrent) (string, error) {
 // GetProgress returns the download progress (0.0 to 1.0). For selective
 // downloads (AddMagnetFile) progress is measured against the targeted file.
 func GetProgress(infoHashHex string) float64 {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
-	if client == nil {
+	t := findTorrentLocked(infoHashHex)
+	if t == nil {
 		return 0
 	}
-
-	for _, t := range client.Torrents() {
-		if t.InfoHash().HexString() == infoHashHex {
-			info := t.Info()
-			if info == nil {
-				return 0.0 // metadata not resolved yet
-			}
-			if indices, ok := downloadTargetIndices(infoHashHex); ok {
-				files := t.Files()
-				var completed, total int64
-				for _, index := range indices {
-					if index < 0 || index >= len(files) {
-						continue
-					}
-					completed += files[index].BytesCompleted()
-					total += files[index].Length()
-				}
-				if total == 0 {
-					return 0.0
-				}
-				return float64(completed) / float64(total)
-			}
-			if info.TotalLength() == 0 {
-				return 0.0
-			}
-			return float64(t.BytesCompleted()) / float64(info.TotalLength())
-		}
+	info := t.Info()
+	if info == nil {
+		return 0.0 // metadata not resolved yet
 	}
-
-	return 0.0
+	if indices, ok := downloadTargetIndices(infoHashHex); ok {
+		files := t.Files()
+		var completed, total int64
+		for _, index := range indices {
+			if index < 0 || index >= len(files) {
+				continue
+			}
+			completed += files[index].BytesCompleted()
+			total += files[index].Length()
+		}
+		if total == 0 {
+			return 0.0
+		}
+		return float64(completed) / float64(total)
+	}
+	if info.TotalLength() == 0 {
+		return 0.0
+	}
+	return float64(t.BytesCompleted()) / float64(info.TotalLength())
 }
 
 // ── Transfer-rate sampling ──────────────────────────────────
@@ -916,6 +926,7 @@ var (
 // sampleRates computes the download/upload rate in bytes/sec since the last
 // call for a torrent, seeding the tracker on first sight.
 func sampleRates(hash string, st torrent.TorrentStats) (dlSpeed, ulSpeed float64) {
+	hash = normalizeHash(hash)
 	now := time.Now()
 	dl := st.BytesReadUsefulData.Int64()
 	ul := st.BytesWrittenData.Int64()
@@ -946,8 +957,9 @@ func findTorrentLocked(infoHashHex string) *torrent.Torrent {
 	if client == nil {
 		return nil
 	}
+	infoHashHex = normalizeHash(infoHashHex)
 	for _, t := range client.Torrents() {
-		if t.InfoHash().HexString() == infoHashHex {
+		if normalizeHash(t.InfoHash().HexString()) == infoHashHex {
 			return t
 		}
 	}
@@ -984,6 +996,7 @@ func GetUploadSpeed(infoHashHex string) float64 {
 // return keeps the gomobile binding simple (nested structs don't bind well).
 // Returns "{}" when the torrent is unknown or its metadata is unresolved.
 func GetTorrentStats(infoHashHex string) string {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
@@ -1036,6 +1049,7 @@ var (
 )
 
 func sampleFileRates(hash string, index int, completed int64) float64 {
+	hash = normalizeHash(hash)
 	now := time.Now()
 	key := fmt.Sprintf("%s:%d", hash, index)
 	fileRatesMu.Lock()
@@ -1056,6 +1070,7 @@ func sampleFileRates(hash string, index int, completed int64) float64 {
 // within a torrent, so each episode of a multi-file download shows its own
 // numbers. Returns "{}" when the torrent or file is unknown.
 func GetFileTorrentStats(infoHashHex string, index int) string {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
@@ -1111,31 +1126,26 @@ func GetGlobalStats() string {
 // newline-joined string. (gomobile cannot bind a []string return type.)
 // Requires that the torrent's metadata is resolved.
 func GetFiles(infoHashHex string) string {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
-	if client == nil {
+	t := findTorrentLocked(infoHashHex)
+	if t == nil {
 		return ""
 	}
-
-	for _, t := range client.Torrents() {
-		if t.InfoHash().HexString() == infoHashHex {
-			if t.Info() == nil {
-				return ""
-			}
-			files := t.Files()
-			var builder strings.Builder
-			for i, f := range files {
-				if i > 0 {
-					builder.WriteString("\n")
-				}
-				builder.WriteString(filepath.Join(dataDir, f.Path()))
-			}
-			return builder.String()
-		}
+	if t.Info() == nil {
+		return ""
 	}
-
-	return ""
+	files := t.Files()
+	var builder strings.Builder
+	for i, f := range files {
+		if i > 0 {
+			builder.WriteString("\n")
+		}
+		builder.WriteString(filepath.Join(dataDir, f.Path()))
+	}
+	return builder.String()
 }
 
 // DeleteTorrent drops a torrent from the client and removes its on-disk data
@@ -1143,6 +1153,7 @@ func GetFiles(infoHashHex string) string {
 // metainfo name scoped under the configured data dir, so it can't escape the
 // storage root.
 func DeleteTorrent(infoHashHex string) error {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	if client == nil {
 		mu.RUnlock()
@@ -1152,7 +1163,7 @@ func DeleteTorrent(infoHashHex string) error {
 	mu.RUnlock()
 
 	for _, t := range clientRef.Torrents() {
-		if t.InfoHash().HexString() != infoHashHex {
+		if normalizeHash(t.InfoHash().HexString()) != infoHashHex {
 			continue
 		}
 
@@ -1179,6 +1190,7 @@ func DeleteTorrent(infoHashHex string) error {
 
 // Pause pauses the download.
 func Pause(infoHashHex string) error {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
@@ -1186,21 +1198,26 @@ func Pause(infoHashHex string) error {
 		return errors.New("torrent client not started")
 	}
 
-	for _, t := range client.Torrents() {
-		if t.InfoHash().HexString() == infoHashHex {
-			if t.Info() == nil {
-				return errors.New("torrent metadata not resolved yet")
-			}
-			// cancel pieces
-			t.CancelPieces(0, t.NumPieces())
-			return nil
-		}
+	t := findTorrentLocked(infoHashHex)
+	if t == nil {
+		return errors.New("torrent not found")
 	}
-	return errors.New("torrent not found")
+	if t.Info() == nil {
+		return errors.New("torrent metadata not resolved yet")
+	}
+	// Clear file priorities too: selective downloads enable files through
+	// File.Download(), and CancelPieces alone leaves those pieces wanted
+	// through the file's priority.
+	for _, f := range t.Files() {
+		f.SetPriority(torrent.PiecePriorityNone)
+	}
+	t.CancelPieces(0, t.NumPieces())
+	return nil
 }
 
 // Resume resumes the download.
 func Resume(infoHashHex string) error {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
@@ -1208,28 +1225,27 @@ func Resume(infoHashHex string) error {
 		return errors.New("torrent client not started")
 	}
 
-	for _, t := range client.Torrents() {
-		if t.InfoHash().HexString() == infoHashHex {
-			if t.Info() == nil {
-				return errors.New("torrent metadata not resolved yet")
-			}
-			// A paused selective download must resume its selected files, not
-			// the whole pack.
-			if indices, ok := downloadTargetIndices(infoHashHex); ok {
-				files := t.Files()
-				t.CancelPieces(0, t.NumPieces())
-				for _, index := range indices {
-					if index >= 0 && index < len(files) {
-						files[index].Download()
-					}
-				}
-				return nil
-			}
-			t.DownloadAll()
-			return nil
-		}
+	t := findTorrentLocked(infoHashHex)
+	if t == nil {
+		return errors.New("torrent not found")
 	}
-	return errors.New("torrent not found")
+	if t.Info() == nil {
+		return errors.New("torrent metadata not resolved yet")
+	}
+	// A paused selective download must resume its selected files, not the
+	// whole pack.
+	if indices, ok := downloadTargetIndices(infoHashHex); ok {
+		files := t.Files()
+		t.CancelPieces(0, t.NumPieces())
+		for _, index := range indices {
+			if index >= 0 && index < len(files) {
+				files[index].Download()
+			}
+		}
+		return nil
+	}
+	t.DownloadAll()
+	return nil
 }
 
 // StreamTorrent adds a torrent via magnet link and starts serving it over a
@@ -1366,9 +1382,7 @@ func startStream(t *torrent.Torrent, file *torrent.File) (string, error) {
 // on-disk data. Streaming is transient - nothing it downloaded should survive
 // the stream.
 func StopStreaming(infoHashHex string) error {
-	// Info hashes arrive from JS providers in mixed case; the map uses the
-	// lowercase hex form produced by InfoHash().HexString().
-	infoHashHex = strings.ToLower(strings.TrimSpace(infoHashHex))
+	infoHashHex = normalizeHash(infoHashHex)
 	streamsMu.Lock()
 	entry := streams[infoHashHex]
 	if entry == nil {
@@ -1393,6 +1407,7 @@ func StopStreaming(infoHashHex string) error {
 // fail on the next read once the torrent is dropped. A missing stream is not
 // an error, so cleanup during torrent deletion is best-effort.
 func stopStreamingEntry(infoHashHex string) {
+	infoHashHex = normalizeHash(infoHashHex)
 	streamsMu.Lock()
 	entry := streams[infoHashHex]
 	if entry == nil {
@@ -1417,7 +1432,7 @@ func stopStreamingEntry(infoHashHex string) {
 // replaying the same magnet reads zero-filled sparse files instead of fetching
 // the pieces again (ExoPlayer then fails with an unrecognized input format).
 func clearStreamPieceCompletion(infoHashHex string) {
-	infoHashHex = strings.ToLower(strings.TrimSpace(infoHashHex))
+	infoHashHex = normalizeHash(infoHashHex)
 	if infoHashHex == "" || dataDir == "" {
 		return
 	}

@@ -26,16 +26,8 @@ const useDownloadActions = () => {
     pauseMovie: (id: string) => DownloadService.pauseDownload(id),
     resumeMovie: (id: string) => DownloadService.resumeDownload(id),
     removeMovie: (id: string) => DownloadService.cancelDownload(id),
-    pauseAll: (ids: string[]) => {
-      ids.forEach((id) => {
-        DownloadService.pauseDownload(id);
-      });
-    },
-    resumeAll: (ids: string[]) => {
-      ids.forEach((id) => {
-        DownloadService.resumeDownload(id);
-      });
-    },
+    pauseAll: () => DownloadService.pauseAllDownloads(),
+    resumeAll: () => DownloadService.resumeAllDownloads(),
   };
 };
 
@@ -56,7 +48,9 @@ const DownloadsScreen = () => {
   const layout = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
-  const [isAllPaused, setIsAllPaused] = useState(false);
+  const [toggleAction, setToggleAction] = useState<"pause" | "resume" | null>(
+    null,
+  );
   const [refreshing, setRefreshing] = useState(false);
   const [exportResult, setExportResult] = useState<{
     title: string;
@@ -77,14 +71,23 @@ const DownloadsScreen = () => {
     { key: "completed", title: `Completed (${completedDownloads.length})` },
   ];
 
+  const allPaused =
+    activeDownloads.length > 0 &&
+    activeDownloads.every((d) => d.state === "paused");
+
   const handleToggleAll = async () => {
-    const ids = activeDownloads.map((d) => d.id);
-    if (isAllPaused) {
-      await resumeAll(ids);
-    } else {
-      await pauseAll(ids);
+    if (toggleAction) return;
+    const action = allPaused ? "resume" : "pause";
+    setToggleAction(action);
+    try {
+      if (action === "resume") {
+        await resumeAll();
+      } else {
+        await pauseAll();
+      }
+    } finally {
+      setToggleAction(null);
     }
-    setIsAllPaused(!isAllPaused);
   };
 
   const handleRemove = async (id: string) => {
@@ -199,9 +202,10 @@ const DownloadsScreen = () => {
           </Tabs>
         )}
       />
-      {index === 0 && (
+      {index === 0 && activeDownloads.length > 0 && (
         <ToggleDownloadStatus
-          isAllPaused={isAllPaused}
+          isAllPaused={toggleAction ? toggleAction === "resume" : allPaused}
+          busy={toggleAction !== null}
           onToggle={handleToggleAll}
           bottom={tabBarSpace(insets.bottom)}
         />

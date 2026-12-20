@@ -159,6 +159,30 @@ export class DownloadManager {
     await cancelDownload(downloadId, this.poller);
   }
 
+  // Pause every download that is still moving; already-paused rows are left
+  // alone. Done one at a time so torrents that share a season pack don't race
+  // each other's file selections.
+  async pauseAllDownloads() {
+    const active = Object.values(useAppStore.getState().downloads).filter(
+      (download) =>
+        download.state === "downloading" || download.state === "queued",
+    );
+    for (const download of active) {
+      await this.pauseDownload(download.id);
+    }
+  }
+
+  // Resume every paused download. Done one at a time so a resumed pack keeps
+  // the other selected episodes when its magnet is re-added.
+  async resumeAllDownloads() {
+    const paused = Object.values(useAppStore.getState().downloads).filter(
+      (download) => download.state === "paused",
+    );
+    for (const download of paused) {
+      await this.resumeDownload(download.id);
+    }
+  }
+
   async reconcileDownloads() {
     await reconcileDownloads({
       ensureDaemonStarted: () => this.ensureDaemonStarted(),

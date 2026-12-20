@@ -1,6 +1,6 @@
 import { NYAA_RSS_BASE_URL } from "@/lib/constants";
 import { fetchWithTimeout } from "@/services/torrents/http";
-import { magnetFromHash } from "@/services/torrents/magnet";
+import { magnetFromHash, normalizeInfoHash } from "@/services/torrents/magnet";
 import { parseQuality } from "@/services/torrents/parsing";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
@@ -25,7 +25,7 @@ const parseNyaaRss = (xml: string): NyaaItem[] => {
   const blocks = xml.match(/<item>([\s\S]*?)<\/item>/g) ?? [];
   for (const block of blocks) {
     const title = text(block, "title");
-    const infoHash = text(block, "nyaa:infoHash").toLowerCase();
+    const infoHash = normalizeInfoHash(text(block, "nyaa:infoHash"));
     const seeders = Number(text(block, "nyaa:seeders")) || 0;
     const leechers = Number(text(block, "nyaa:leechers")) || 0;
     const size = text(block, "nyaa:size");

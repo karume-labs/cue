@@ -3,7 +3,7 @@ import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
+import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import type { DownloadState } from "@/features/shared/store/types";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { episodeLabel } from "@/services/torrents/structure";
@@ -78,7 +78,7 @@ export const StoredDownloadsCard = ({
         );
       })}
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={pendingRemove != null}
         title="Remove download"
         message={`Delete the file for "${pendingRemove?.label ?? ""}" from this device? This cannot be undone.`}

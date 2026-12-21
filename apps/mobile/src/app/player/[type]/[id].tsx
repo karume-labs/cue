@@ -41,8 +41,8 @@ import {
   startPlaybackActivity,
   updatePlaybackActivity,
 } from "@/features/player/liveActivity";
-import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
-import { MessageDialog } from "@/features/shared/components/MessageDialog";
+import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
+import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { formatTime } from "@/lib/format";
 import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
@@ -883,21 +883,19 @@ const PlayerDetailScreen = () => {
         />
       )}
 
-      {state.playbackError && (
-        <MessageDialog
-          open
-          title={state.playbackError.title}
-          message={state.playbackError.message}
-          onOpenChange={(open) => {
-            if (!open) {
-              state.setPlaybackError(null);
-              session.handleBack();
-            }
-          }}
-        />
-      )}
+      <MessageSheet
+        open={state.playbackError != null}
+        title={state.playbackError?.title ?? ""}
+        message={state.playbackError?.message ?? ""}
+        onOpenChange={(open) => {
+          if (!open) {
+            state.setPlaybackError(null);
+            session.handleBack();
+          }
+        }}
+      />
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={confirmDiscardClip}
         title="Discard the recording?"
         message="It has not been saved, so the marked moments are lost. The video keeps playing."
@@ -924,7 +922,7 @@ const PlayerDetailScreen = () => {
         }}
       />
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={state.showResumeDialog}
         title="Resume playback?"
         message={`You left off at ${state.resumeTimeLabel}.`}

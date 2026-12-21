@@ -26,7 +26,7 @@ import { ExploreRecommendations } from "@/features/discover/components/ExploreRe
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { tabBarSpace } from "@/lib/constants";
+import { FLOATING_BUTTON_STACK_OFFSET, tabBarSpace } from "@/lib/constants";
 import {
   applyFilters,
   DEFAULT_FILTERS,
@@ -132,7 +132,7 @@ const LibraryScreen = () => {
         <View className="pt-3" />
 
         {segment === "downloads" ? (
-          <DownloadsScreen />
+          <DownloadsScreen bottomOffset={FLOATING_BUTTON_STACK_OFFSET} />
         ) : (
           <BrowseMoviesGrid
             movies={movies}

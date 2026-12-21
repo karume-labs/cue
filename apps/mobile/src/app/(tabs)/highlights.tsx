@@ -38,7 +38,7 @@ import { useEpisodeInfo } from "@/features/highlights/useEpisodeInfo";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { normalizeQuery } from "@/features/search/engine";
 import SearchField from "@/features/search/SearchField";
-import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
+import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
@@ -350,7 +350,7 @@ const HighlightsScreen = () => {
         bottom={tabBarSpace(insets.bottom)}
       />
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={pendingDelete != null}
         title={
           pendingDelete?.kind === "clip" ? "Delete clip" : "Delete highlight"

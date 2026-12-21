@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
+import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
 import {
   getCueDirectoryPath,
@@ -151,7 +151,7 @@ const DownloadStorage = () => {
         </Text>
       )}
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={moveDialog.open}
         title="Move existing downloads?"
         message="Move your already-downloaded movies into the new Cue folder so they also survive uninstalls."

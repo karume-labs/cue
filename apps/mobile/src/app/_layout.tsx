@@ -11,6 +11,7 @@ import {
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 
 import { PortalHost } from "@rn-primitives/portal";
+import * as ExpoLinking from "expo-linking";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -31,7 +32,7 @@ import {
 } from "expo-router";
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, Linking } from "react-native";
 import { Uniwind } from "uniwind";
 import { startIndexing } from "@/features/advanced-search/index/indexer";
 import { reconcileAdvancedSearch } from "@/features/advanced-search/model/download";
@@ -86,6 +87,26 @@ const queryClient = new QueryClient();
 // until the next re-measure. The store hydrates from MMKV synchronously.
 const savedTheme = useAppStore.getState().settings?.theme ?? "dark";
 Uniwind.setTheme(savedTheme);
+
+// cue://downloads?downloadId=<id> (also cue:///downloads?...): a download
+// notification opens the Downloads route with the entry it belongs to.
+const downloadDeepLink = (url: string) => {
+  const { hostname, path, queryParams } = ExpoLinking.parse(url);
+  const route = [hostname, path]
+    .filter(Boolean)
+    .join("/")
+    .replace(/^\/+|\/+$/g, "");
+  if (route !== "downloads") return null;
+  const rawId = queryParams?.downloadId;
+  const downloadId = Array.isArray(rawId) ? rawId[0] : rawId;
+  const params: Record<string, string> = {};
+  if (typeof downloadId === "string" && downloadId.length > 0) {
+    params.downloadId = downloadId;
+  }
+  // A fresh value per tap so the same item highlights again.
+  params.focus = String(Date.now());
+  return { pathname: "/(tabs)/downloads", params };
+};
 
 const RootLayout: React.FC = () => {
   const router = useRouter();
@@ -244,18 +265,53 @@ const RootLayout: React.FC = () => {
     return () => subscription.remove();
   }, []);
 
+  // The app opens cue://downloads?downloadId=<id> from a download notification.
+  // Expo Router's own linking does not pick up the scheme while the app is
+  // already running, so the URL is routed here for both cold and warm starts.
+  const [initialLink, setInitialLink] = useState<
+    "pending" | "handled" | "none"
+  >("pending");
+  useEffect(() => {
+    let alive = true;
+    const open = (url: string | null | undefined) => {
+      if (!url) return false;
+      const route = downloadDeepLink(url);
+      if (!route) return false;
+      router.push(route as never);
+      return true;
+    };
+    Linking.getInitialURL()
+      .then((url) => {
+        if (!alive) return;
+        const handled = open(url);
+        setInitialLink(handled ? "handled" : "none");
+      })
+      .catch(() => {
+        if (alive) setInitialLink("none");
+      });
+    const subscription = Linking.addEventListener("url", ({ url }) => {
+      open(url);
+    });
+    return () => {
+      alive = false;
+      subscription.remove();
+    };
+  }, [router]);
+
   // The root route is the onboarding screen. A finished user who cold-starts
   // there would stay on an empty stack (the guard hides that screen), which is
   // the black page with no skeletons. Send them to the tabs instead.
   useEffect(() => {
     if (segments.length === 0) {
+      // Wait for a deep link to land before showing the default tab.
+      if (initialLink !== "none") return;
       if (hasSeenOnboarding) router.replace("/(tabs)/discover");
       return;
     }
     if (!hasSeenOnboarding && segments[0] !== "index") {
       router.replace("/");
     }
-  }, [hasSeenOnboarding, segments, router]);
+  }, [hasSeenOnboarding, segments, router, initialLink]);
 
   // Tapping a notification navigates to the route it carried (e.g. the media
   // detail for a new 4K release) instead of dropping the user at the home tab.

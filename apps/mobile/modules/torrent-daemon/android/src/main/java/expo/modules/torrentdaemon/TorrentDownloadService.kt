@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -206,7 +207,7 @@ class TorrentDownloadService : Service() {
         percent,
         entry.state == "queued",
       )
-      .setContentIntent(contentIntent())
+      .setContentIntent(contentIntent(entry))
       .build()
   }
 
@@ -218,17 +219,24 @@ class TorrentDownloadService : Service() {
       .setContentText("${entry.title}$label")
       .setAutoCancel(true)
       .setPriority(NotificationCompat.PRIORITY_LOW)
-      .setContentIntent(contentIntent())
+      .setContentIntent(contentIntent(entry))
       .build()
     NotificationManagerCompat.from(this).notify(notifId(entry) + COMPLETE_OFFSET, notification)
   }
 
-  private fun contentIntent(): PendingIntent {
-    val launch = packageManager.getLaunchIntentForPackage(packageName)
-      ?: Intent(Intent.ACTION_MAIN)
+  // Open the Downloads screen focused on this entry. The route is handled by
+  // Expo Router through the app's cue:// scheme; requestCode and data together
+  // keep each download's notification pointing at its own entry.
+  private fun contentIntent(entry: DownloadEntry): PendingIntent {
+    val open = Uri.parse("cue://downloads?downloadId=${Uri.encode(entry.id)}")
+    val launch = Intent(Intent.ACTION_VIEW, open).apply {
+      setPackage(packageName)
+      addCategory(Intent.CATEGORY_DEFAULT)
+      addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    }
     return PendingIntent.getActivity(
       this,
-      0,
+      notifId(entry),
       launch,
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )

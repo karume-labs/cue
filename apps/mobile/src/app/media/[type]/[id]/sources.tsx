@@ -15,7 +15,7 @@ import { useTorrentSourceList } from "@/features/media/hooks/useTorrentSourceLis
 import { pushToPlayer } from "@/features/media/services/pickSource/routeBuilder";
 import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
 import { TORRENT_FILTERS } from "@/features/media/utils/torrentGroups";
-import { MessageDialog } from "@/features/shared/components/MessageDialog";
+import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { PLACEHOLDER } from "@/lib/colors";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { magnetFromHash } from "@/services/torrents/magnet";
@@ -365,16 +365,14 @@ const SourcesScreen = () => {
         />
       )}
 
-      {downloadError && (
-        <MessageDialog
-          open
-          title={downloadError.title}
-          message={downloadError.message}
-          onOpenChange={(open) => {
-            if (!open) setDownloadError(null);
-          }}
-        />
-      )}
+      <MessageSheet
+        open={downloadError != null}
+        title={downloadError?.title ?? ""}
+        message={downloadError?.message ?? ""}
+        onOpenChange={(open) => {
+          if (!open) setDownloadError(null);
+        }}
+      />
     </SafeAreaView>
   );
 };

@@ -1,0 +1,115 @@
+import {
+  BottomSheetBackdrop,
+  type BottomSheetBackdropProps,
+  BottomSheetModal,
+  BottomSheetView,
+} from "@gorhom/bottom-sheet";
+import type React from "react";
+import { useCallback, useEffect, useState } from "react";
+import { View } from "react-native";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Text } from "@/components/ui/text";
+import { useOverlayRegistration } from "@/lib/overlayGate";
+import { useBottomInset } from "@/lib/safeArea";
+import { useControlledSheet } from "@/lib/useControlledSheet";
+import { useThemeColors } from "@/lib/useThemeColors";
+
+interface PlaylistNameSheetProps {
+  open: boolean;
+  title: string;
+  defaultName?: string;
+  submitLabel?: string;
+  onSubmit: (name: string) => void;
+  onOpenChange: (open: boolean) => void;
+}
+
+// Small text prompt used to name a playlist when saving a multi-select batch
+// of episodes from a season pack.
+export const PlaylistNameSheet: React.FC<PlaylistNameSheetProps> = ({
+  open,
+  title,
+  defaultName,
+  submitLabel,
+  onSubmit,
+  onOpenChange,
+}) => {
+  const colors = useThemeColors();
+  const sheetBottom = useBottomInset();
+  const { sheetRef, handleDismiss } = useControlledSheet(open);
+  const [name, setName] = useState(defaultName ?? "");
+
+  useEffect(() => {
+    if (open) setName(defaultName ?? "");
+  }, [open, defaultName]);
+
+  const confirm = () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    onOpenChange(false);
+    onSubmit(trimmed);
+  };
+
+  const renderBackdrop = useCallback(
+    (props: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop
+        {...props}
+        disappearsOnIndex={-1}
+        appearsOnIndex={0}
+        pressBehavior="close"
+      />
+    ),
+    [],
+  );
+
+  // A tip waits while this sheet is up: two layers never stack.
+  useOverlayRegistration(open);
+  return (
+    <BottomSheetModal
+      ref={sheetRef}
+      stackBehavior="push"
+      enableDynamicSizing
+      backdropComponent={renderBackdrop}
+      backgroundStyle={{ backgroundColor: colors.popover }}
+      handleIndicatorStyle={{ backgroundColor: colors.border }}
+      keyboardBehavior="interactive"
+      enablePanDownToClose
+      onDismiss={() => {
+        handleDismiss();
+        onOpenChange(false);
+      }}
+    >
+      <BottomSheetView
+        style={{
+          paddingHorizontal: 24,
+          paddingTop: 8,
+          paddingBottom: sheetBottom,
+        }}
+      >
+        <Text className="text-[22px] leading-[28px] font-bold text-foreground">
+          {title}
+        </Text>
+        <Input
+          className="mt-4"
+          value={name}
+          onChangeText={setName}
+          placeholder="Playlist name"
+          autoFocus
+          onSubmitEditing={confirm}
+        />
+        <View className="mt-6 flex-row gap-3">
+          <Button
+            variant="outline"
+            className="flex-1"
+            onPress={() => onOpenChange(false)}
+          >
+            <Text>Cancel</Text>
+          </Button>
+          <Button className="flex-1" disabled={!name.trim()} onPress={confirm}>
+            <Text>{submitLabel ?? "Save"}</Text>
+          </Button>
+        </View>
+      </BottomSheetView>
+    </BottomSheetModal>
+  );
+};

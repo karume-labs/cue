@@ -1,9 +1,43 @@
+import { File } from "expo-file-system";
+import type { DownloadState } from "@/features/shared/store/types";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { ensureTorrentDaemon } from "@/services/daemon";
 import { syncDownloadNotifications } from "@/services/downloads/notifications";
 import type { ProgressPoller } from "@/services/downloads/ProgressPoller";
 import { magnetFromHash, normalizeInfoHash } from "@/services/torrents/magnet";
 import TorrentDaemon from "~/modules/torrent-daemon";
+
+// The daemon forgets torrents across an app/daemon restart, so a download
+// saved in the store may already have no matching torrent. That is not a
+// delete failure: the row still goes away.
+const isTorrentNotFound = (error: unknown): boolean => {
+  const message = error instanceof Error ? error.message : String(error);
+  return /torrent not found/i.test(message);
+};
+
+const removeLocalDownloadFiles = (download: DownloadState) => {
+  for (const uri of [download.localVideoPath, download.localSubtitlePath]) {
+    if (!uri) continue;
+    try {
+      const file = new File(uri);
+      if (file.exists) file.delete();
+    } catch {
+      // Best-effort cleanup; the store entry still goes away.
+    }
+  }
+};
+
+const deleteTorrentData = async (hash: string, download: DownloadState) => {
+  try {
+    await TorrentDaemon.deleteTorrent(hash);
+  } catch (error) {
+    if (isTorrentNotFound(error)) {
+      removeLocalDownloadFiles(download);
+      return;
+    }
+    console.error("Failed to delete torrent data:", error);
+  }
+};
 
 export const pauseDownload = async (
   downloadId: string,
@@ -124,17 +158,17 @@ export const cancelDownload = async (
             false,
           );
           if (remaining === 0) {
-            await TorrentDaemon.deleteTorrent(hash).catch((error) => {
-              console.error("Failed to delete torrent data:", error);
-            });
+            await deleteTorrentData(hash, download);
           }
         } catch (error) {
-          console.error("Failed to disable torrent file:", error);
+          if (isTorrentNotFound(error)) {
+            removeLocalDownloadFiles(download);
+          } else {
+            console.error("Failed to disable torrent file:", error);
+          }
         }
       } else {
-        await TorrentDaemon.deleteTorrent(hash).catch((error) => {
-          console.error("Failed to delete torrent data:", error);
-        });
+        await deleteTorrentData(hash, download);
       }
     }
   }

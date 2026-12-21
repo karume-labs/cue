@@ -11,7 +11,7 @@ import { Animated, Image, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { fileBaseName } from "@/features/media/services/packFiles";
-import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
+import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import type { DownloadState } from "@/features/shared/store/types";
 import { formatSpeed } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,8 @@ interface MovieDownloadCardProps {
   onResume?: () => void;
   onRemove?: () => void;
   onExport?: () => void;
+  /** Marks the row a notification tap landed on. */
+  highlighted?: boolean;
 }
 
 const MovieDownloadCard = ({
@@ -34,6 +36,7 @@ const MovieDownloadCard = ({
   onResume,
   onRemove,
   onExport,
+  highlighted = false,
 }: MovieDownloadCardProps) => {
   const { movie, state, progress, speed } = download;
   // Removing a download deletes its file, so it asks first.
@@ -70,7 +73,12 @@ const MovieDownloadCard = ({
   const showLabel = !!label && download.movie.torrents?.[0]?.kind !== "movie";
 
   return (
-    <View className="flex-row items-center gap-4 bg-card/50 p-3 rounded-xl border border-border/50 mb-3 overflow-hidden">
+    <View
+      className={cn(
+        "flex-row items-center gap-4 bg-card/50 p-3 rounded-xl border border-border/50 mb-3 overflow-hidden",
+        highlighted && "border-primary bg-primary/10",
+      )}
+    >
       <View className="relative">
         {movie.medium_cover_image ? (
           <Image
@@ -199,7 +207,7 @@ const MovieDownloadCard = ({
         </TouchableOpacity>
       </View>
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={confirmRemove}
         title="Remove download"
         message={`Delete the file for "${label}" from this device? This cannot be undone.`}

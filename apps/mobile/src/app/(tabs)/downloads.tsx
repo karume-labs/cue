@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -15,9 +16,13 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import MovieDownloadCard from "@/features/downloads/components/MovieDownloadCard";
 import ToggleDownloadStatus from "@/features/downloads/components/ToggleDownloadStatus";
-import { MessageDialog } from "@/features/shared/components/MessageDialog";
+import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { tabBarSpace } from "@/lib/constants";
+import {
+  FLOATING_BUTTON_GAP,
+  FLOATING_BUTTON_HEIGHT,
+  tabBarSpace,
+} from "@/lib/constants";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { ExportService } from "@/services/ExportService";
 
@@ -33,14 +38,29 @@ const useDownloadActions = () => {
 
 type Route = { key: string; title: string };
 
-const DownloadsScreen = () => {
+interface DownloadsScreenProps {
+  /** Extra room from the tab bar when another floating button sits below this one. */
+  bottomOffset?: number;
+}
+
+const DownloadsScreen = ({ bottomOffset = 0 }: DownloadsScreenProps) => {
   const downloads = useAppStore((state) => state.downloads);
+  const params = useLocalSearchParams<{
+    downloadId?: string;
+    focus?: string;
+  }>();
+  const targetId =
+    typeof params.downloadId === "string" && params.downloadId.length > 0
+      ? params.downloadId
+      : undefined;
+  const focus = typeof params.focus === "string" ? params.focus : undefined;
 
   const downloadsArray = Object.values(downloads);
   const activeDownloads = downloadsArray.filter((d) => d.state !== "complete");
   const completedDownloads = downloadsArray.filter(
     (d) => d.state === "complete",
   );
+  const targetExists = targetId ? downloads[targetId] != null : false;
 
   const { pauseMovie, resumeMovie, removeMovie, pauseAll, resumeAll } =
     useDownloadActions();
@@ -56,6 +76,53 @@ const DownloadsScreen = () => {
     title: string;
     message: string;
   } | null>(null);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const activeScrollRef = useRef<ScrollView>(null);
+  const completedScrollRef = useRef<ScrollView>(null);
+  const itemOffsets = useRef<Record<string, number>>({});
+  const scrolledFor = useRef<string | null>(null);
+
+  const scrollToTarget = useCallback(
+    (id: string) => {
+      void focus;
+      if (id !== targetId || scrolledFor.current === id) return;
+      const y = itemOffsets.current[id];
+      if (y == null) return;
+      const isComplete =
+        useAppStore.getState().downloads[id]?.state === "complete";
+      if (index !== (isComplete ? 1 : 0)) return;
+      const listRef = isComplete
+        ? completedScrollRef.current
+        : activeScrollRef.current;
+      if (!listRef) return;
+      scrolledFor.current = id;
+      requestAnimationFrame(() => {
+        listRef.scrollTo({ y: Math.max(0, y - 12), animated: true });
+      });
+    },
+    // focus is a per-tap nonce: a second tap on the same item scrolls again.
+    [index, targetId, focus],
+  );
+
+  // A notification tap carries the download id. Land on the tab that holds it
+  // (active or completed) and briefly mark the row so it is easy to spot.
+  useEffect(() => {
+    void focus;
+    if (!targetId || !targetExists) {
+      setHighlightedId(null);
+      return;
+    }
+    const state = useAppStore.getState().downloads[targetId]?.state;
+    setIndex(state === "complete" ? 1 : 0);
+    setHighlightedId(targetId);
+    scrolledFor.current = null;
+    const timer = setTimeout(() => setHighlightedId(null), 4000);
+    return () => clearTimeout(timer);
+  }, [targetId, targetExists, focus]);
+
+  useEffect(() => {
+    if (targetId && targetExists) scrollToTarget(targetId);
+  }, [scrollToTarget, targetExists, targetId]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -74,6 +141,10 @@ const DownloadsScreen = () => {
   const allPaused =
     activeDownloads.length > 0 &&
     activeDownloads.every((d) => d.state === "paused");
+
+  const fabBottom = tabBarSpace(insets.bottom) + bottomOffset;
+  const contentBottomSpace =
+    fabBottom + FLOATING_BUTTON_HEIGHT + FLOATING_BUTTON_GAP;
 
   const handleToggleAll = async () => {
     if (toggleAction) return;
@@ -108,6 +179,7 @@ const DownloadsScreen = () => {
         <View style={styles.page}>
           {activeDownloads.length > 0 ? (
             <ScrollView
+              ref={activeScrollRef}
               showsVerticalScrollIndicator={false}
               refreshControl={
                 <RefreshControl
@@ -117,15 +189,23 @@ const DownloadsScreen = () => {
               }
             >
               {activeDownloads.map((d) => (
-                <MovieDownloadCard
+                <View
                   key={d.id}
-                  download={d}
-                  onPause={() => pauseMovie(d.id)}
-                  onResume={() => resumeMovie(d.id)}
-                  onRemove={() => handleRemove(d.id)}
-                />
+                  onLayout={(event) => {
+                    itemOffsets.current[d.id] = event.nativeEvent.layout.y;
+                    scrollToTarget(d.id);
+                  }}
+                >
+                  <MovieDownloadCard
+                    download={d}
+                    highlighted={highlightedId === d.id}
+                    onPause={() => pauseMovie(d.id)}
+                    onResume={() => resumeMovie(d.id)}
+                    onRemove={() => handleRemove(d.id)}
+                  />
+                </View>
               ))}
-              <View style={{ height: tabBarSpace(insets.bottom) }} />
+              <View style={{ height: contentBottomSpace }} />
             </ScrollView>
           ) : (
             <View style={styles.empty}>
@@ -140,6 +220,7 @@ const DownloadsScreen = () => {
       <View style={styles.page}>
         {completedDownloads.length > 0 ? (
           <ScrollView
+            ref={completedScrollRef}
             showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
@@ -149,14 +230,22 @@ const DownloadsScreen = () => {
             }
           >
             {completedDownloads.map((d) => (
-              <MovieDownloadCard
+              <View
                 key={d.id}
-                download={d}
-                onExport={() => handleExport(d.id)}
-                onRemove={() => handleRemove(d.id)}
-              />
+                onLayout={(event) => {
+                  itemOffsets.current[d.id] = event.nativeEvent.layout.y;
+                  scrollToTarget(d.id);
+                }}
+              >
+                <MovieDownloadCard
+                  download={d}
+                  highlighted={highlightedId === d.id}
+                  onExport={() => handleExport(d.id)}
+                  onRemove={() => handleRemove(d.id)}
+                />
+              </View>
             ))}
-            <View style={{ height: tabBarSpace(insets.bottom) }} />
+            <View style={{ height: contentBottomSpace }} />
           </ScrollView>
         ) : (
           <View style={styles.empty}>
@@ -207,19 +296,17 @@ const DownloadsScreen = () => {
           isAllPaused={toggleAction ? toggleAction === "resume" : allPaused}
           busy={toggleAction !== null}
           onToggle={handleToggleAll}
-          bottom={tabBarSpace(insets.bottom)}
+          bottom={fabBottom}
         />
       )}
-      {exportResult && (
-        <MessageDialog
-          open
-          title={exportResult.title}
-          message={exportResult.message}
-          onOpenChange={(open) => {
-            if (!open) setExportResult(null);
-          }}
-        />
-      )}
+      <MessageSheet
+        open={exportResult != null}
+        title={exportResult?.title ?? ""}
+        message={exportResult?.message ?? ""}
+        onOpenChange={(open) => {
+          if (!open) setExportResult(null);
+        }}
+      />
     </SafeAreaView>
   );
 };

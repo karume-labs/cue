@@ -26,7 +26,7 @@ import { StoredDownloadsCard } from "@/features/media/components/StoredDownloads
 import { SynopsisSection } from "@/features/media/components/SynopsisSection";
 import { useMediaDetailActions } from "@/features/media/hooks/useMediaDetailActions";
 import { useMediaSeasons } from "@/features/media/hooks/useMediaSeasons";
-import { MessageDialog } from "@/features/shared/components/MessageDialog";
+import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { downloadsForMedia } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
@@ -243,16 +243,14 @@ const MediaDetailScreen = () => {
           </View>
         )}
       </ScrollView>
-      {exportResult && (
-        <MessageDialog
-          open
-          title={exportResult.title}
-          message={exportResult.message}
-          onOpenChange={(open) => {
-            if (!open) setExportResult(null);
-          }}
-        />
-      )}
+      <MessageSheet
+        open={exportResult != null}
+        title={exportResult?.title ?? ""}
+        message={exportResult?.message ?? ""}
+        onOpenChange={(open) => {
+          if (!open) setExportResult(null);
+        }}
+      />
     </View>
   );
 };

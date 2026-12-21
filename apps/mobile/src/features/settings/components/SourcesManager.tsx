@@ -21,7 +21,7 @@ import {
 } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
+import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { PLACEHOLDER } from "@/lib/colors";
 import { useBottomInset } from "@/lib/safeArea";
 import {
@@ -530,7 +530,7 @@ const SourcesManager = () => {
         </View>
       )}
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={pendingRemove != null}
         title="Remove source"
         message={`Remove "${pendingRemove?.name ?? ""}"? You can add it again later.`}

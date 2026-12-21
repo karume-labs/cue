@@ -43,6 +43,13 @@ export const TAB_BAR_MARGIN = 12;
 export const tabBarSpace = (bottomInset: number): number =>
   TAB_BAR_HEIGHT + TAB_BAR_MARGIN + bottomInset + 16;
 
+// Floating buttons above the tab bar are 48 high. When two are shown together,
+// the upper one starts this far above the lower one so they line up as a column.
+export const FLOATING_BUTTON_HEIGHT = 48;
+export const FLOATING_BUTTON_GAP = 12;
+export const FLOATING_BUTTON_STACK_OFFSET =
+  FLOATING_BUTTON_HEIGHT + FLOATING_BUTTON_GAP;
+
 export const PORTFOLIO_URL = "https://karume.one";
 export const GITHUB_URL = "https://github.com/karume-labs";
 export const LINKEDIN_URL = "https://linkedin.com/in/daniel-karume";

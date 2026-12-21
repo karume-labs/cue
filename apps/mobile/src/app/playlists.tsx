@@ -13,7 +13,7 @@ import {
 } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
+import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import type { Playlist } from "@/types/playlist";
 
@@ -106,7 +106,7 @@ const PlaylistsScreen = () => {
         }}
       />
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={pendingDelete != null}
         title="Delete playlist"
         message={`Remove "${pendingDelete?.name ?? ""}" and its ${

@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type Video from "react-native-video";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 
-// Playback error dialog state, shown as a blocking MessageDialog.
+// Playback error dialog state, shown as a blocking MessageSheet.
 export interface PlaybackError {
   title: string;
   message: string;

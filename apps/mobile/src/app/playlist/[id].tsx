@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { PlaylistEpisodeRow } from "@/features/playlists/components/PlaylistEpisodeRow";
 import { playPlaylistItems } from "@/features/playlists/services/playback";
-import { ConfirmDialog } from "@/features/shared/components/ConfirmDialog";
+import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import type { Playlist, PlaylistItem } from "@/types/playlist";
 
@@ -114,7 +114,7 @@ const PlaylistDetailScreen = () => {
         </View>
       )}
 
-      <ConfirmDialog
+      <ConfirmSheet
         open={pendingDelete}
         title="Delete playlist"
         message={`Remove "${playlist?.name ?? ""}" and its ${

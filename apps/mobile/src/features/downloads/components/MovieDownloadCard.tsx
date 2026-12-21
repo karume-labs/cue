@@ -6,13 +6,14 @@ import {
   Save,
   Trash2,
 } from "lucide-react-native";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Image, TouchableOpacity, View } from "react-native";
+import { memo, useMemo, useState } from "react";
+import { ActivityIndicator, Image, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { fileBaseName } from "@/features/media/services/packFiles";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import type { DownloadState } from "@/features/shared/store/types";
+import { PRIMARY } from "@/lib/colors";
 import { formatSpeed } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -22,10 +23,12 @@ import {
 
 interface MovieDownloadCardProps {
   download: DownloadState;
-  onPause?: () => void;
-  onResume?: () => void;
-  onRemove?: () => void;
-  onExport?: () => void;
+  onPause?: (id: string) => void;
+  onResume?: (id: string) => void;
+  onRemove?: (id: string) => void;
+  onExport?: (id: string) => void;
+  /** True while this download is being saved to the gallery. */
+  exporting?: boolean;
   /** Marks the row a notification tap landed on. */
   highlighted?: boolean;
 }
@@ -36,20 +39,12 @@ const MovieDownloadCard = ({
   onResume,
   onRemove,
   onExport,
+  exporting = false,
   highlighted = false,
 }: MovieDownloadCardProps) => {
-  const { movie, state, progress, speed } = download;
+  const { id, movie, state, progress, speed } = download;
   // Removing a download deletes its file, so it asks first.
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const progressAnim = useRef(new Animated.Value(progress)).current;
-
-  useEffect(() => {
-    Animated.timing(progressAnim, {
-      toValue: progress,
-      duration: 500,
-      useNativeDriver: false,
-    }).start();
-  }, [progress, progressAnim]);
 
   const isDownloading = state === "downloading";
   const isPaused = state === "paused";
@@ -151,16 +146,13 @@ const MovieDownloadCard = ({
               )}
             </View>
             <View className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-              <Animated.View
+              <View
                 className={cn(
                   "h-full rounded-full",
                   isPaused ? "bg-muted-foreground/50" : "bg-primary",
                 )}
                 style={{
-                  width: progressAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ["0%", "100%"],
-                  }),
+                  width: `${Math.min(100, Math.max(0, progress * 100))}%`,
                 }}
               />
             </View>
@@ -177,15 +169,22 @@ const MovieDownloadCard = ({
       <View className="flex-row items-center gap-1">
         {isComplete && onExport && (
           <TouchableOpacity
-            onPress={onExport}
+            onPress={() => onExport(id)}
+            disabled={exporting}
+            accessibilityLabel="Save to gallery"
+            accessibilityState={{ busy: exporting, disabled: exporting }}
             className="p-2.5 rounded-xl bg-primary/10 border border-primary/20"
           >
-            <Icon as={Save} size={18} className="text-primary" />
+            {exporting ? (
+              <ActivityIndicator size="small" color={PRIMARY} />
+            ) : (
+              <Icon as={Save} size={18} className="text-primary" />
+            )}
           </TouchableOpacity>
         )}
         {!isComplete && (
           <TouchableOpacity
-            onPress={isPaused ? onResume : onPause}
+            onPress={() => (isPaused ? onResume?.(id) : onPause?.(id))}
             className="p-2.5 rounded-xl bg-background border border-border/50"
           >
             <Icon
@@ -207,22 +206,27 @@ const MovieDownloadCard = ({
         </TouchableOpacity>
       </View>
 
-      <ConfirmSheet
-        open={confirmRemove}
-        title="Remove download"
-        message={`Delete the file for "${label}" from this device? This cannot be undone.`}
-        actions={[
-          { label: "Cancel", variant: "outline", onPress: () => {} },
-          {
-            label: "Delete",
-            variant: "destructive",
-            onPress: () => onRemove?.(),
-          },
-        ]}
-        onOpenChange={setConfirmRemove}
-      />
+      {confirmRemove && (
+        <ConfirmSheet
+          open
+          title="Remove download"
+          message={`Delete the file for "${label}" from this device? This cannot be undone.`}
+          actions={[
+            { label: "Cancel", variant: "outline", onPress: () => {} },
+            {
+              label: "Delete",
+              variant: "destructive",
+              onPress: () => onRemove?.(id),
+            },
+          ]}
+          onOpenChange={(open) => {
+            if (!open) setConfirmRemove(false);
+          }}
+        />
+      )}
     </View>
   );
 };
 
-export default MovieDownloadCard;
+// Only the row whose download object changed re-renders on a progress tick.
+export default memo(MovieDownloadCard);

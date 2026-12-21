@@ -2,7 +2,9 @@ import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
   cancelDownload,
   pauseDownload,
+  pauseTorrent,
   resumeDownload,
+  resumeDownloadOnDaemon,
 } from "@/services/downloads/downloadControls";
 import { syncDownloadNotifications } from "@/services/downloads/notifications";
 import { ProgressPoller } from "@/services/downloads/ProgressPoller";
@@ -28,6 +30,9 @@ export const downloadKey = (
 export class DownloadManager {
   private poller = new ProgressPoller();
   private daemonStarted = false;
+  // Pause all / resume all hold this until their daemon calls finish, so a
+  // fast second tap cannot start the opposite action on top of them.
+  private bulkAction: Promise<void> | null = null;
 
   private async ensureDaemonStarted() {
     if (!this.daemonStarted) {
@@ -51,11 +56,11 @@ export class DownloadManager {
     torrent: MovieTorrent,
     opts?: { fileIndex?: number; fileName?: string; fileSize?: number },
   ) {
-    await this.ensureDaemonStarted();
-
     const key = downloadKey(movie, torrent, opts?.fileIndex);
     const magnet = torrent.magnet ?? magnetFromHash(torrent.hash, movie.title);
 
+    // Optimistic: the download row appears as queued before the daemon is
+    // asked to start, so tapping Download gives feedback at once.
     useAppStore.getState().updateDownloadState(key, {
       id: key,
       movie: { ...movie, torrents: [torrent] },
@@ -66,8 +71,10 @@ export class DownloadManager {
       torrentFileIndex: opts?.fileIndex,
       torrentFileName: opts?.fileName,
     });
+    void syncDownloadNotifications();
 
     try {
+      await this.ensureDaemonStarted();
       const infoHash =
         opts?.fileIndex != null
           ? await TorrentDaemon.addMagnetFile(magnet, opts.fileIndex)
@@ -76,11 +83,11 @@ export class DownloadManager {
         state: "downloading",
       });
       this.poller.start(key, infoHash, opts?.fileIndex);
-      await syncDownloadNotifications();
+      void syncDownloadNotifications();
     } catch (e) {
       console.error("Failed to add magnet:", e);
       useAppStore.getState().removeDownload(key);
-      await syncDownloadNotifications();
+      void syncDownloadNotifications();
       throw e;
     }
   }
@@ -95,10 +102,10 @@ export class DownloadManager {
     files: { index: number; name?: string; size?: number }[],
   ) {
     if (files.length === 0) return;
-    await this.ensureDaemonStarted();
 
     const magnet = torrent.magnet ?? magnetFromHash(torrent.hash, movie.title);
 
+    // Optimistic rows first; the daemon call follows.
     for (const file of files) {
       const key = downloadKey(movie, torrent, file.index);
       useAppStore.getState().updateDownloadState(key, {
@@ -112,8 +119,10 @@ export class DownloadManager {
         torrentFileName: file.name,
       });
     }
+    void syncDownloadNotifications();
 
     try {
+      await this.ensureDaemonStarted();
       const infoHash = await TorrentDaemon.addMagnetFiles(
         magnet,
         files.map((file) => file.index).join(","),
@@ -125,7 +134,7 @@ export class DownloadManager {
         });
         this.poller.start(key, infoHash, file.index);
       }
-      await syncDownloadNotifications();
+      void syncDownloadNotifications();
     } catch (e) {
       console.error("Failed to add magnet files:", e);
       for (const file of files) {
@@ -133,7 +142,7 @@ export class DownloadManager {
           .getState()
           .removeDownload(downloadKey(movie, torrent, file.index));
       }
-      await syncDownloadNotifications();
+      void syncDownloadNotifications();
       throw e;
     }
   }
@@ -160,27 +169,61 @@ export class DownloadManager {
   }
 
   // Pause every download that is still moving; already-paused rows are left
-  // alone. Done one at a time so torrents that share a season pack don't race
-  // each other's file selections.
+  // alone. The store switches to paused at once; the daemon calls then run one
+  // at a time, and the promise stays open until they finish so the button
+  // stays busy and a second tap is ignored.
   async pauseAllDownloads() {
+    if (this.bulkAction) return this.bulkAction;
     const active = Object.values(useAppStore.getState().downloads).filter(
       (download) =>
         download.state === "downloading" || download.state === "queued",
     );
+    if (active.length === 0) return;
     for (const download of active) {
-      await this.pauseDownload(download.id);
+      this.poller.clear(download.id);
+      useAppStore.getState().updateDownloadState(download.id, {
+        state: "paused",
+        speed: 0,
+      });
     }
+    void syncDownloadNotifications();
+    const run = (async () => {
+      for (const download of active) {
+        await pauseTorrent(download);
+      }
+    })().finally(() => {
+      if (this.bulkAction === run) this.bulkAction = null;
+    });
+    this.bulkAction = run;
+    return run;
   }
 
-  // Resume every paused download. Done one at a time so a resumed pack keeps
-  // the other selected episodes when its magnet is re-added.
+  // Resume every paused download. The store switches to downloading at once;
+  // the daemon calls run one at a time, and the promise stays open until they
+  // finish so the button stays busy and a second tap is ignored. A failed row
+  // is put back to paused by resumeDownloadOnDaemon.
   async resumeAllDownloads() {
+    if (this.bulkAction) return this.bulkAction;
     const paused = Object.values(useAppStore.getState().downloads).filter(
       (download) => download.state === "paused",
     );
+    if (paused.length === 0) return;
     for (const download of paused) {
-      await this.resumeDownload(download.id);
+      useAppStore.getState().updateDownloadState(download.id, {
+        state: "downloading",
+        speed: 0,
+      });
     }
+    void syncDownloadNotifications();
+    const run = (async () => {
+      for (const download of paused) {
+        await resumeDownloadOnDaemon(download, this.poller);
+      }
+    })().finally(() => {
+      if (this.bulkAction === run) this.bulkAction = null;
+    });
+    this.bulkAction = run;
+    return run;
   }
 
   async reconcileDownloads() {

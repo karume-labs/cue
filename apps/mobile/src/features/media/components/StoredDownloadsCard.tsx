@@ -1,22 +1,26 @@
 import { Download, Save, Trash2 } from "lucide-react-native";
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import type { DownloadState } from "@/features/shared/store/types";
+import { PRIMARY } from "@/lib/colors";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { episodeLabel } from "@/services/torrents/structure";
 
 interface StoredDownloadsCardProps {
   downloads: DownloadState[];
   onExport: (downloadId: string) => void;
+  /** Download id whose file is being saved to the gallery. */
+  exportingId?: string | null;
 }
 
 // "Stored on device": lists completed downloads with Save / Remove actions.
 export const StoredDownloadsCard = ({
   downloads,
   onExport,
+  exportingId,
 }: StoredDownloadsCardProps) => {
   // A remove deletes the file, so it asks first.
   const [pendingRemove, setPendingRemove] = useState<{
@@ -57,11 +61,20 @@ export const StoredDownloadsCard = ({
             <View className="flex-row items-center gap-2">
               <TouchableOpacity
                 onPress={() => onExport(download.id)}
+                disabled={exportingId === download.id}
+                accessibilityState={{
+                  busy: exportingId === download.id,
+                  disabled: exportingId === download.id,
+                }}
                 className="flex-row items-center gap-1.5 bg-primary/10 px-3 py-2 rounded-xl"
               >
-                <Icon as={Save} size={14} className="text-primary" />
+                {exportingId === download.id ? (
+                  <ActivityIndicator size="small" color={PRIMARY} />
+                ) : (
+                  <Icon as={Save} size={14} className="text-primary" />
+                )}
                 <Text className="text-primary text-[13px] leading-[18px] font-bold">
-                  Save
+                  {exportingId === download.id ? "Saving…" : "Save"}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity

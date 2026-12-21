@@ -152,15 +152,14 @@ const SourcesManager = () => {
       username: payload.username,
       password: payload.password,
     };
-    const check = await checkSource(shell);
-    if (draft.id) {
-      updateSource(draft.id, payload);
-      setStatus(draft.id, check.status, check.message);
-    } else {
-      const entry = addSource(payload);
-      setStatus(entry.id, check.status, check.message);
-    }
+    // Optimistic: show the source in the list at once, then check it in the
+    // background and write its status when the check answers.
+    const id = draft.id ?? addSource(payload).id;
+    if (draft.id) updateSource(draft.id, payload);
     setDraft(null);
+    void checkSource(shell)
+      .then((check) => setStatus(id, check.status, check.message))
+      .catch((error) => console.warn("Source check failed:", error));
   };
 
   const openBrowse = async (id: string) => {

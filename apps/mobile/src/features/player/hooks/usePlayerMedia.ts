@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import {
   useMovieDetailsQuery,
   useSeasonEpisodesQuery,
@@ -30,7 +29,12 @@ export const usePlayerMedia = (options: PlayerMediaOptions) => {
     downloadId,
     activeSeason,
   } = options;
-  const { downloads, watchHistory } = useAppStore();
+  const localDownloadMovie = useAppStore((state) =>
+    isLocal && downloadId ? state.downloads[downloadId]?.movie : undefined,
+  );
+  const localHistoryMovie = useAppStore((state) =>
+    isLocal ? state.watchHistory[mediaId]?.movie : undefined,
+  );
 
   // A direct link has no TMDB id, so never ask the API for it.
   const { data: queryMovie, isLoading: isQueryLoading } = useMovieDetailsQuery(
@@ -49,14 +53,7 @@ export const usePlayerMedia = (options: PlayerMediaOptions) => {
     },
   );
 
-  const localMovie = useMemo(() => {
-    if (!isLocal) return undefined;
-    if (downloadId) {
-      const download = downloads[downloadId];
-      if (download) return download.movie;
-    }
-    return watchHistory[mediaId]?.movie;
-  }, [isLocal, downloadId, downloads, watchHistory, mediaId]);
+  const localMovie = localDownloadMovie ?? localHistoryMovie;
 
   const movie = localMovie ?? queryMovie;
 

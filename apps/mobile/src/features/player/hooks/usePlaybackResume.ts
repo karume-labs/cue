@@ -28,6 +28,9 @@ export const usePlaybackResume = ({
   const { watchKey, mediaId, savedCurrentTime, startAtSeconds } = route;
 
   const updateWatchHistory = useAppStore((store) => store.updateWatchHistory);
+  const historyEnabled = useAppStore(
+    (store) => store.settings.watchHistoryEnabled !== false,
+  );
   // One seek per source/resume decision. The dialog can be open while the
   // video advances from zero, so the saved time must still be applied when the
   // user taps Resume, not only while currentTime is exactly zero.
@@ -35,14 +38,23 @@ export const usePlaybackResume = ({
 
   const saveProgress = useCallback(
     (time: number) => {
-      if (!movie) return;
+      // Mark the time even when history is off, so progress ticks still wait
+      // for the 10-second threshold instead of calling this every tick.
+      lastSavedTime.current = time;
+      if (!movie || !historyEnabled) return;
       updateWatchHistory(watchKey, time, movie);
       if (watchKey !== mediaId) {
         updateWatchHistory(mediaId, time, movie);
       }
-      lastSavedTime.current = time;
     },
-    [watchKey, mediaId, movie, updateWatchHistory, lastSavedTime],
+    [
+      watchKey,
+      mediaId,
+      movie,
+      historyEnabled,
+      updateWatchHistory,
+      lastSavedTime,
+    ],
   );
 
   // Ask whether to resume when there's meaningful saved progress.

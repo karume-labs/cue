@@ -32,7 +32,7 @@ interface UseMediaDetailActionsOptions {
 // Play / download entry points for the media detail screen: one-tap resume
 // through the Continue Watching queue, local playback when a download exists,
 // or a source picker otherwise.
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export const useMediaDetailActions = ({
   movie,
@@ -47,6 +47,10 @@ export const useMediaDetailActions = ({
   const watchHistory = useAppStore((store) => store.watchHistory);
   const [isPlayLoading, setIsPlayLoading] = useState(false);
   const [isDownloadLoading, setIsDownloadLoading] = useState(false);
+  const [loadingDownloadEpisode, setLoadingDownloadEpisode] = useState<
+    number | null
+  >(null);
+  const downloadEpisodeRef = useRef<number | null>(null);
 
   // "Watch Now" follows the season the user selected, not the last watched
   // episode from a different season.
@@ -190,17 +194,28 @@ export const useMediaDetailActions = ({
   const handleDownloadEpisode = async (episode: TvEpisode) => {
     if (movie?.mediaType !== "tv" || activeSeason == null) return;
     if (isUnreleased(movie) || !hasAired(episode.airDate)) return;
-    const started = await downloadEpisode(
-      movie,
-      activeSeason,
-      episode.episodeNumber,
-      preferredQuality,
-    );
-    if (!started) {
-      openSources(movie, "download", {
-        season: activeSeason,
-        episode: episode.episodeNumber,
-      });
+    // Show the row spinner at once, while the source is still being resolved.
+    if (downloadEpisodeRef.current != null) return;
+    downloadEpisodeRef.current = episode.episodeNumber;
+    setLoadingDownloadEpisode(episode.episodeNumber);
+    try {
+      const started = await downloadEpisode(
+        movie,
+        activeSeason,
+        episode.episodeNumber,
+        preferredQuality,
+      );
+      if (!started) {
+        openSources(movie, "download", {
+          season: activeSeason,
+          episode: episode.episodeNumber,
+        });
+      }
+    } catch (error) {
+      console.error("Failed to start episode download:", error);
+    } finally {
+      downloadEpisodeRef.current = null;
+      setLoadingDownloadEpisode(null);
     }
   };
 
@@ -217,13 +232,12 @@ export const useMediaDetailActions = ({
     if (!movie || isUnreleased(movie)) return;
     setIsDownloadLoading(true);
     try {
+      // Routing is synchronous; no artificial wait and no spinner needed.
       openSources(
         movie,
         "download",
         targetSeason != null ? { season: targetSeason } : undefined,
       );
-      // Since openSources is just routing, we simulate a brief delay so the user sees feedback
-      await new Promise((r) => setTimeout(r, 300));
     } finally {
       setIsDownloadLoading(false);
     }
@@ -232,6 +246,7 @@ export const useMediaDetailActions = ({
   return {
     isPlayLoading,
     isDownloadLoading,
+    loadingDownloadEpisode,
     primaryPlayLabel,
     primaryPlayDisabled: !nextEpisodeIsOut,
     playEpisodeRef,

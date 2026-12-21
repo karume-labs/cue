@@ -1,8 +1,9 @@
 import { ChevronRight } from "lucide-react-native";
-import { TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { PRIMARY } from "@/lib/colors";
 import type { MovieTorrent } from "@/types/movie";
 
 export interface TorrentRowProps {
@@ -14,6 +15,8 @@ export interface TorrentRowProps {
   onToggle?: (torrent: MovieTorrent) => void;
   onOpenSeason?: (torrent: MovieTorrent) => void;
   indent?: boolean;
+  /** True while this torrent's download is starting. */
+  busy?: boolean;
 }
 
 export const TorrentRow = ({
@@ -25,6 +28,7 @@ export const TorrentRow = ({
   onToggle,
   onOpenSeason,
   indent = false,
+  busy = false,
 }: TorrentRowProps) => {
   const meta = [
     torrent.quality,
@@ -37,10 +41,13 @@ export const TorrentRow = ({
   return (
     <TouchableOpacity
       onPress={
-        selectionMode
-          ? () => onToggle?.(torrent)
-          : () => onSelect(torrent, mode)
+        busy
+          ? undefined
+          : selectionMode
+            ? () => onToggle?.(torrent)
+            : () => onSelect(torrent, mode)
       }
+      disabled={busy}
       activeOpacity={0.7}
       className={`flex-row items-center justify-between py-4 border-b border-border/40 ${indent ? "pl-4" : ""}`}
     >
@@ -65,6 +72,7 @@ export const TorrentRow = ({
           </Text>
         )}
       </View>
+      {busy && <ActivityIndicator size="small" color={PRIMARY} />}
       {!selectionMode &&
         onOpenSeason &&
         torrent.kind === "season" &&

@@ -11,6 +11,8 @@ interface EpisodeRowProps {
   episode: TvEpisode;
   /** Show a spinner on the play button while this episode resolves a source. */
   loading?: boolean;
+  /** Show a spinner while the episode download resolves its source. */
+  downloading?: boolean;
   /** 0–100 watch progress, shows a thin bar under the row. */
   progress?: number;
   onPlay: () => void;
@@ -28,6 +30,7 @@ export const EpisodeRow = memo(
   ({
     episode,
     loading,
+    downloading,
     progress,
     onPlay,
     onMore,
@@ -104,21 +107,34 @@ export const EpisodeRow = memo(
               {episode.overview}
             </Text>
           ) : null}
+          {downloading && (
+            <View className="flex-row items-center gap-1.5 mt-1">
+              <ActivityIndicator size="small" color={PRIMARY} />
+              <Text className="text-primary text-[13px] leading-[18px] font-semibold">
+                Finding source…
+              </Text>
+            </View>
+          )}
         </View>
 
         <View className="items-center justify-center gap-2">
           {onMore && (
             <TouchableOpacity
               onPress={onMore}
+              disabled={downloading}
               activeOpacity={0.7}
               accessibilityLabel={`More actions for episode ${episode.episodeNumber}`}
               className="size-10 rounded-xl bg-muted border border-border/60 items-center justify-center"
             >
-              <Icon
-                as={EllipsisVertical}
-                size={18}
-                className="text-muted-foreground"
-              />
+              {downloading ? (
+                <ActivityIndicator size="small" color={PRIMARY} />
+              ) : (
+                <Icon
+                  as={EllipsisVertical}
+                  size={18}
+                  className="text-muted-foreground"
+                />
+              )}
             </TouchableOpacity>
           )}
           <TouchableOpacity

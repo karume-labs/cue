@@ -1,8 +1,7 @@
-import { X } from "lucide-react-native";
+import { ArrowUpRight, X } from "lucide-react-native";
 import {
   Image,
   type ImageSourcePropType,
-  Pressable,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -21,77 +20,224 @@ const ICONS: Record<string, ImageSourcePropType> = {
   karume: require("../../../../assets/credits/karume.png"),
 };
 
+const KARUME_LOGO = ICONS.karume;
+const LIGHT_TILE = "#EDE9FE";
+
 interface CreditLineProps {
   item: CreditItem;
   onDismiss?: () => void;
-  /** Extra quiet style, for the corner of the player. */
+  /** Compact glass card for the corner of the player. */
   onVideo?: boolean;
+  /** A row inside the projects list instead of a standalone card. */
+  inList?: boolean;
   className?: string;
 }
 
-/**
- * One small line: the icon, "From Karume Labs", then the project and its
- * tagline. Small, muted and quiet, so it never competes with the content.
- */
-export const CreditLine: React.FC<CreditLineProps> = ({
-  item,
-  onDismiss,
-  onVideo = false,
-  className = "",
-}) => {
+const CreditIcon: React.FC<{
+  item: CreditItem;
+  sizeClass: string;
+  textClass: string;
+}> = ({ item, sizeClass, textClass }) => {
   const localIcon = item.iconAsset ? ICONS[item.iconAsset] : undefined;
   const remoteIcon =
     item.iconUrl && isAllowedCreditUrl(item.iconUrl)
       ? { uri: item.iconUrl }
       : undefined;
 
+  // The Karume Labs mark is dark pixel art, so it sits on a light tile where
+  // it stays clear on both themes.
+  const onLightTile = item.iconAsset === "karume";
+
   return (
-    <Pressable
-      onPress={() => openCredit(item.url)}
-      accessibilityRole="link"
-      accessibilityLabel={`From Karume Labs: ${item.name}. ${item.tagline}`}
-      className={`flex-row items-center gap-2 ${onVideo ? "rounded-xs border border-white/15 bg-black/60 px-2.5 py-1.5" : ""} ${className}`}
+    <View
+      className={`${sizeClass} rounded-xl overflow-hidden items-center justify-center border ${
+        onLightTile ? "border-transparent" : "bg-muted border-border/60"
+      }`}
+      style={onLightTile ? { backgroundColor: LIGHT_TILE } : undefined}
     >
-      <View className="size-5 rounded-[6px] overflow-hidden items-center justify-center bg-muted/60">
-        {remoteIcon || localIcon ? (
-          <Image
-            source={remoteIcon ?? localIcon}
-            className="w-full h-full"
-            resizeMode="cover"
+      {remoteIcon || localIcon ? (
+        <Image
+          source={remoteIcon ?? localIcon}
+          className="w-full h-full"
+          resizeMode={onLightTile && localIcon ? "contain" : "cover"}
+        />
+      ) : (
+        <Text className={textClass}>{item.name.slice(0, 1)}</Text>
+      )}
+    </View>
+  );
+};
+
+const Eyebrow: React.FC<{ item: CreditItem; onVideo?: boolean }> = ({
+  item,
+  onVideo = false,
+}) => {
+  const mark = onVideo ? 14 : 16;
+  return (
+    <View className="flex-row items-center gap-1.5">
+      <View
+        className="items-center justify-center overflow-hidden rounded-[4px]"
+        style={{ width: mark, height: mark, backgroundColor: LIGHT_TILE }}
+      >
+        <Image
+          source={KARUME_LOGO}
+          style={{ width: mark - 2, height: mark - 2 }}
+          resizeMode="contain"
+        />
+      </View>
+      <Text className="text-[11px] leading-[15px] font-bold uppercase tracking-[1.2px] text-primary">
+        {item.category === "studio" ? "From the maker" : "From Karume Labs"}
+      </Text>
+    </View>
+  );
+};
+
+/**
+ * A quiet card for the developer's own projects, shown at rest moments: a
+ * small brand label, the project icon, name and tagline, and a link out.
+ */
+export const CreditLine: React.FC<CreditLineProps> = ({
+  item,
+  onDismiss,
+  onVideo = false,
+  inList = false,
+  className = "",
+}) => {
+  const label = `From Karume Labs: ${item.name}. ${item.tagline}`;
+
+  if (onVideo) {
+    return (
+      <View
+        className={`overflow-hidden rounded-xl border border-primary/25 bg-card/95 ${className}`}
+      >
+        <View className="flex-row items-center justify-between pl-3 pr-1.5 pt-2 pb-0.5">
+          <Eyebrow item={item} onVideo />
+          {onDismiss && (
+            <TouchableOpacity
+              onPress={onDismiss}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Hide this credit"
+              className="size-6 items-center justify-center"
+            >
+              <Icon as={X} size={12} className="text-muted-foreground" />
+            </TouchableOpacity>
+          )}
+        </View>
+        <TouchableOpacity
+          onPress={() => openCredit(item.url)}
+          activeOpacity={0.75}
+          accessibilityRole="link"
+          accessibilityLabel={label}
+          className="flex-row items-center gap-2.5 px-3 pt-1 pb-2.5"
+        >
+          <CreditIcon
+            item={item}
+            sizeClass="size-8"
+            textClass="text-[13px] leading-[18px] font-bold text-muted-foreground"
           />
-        ) : (
-          <Text
-            className={`text-[11px] leading-[13px] font-bold ${onVideo ? "text-white" : "text-muted-foreground"}`}
-          >
-            {item.name.slice(0, 1)}
+          <View className="flex-1">
+            <Text
+              numberOfLines={1}
+              className="text-[13px] leading-[18px] font-bold text-card-foreground"
+            >
+              {item.name}
+            </Text>
+            <Text
+              numberOfLines={1}
+              className="text-[12px] leading-[16px] text-muted-foreground"
+            >
+              {item.tagline}
+            </Text>
+          </View>
+          <View className="size-6 rounded-full bg-secondary items-center justify-center">
+            <Icon as={ArrowUpRight} size={13} className="text-primary" />
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (inList) {
+    return (
+      <TouchableOpacity
+        onPress={() => openCredit(item.url)}
+        activeOpacity={0.7}
+        accessibilityRole="link"
+        accessibilityLabel={label}
+        className={`flex-row items-center gap-4 p-5 ${className}`}
+      >
+        <CreditIcon
+          item={item}
+          sizeClass="size-11"
+          textClass="text-[15px] leading-[22px] font-bold text-muted-foreground"
+        />
+        <View className="flex-1">
+          <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+            {item.name}
           </Text>
+          <Text
+            numberOfLines={2}
+            className="mt-0.5 text-[13px] leading-[18px] text-muted-foreground"
+          >
+            {item.tagline}
+          </Text>
+        </View>
+        <View className="size-9 rounded-full bg-muted/70 items-center justify-center">
+          <Icon as={ArrowUpRight} size={15} className="text-muted-foreground" />
+        </View>
+      </TouchableOpacity>
+    );
+  }
+
+  return (
+    <View
+      className={`overflow-hidden rounded-2xl border border-primary/20 bg-card ${className}`}
+    >
+      <View className="flex-row items-center justify-between pl-4 pr-2.5 pt-3 pb-1">
+        <Eyebrow item={item} />
+        {onDismiss && (
+          <TouchableOpacity
+            onPress={onDismiss}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Hide this credit"
+            className="size-7 rounded-full bg-muted/60 items-center justify-center"
+          >
+            <Icon as={X} size={12} className="text-muted-foreground" />
+          </TouchableOpacity>
         )}
       </View>
-      <Text
-        numberOfLines={2}
-        className={`flex-1 text-[13px] leading-[18px] ${onVideo ? "text-white/70" : "text-muted-foreground/80"}`}
+      <TouchableOpacity
+        onPress={() => openCredit(item.url)}
+        activeOpacity={0.75}
+        accessibilityRole="link"
+        accessibilityLabel={label}
+        className="flex-row items-center gap-3 px-4 pt-1.5 pb-4"
       >
-        <Text
-          className={`font-semibold ${onVideo ? "text-white/90" : "text-muted-foreground"}`}
-        >
-          From Karume Labs
-        </Text>
-        {` · ${item.name}: ${item.tagline}`}
-      </Text>
-      {onDismiss && (
-        <TouchableOpacity
-          onPress={onDismiss}
-          hitSlop={10}
-          accessibilityLabel="Hide this credit"
-          className="p-1"
-        >
-          <Icon
-            as={X}
-            size={13}
-            className={onVideo ? "text-white/50" : "text-muted-foreground/50"}
-          />
-        </TouchableOpacity>
-      )}
-    </Pressable>
+        <CreditIcon
+          item={item}
+          sizeClass="size-12"
+          textClass="text-[17px] leading-[24px] font-bold text-muted-foreground"
+        />
+        <View className="flex-1">
+          <Text
+            numberOfLines={1}
+            className="text-[16px] leading-[22px] font-semibold text-foreground"
+          >
+            {item.name}
+          </Text>
+          <Text
+            numberOfLines={2}
+            className="mt-0.5 text-[13px] leading-[18px] text-muted-foreground"
+          >
+            {item.tagline}
+          </Text>
+        </View>
+        <View className="size-9 rounded-full bg-primary/15 items-center justify-center">
+          <Icon as={ArrowUpRight} size={16} className="text-primary" />
+        </View>
+      </TouchableOpacity>
+    </View>
   );
 };

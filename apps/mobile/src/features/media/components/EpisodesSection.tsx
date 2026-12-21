@@ -17,6 +17,7 @@ interface EpisodesSectionProps {
   episodes: TvEpisode[] | undefined;
   episodesLoading: boolean;
   loadingEpisode: number | null;
+  loadingDownloadEpisode?: number | null;
   onSelectSeason: (season: number) => void;
   onPlayEpisode: (season: number, episode: number) => void;
   onDownloadEpisode: (episode: TvEpisode) => void;
@@ -31,6 +32,7 @@ export const EpisodesSection = ({
   episodes,
   episodesLoading,
   loadingEpisode,
+  loadingDownloadEpisode,
   onSelectSeason,
   onPlayEpisode,
   onDownloadEpisode,
@@ -117,6 +119,7 @@ export const EpisodesSection = ({
         episodes={episodes}
         isLoading={episodesLoading}
         loadingEpisode={loadingEpisode}
+        loadingDownloadEpisode={loadingDownloadEpisode}
         onPlayEpisode={(episode) =>
           onPlayEpisode(activeSeason ?? seasons[0], episode.episodeNumber)
         }

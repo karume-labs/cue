@@ -65,7 +65,15 @@ export const usePlayerRoute = () => {
   const directUrl = isDirect ? decodeParam(url) : undefined;
   const directTitle = isDirect ? (decodeParam(name) ?? "Video") : undefined;
 
-  const { downloads, watchHistory } = useAppStore();
+  // Only the episode hint and the saved time for this route are needed. A
+  // whole-store subscription re-rendered the player on every download tick.
+  const localEpisodeSource = useAppStore((state) => {
+    if (!isLocal || !downloadId) return "";
+    const download = state.downloads[downloadId];
+    if (!download) return "";
+    const torrent = download.movie.torrents?.[0];
+    return `${download.torrentFileName ?? ""}\u0001${episodeLabel(torrent) ?? ""}`;
+  });
 
   // Multi-select "watch" sessions queue several episodes of a pack and
   // auto-advance when one ends. The route's queue param carries the episodes;
@@ -129,22 +137,25 @@ export const usePlayerRoute = () => {
         episodeNum,
       ).padStart(2, "0")}`;
     }
-    if (isLocal && downloadId) {
-      const download = downloads[downloadId];
-      const parsed = download?.torrentFileName
-        ? parseEpisodeFromName(download.torrentFileName)
-        : undefined;
+    if (isLocal && downloadId && localEpisodeSource) {
+      const [fileName, label] = localEpisodeSource.split("\u0001");
+      const parsed = fileName ? parseEpisodeFromName(fileName) : undefined;
       if (parsed?.episode != null) {
         const s =
           parsed.season != null ? String(parsed.season).padStart(2, "0") : "??";
         return `${mediaId}:s${s}e${String(parsed.episode).padStart(2, "0")}`;
       }
-      const torrent = download?.movie.torrents?.[0];
-      const label = episodeLabel(torrent);
       if (label) return `${mediaId}:${label.toLowerCase()}`;
     }
     return mediaId;
-  }, [isLocal, downloadId, downloads, mediaId, activeSeason, activeEpisodeNum]);
+  }, [
+    isLocal,
+    downloadId,
+    localEpisodeSource,
+    mediaId,
+    activeSeason,
+    activeEpisodeNum,
+  ]);
 
   // Short "S08E09" label shown next to the show name in the player header so
   // it's always clear which episode is actually playing.
@@ -155,7 +166,9 @@ export const usePlayerRoute = () => {
     return `S${s}E${String(activeEpisodeNum).padStart(2, "0")}`;
   }, [activeSeason, activeEpisodeNum]);
 
-  const savedCurrentTime = watchHistory[watchKey]?.currentTime || 0;
+  const savedCurrentTime = useAppStore(
+    (state) => state.watchHistory[watchKey]?.currentTime || 0,
+  );
   // Set by entry points that already asked the user (Continue Watching).
   const forceResume = (Array.isArray(resume) ? resume[0] : resume) === "1";
   // Jump to an exact second (used by Highlights and clips).

@@ -45,15 +45,13 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
     setIsPlaying,
     interactControls,
   } = options;
-  const settings = useAppStore((state) => state.settings);
-  const downloads = useAppStore((state) => state.downloads);
+  const subtitlePrefs = useAppStore((state) => state.settings.subtitlePrefs);
   const updateSubtitlePrefs = useAppStore((state) => state.updateSubtitlePrefs);
-  const subtitlePrefs = settings.subtitlePrefs;
-
-  const externalSubtitleUri =
+  const externalSubtitleUri = useAppStore((state) =>
     isLocal && downloadId
-      ? downloads[downloadId]?.localSubtitlePath
-      : undefined;
+      ? state.downloads[downloadId]?.localSubtitlePath
+      : undefined,
+  );
   const [subtitleCues, setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [embeddedTracks, setEmbeddedTracks] = useState<TextTrack[]>([]);
   const [selectedSubtitleTrack, setSelectedSubtitleTrack] =

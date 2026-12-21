@@ -65,17 +65,23 @@ const Trending = () => {
 };
 
 export const ExploreRecommendations = () => {
-  const { watchHistory, bookmarks } = useAppStore();
-
   // Seed: the most recent watched title that still has its movie data, then
-  // the newest bookmark.
-  const seed = (() => {
-    const watched = Object.values(watchHistory)
-      .filter((entry) => entry.movie)
-      .sort((a, b) => (b.currentTime ?? 0) - (a.currentTime ?? 0))[0]?.movie;
-    if (watched) return watched;
-    return bookmarks[0];
-  })();
+  // the newest bookmark. The selector returns the movie object itself, so a
+  // download progress tick or a progress write for another title does not
+  // re-render this whole section.
+  const seed = useAppStore((state) => {
+    let watched: Movie | undefined;
+    let bestTime = Number.NEGATIVE_INFINITY;
+    for (const entry of Object.values(state.watchHistory)) {
+      if (!entry.movie) continue;
+      const currentTime = entry.currentTime ?? 0;
+      if (currentTime > bestTime) {
+        bestTime = currentTime;
+        watched = entry.movie;
+      }
+    }
+    return watched ?? state.bookmarks[0];
+  });
 
   if (!seed) return <Trending />;
   return <RelatedTo movie={seed} />;

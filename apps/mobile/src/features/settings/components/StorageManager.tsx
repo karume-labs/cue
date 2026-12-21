@@ -5,24 +5,25 @@ import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
+import { selectCompletedDownloadsSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 
 const GB = 1024 * 1024 * 1024;
 
 const StorageManager = () => {
   const { storageInfo } = useSettings();
-  const downloads = useAppStore((state) => state.downloads);
+  const completedSignature = useAppStore(selectCompletedDownloadsSignature);
 
-  const totalMoviesSizeGB = useMemo(() => {
-    const bytes = Object.values(downloads)
-      .filter((d) => d.state === "complete")
-      .reduce((acc, d) => acc + (d.totalBytes ?? 0), 0);
-    return bytes / GB;
-  }, [downloads]);
+  const { totalMoviesSizeGB, downloadedCount } = useMemo(() => {
+    void completedSignature;
+    const completed = Object.values(useAppStore.getState().downloads).filter(
+      (d) => d.state === "complete",
+    );
+    const bytes = completed.reduce((acc, d) => acc + (d.totalBytes ?? 0), 0);
+    return { totalMoviesSizeGB: bytes / GB, downloadedCount: completed.length };
+    // completedSignature changes only when a download completes or is removed.
+  }, [completedSignature]);
   const otherUsedGB = Math.max(0, storageInfo.usedGB - totalMoviesSizeGB);
-  const downloadedMovies = Object.values(downloads).filter(
-    (d) => d.state === "complete",
-  );
 
   return (
     <View className="px-5 py-4">
@@ -79,7 +80,7 @@ const StorageManager = () => {
               Manage Storage
             </Text>
             <Text className="text-[13px] leading-[18px] text-muted-foreground">
-              {downloadedMovies.length} downloads
+              {downloadedCount} downloads
             </Text>
           </View>
           <Icon

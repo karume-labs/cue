@@ -120,7 +120,10 @@ export const useUpNext = (options: UpNextOptions) => {
       }
       const preferredQuality =
         useAppStore.getState().settings.preferredQuality ?? "720p";
-      playEpisode(movie, targetSeason, targetEpisode, { preferredQuality });
+      playEpisode(movie, targetSeason, targetEpisode, {
+        preferredQuality,
+        onLoading: setIsSwitchLoading,
+      });
     },
     [
       movie,

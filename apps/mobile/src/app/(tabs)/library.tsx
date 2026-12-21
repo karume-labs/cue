@@ -25,6 +25,7 @@ import ContinueWatchingCarousel from "@/features/discover/components/ContinueWat
 import { ExploreRecommendations } from "@/features/discover/components/ExploreRecommendations";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
+import { selectDownloadStatesSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { FLOATING_BUTTON_STACK_OFFSET, tabBarSpace } from "@/lib/constants";
 import {
@@ -60,12 +61,8 @@ const LibraryEmpty = () => {
         ))}
       </View>
       {credit.item && (
-        <View className="mt-4">
-          <CreditLine
-            item={credit.item}
-            onDismiss={credit.dismiss}
-            className="py-1"
-          />
+        <View className="mt-6 w-full max-w-[520px] self-center">
+          <CreditLine item={credit.item} onDismiss={credit.dismiss} />
         </View>
       )}
     </View>
@@ -74,10 +71,27 @@ const LibraryEmpty = () => {
 
 const LibraryScreen = () => {
   const bookmarks = useAppStore((state) => state.bookmarks);
-  const downloads = useAppStore((state) => state.downloads);
+  // Only the download states matter here; progress and speed change every
+  // second while a download runs and must not re-render this screen.
+  const downloadsSignature = useAppStore(selectDownloadStatesSignature);
+  const activeDownloads = useAppStore((state) => {
+    let count = 0;
+    for (const key in state.downloads) {
+      const downloadState = state.downloads[key].state;
+      if (downloadState === "downloading" || downloadState === "paused") {
+        count += 1;
+      }
+    }
+    return count;
+  });
   const params = useLocalSearchParams<{ tab?: string }>();
   const [segment, setSegment] = useState<"library" | "downloads">(
     params.tab === "downloads" ? "downloads" : "library",
+  );
+  // Downloads mounts on the first visit and then stays mounted (hidden) so
+  // every later switch is instant and keeps its scroll and tab state.
+  const [downloadsMounted, setDownloadsMounted] = useState(
+    params.tab === "downloads",
   );
   const [refreshing, setRefreshing] = useState(false);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -91,14 +105,19 @@ const LibraryScreen = () => {
     }
   };
 
-  const movies = useMemo(
-    () => applyFilters(bookmarks, filters, downloads),
-    [bookmarks, filters, downloads],
-  );
+  const movies = useMemo(() => {
+    void downloadsSignature;
+    return applyFilters(bookmarks, filters, useAppStore.getState().downloads);
+  }, [bookmarks, filters, downloadsSignature]);
 
-  const activeDownloads = Object.values(downloads).filter(
-    (d) => d.state === "downloading" || d.state === "paused",
-  ).length;
+  const toggleSegment = () => {
+    if (segment === "library") {
+      setDownloadsMounted(true);
+      setSegment("downloads");
+    } else {
+      setSegment("library");
+    }
+  };
   const insets = useSafeAreaInsets();
 
   return (
@@ -131,9 +150,12 @@ const LibraryScreen = () => {
 
         <View className="pt-3" />
 
-        {segment === "downloads" ? (
-          <DownloadsScreen bottomOffset={FLOATING_BUTTON_STACK_OFFSET} />
-        ) : (
+        <View
+          style={{
+            flex: 1,
+            display: segment === "library" ? "flex" : "none",
+          }}
+        >
           <BrowseMoviesGrid
             movies={movies}
             emptyComponent={<LibraryEmpty />}
@@ -148,6 +170,16 @@ const LibraryScreen = () => {
               </>
             }
           />
+        </View>
+        {downloadsMounted && (
+          <View
+            style={{
+              flex: 1,
+              display: segment === "downloads" ? "flex" : "none",
+            }}
+          >
+            <DownloadsScreen bottomOffset={FLOATING_BUTTON_STACK_OFFSET} />
+          </View>
         )}
         <ScreenTip tipId="library" path="/library" />
       </SafeAreaView>
@@ -159,11 +191,7 @@ const LibraryScreen = () => {
         accessibilityLabel={
           segment === "library" ? "Show your downloads" : "Show your library"
         }
-        onPress={() =>
-          setSegment((current) =>
-            current === "library" ? "downloads" : "library",
-          )
-        }
+        onPress={toggleSegment}
         bottom={tabBarSpace(insets.bottom)}
       />
     </View>

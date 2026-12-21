@@ -13,6 +13,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalHost } from "@rn-primitives/portal";
 import * as ExpoLinking from "expo-linking";
 import { Stack } from "expo-router";
+import * as ScreenOrientation from "expo-screen-orientation";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -31,9 +32,10 @@ import {
   useSegments,
 } from "expo-router";
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState, Linking } from "react-native";
 import { Uniwind } from "uniwind";
+import { BrandSplash } from "@/components/core/BrandSplash";
 import { startIndexing } from "@/features/advanced-search/index/indexer";
 import { reconcileAdvancedSearch } from "@/features/advanced-search/model/download";
 import { loadEmbedder } from "@/features/advanced-search/model/embedder";
@@ -108,15 +110,103 @@ const downloadDeepLink = (url: string) => {
   return { pathname: "/(tabs)/downloads", params };
 };
 
-const RootLayout: React.FC = () => {
+// Route-only work lives in its own component. RootLayout used to subscribe to
+// useSegments itself, so every navigation re-rendered every provider and the
+// root sheets before the new screen could draw. This component subscribes
+// instead, and the root tree stays still while routes change.
+const RouteGuard: React.FC = () => {
   const router = useRouter();
   const segments = useSegments() as string[];
+  const hasSeenOnboarding = useOnboardingStore(
+    (store) => store.hasSeenOnboarding,
+  );
+  const inPlayer = segments[0] === "player";
+
+  // The player is the only screen that turns the window to landscape. Put it
+  // back to the app's portrait layout whenever the route leaves the player,
+  // even if the player unmounted without running its own exit path (a native
+  // pop, a PiP close, or a navigation reset). Without this the page under the
+  // player could stay in landscape.
+  useEffect(() => {
+    if (inPlayer) return;
+    ScreenOrientation.lockAsync(
+      ScreenOrientation.OrientationLock.PORTRAIT_UP,
+    ).catch((error) => {
+      console.warn("[orientation] portrait route restore failed", error);
+    });
+  }, [inPlayer]);
+
+  // The app opens cue://downloads?downloadId=<id> from a download notification.
+  // Expo Router's own linking does not pick up the scheme while the app is
+  // already running, so the URL is routed here for both cold and warm starts.
+  const [initialLink, setInitialLink] = useState<
+    "pending" | "handled" | "none"
+  >("pending");
+  useEffect(() => {
+    let alive = true;
+    const open = (url: string | null | undefined) => {
+      if (!url) return false;
+      const route = downloadDeepLink(url);
+      if (!route) return false;
+      router.push(route as never);
+      return true;
+    };
+    Linking.getInitialURL()
+      .then((url) => {
+        if (!alive) return;
+        const handled = open(url);
+        setInitialLink(handled ? "handled" : "none");
+      })
+      .catch(() => {
+        if (alive) setInitialLink("none");
+      });
+    const subscription = Linking.addEventListener("url", ({ url }) => {
+      open(url);
+    });
+    return () => {
+      alive = false;
+      subscription.remove();
+    };
+  }, [router]);
+
+  // The root route is the onboarding screen. A finished user who cold-starts
+  // there would stay on an empty stack (the guard hides that screen), which is
+  // the black page with no skeletons. Send them to the tabs instead.
+  useEffect(() => {
+    if (segments.length === 0) {
+      // Wait for a deep link to land before showing the default tab.
+      if (initialLink !== "none") return;
+      if (hasSeenOnboarding) router.replace("/(tabs)/discover");
+      return;
+    }
+    if (!hasSeenOnboarding && segments[0] !== "index") {
+      router.replace("/");
+    }
+  }, [hasSeenOnboarding, segments, router, initialLink]);
+
+  return null;
+};
+
+const RootLayout: React.FC = () => {
+  const router = useRouter();
   const hasSeenOnboarding = useOnboardingStore(
     (store) => store.hasSeenOnboarding,
   );
   // The Cues list is asked for before the splash goes away, so the first
   // screen already shows the current shelf.
   const [cuesReady, setCuesReady] = useState(false);
+  // The branded start overlay: it takes over from the native splash, then
+  // fades into the first screen.
+  const [splashHandedOff, setSplashHandedOff] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
+  const handleSplashShown = useCallback(() => {
+    // The overlay is drawn with the same colour and mark size as the native
+    // splash, so it takes over the moment it has laid out.
+    SplashScreen.hideAsync()
+      .catch(() => {})
+      .finally(() => setSplashHandedOff(true));
+  }, []);
+  const handleSplashDone = useCallback(() => setSplashDone(true), []);
   const theme = useAppStore((state) => state.settings.theme ?? "dark");
 
   const creditsEnabled = useAppStore(
@@ -265,54 +355,6 @@ const RootLayout: React.FC = () => {
     return () => subscription.remove();
   }, []);
 
-  // The app opens cue://downloads?downloadId=<id> from a download notification.
-  // Expo Router's own linking does not pick up the scheme while the app is
-  // already running, so the URL is routed here for both cold and warm starts.
-  const [initialLink, setInitialLink] = useState<
-    "pending" | "handled" | "none"
-  >("pending");
-  useEffect(() => {
-    let alive = true;
-    const open = (url: string | null | undefined) => {
-      if (!url) return false;
-      const route = downloadDeepLink(url);
-      if (!route) return false;
-      router.push(route as never);
-      return true;
-    };
-    Linking.getInitialURL()
-      .then((url) => {
-        if (!alive) return;
-        const handled = open(url);
-        setInitialLink(handled ? "handled" : "none");
-      })
-      .catch(() => {
-        if (alive) setInitialLink("none");
-      });
-    const subscription = Linking.addEventListener("url", ({ url }) => {
-      open(url);
-    });
-    return () => {
-      alive = false;
-      subscription.remove();
-    };
-  }, [router]);
-
-  // The root route is the onboarding screen. A finished user who cold-starts
-  // there would stay on an empty stack (the guard hides that screen), which is
-  // the black page with no skeletons. Send them to the tabs instead.
-  useEffect(() => {
-    if (segments.length === 0) {
-      // Wait for a deep link to land before showing the default tab.
-      if (initialLink !== "none") return;
-      if (hasSeenOnboarding) router.replace("/(tabs)/discover");
-      return;
-    }
-    if (!hasSeenOnboarding && segments[0] !== "index") {
-      router.replace("/");
-    }
-  }, [hasSeenOnboarding, segments, router, initialLink]);
-
   // Tapping a notification navigates to the route it carried (e.g. the media
   // detail for a new 4K release) instead of dropping the user at the home tab.
   useEffect(() => {
@@ -355,32 +397,13 @@ const RootLayout: React.FC = () => {
     return () => subscription.remove();
   }, [router]);
 
-  // Lift the splash as soon as a screen is focused. The Protected guards below
-  // make the correct screen the initial route, so there is no redirect
-  // round-trip to wait for in the common case. Note: useSegments() reports an
-  // empty array for the root index route (the onboarding screen), so for users
-  // who haven't onboarded yet we hide immediately.
-  useEffect(() => {
-    // Keep the splash up until Inter and the Cues list are ready, so no screen
-    // swaps fonts or shows an old shelf. bootReady carries a timeout, so a slow
-    // font or an unsettled route can no longer leave the splash up forever.
-    if (!bootReady || !cuesReady) return;
-    // Two frames of slack before the splash lifts: the first Home frame then
-    // shows its skeletons instead of a dark page. The splash itself is only
-    // held for the boot, not for any network work.
-    const timer = setTimeout(() => {
-      SplashScreen.hideAsync().catch(() => {});
-    }, 60);
-    return () => clearTimeout(timer);
-  }, [bootReady, cuesReady]);
-
   // The screen list never changes except when the onboarding guard flips. Kept
   // in one memo so a root re-render (a settings change, a theme switch) does not
   // walk every mounted screen again. That walk cost about 1.5 s on the phone and
   // was the real reason the colours took a second to appear.
   const screens = useMemo(
     () => (
-      <Stack>
+      <Stack screenOptions={{ freezeOnBlur: true }}>
         <Stack.Protected guard={hasSeenOnboarding}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack.Protected>
@@ -401,6 +424,7 @@ const RootLayout: React.FC = () => {
             title: "Search",
           }}
         />
+        <Stack.Screen name="history" options={{ headerShown: false }} />
         <Stack.Screen
           name="media/[type]/[id]"
           options={{
@@ -457,6 +481,7 @@ const RootLayout: React.FC = () => {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <RouteGuard />
       <QueryClientProvider client={queryClient}>
         <SettingsProvider>
           <StatusBar style={theme === "light" ? "dark" : "light"} />
@@ -479,6 +504,13 @@ const RootLayout: React.FC = () => {
           <PortalHost />
         </SettingsProvider>
       </QueryClientProvider>
+      {!splashDone && (
+        <BrandSplash
+          ready={splashHandedOff && bootReady && cuesReady}
+          onShown={handleSplashShown}
+          onDone={handleSplashDone}
+        />
+      )}
     </GestureHandlerRootView>
   );
 };

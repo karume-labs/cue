@@ -54,7 +54,7 @@
       "url": "https://karume.one",
       "iconAsset": "karume",
       "category": "studio",
-      "placements": ["about", "settings", "highlights_empty"],
+      "placements": ["highlights_empty"],
       "priority": 1,
       "enabled": true
     }

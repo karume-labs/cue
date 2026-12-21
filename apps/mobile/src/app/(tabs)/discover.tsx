@@ -1,3 +1,5 @@
+import { router } from "expo-router";
+import { History as HistoryIcon } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,6 +9,7 @@ import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
 import MediaRow from "@/components/core/MediaRow";
 
 import { Badge } from "@/components/ui/badge";
+import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import {
   useAdvancedSearch,
@@ -23,6 +26,7 @@ import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { AVAILABLE_TAGS } from "@/features/onboarding/components/TagSelectionSlide";
 import SearchField from "@/features/search/SearchField";
 import { useSearchEngine } from "@/features/search/useSearchEngine";
+import { selectDownloadStatesSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
   applyFilters,
@@ -68,10 +72,13 @@ const DiscoverScreen = () => {
     hasNextPage,
     isFetchingNextPage,
   } = useDiscoverMoviesInfiniteQuery(debouncedQuery, genre);
-  const movies = data?.pages.flatMap((page) => page.data.movies ?? []) ?? [];
-  // One field, not the whole store: a theme change must not re-render the
-  // whole grid, and a download tick must not either.
-  const downloads = useAppStore((state) => state.downloads);
+  const movies = useMemo(
+    () => data?.pages.flatMap((page) => page.data.movies ?? []) ?? [],
+    [data],
+  );
+  // A state signature, not the whole downloads map: a progress tick must not
+  // re-render and re-filter the whole grid.
+  const downloadsSignature = useAppStore(selectDownloadStatesSignature);
 
   const {
     data: trendingMovies,
@@ -79,10 +86,10 @@ const DiscoverScreen = () => {
     isPending: isTrendingPending,
   } = useTrendingQuery();
 
-  const filteredMovies = useMemo(
-    () => applyFilters(movies, filters, downloads),
-    [movies, filters, downloads],
-  );
+  const filteredMovies = useMemo(() => {
+    void downloadsSignature;
+    return applyFilters(movies, filters, useAppStore.getState().downloads);
+  }, [movies, filters, downloadsSignature]);
 
   // A description ("funny cop show") is answered by the on-device index first,
   // then by the network list. With the feature off this is an empty list and
@@ -111,6 +118,15 @@ const DiscoverScreen = () => {
       <View className="flex-row items-center gap-3 pt-6 px-4">
         <CueLogo size={32} />
         <SearchField value={query} onChangeText={setQuery} />
+        <TouchableOpacity
+          onPress={() => router.push("/history")}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Watch history"
+          className="bg-card size-12 rounded-xl border border-border items-center justify-center"
+        >
+          <Icon as={HistoryIcon} className="text-foreground" size={18} />
+        </TouchableOpacity>
         <FilterBottomSheetButton onFilterChange={setFilters} />
       </View>
 

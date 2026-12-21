@@ -5,7 +5,7 @@ import { useThemeColors } from "@/lib/useThemeColors";
 const SettingsLayout: React.FC = () => {
   const colors = useThemeColors();
   return (
-    <Stack>
+    <Stack screenOptions={{ freezeOnBlur: true }}>
       <Stack.Screen
         name="index"
         options={{

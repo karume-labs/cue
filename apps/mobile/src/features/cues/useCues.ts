@@ -1,5 +1,5 @@
-import { useQueries } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { create } from "zustand";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { cueCacheKey, readCue } from "@/services/tmdb/cueCache";
 import { fetchMediaDetail } from "@/services/tmdb/endpoints";
@@ -12,10 +12,8 @@ import {
   type TasteProfile,
   tasteFromHistory,
 } from "./blend";
-import { getCues } from "./cueData";
+import { type Cue, getCues } from "./cueData";
 import { newEpisodeIds } from "./newEpisode";
-
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const cueKeys = {
   all: ["cues"] as const,
@@ -23,9 +21,92 @@ export const cueKeys = {
     [...cueKeys.all, "detail", type, tmdbId] as const,
 };
 
+// One shared cache for every Cue. Before this, each hook on each screen read
+// the 35 Cue files from disk again and started 35 queries again. A screen with
+// three Cue rows did that 105 times, which held the JS thread during a screen
+// switch. Now the work runs once per list and every screen reads the result.
+const useCueDetailsStore = create<{
+  candidates: CueCandidate[];
+  isLoading: boolean;
+}>(() => ({ candidates: [], isLoading: false }));
+
+const detailCache = new Map<string, Movie>();
+let activeList: Cue[] | null = null;
+let scheduled = false;
+let loadToken = 0;
+
+const cueDetailKey = (cue: Cue) => `${cue.type}:${cue.tmdbId}`;
+
+// The background preload calls this when it writes a Cue file, so a Cue that
+// arrives later still shows up without waiting for the next app start.
+export const primeCueMovie = (type: string, tmdbId: number, movie: Movie) => {
+  detailCache.set(`${type}:${tmdbId}`, movie);
+  if (activeList) publishCandidates(activeList);
+};
+
+const publishCandidates = (list: Cue[]) => {
+  const candidates: CueCandidate[] = [];
+  for (const cue of list) {
+    const movie = detailCache.get(cueDetailKey(cue));
+    if (movie) candidates.push({ cue, movie });
+  }
+  useCueDetailsStore.setState({ candidates });
+};
+
+const loadCueDetails = (list: Cue[]) => {
+  const token = ++loadToken;
+  for (const cue of list) {
+    const key = cueDetailKey(cue);
+    if (detailCache.has(key)) continue;
+    const cached = readCue<Movie>(cueCacheKey(cue.type, cue.tmdbId));
+    if (cached) detailCache.set(key, cached);
+  }
+  publishCandidates(list);
+  const missing = list.filter((cue) => !detailCache.has(cueDetailKey(cue)));
+  if (missing.length === 0) {
+    useCueDetailsStore.setState({ isLoading: false });
+    return;
+  }
+  useCueDetailsStore.setState({ isLoading: true });
+  let remaining = missing.length;
+  for (const cue of missing) {
+    fetchMediaDetail(cue.type, cue.tmdbId)
+      .then((movie) => {
+        if (token !== loadToken) return;
+        detailCache.set(cueDetailKey(cue), movie);
+        publishCandidates(list);
+      })
+      .catch(() => {
+        // Keep this Cue out of the rows. The background preload retries the
+        // missing Cue file and the next app start reads it.
+      })
+      .finally(() => {
+        if (token !== loadToken) return;
+        remaining -= 1;
+        if (remaining === 0) useCueDetailsStore.setState({ isLoading: false });
+      });
+  }
+};
+
+const ensureCueDetails = (list: Cue[]) => {
+  if (activeList === list) return;
+  activeList = list;
+  // Let the first frame paint before the one-time disk read and requests.
+  if (scheduled) return;
+  scheduled = true;
+  setTimeout(() => {
+    scheduled = false;
+    const current = activeList;
+    if (!current) return;
+    // Always publish the current list. A list that changed away and back to the
+    // same value must still replace whatever the store holds now.
+    loadCueDetails(current);
+  }, 50);
+};
+
 /**
- * Metadata for every Cue, in the order of the list. Each entry is one cheap
- * TMDB detail call, cached for a week, so the Cues cost one request each.
+ * Metadata for every Cue, in the order of the list. The shared cache means a
+ * screen switch reads memory instead of the disk and starts no new queries.
  */
 export const useCues = (): {
   candidates: CueCandidate[];
@@ -33,47 +114,11 @@ export const useCues = (): {
 } => {
   // The list can change at startup, so it is read at render time.
   const cueList = getCues();
-
-  // Reading 35 Cue files and starting 35 queries on the first render held the
-  // first Home frame for over a second, so the area under the chips was blank
-  // before the skeletons could draw. The work starts after the first paint.
-  const [active, setActive] = useState(false);
+  const candidates = useCueDetailsStore((state) => state.candidates);
+  const isLoading = useCueDetailsStore((state) => state.isLoading);
   useEffect(() => {
-    const timer = setTimeout(() => setActive(true), 50);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Cache-first: the preload writes one file per Cue, so the rows paint from
-  // disk before any request runs.
-  const fromDisk = useMemo(
-    () =>
-      active
-        ? cueList.map((cue) =>
-            readCue<Movie>(cueCacheKey(cue.type, cue.tmdbId)),
-          )
-        : [],
-    [cueList, active],
-  );
-
-  const results = useQueries({
-    queries: cueList.map((cue, index) => ({
-      queryKey: cueKeys.detail(cue.type, cue.tmdbId),
-      queryFn: () => fetchMediaDetail(cue.type, cue.tmdbId),
-      initialData: fromDisk[index] ?? undefined,
-      initialDataUpdatedAt: fromDisk[index] ? Date.now() : undefined,
-      staleTime: WEEK_MS,
-      gcTime: Infinity,
-      retry: 2,
-      enabled: active,
-    })),
-  });
-
-  const candidates = useMemo(() => {
-    return cueList.flatMap((cue, index) => {
-      const movie = results[index]?.data;
-      return movie ? [{ cue, movie }] : [];
-    });
-  }, [cueList, results]);
+    ensureCueDetails(cueList);
+  }, [cueList]);
 
   // J6: the Cues whose latest episode is under 24 h old right now. The key
   // keeps the log to one line per new set of Cues, not one per render.
@@ -88,18 +133,25 @@ export const useCues = (): {
     console.info(`[cues] new episode cues=${newEpisodeCount}`);
   }, [newEpisodeKey, newEpisodeCount]);
 
-  return {
-    candidates,
-    isLoading: results.some((result) => result.isLoading),
-  };
+  return { candidates, isLoading };
 };
+
+// Many Cue rows on one screen ask for the same taste profile from the same
+// history object. Cache it per history snapshot so it is built once.
+const tasteCache = new WeakMap<
+  ReturnType<typeof useAppStore.getState>["watchHistory"],
+  TasteProfile
+>();
 
 export const useTasteProfile = (): TasteProfile => {
   const history = useAppStore((state) => state.watchHistory);
-  const taste = useMemo(
-    () => tasteFromHistory(Object.values(history)),
-    [history],
-  );
+  const taste = useMemo(() => {
+    const cached = tasteCache.get(history);
+    if (cached) return cached;
+    const next = tasteFromHistory(Object.values(history));
+    tasteCache.set(history, next);
+    return next;
+  }, [history]);
 
   // J3: proof for the 30-day recency term: franchises whose stored
   // last-watched time is inside the window.

@@ -39,26 +39,11 @@ const deleteTorrentData = async (hash: string, download: DownloadState) => {
   }
 };
 
-export const pauseDownload = async (
-  downloadId: string,
-  poller: ProgressPoller,
-) => {
-  poller.clear(downloadId);
-
-  const download = useAppStore.getState().downloads[downloadId];
-  if (!download) return;
-
-  // Reflect the pause right away so the list and notification agree even if
-  // the daemon has already forgotten this torrent.
-  useAppStore.getState().updateDownloadState(downloadId, {
-    state: "paused",
-    speed: 0,
-  });
-  await syncDownloadNotifications();
-
+// Daemon-only pause. The public pauseDownload updates the store first so the
+// row and the notifications change before this native call ends.
+export const pauseTorrent = async (download: DownloadState) => {
   const torrent = download.movie.torrents?.[0];
   if (!torrent) return;
-
   const hash = normalizeInfoHash(torrent.hash);
   try {
     // A per-file download only disables that file so the other episodes of
@@ -77,15 +62,43 @@ export const pauseDownload = async (
   }
 };
 
-export const resumeDownload = async (
+export const pauseDownload = async (
   downloadId: string,
   poller: ProgressPoller,
 ) => {
+  poller.clear(downloadId);
+
   const download = useAppStore.getState().downloads[downloadId];
   if (!download) return;
 
+  // Reflect the pause right away so the list and notification agree even if
+  // the daemon has already forgotten this torrent.
+  useAppStore.getState().updateDownloadState(downloadId, {
+    state: "paused",
+    speed: 0,
+  });
+  void syncDownloadNotifications();
+
+  await pauseTorrent(download);
+};
+
+// Daemon-only resume. Returns false when the download stays paused. The store
+// changes are made here so resume all can reuse the same error handling.
+export const resumeDownloadOnDaemon = async (
+  download: DownloadState,
+  poller: ProgressPoller,
+): Promise<boolean> => {
+  const downloadId = download.id;
   const torrent = download.movie.torrents?.[0];
-  if (!torrent) return;
+  if (!torrent) {
+    // resume all sets the optimistic state before this check, so put the row
+    // back to paused when there is nothing the daemon can resume.
+    useAppStore.getState().updateDownloadState(downloadId, {
+      state: "paused",
+      speed: 0,
+    });
+    return false;
+  }
 
   const hash = normalizeInfoHash(torrent.hash);
   const fileIndex = download.torrentFileIndex;
@@ -108,7 +121,7 @@ export const resumeDownload = async (
         state: "queued",
         speed: 0,
       });
-      await syncDownloadNotifications();
+      void syncDownloadNotifications();
 
       const magnet =
         torrent.magnet ?? magnetFromHash(hash, download.movie.title);
@@ -120,20 +133,43 @@ export const resumeDownload = async (
   } catch (error) {
     console.error("Failed to resume download:", error);
     // Nothing was restarted, so put the row back to paused instead of leaving
-    // it queued.
+    // it queued or downloading.
     useAppStore.getState().updateDownloadState(downloadId, {
       state: "paused",
       speed: 0,
     });
-    await syncDownloadNotifications();
-    return;
+    void syncDownloadNotifications();
+    return false;
   }
 
   useAppStore.getState().updateDownloadState(downloadId, {
     state: "downloading",
   });
   poller.start(downloadId, normalizeInfoHash(infoHash), fileIndex ?? undefined);
-  await syncDownloadNotifications();
+  void syncDownloadNotifications();
+  return true;
+};
+
+export const resumeDownload = async (
+  downloadId: string,
+  poller: ProgressPoller,
+) => {
+  const download = useAppStore.getState().downloads[downloadId];
+  if (!download) return;
+
+  const torrent = download.movie.torrents?.[0];
+  if (!torrent) return;
+
+  poller.clear(downloadId);
+  // Optimistic: the row switches to Downloading at once. If the daemon fails,
+  // resumeDownloadOnDaemon puts it back to Paused.
+  useAppStore.getState().updateDownloadState(downloadId, {
+    state: "downloading",
+    speed: 0,
+  });
+  void syncDownloadNotifications();
+
+  await resumeDownloadOnDaemon(download, poller);
 };
 
 export const cancelDownload = async (
@@ -143,36 +179,41 @@ export const cancelDownload = async (
   poller.clear(downloadId);
 
   const download = useAppStore.getState().downloads[downloadId];
-  if (download) {
-    const torrent = download.movie.torrents?.[0];
-    if (torrent) {
-      const hash = normalizeInfoHash(torrent.hash);
-      if (download.torrentFileIndex != null) {
-        // Remove only this file from the torrent; when the last selected
-        // file goes, drop the torrent and its on-disk data directory so
-        // removing a download actually reclaims storage.
-        try {
-          const remaining = await TorrentDaemon.setFileEnabled(
-            hash,
-            download.torrentFileIndex,
-            false,
-          );
-          if (remaining === 0) {
-            await deleteTorrentData(hash, download);
-          }
-        } catch (error) {
-          if (isTorrentNotFound(error)) {
-            removeLocalDownloadFiles(download);
-          } else {
-            console.error("Failed to disable torrent file:", error);
-          }
-        }
-      } else {
-        await deleteTorrentData(hash, download);
-      }
-    }
+  if (!download) {
+    void syncDownloadNotifications();
+    return;
   }
 
+  // Optimistic: remove the row and its notification at once, then clean up
+  // the daemon and files on disk in the background of this call.
   useAppStore.getState().removeDownload(downloadId);
-  await syncDownloadNotifications();
+  void syncDownloadNotifications();
+
+  const torrent = download.movie.torrents?.[0];
+  if (!torrent) return;
+
+  const hash = normalizeInfoHash(torrent.hash);
+  if (download.torrentFileIndex != null) {
+    // Remove only this file from the torrent; when the last selected file goes,
+    // drop the torrent and its on-disk data directory so removing a download
+    // actually reclaims storage.
+    try {
+      const remaining = await TorrentDaemon.setFileEnabled(
+        hash,
+        download.torrentFileIndex,
+        false,
+      );
+      if (remaining === 0) {
+        await deleteTorrentData(hash, download);
+      }
+    } catch (error) {
+      if (isTorrentNotFound(error)) {
+        removeLocalDownloadFiles(download);
+      } else {
+        console.error("Failed to disable torrent file:", error);
+      }
+    }
+  } else {
+    await deleteTorrentData(hash, download);
+  }
 };

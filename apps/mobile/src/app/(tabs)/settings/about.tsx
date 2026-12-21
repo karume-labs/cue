@@ -4,7 +4,6 @@ import {
   ChevronRight,
   Globe,
   RefreshCw,
-  Sparkles,
 } from "lucide-react-native";
 import { useState } from "react";
 import {
@@ -27,8 +26,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { CreditLine } from "@/features/credits/components/CreditLine";
-import { useCreditsStore } from "@/features/credits/creditsStore";
 import { currentVersion } from "@/features/updates/manifest";
 import {
   cancelDownload,
@@ -60,9 +57,6 @@ const AboutScreen = () => {
   const progress = useUpdatesStore((state) => state.progress);
   const updateError = useUpdatesStore((state) => state.error);
   const percent = Math.round(progress * 100);
-  // The permanent list, shown even when the credits toggle is off: the user
-  // came here looking for it.
-  const projects = useCreditsStore((state) => state.list).items;
 
   return (
     <View className="flex-1 bg-background">
@@ -147,19 +141,26 @@ const AboutScreen = () => {
           <TouchableOpacity
             onPress={() => router.push("/(tabs)/settings/attributions")}
             activeOpacity={0.7}
-            accessibilityLabel="Karume Labs, credits for my other projects"
+            accessibilityLabel="Karume Labs"
             className="flex-row items-center justify-between p-5"
           >
             <View className="flex-row items-center gap-4 flex-1">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
-                <Icon as={Sparkles} className="text-primary" size={20} />
+              <View
+                className="size-11 rounded-xl overflow-hidden items-center justify-center"
+                style={{ backgroundColor: "#EDE9FE" }}
+              >
+                <Image
+                  source={require("@/../assets/credits/karume.png")}
+                  className="w-full h-full"
+                  resizeMode="contain"
+                />
               </View>
               <View className="flex-1">
                 <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                   Karume Labs
                 </Text>
                 <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                  Credits for my other projects
+                  About Karume Labs
                 </Text>
               </View>
             </View>
@@ -169,20 +170,6 @@ const AboutScreen = () => {
               size={18}
             />
           </TouchableOpacity>
-        </View>
-
-        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
-          My other projects
-        </Text>
-        <View className="bg-card border border-border/50 rounded-xl overflow-hidden mb-6">
-          {projects.map((project, index) => (
-            <View
-              key={project.id}
-              className={index > 0 ? "border-t border-border/10" : ""}
-            >
-              <CreditLine item={project} className="p-5" />
-            </View>
-          ))}
         </View>
 
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">

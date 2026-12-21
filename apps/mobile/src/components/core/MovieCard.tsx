@@ -2,6 +2,7 @@ import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Bookmark, CheckCircle, Download, Play } from "lucide-react-native";
+import { memo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   ImageBackground,
@@ -24,7 +25,6 @@ import {
   openSources,
   pushToPlayer,
 } from "@/features/media/services/pickSource/routeBuilder";
-import { downloadsForMedia } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { BACKGROUND, FOREGROUND } from "@/lib/colors";
 import {
@@ -63,32 +63,51 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
 
 const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
   const openPickMenu = useCueMenu();
-  // One selector per slice: a progress write during playback no longer
-  // re-renders every card in every row on the Home screen.
-  const watchHistory = useAppStore((state) => state.watchHistory);
-  const downloads = useAppStore((state) => state.downloads);
-  const bookmarks = useAppStore((state) => state.bookmarks);
-  const settings = useAppStore((state) => state.settings);
+  // One narrow selector per slice: a download progress tick now re-renders
+  // only the card for that download, not every card in every row. The strings
+  // keep the value primitive so unrelated updates compare equal.
   const toggleBookmark = useAppStore((state) => state.toggleBookmark);
-  const preferredQuality = settings.preferredQuality ?? "720p";
+  const preferredQuality = useAppStore(
+    (state) => state.settings.preferredQuality ?? "720p",
+  );
+  const isBookmarked = useAppStore((state) =>
+    state.bookmarks.some((b) => b.id === movie.id),
+  );
+  const completeDownloadId = useAppStore((state) => {
+    for (const key in state.downloads) {
+      const download = state.downloads[key];
+      if (download.movie.id === movie.id && download.state === "complete") {
+        return download.id;
+      }
+    }
+    return null;
+  });
+  const activeDownloadView = useAppStore((state) => {
+    let pausedProgress: number | null = null;
+    for (const key in state.downloads) {
+      const download = state.downloads[key];
+      if (download.movie.id !== movie.id) continue;
+      if (download.state === "downloading" || download.state === "queued") {
+        return `${download.state}:${download.progress}`;
+      }
+      if (download.state === "paused" && pausedProgress == null) {
+        pausedProgress = download.progress;
+      }
+    }
+    return pausedProgress != null ? `paused:${pausedProgress}` : "";
+  });
+  const currentTime = useAppStore(
+    (state) => state.watchHistory[movie.id]?.currentTime || 0,
+  );
+  // Spinner on Watch/Resume while an episode source is still being resolved.
+  const [isResolving, setIsResolving] = useState(false);
+  const resolvingRef = useRef(false);
 
-  const isBookmarked = bookmarks.some((b) => b.id === movie.id);
-  const mediaDownloads = downloadsForMedia(downloads, movie.id);
-  const completeDownload = mediaDownloads.find(
-    (download) => download.state === "complete",
-  );
-  const activeDownload = mediaDownloads.find(
-    (download) =>
-      download.state === "downloading" || download.state === "queued",
-  );
-  const pausedDownload = mediaDownloads.find(
-    (download) => download.state === "paused",
-  );
-  const isOffline = Boolean(completeDownload);
-  const isBusyDownloading = Boolean(activeDownload || pausedDownload);
-  const downloadProgress = activeDownload?.progress ?? pausedDownload?.progress;
-
-  const currentTime = watchHistory[movie.id]?.currentTime || 0;
+  const isOffline = completeDownloadId != null;
+  const isBusyDownloading = activeDownloadView.length > 0;
+  const downloadProgress = isBusyDownloading
+    ? Number(activeDownloadView.split(":")[1])
+    : undefined;
   const duration = movie.runtime * 60;
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
   const releaseYear = movie.year ? movie.year.toString() : "";
@@ -105,21 +124,23 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
   };
 
   const playLocal = () => {
-    if (!completeDownload) return;
+    if (!completeDownloadId) return;
     router.push({
       pathname: "/player/[type]/[id]",
       params: {
         type: movie.mediaType,
         id: movie.tmdbId,
         mode: "local",
-        downloadId: completeDownload.id,
+        downloadId: completeDownloadId,
       },
     });
   };
 
   const handleResumeEpisode = async () => {
     if (!resumeTarget || movie.mediaType !== "tv") return;
+    if (resolvingRef.current) return;
     const { season, episode } = resumeTarget;
+    const downloads = useAppStore.getState().downloads;
     const local = findLocalEpisodeDownload(movie, season, episode, downloads);
     if (local) {
       pushToPlayer(movie, {
@@ -130,7 +151,17 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
       });
       return;
     }
-    playEpisode(movie, season, episode, { preferredQuality, resume: true });
+    resolvingRef.current = true;
+    setIsResolving(true);
+    try {
+      await playEpisode(movie, season, episode, {
+        preferredQuality,
+        resume: true,
+      });
+    } finally {
+      resolvingRef.current = false;
+      setIsResolving(false);
+    }
   };
 
   const handleWatch = () => {
@@ -293,25 +324,32 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
             )}
             <TouchableOpacity
               onPress={handleWatch}
+              disabled={isResolving}
               activeOpacity={0.8}
               className="flex-1 flex-row items-center justify-center gap-1 bg-primary rounded-xl px-1.5 py-2"
             >
-              <Icon
-                as={Play}
-                size={12}
-                className="text-primary-foreground fill-primary-foreground"
-              />
+              {isResolving ? (
+                <ActivityIndicator size="small" color={FOREGROUND} />
+              ) : (
+                <Icon
+                  as={Play}
+                  size={12}
+                  className="text-primary-foreground fill-primary-foreground"
+                />
+              )}
               <Text
                 numberOfLines={1}
                 className="text-primary-foreground font-bold text-[13px] leading-[18px] shrink"
               >
-                {isOffline
-                  ? "Play"
-                  : resumeTarget && movie.mediaType === "tv"
-                    ? "Resume"
-                    : isInProgress
+                {isResolving
+                  ? "Loading…"
+                  : isOffline
+                    ? "Play"
+                    : resumeTarget && movie.mediaType === "tv"
                       ? "Resume"
-                      : "Watch"}
+                      : isInProgress
+                        ? "Resume"
+                        : "Watch"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -330,4 +368,6 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
   );
 };
 
-export default MovieCard;
+// The card takes only props and narrow store slices, so a parent list re-render
+// with the same props does not walk every poster again.
+export default memo(MovieCard);

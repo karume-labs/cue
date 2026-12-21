@@ -37,6 +37,8 @@ interface SeasonEpisodesSectionProps {
   isLoading: boolean;
   /** Episode number currently resolving a source (spinner on its play button). */
   loadingEpisode?: number | null;
+  /** Episode number currently resolving a source for download. */
+  loadingDownloadEpisode?: number | null;
   onPlayEpisode: (episode: TvEpisode) => void;
   onDownloadEpisode?: (episode: TvEpisode) => void;
   onOpenSources?: (episode: TvEpisode) => void;
@@ -50,6 +52,7 @@ export const SeasonEpisodesSection = ({
   episodes,
   isLoading,
   loadingEpisode,
+  loadingDownloadEpisode,
   onPlayEpisode,
   onDownloadEpisode,
   onOpenSources,
@@ -177,6 +180,7 @@ export const SeasonEpisodesSection = ({
               key={String(episode.id)}
               episode={episode}
               loading={loadingEpisode === episode.episodeNumber}
+              downloading={loadingDownloadEpisode === episode.episodeNumber}
               progress={progressFor(episode)}
               onPlay={() => onPlayEpisode(episode)}
               onMore={() => openActions(episode)}

@@ -1,11 +1,14 @@
 import { Download } from "lucide-react-native";
-import { TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useBottomInset } from "@/lib/safeArea";
+import { useThemeColors } from "@/lib/useThemeColors";
 
 interface BulkDownloadBarProps {
   count: number;
+  /** True while the selected torrents are still starting. */
+  busy?: boolean;
   onSelectAll: () => void;
   onClear: () => void;
   onDownload: () => void;
@@ -13,12 +16,14 @@ interface BulkDownloadBarProps {
 
 export const BulkDownloadBar = ({
   count,
+  busy = false,
   onSelectAll,
   onClear,
   onDownload,
 }: BulkDownloadBarProps) => {
   // The Download button clears the phone's navigation bar.
   const bottom = useBottomInset(16);
+  const colors = useThemeColors();
 
   return (
     <View
@@ -44,12 +49,17 @@ export const BulkDownloadBar = ({
       </View>
       <TouchableOpacity
         onPress={onDownload}
+        disabled={busy}
         activeOpacity={0.8}
         className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-md"
       >
-        <Icon as={Download} size={18} className="text-primary-foreground" />
+        {busy ? (
+          <ActivityIndicator size="small" color={colors.primaryForeground} />
+        ) : (
+          <Icon as={Download} size={18} className="text-primary-foreground" />
+        )}
         <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
-          Download ({count})
+          {busy ? "Starting…" : `Download (${count})`}
         </Text>
       </TouchableOpacity>
     </View>

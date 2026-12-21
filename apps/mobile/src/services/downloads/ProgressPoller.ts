@@ -74,7 +74,7 @@ export class ProgressPoller {
           localSubtitlePath,
         });
         await syncDownloadNotifications();
-      } else {
+      } else if (progress !== download.progress || speed !== download.speed) {
         useAppStore.getState().updateDownloadState(downloadId, {
           progress: progress,
           speed: speed,

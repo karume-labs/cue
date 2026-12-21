@@ -125,11 +125,10 @@ const SearchScreen = () => {
               : "Type to search across movies and shows."}
           </Text>
           {idleCredit.item && (
-            <View className="mt-6">
+            <View className="mt-6 w-full max-w-[520px] self-center">
               <CreditLine
                 item={idleCredit.item}
                 onDismiss={idleCredit.dismiss}
-                className="py-1"
               />
             </View>
           )}

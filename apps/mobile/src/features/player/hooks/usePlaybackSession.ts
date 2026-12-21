@@ -73,23 +73,31 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     setEmbeddedTracks,
   });
 
+  // Turns immersive mode on or off. Kept separate from the orientation work so
+  // the background listener can re-apply the bars without touching the lock.
+  const setImmersive = useCallback((enabled: boolean) => {
+    StatusBar.setHidden(enabled);
+    try {
+      const SettingsPermission =
+        require("~/modules/settings-permission").default;
+      SettingsPermission.setImmersive?.(enabled);
+    } catch {
+      // Older native build without the helper: the status bar still changes.
+    }
+  }, []);
+
   // Puts the window back to the app's normal portrait layout with the system
   // bars on. The player calls this before it pops, so the screen underneath is
   // laid out once, in portrait, instead of appearing in landscape and then
   // rotating and re-laying out (that re-layout was the jitter on exit).
   const restoreWindow = useCallback(() => {
-    try {
-      const SettingsPermission =
-        require("~/modules/settings-permission").default;
-      SettingsPermission.setImmersive?.(false);
-    } catch {
-      // Older native build without the helper: the status bar still returns.
-    }
-    StatusBar.setHidden(false);
+    setImmersive(false);
     ScreenOrientation.lockAsync(
       ScreenOrientation.OrientationLock.PORTRAIT_UP,
-    ).catch(() => {});
-  }, []);
+    ).catch((error) => {
+      console.warn("[orientation] portrait restore failed", error);
+    });
+  }, [setImmersive]);
 
   // A second tap during the short exit delay must not pop twice.
   const exitingRef = useRef(false);
@@ -184,46 +192,53 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     [setIsPlaying, setShowControls],
   );
 
-  // Lock to landscape, hide the status and navigation bars (immersive) and
-  // stop the LAN server on leave. The bars come back after the notification
-  // shade or a PiP round trip, so immersive mode is re-applied every time the
-  // app returns to the foreground.
+  // The latest save writer, read from the cleanup and the AppState listener so
+  // those effects do not need to re-run when playback history settings change.
+  const saveProgressRef = useRef(saveProgress);
+  saveProgressRef.current = saveProgress;
+
+  // Lock to landscape, hide the system bars, and restore portrait plus the bars
+  // on leave. This effect is mount-only on purpose: when it shared deps with
+  // saveProgress, a history write could run the cleanup (portrait) and then run
+  // the body again (landscape), which left the app locked in landscape after
+  // some exits.
   useEffect(() => {
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
-    const SettingsPermission = require("~/modules/settings-permission").default;
-
-    const applyImmersive = () => {
-      StatusBar.setHidden(true);
-      try {
-        SettingsPermission.setImmersive?.(true);
-      } catch {
-        // Older native build without the helper: status bar still hides.
-      }
-    };
-
-    console.info("[bars] immersive on mount");
-    applyImmersive();
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") {
-        console.info("[bars] app active, immersive re-applied");
-        applyImmersive();
-        return;
-      }
-      // Leaving the app writes the position now. A later swipe-away or a kill
-      // then keeps the right place in Continue Watching.
-      saveProgress(currentTimeRef.current);
+    ScreenOrientation.lockAsync(
+      ScreenOrientation.OrientationLock.LANDSCAPE,
+    ).catch((error) => {
+      console.warn("[orientation] landscape lock failed", error);
     });
+    console.info("[bars] immersive on mount");
+    setImmersive(true);
 
     return () => {
-      subscription.remove();
-      saveProgress(currentTimeRef.current);
+      saveProgressRef.current(currentTimeRef.current);
       // Also covers an unmount that did not go through handleBack. Portrait, not
       // "follow the sensor": a second rotation after the player closes is what
       // made the page jump.
       restoreWindow();
       stopLanServing().catch(() => {});
     };
-  }, [restoreWindow, saveProgress, currentTimeRef]);
+  }, [restoreWindow, setImmersive, currentTimeRef]);
+
+  // The bars come back after the notification shade or a PiP round trip, so
+  // immersive mode is re-applied every time the app returns to the foreground.
+  // Leaving the app writes the position now, so a later swipe-away or kill
+  // keeps the right place in Continue Watching.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        console.info("[bars] app active, immersive re-applied");
+        setImmersive(true);
+        return;
+      }
+      saveProgressRef.current(currentTimeRef.current);
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [setImmersive, currentTimeRef]);
 
   const handleBackRef = useRef(handleBack);
   handleBackRef.current = handleBack;

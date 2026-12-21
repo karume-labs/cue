@@ -24,6 +24,8 @@ interface TorrentSourceListProps {
   onSelect: (torrent: MovieTorrent, mode: "stream" | "download") => void;
   onToggle: (torrent: MovieTorrent) => void;
   onOpenSeason?: (torrent: MovieTorrent) => void;
+  /** Torrent id whose download is starting. */
+  busyId?: string | null;
 }
 
 export const TorrentSourceList = ({
@@ -41,6 +43,7 @@ export const TorrentSourceList = ({
   onSelect,
   onToggle,
   onOpenSeason,
+  busyId,
 }: TorrentSourceListProps) => {
   const targetLabel =
     target.episode != null
@@ -104,6 +107,7 @@ export const TorrentSourceList = ({
                   selected={selection.has(torrentId(torrent))}
                   onToggle={onToggle}
                   onOpenSeason={onOpenSeason}
+                  busy={busyId === torrentId(torrent)}
                 />
               ))
             )}
@@ -127,6 +131,7 @@ export const TorrentSourceList = ({
                     selected={selection.has(torrentId(torrent))}
                     onToggle={onToggle}
                     onOpenSeason={onOpenSeason}
+                    busy={busyId === torrentId(torrent)}
                   />
                 ))}
                 {group.episodes.map((torrent) => (
@@ -138,6 +143,7 @@ export const TorrentSourceList = ({
                     selectionMode={selectionMode}
                     selected={selection.has(torrentId(torrent))}
                     onToggle={onToggle}
+                    busy={busyId === torrentId(torrent)}
                     indent
                   />
                 ))}

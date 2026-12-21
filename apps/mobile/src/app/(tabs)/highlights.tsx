@@ -616,12 +616,8 @@ const EmptyState: React.FC<{
         : "Open the player and tap the highlight button to save a moment with a short note."}
     </Text>
     {credit.item && (
-      <View className="mt-6 w-full">
-        <CreditLine
-          item={credit.item}
-          onDismiss={credit.dismiss}
-          className="py-1"
-        />
+      <View className="mt-6 w-full max-w-[420px]">
+        <CreditLine item={credit.item} onDismiss={credit.dismiss} />
       </View>
     )}
   </View>

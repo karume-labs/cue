@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { Bookmark, ChevronLeft } from "lucide-react-native";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -62,18 +62,24 @@ const MediaDetailScreen = () => {
     contextGenres: movie?.genres,
     allowFinished: true,
   });
-  const { bookmarks, downloads, watchHistory, settings, toggleBookmark } =
-    useAppStore();
+  const bookmarks = useAppStore((state) => state.bookmarks);
+  const downloads = useAppStore((state) => state.downloads);
+  const watchHistory = useAppStore((state) => state.watchHistory);
+  const toggleBookmark = useAppStore((state) => state.toggleBookmark);
+  const preferredQuality = useAppStore(
+    (state) => state.settings.preferredQuality ?? "720p",
+  );
 
   const [exportResult, setExportResult] = useState<{
     title: string;
     message: string;
   } | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
+  const exportingRef = useRef<string | null>(null);
   const [loadingEpisode, setLoadingEpisode] = useState<number | null>(null);
   const handleToggleBookmark = useDebounceCallback(() => {
     if (movie) toggleBookmark(movie);
   }, 300);
-  const preferredQuality = settings.preferredQuality ?? "720p";
 
   const {
     seasons,
@@ -86,6 +92,7 @@ const MediaDetailScreen = () => {
   const {
     isPlayLoading,
     isDownloadLoading,
+    loadingDownloadEpisode,
     primaryPlayLabel,
     primaryPlayDisabled,
     playEpisodeRef,
@@ -137,11 +144,19 @@ const MediaDetailScreen = () => {
       : 0;
 
   const handleExportDownload = async (downloadId: string) => {
-    const result = await ExportService.exportDownload(downloadId);
-    setExportResult({
-      title: result.ok ? "Saved to device" : "Could not save",
-      message: result.message,
-    });
+    if (exportingRef.current) return;
+    exportingRef.current = downloadId;
+    setExportingId(downloadId);
+    try {
+      const result = await ExportService.exportDownload(downloadId);
+      setExportResult({
+        title: result.ok ? "Saved to device" : "Could not save",
+        message: result.message,
+      });
+    } finally {
+      exportingRef.current = null;
+      setExportingId(null);
+    }
   };
 
   return (
@@ -217,6 +232,7 @@ const MediaDetailScreen = () => {
               episodes={activeEpisodes}
               episodesLoading={episodesLoading}
               loadingEpisode={loadingEpisode}
+              loadingDownloadEpisode={loadingDownloadEpisode}
               onSelectSeason={setActiveSeason}
               onPlayEpisode={playEpisodeRef}
               onDownloadEpisode={handleDownloadEpisode}
@@ -227,6 +243,7 @@ const MediaDetailScreen = () => {
           {isOffline && (
             <StoredDownloadsCard
               downloads={completeDownloads}
+              exportingId={exportingId}
               onExport={handleExportDownload}
             />
           )}

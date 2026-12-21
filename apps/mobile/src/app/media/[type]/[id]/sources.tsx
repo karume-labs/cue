@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { CalendarClock, ChevronLeft, Search, X } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
@@ -14,12 +14,15 @@ import { useTorrentSelection } from "@/features/media/hooks/useTorrentSelection"
 import { useTorrentSourceList } from "@/features/media/hooks/useTorrentSourceList";
 import { pushToPlayer } from "@/features/media/services/pickSource/routeBuilder";
 import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
-import { TORRENT_FILTERS } from "@/features/media/utils/torrentGroups";
+import {
+  TORRENT_FILTERS,
+  torrentId,
+} from "@/features/media/utils/torrentGroups";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { PLACEHOLDER } from "@/lib/colors";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { magnetFromHash } from "@/services/torrents/magnet";
-import type { MovieTorrent } from "@/types/movie";
+import type { Movie, MovieTorrent } from "@/types/movie";
 
 // Full-screen source picker (replaces the old torrent-picker bottom sheet).
 // Explicitly lists every torrent for a title - search, filter, whole-pack
@@ -65,6 +68,10 @@ const SourcesScreen = () => {
     title: string;
     message: string;
   } | null>(null);
+  const [startingId, setStartingId] = useState<string | null>(null);
+  const startingRef = useRef<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const bulkBusyRef = useRef(false);
   const {
     selectionMode,
     selection,
@@ -118,6 +125,35 @@ const SourcesScreen = () => {
     [movie],
   );
 
+  // Start one torrent download with an immediate spinner on its row. The lock
+  // ignores a second tap until the daemon has accepted this one.
+  const startOneDownload = useCallback(
+    (movie: Movie, torrent: MovieTorrent) => {
+      if (startingRef.current || bulkBusyRef.current) return;
+      const id = torrentId(torrent);
+      startingRef.current = id;
+      setStartingId(id);
+      setDownloadError(null);
+      DownloadService.startTorrentDownload(movie, torrent)
+        .catch((error) => {
+          setDownloadError({
+            title: "Download unavailable",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Could not start this download.",
+          });
+        })
+        .finally(() => {
+          if (startingRef.current === id) {
+            startingRef.current = null;
+            setStartingId(null);
+          }
+        });
+    },
+    [],
+  );
+
   const handleSelect = useCallback(
     (torrent: MovieTorrent, selectedMode: "stream" | "download") => {
       if (!movie || isUnreleased(movie)) return;
@@ -131,17 +167,7 @@ const SourcesScreen = () => {
         if (selectedMode === "stream") {
           handleOpenSeason(torrent);
         } else {
-          DownloadService.startTorrentDownload(movie, torrent).catch(
-            (error) => {
-              setDownloadError({
-                title: "Download unavailable",
-                message:
-                  error instanceof Error
-                    ? error.message
-                    : "Could not start this download.",
-              });
-            },
-          );
+          startOneDownload(movie, torrent);
         }
         return;
       }
@@ -157,41 +183,43 @@ const SourcesScreen = () => {
         return;
       }
 
-      DownloadService.startTorrentDownload(movie, torrent).catch((error) => {
-        setDownloadError({
-          title: "Download unavailable",
-          message:
-            error instanceof Error
-              ? error.message
-              : "No torrents found for this title.",
-        });
-      });
+      startOneDownload(movie, torrent);
     },
-    [movie, handleOpenSeason],
+    [movie, handleOpenSeason, startOneDownload],
   );
 
   const handleBulkDownload = useCallback(() => {
     if (!movie || isUnreleased(movie) || selectedTorrents.length === 0) return;
-    let failed = 0;
-    const errors: string[] = [];
+    if (bulkBusyRef.current || startingRef.current) return;
+    bulkBusyRef.current = true;
+    setBulkBusy(true);
+    setDownloadError(null);
+    const torrents = [...selectedTorrents];
     (async () => {
-      for (const torrent of selectedTorrents) {
-        try {
-          await DownloadService.startTorrentDownload(movie, torrent);
-        } catch (error) {
-          failed += 1;
-          errors.push(error instanceof Error ? error.message : String(error));
+      let failed = 0;
+      const errors: string[] = [];
+      try {
+        for (const torrent of torrents) {
+          try {
+            await DownloadService.startTorrentDownload(movie, torrent);
+          } catch (error) {
+            failed += 1;
+            errors.push(error instanceof Error ? error.message : String(error));
+          }
         }
-      }
-      handleToggleSelectionMode();
-      if (failed > 0) {
-        setDownloadError({
-          title: "Some downloads failed",
-          message:
-            errors.length > 0
-              ? `${errors[0]}${errors.length > 1 ? ` (+${errors.length - 1} more)` : ""}`
-              : `Could not start ${failed} download${failed > 1 ? "s" : ""}.`,
-        });
+      } finally {
+        bulkBusyRef.current = false;
+        setBulkBusy(false);
+        handleToggleSelectionMode();
+        if (failed > 0) {
+          setDownloadError({
+            title: "Some downloads failed",
+            message:
+              errors.length > 0
+                ? `${errors[0]}${errors.length > 1 ? ` (+${errors.length - 1} more)` : ""}`
+                : `Could not start ${failed} download${failed > 1 ? "s" : ""}.`,
+          });
+        }
       }
     })();
   }, [movie, selectedTorrents, handleToggleSelectionMode]);
@@ -353,12 +381,14 @@ const SourcesScreen = () => {
           onSelect={handleSelect}
           onToggle={toggleTorrent}
           onOpenSeason={handleOpenSeason}
+          busyId={startingId}
         />
       )}
 
       {selectionMode && selectedTorrents.length > 0 && (
         <BulkDownloadBar
           count={selectedTorrents.length}
+          busy={bulkBusy}
           onSelectAll={() => selectAllVisible(visibleTorrents)}
           onClear={clearSelection}
           onDownload={handleBulkDownload}

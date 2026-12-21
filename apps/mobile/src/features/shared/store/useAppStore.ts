@@ -8,11 +8,20 @@ import { APP_STORAGE_NAME } from "@/lib/constants";
 import type { Movie } from "@/types/movie";
 import { storage } from "./storage";
 import {
+  type AppSettings,
   type AppState,
   DEFAULT_SUBTITLE_PREFS,
   type DownloadState,
   type WatchHistoryEntry,
 } from "./types";
+
+const isValidHistoryViewMode = (
+  value: unknown,
+): value is AppSettings["historyViewMode"] =>
+  value === "show" ||
+  value === "season" ||
+  value === "episode" ||
+  value === "franchise";
 
 const zustandStorage: StateStorage = {
   setItem: (name, value) => {
@@ -48,6 +57,9 @@ export const useAppStore = create<AppState>()(
         cuesLevel: "standard",
         theme: "dark",
         creditsEnabled: true,
+        watchHistoryEnabled: true,
+        historyViewMode: "show",
+        historyViewOverrides: {},
       },
 
       toggleBookmark: (movie: Movie) =>
@@ -65,16 +77,21 @@ export const useAppStore = create<AppState>()(
         currentTime: number,
         movie?: Movie,
       ) =>
-        set((state) => ({
-          watchHistory: {
-            ...state.watchHistory,
-            [movieId]: {
-              currentTime,
-              movie: movie ?? state.watchHistory[movieId]?.movie,
-              updatedAt: Date.now(),
+        set((state) => {
+          // Tracking off: playback keeps its position for this session only and
+          // nothing new is written to the saved history.
+          if (state.settings.watchHistoryEnabled === false) return state;
+          return {
+            watchHistory: {
+              ...state.watchHistory,
+              [movieId]: {
+                currentTime,
+                movie: movie ?? state.watchHistory[movieId]?.movie,
+                updatedAt: Date.now(),
+              },
             },
-          },
-        })),
+          };
+        }),
 
       setWatched: (
         key: string,
@@ -96,6 +113,20 @@ export const useAppStore = create<AppState>()(
           }
           return { watchHistory: next };
         }),
+
+      removeWatchHistoryEntry: (key: string) =>
+        set((state) => {
+          const next = { ...state.watchHistory };
+          delete next[key];
+          // An episode key has a show-level mirror slot that only repeats the
+          // latest episode. Remove that mirror too so the show does not come
+          // back as a second row.
+          const episode = key.match(/^(.+):s\d{1,2}e\d{1,2}$/);
+          if (episode) delete next[episode[1]];
+          return { watchHistory: next };
+        }),
+
+      clearWatchHistory: () => set({ watchHistory: {} }),
 
       updateDownloadState: (
         movieId: string,
@@ -219,8 +250,10 @@ export const useAppStore = create<AppState>()(
     {
       name: APP_STORAGE_NAME,
       storage: createJSONStorage(() => zustandStorage),
-      // v6 adds the subtitle position, which the merge below fills in.
-      version: 6,
+      // v7 adds the watch history tracking toggle; v8 adds the history view
+      // mode; v9 adds the per-title view choices. The merge below fills them
+      // in for older saves.
+      version: 9,
       migrate: (persistedState, version) => {
         const state = (persistedState ?? {}) as Partial<AppState>;
         const prefs = {
@@ -239,6 +272,17 @@ export const useAppStore = create<AppState>()(
           playerFit: state.settings?.playerFit ?? "fit",
           // "Cue picks" became "Cues"; keep the old saved level.
           creditsEnabled: state.settings?.creditsEnabled !== false,
+          watchHistoryEnabled: state.settings?.watchHistoryEnabled !== false,
+          historyViewMode: isValidHistoryViewMode(
+            state.settings?.historyViewMode,
+          )
+            ? state.settings.historyViewMode
+            : "show",
+          historyViewOverrides: Object.fromEntries(
+            Object.entries(state.settings?.historyViewOverrides ?? {}).filter(
+              ([, mode]) => isValidHistoryViewMode(mode),
+            ),
+          ),
           cuesLevel:
             state.settings?.cuesLevel ??
             (

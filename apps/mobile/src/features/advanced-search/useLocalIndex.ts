@@ -6,6 +6,7 @@ import {
   withoutKnown,
 } from "@/features/advanced-search";
 import { useCues } from "@/features/cues/useCues";
+import { selectDownloadStatesSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import type { Movie } from "@/types/movie";
 
@@ -16,11 +17,13 @@ import type { Movie } from "@/types/movie";
  */
 export const useLocalIndex = () => {
   const bookmarks = useAppStore((state) => state.bookmarks);
-  const downloads = useAppStore((state) => state.downloads);
+  const downloadsSignature = useAppStore(selectDownloadStatesSignature);
   const watchHistory = useAppStore((state) => state.watchHistory);
   const { candidates } = useCues();
 
   const index = useMemo(() => {
+    void downloadsSignature;
+    const downloads = useAppStore.getState().downloads;
     const docs = new Map<string, SearchDoc>();
     const add = (
       movie: Movie | undefined,
@@ -54,7 +57,8 @@ export const useLocalIndex = () => {
       add(candidate.movie, 0, [], candidate.cue.aliases ?? []);
     }
     return buildIndex([...docs.values()]);
-  }, [bookmarks, downloads, watchHistory, candidates]);
+    // downloadsSignature changes only when a download's state or file changes.
+  }, [bookmarks, downloadsSignature, watchHistory, candidates]);
 
   return useMemo(
     () => ({

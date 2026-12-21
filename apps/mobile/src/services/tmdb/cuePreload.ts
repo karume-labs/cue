@@ -1,5 +1,6 @@
 import { Image } from "react-native";
 import { getCues } from "@/features/cues/cueData";
+import { primeCueMovie } from "@/features/cues/useCues";
 import { loadTmdbKey } from "@/services/TmdbKeyStore";
 import {
   cueCacheCount,
@@ -45,6 +46,7 @@ export const preloadCues = async (reason = "start"): Promise<void> => {
       try {
         const movie = await fetchMediaDetail(cue.type, cue.tmdbId);
         writeCue(key, movie);
+        primeCueMovie(cue.type, cue.tmdbId, movie);
         const poster = movie.medium_cover_image || movie.small_cover_image;
         if (poster) Image.prefetch(poster).catch(() => {});
         done += 1;

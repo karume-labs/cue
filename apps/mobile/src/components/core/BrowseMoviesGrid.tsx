@@ -1,5 +1,5 @@
 import { AlertCircle } from "lucide-react-native";
-import type { ReactElement, ReactNode } from "react";
+import { type ReactElement, type ReactNode, useCallback, useMemo } from "react";
 import {
   FlatList,
   RefreshControl,
@@ -13,7 +13,10 @@ import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
-import { isMediaDownloaded } from "@/features/shared/store/selectors";
+import {
+  isMediaDownloaded,
+  selectCompletedDownloadsSignature,
+} from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
 import { columnsFor } from "@/lib/responsive";
@@ -52,12 +55,15 @@ const BrowseMoviesGrid = ({
   emptyComponent,
 }: BrowseMoviesGridProps) => {
   const { isOfflineMode } = useSettings();
-  const downloads = useAppStore((state) => state.downloads);
+  const completedSignature = useAppStore(selectCompletedDownloadsSignature);
 
-  const filteredMovies = movies.filter((movie) => {
-    if (isOfflineMode) return isMediaDownloaded(downloads, movie.id);
-    return true;
-  });
+  const filteredMovies = useMemo(() => {
+    void completedSignature;
+    if (!isOfflineMode) return movies;
+    const downloads = useAppStore.getState().downloads;
+    return movies.filter((movie) => isMediaDownloaded(downloads, movie.id));
+    // completedSignature changes only when a download completes or is removed.
+  }, [movies, isOfflineMode, completedSignature]);
 
   const safeAreaInsets = useSafeAreaInsets();
   const tabScroll = useTabBarScroll();
@@ -66,7 +72,19 @@ const BrowseMoviesGrid = ({
   // phone on its side, 4 on a large tablet. The cell takes its width from the
   // column count, so the cards keep the same shape on every screen.
   const columns = columnsFor(width);
-  const cellStyle = { width: `${100 / columns}%` } as const;
+  const cellStyle = useMemo(
+    () => ({ width: `${100 / columns}%` }) as const,
+    [columns],
+  );
+  const keyExtractor = useCallback((item: Movie) => item.id.toString(), []);
+  const renderItem = useCallback(
+    ({ item }: { item: Movie }) => (
+      <View style={cellStyle} className="p-2">
+        <MovieCard isCue={cueIds?.has(item.id)} movie={item} />
+      </View>
+    ),
+    [cellStyle, cueIds],
+  );
   // The loading and error branches are measured on the first frame, when the
   // screen above them is still small (132 px, then 1192 px on the phone). The
   // box kept that first zero height and never got another layout, so the
@@ -140,13 +158,9 @@ const BrowseMoviesGrid = ({
       // A new column count needs a new list: the old one keeps its cell layout.
       key={`grid-${columns}`}
       data={filteredMovies}
-      keyExtractor={(item) => item.id.toString()}
+      keyExtractor={keyExtractor}
       numColumns={columns}
-      renderItem={({ item }) => (
-        <View style={cellStyle} className="p-2">
-          <MovieCard isCue={cueIds?.has(item.id)} movie={item} />
-        </View>
-      )}
+      renderItem={renderItem}
       showsVerticalScrollIndicator={false}
       onEndReached={onLoadMore}
       onEndReachedThreshold={0.5}

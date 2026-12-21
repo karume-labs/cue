@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
 
@@ -13,13 +14,14 @@ interface PausedCreditProps {
   touchedAt: number;
 }
 
-// A small credit in the corner of a paused video, after five quiet seconds.
-// It sits above the controls and never takes a touch from them; any touch or a
-// resume takes it away at once.
+// A small credit in the top corner of a paused video, after five quiet seconds.
+// It sits in the safe area where the hidden controls would not cover the
+// picture's subtitles, and any touch or a resume takes it away at once.
 export const PausedCredit: React.FC<PausedCreditProps> = ({
   paused,
   touchedAt,
 }) => {
+  const insets = useSafeAreaInsets();
   const [quiet, setQuiet] = useState(false);
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -54,8 +56,9 @@ export const PausedCredit: React.FC<PausedCreditProps> = ({
       style={{
         opacity,
         position: "absolute",
+        top: insets.top + 16,
         right: 16,
-        bottom: 96,
+        maxWidth: 280,
         zIndex: 20,
       }}
     >

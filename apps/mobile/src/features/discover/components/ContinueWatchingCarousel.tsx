@@ -1,9 +1,13 @@
+import { useMemo } from "react";
 import { FlatList, View } from "react-native";
 import MovieCard from "@/components/core/MovieCard";
 import { Text } from "@/components/ui/text";
 import { useDiscoverMoviesQuery } from "@/features/discover/services/queries";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
-import { isMediaDownloaded } from "@/features/shared/store/selectors";
+import {
+  isMediaDownloaded,
+  selectCompletedDownloadsSignature,
+} from "@/features/shared/store/selectors";
 import type { WatchHistoryEntry } from "@/features/shared/store/types";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
@@ -38,64 +42,73 @@ const progressPercent = (entry: WatchHistoryEntry, movie: Movie) => {
 const ContinueWatchingCarousel = () => {
   const { isOfflineMode } = useSettings();
   const watchHistory = useAppStore((state) => state.watchHistory);
-  const downloads = useAppStore((state) => state.downloads);
+  const completedSignature = useAppStore(selectCompletedDownloadsSignature);
   const { data } = useDiscoverMoviesQuery(1);
 
-  // Fallback lookup for legacy history entries migrated without a stored movie.
-  const allKnownMovies: Record<string, Movie> = {};
+  const { movies, resumeTargets } = useMemo(() => {
+    void completedSignature;
+    const downloads = useAppStore.getState().downloads;
+    // Fallback lookup for legacy history entries migrated without a stored movie.
+    const allKnownMovies: Record<string, Movie> = {};
 
-  useAppStore.getState().bookmarks.forEach((m) => {
-    allKnownMovies[m.id] = m;
-  });
-  Object.values(useAppStore.getState().downloads).forEach((d) => {
-    allKnownMovies[d.movie.id] = d.movie;
-  });
-  data?.data?.movies?.forEach((m) => {
-    allKnownMovies[m.id] = m;
-  });
-
-  // Latest entry per title - episode entries dedupe to a single show card and
-  // carry the exact episode to resume.
-  const inProgress: Record<
-    string,
-    {
-      movie: Movie;
-      resumeTarget?: { season: number; episode: number };
-    }
-  > = {};
-
-  for (const [id, entry] of Object.entries(watchHistory)) {
-    const parsed = parseEpisodeKey(id);
-    const mediaId = parsed?.mediaId ?? id;
-    const movie = entry.movie ?? allKnownMovies[mediaId];
-    if (!movie) continue;
-    const progress = progressPercent(entry, movie);
-    if (
-      progress <= CONTINUE_WATCHING_MIN_PERCENT ||
-      progress >= CONTINUE_WATCHING_MAX_PERCENT
-    ) {
-      continue;
-    }
-    inProgress[movie.id] = {
-      movie,
-      resumeTarget: parsed
-        ? { season: parsed.season, episode: parsed.episode }
-        : undefined,
-    };
-  }
-
-  const movies = Object.values(inProgress)
-    .map(({ movie }) => movie)
-    .filter((movie) => {
-      if (isOfflineMode && !isMediaDownloaded(downloads, movie.id))
-        return false;
-      return true;
+    useAppStore.getState().bookmarks.forEach((m) => {
+      allKnownMovies[m.id] = m;
+    });
+    Object.values(downloads).forEach((d) => {
+      allKnownMovies[d.movie.id] = d.movie;
+    });
+    data?.data?.movies?.forEach((m) => {
+      allKnownMovies[m.id] = m;
     });
 
-  const resumeTargets: Record<string, { season: number; episode: number }> = {};
-  for (const { movie, resumeTarget } of Object.values(inProgress)) {
-    if (resumeTarget) resumeTargets[movie.id] = resumeTarget;
-  }
+    // Latest entry per title - episode entries dedupe to a single show card and
+    // carry the exact episode to resume.
+    const inProgress: Record<
+      string,
+      {
+        movie: Movie;
+        resumeTarget?: { season: number; episode: number };
+      }
+    > = {};
+
+    for (const [id, entry] of Object.entries(watchHistory)) {
+      const parsed = parseEpisodeKey(id);
+      const mediaId = parsed?.mediaId ?? id;
+      const movie = entry.movie ?? allKnownMovies[mediaId];
+      if (!movie) continue;
+      const progress = progressPercent(entry, movie);
+      if (
+        progress <= CONTINUE_WATCHING_MIN_PERCENT ||
+        progress >= CONTINUE_WATCHING_MAX_PERCENT
+      ) {
+        continue;
+      }
+      inProgress[movie.id] = {
+        movie,
+        resumeTarget: parsed
+          ? { season: parsed.season, episode: parsed.episode }
+          : undefined,
+      };
+    }
+
+    const nextMovies = Object.values(inProgress)
+      .map(({ movie }) => movie)
+      .filter((movie) => {
+        if (isOfflineMode && !isMediaDownloaded(downloads, movie.id))
+          return false;
+        return true;
+      });
+
+    const nextResumeTargets: Record<
+      string,
+      { season: number; episode: number }
+    > = {};
+    for (const { movie, resumeTarget } of Object.values(inProgress)) {
+      if (resumeTarget) nextResumeTargets[movie.id] = resumeTarget;
+    }
+    return { movies: nextMovies, resumeTargets: nextResumeTargets };
+    // completedSignature changes only when a download completes or is removed.
+  }, [watchHistory, data, isOfflineMode, completedSignature]);
 
   if (movies.length === 0) {
     return null;

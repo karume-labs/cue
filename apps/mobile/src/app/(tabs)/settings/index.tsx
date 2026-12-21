@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import {
   ChevronRight,
   Gauge,
+  History as HistoryIcon,
   Info,
   Maximize,
   Moon,
@@ -70,6 +71,10 @@ const SettingsScreen = () => {
   const theme = settings.theme ?? "dark";
   const hiddenCues = useAppStore((state) => state.hiddenCues);
   const resetHiddenCues = useAppStore((state) => state.resetHiddenCues);
+  const watchHistoryCount = useAppStore(
+    (state) => Object.keys(state.watchHistory).length,
+  );
+  const watchHistoryEnabled = settings.watchHistoryEnabled !== false;
 
   const openSubtitlePrefs = () => {
     subtitleSheetRef.current?.present();
@@ -333,6 +338,58 @@ const SettingsScreen = () => {
                 as={RotateCcw}
                 size={18}
                 className="text-muted-foreground/60"
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View className="mt-8 px-5">
+          <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
+            Watch History
+          </Text>
+          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+            <View className="flex-row items-center justify-between p-5">
+              <View className="flex-row items-center gap-4 flex-1 pr-3">
+                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                  <Icon as={HistoryIcon} className="text-primary" size={20} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                    Save watch history
+                  </Text>
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                    Keep what you watch and where you stopped. Off stops new
+                    progress from being saved.
+                  </Text>
+                </View>
+              </View>
+              <Switch
+                checked={watchHistoryEnabled}
+                onCheckedChange={(value) =>
+                  updateSettings({ watchHistoryEnabled: value })
+                }
+                accessibilityLabel="Save watch history"
+              />
+            </View>
+            <TouchableOpacity
+              onPress={() => router.push("/history")}
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-5 border-t border-border/10"
+            >
+              <View className="flex-1 pr-3">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                  Watch history
+                </Text>
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                  {watchHistoryCount === 0
+                    ? "Nothing saved yet"
+                    : `${watchHistoryCount} saved · browse, search and manage`}
+                </Text>
+              </View>
+              <Icon
+                as={ChevronRight}
+                className="text-muted-foreground/50"
+                size={18}
               />
             </TouchableOpacity>
           </View>

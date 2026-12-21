@@ -8,6 +8,7 @@ import {
 } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { selectCompletedDownloadsSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { clearTmdbCache, getTmdbCacheBytes } from "@/services/tmdb/cache";
@@ -19,10 +20,13 @@ const calculateSizeMB = (runtime: number) => runtime * 15;
 const StorageScreen = () => {
   // The last block clears the phone's navigation bar.
   const insets = useSafeAreaInsets();
-  const downloads = useAppStore((state) => state.downloads);
-  const downloadedMovies = Object.values(downloads)
-    .filter((d) => d.state === "complete")
-    .map((d) => d.movie);
+  const completedSignature = useAppStore(selectCompletedDownloadsSignature);
+  const downloadedMovies = useMemo(() => {
+    void completedSignature;
+    return Object.values(useAppStore.getState().downloads)
+      .filter((d) => d.state === "complete")
+      .map((d) => d.movie);
+  }, [completedSignature]);
 
   const movieSizes = useMemo(
     () =>

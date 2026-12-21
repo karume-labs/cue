@@ -40,6 +40,9 @@ export const DEFAULT_SUBTITLE_PREFS: SubtitlePreferences = {
 /** How often a Cue takes a slot in a row. "off" keeps Cues out of the rows. */
 export type CueLevel = "off" | "light" | "standard" | "heavy";
 
+/** How Watch History groups what you watched. */
+export type HistoryViewMode = "show" | "season" | "episode" | "franchise";
+
 export interface AppSettings {
   isOfflineMode: boolean;
   subtitlePrefs: SubtitlePreferences;
@@ -54,6 +57,12 @@ export interface AppSettings {
   theme: ThemeMode;
   /** Show small credits for the developer's other projects, at rest moments. */
   creditsEnabled: boolean;
+  /** Save the playback position and watched state to the watch history. */
+  watchHistoryEnabled: boolean;
+  /** The global grouping of the Watch History screen. */
+  historyViewMode: HistoryViewMode;
+  /** Per-title view choices, keyed by history group key. */
+  historyViewOverrides: Record<string, HistoryViewMode>;
 }
 
 export type ThemeMode = "light" | "dark";
@@ -92,6 +101,10 @@ export interface AppState {
     movie: Movie | undefined,
     durationSeconds: number,
   ) => void;
+  /** Deletes one history entry (an episode also clears its show-level slot). */
+  removeWatchHistoryEntry: (key: string) => void;
+  /** Deletes every watch history entry. */
+  clearWatchHistory: () => void;
   updateDownloadState: (movieId: string, state: Partial<DownloadState>) => void;
   removeDownload: (movieId: string) => void;
   updateSettings: (settings: Partial<AppSettings>) => void;

@@ -7,6 +7,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import {
   useMovieDetailsQuery,
@@ -14,6 +15,7 @@ import {
 } from "@/features/discover/services/queries";
 import { EpisodesSearchToolbar } from "@/features/media/components/EpisodesSearchToolbar";
 import {
+  type EpisodeStatusFilter,
   SeasonEpisodesSection,
   type SortKey,
 } from "@/features/media/components/SeasonEpisodesSection";
@@ -76,15 +78,8 @@ const EpisodeSeasonScreen = () => {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("episode");
+  const [status, setStatus] = useState<EpisodeStatusFilter>("all");
   const insets = useSafeAreaInsets();
-
-  const cycleSortBy = () => {
-    setSortBy((prev) => {
-      const keys: SortKey[] = ["episode", "rating", "date"];
-      const idx = keys.indexOf(prev);
-      return keys[(idx + 1) % keys.length];
-    });
-  };
 
   // 1) Play a local download of this exact episode (offline).
   // 2) Arrived via the chevron on a season pack row: stream the pack's file
@@ -188,12 +183,16 @@ const EpisodeSeasonScreen = () => {
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
         </TouchableOpacity>
         <View className="flex-1 justify-center">
-          <Text
-            className="text-foreground font-bold text-[17px] leading-[24px]"
-            numberOfLines={1}
-          >
-            {movie?.title ?? ""}
-          </Text>
+          {movie?.title ? (
+            <Text
+              className="text-foreground font-bold text-[17px] leading-[24px]"
+              numberOfLines={1}
+            >
+              {movie.title}
+            </Text>
+          ) : (
+            <Skeleton className="h-[18px] w-32 rounded-md" />
+          )}
           <Text
             className="text-muted-foreground text-[13px] leading-[18px]"
             numberOfLines={1}
@@ -204,7 +203,23 @@ const EpisodeSeasonScreen = () => {
       </View>
 
       {isLoading ? (
-        <View className="flex-1">
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingTop: 12,
+            paddingBottom: insets.bottom + 24,
+          }}
+          scrollEnabled={false}
+          showsVerticalScrollIndicator={false}
+        >
+          <EpisodesSearchToolbar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            status={status}
+            onStatusChange={setStatus}
+          />
           <SeasonEpisodesSection
             movie={movie ?? null}
             season={season}
@@ -214,8 +229,9 @@ const EpisodeSeasonScreen = () => {
             onPlayEpisode={() => {}}
             searchQuery={searchQuery}
             sortBy={sortBy}
+            status={status}
           />
-        </View>
+        </ScrollView>
       ) : isError || !episodes || episodes.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8 gap-2">
           <Text className="text-foreground font-bold text-[17px] leading-[24px]">
@@ -239,7 +255,9 @@ const EpisodeSeasonScreen = () => {
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             sortBy={sortBy}
-            onSortChange={cycleSortBy}
+            onSortChange={setSortBy}
+            status={status}
+            onStatusChange={setStatus}
           />
           <SeasonEpisodesSection
             movie={movie ?? null}
@@ -250,6 +268,7 @@ const EpisodeSeasonScreen = () => {
             onPlayEpisode={(episode) => handlePlay(episode)}
             searchQuery={searchQuery}
             sortBy={sortBy}
+            status={status}
           />
         </ScrollView>
       )}

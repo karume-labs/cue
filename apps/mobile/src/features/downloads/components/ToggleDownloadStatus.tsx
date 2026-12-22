@@ -10,15 +10,14 @@ interface ToggleDownloadStatusProps {
   onToggle: () => void;
   /** True while a pause-all or resume-all pass is still running. */
   busy?: boolean;
-  /** Room kept under the button, so it stays above the tab bar. */
-  bottom?: number;
 }
 
+// Header button on the downloads list: one tap pauses or resumes every
+// active download. It sits beside the tabs, so it never covers a row.
 const ToggleDownloadStatus = ({
   isAllPaused,
   onToggle,
   busy = false,
-  bottom = 32,
 }: ToggleDownloadStatusProps) => {
   const colors = useThemeColors();
   const label = isAllPaused ? "Resume all" : "Pause all";
@@ -32,17 +31,10 @@ const ToggleDownloadStatus = ({
       accessibilityLabel={label}
       accessibilityState={{ busy, disabled: busy }}
       className={cn(
-        "absolute right-5 min-h-12 flex-row items-center gap-2 rounded-full border px-4 shadow-lg",
+        "min-h-10 flex-row items-center gap-1.5 rounded-md border px-3",
         isAllPaused ? "bg-primary border-primary" : "bg-card border-border",
         busy && "opacity-70",
       )}
-      style={{
-        bottom,
-        elevation: 6,
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 4 },
-      }}
     >
       {busy ? (
         <ActivityIndicator
@@ -52,7 +44,7 @@ const ToggleDownloadStatus = ({
       ) : (
         <Icon
           as={isAllPaused ? Play : Pause}
-          size={18}
+          size={15}
           className={
             isAllPaused
               ? "text-primary-foreground fill-primary-foreground"
@@ -62,7 +54,7 @@ const ToggleDownloadStatus = ({
       )}
       <Text
         className={cn(
-          "text-[15px] leading-[22px] font-semibold",
+          "text-[13px] leading-[18px] font-semibold",
           isAllPaused ? "text-primary-foreground" : "text-foreground",
         )}
       >

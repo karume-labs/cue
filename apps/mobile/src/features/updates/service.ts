@@ -7,10 +7,13 @@ import {
   formatSize,
   isNewer,
   isRequired,
+  isTooFarBehind,
 } from "./manifest";
 import {
+  forgetHardBlock,
   isSnoozed,
   markChecked,
+  rememberHardBlock,
   setUpdatesState,
   shouldCheckNow,
   useUpdatesStore,
@@ -53,19 +56,31 @@ export const checkForUpdates = async (force = false): Promise<void> => {
     markChecked();
     const current = currentVersion();
     if (!isNewer(manifest, current)) {
-      // Silent at startup, an answer in Settings: the dialog then says the app
-      // is on the newest build.
+      // The running build is no longer behind (for example after installing
+      // the update). Drop any saved hard block.
+      forgetHardBlock();
       setUpdatesState({
         phase: "idle",
         manifest: null,
+        apkKey: null,
+        remoteSize: 0,
         error: null,
+        required: false,
+        hardBlocked: false,
+        hardBlockManifest: null,
         visible: force,
       });
       return;
     }
     const pick = apkForDevice(manifest);
     if (!pick) throw new Error("The update file has no file for this phone.");
-    const required = isRequired(manifest, current);
+    const hardBlocked = isTooFarBehind(manifest, current);
+    const required = isRequired(manifest, current) || hardBlocked;
+    if (hardBlocked) {
+      rememberHardBlock(manifest);
+    } else {
+      forgetHardBlock();
+    }
     const quiet =
       !required && (isSnoozed() || wasSkipped(manifest.versionCode));
     setUpdatesState({
@@ -76,14 +91,19 @@ export const checkForUpdates = async (force = false): Promise<void> => {
       progress: 0,
       error: null,
       required,
+      hardBlocked,
+      hardBlockManifest: hardBlocked ? manifest : null,
       downloadedPath: null,
-      visible: !quiet || force,
+      // A hard block is drawn by the full-screen gate, never by the sheet.
+      visible: !hardBlocked && (!quiet || force),
     });
   } catch (error) {
+    // Keep a saved hard block active: being offline must not unlock the app.
+    const current = useUpdatesStore.getState();
     setUpdatesState({
       phase: "error",
       error: messageOf(error),
-      visible: force,
+      visible: force && !current.hardBlocked,
     });
   }
 };
@@ -105,7 +125,8 @@ export const startDownload = async (): Promise<void> => {
       cancelToken,
     );
     // A download that ran while the sheet was closed brings the sheet back:
-    // the update is ready, so the app says so.
+    // the update is ready, so the app says so. For a hard block the full-screen
+    // gate shows the install step instead.
     setUpdatesState({
       phase: "ready",
       downloadedPath: uri,

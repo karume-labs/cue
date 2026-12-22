@@ -10,6 +10,7 @@ import { cueKey, placeSearchCues } from "@/features/cues/blend";
 import { matchCues, relatedCues } from "@/features/cues/search";
 import { useCues } from "@/features/cues/useCues";
 import {
+  exactFirst,
   isSearchedQuery,
   normalizeQuery,
   rankTitles,
@@ -114,10 +115,13 @@ export const useSearchEngine = ({
     [withCues, localIndex, debounced, results],
   );
 
-  // When the model contributed, its order leads: it is the only list that
-  // understood a description. The network answer follows, without duplicates.
+  // When the model contributed, its order leads behind the exact matches: it
+  // is the only list that understood a description. The network answer follows,
+  // without duplicates. An exact title or word match always stays on top.
   const finalItems = useMemo(() => {
-    if (!advanced.semantic || advanced.movies.length === 0) return items;
+    if (!advanced.semantic || advanced.movies.length === 0) {
+      return exactFirst(items, debounced);
+    }
     const seen = new Set<string>();
     const merged: Movie[] = [];
     for (const movie of advanced.movies) {
@@ -130,8 +134,8 @@ export const useSearchEngine = ({
       seen.add(movie.id);
       merged.push(movie);
     }
-    return merged;
-  }, [items, advanced.semantic, advanced.movies]);
+    return exactFirst(merged, debounced);
+  }, [items, advanced.semantic, advanced.movies, debounced]);
 
   const submit = () => {
     if (query.trim()) useAppStore.getState().addRecentSearch(query);

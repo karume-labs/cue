@@ -1,22 +1,26 @@
 import { create } from "zustand";
 import { storage } from "@/features/shared/store/storage";
+import { apkForDevice, currentVersion } from "./manifest";
 import type { ApkKey, UpdateManifest } from "./types";
 
 // Small, separate record for the updater: the last check, the version the user
-// skipped, and the day they tapped "Later". Kept out of the main app store so a
-// change here never touches user data.
+// skipped, the day they tapped "Later", and a hard block that must survive a
+// restart while the user is still on the old build.
 const SAVED_KEY = "cue.updates";
 
 interface Saved {
   lastCheckAt: number;
   snoozedUntil: number;
   skippedVersionCode: number;
+  /** Latest update that forced a full-screen block, kept for offline starts. */
+  hardBlockManifest?: UpdateManifest | null;
 }
 
 const DEFAULTS: Saved = {
   lastCheckAt: 0,
   snoozedUntil: 0,
   skippedVersionCode: 0,
+  hardBlockManifest: null,
 };
 
 const readSaved = (): Saved => {
@@ -50,19 +54,42 @@ interface UpdatesState {
   error: string | null;
   /** The app must be updated before it is used again. */
   required: boolean;
+  /** The installed build is more than 3 releases behind: block the whole UI. */
+  hardBlocked: boolean;
+  /** The manifest saved for a hard block, so the block survives offline. */
+  hardBlockManifest: UpdateManifest | null;
   /** The dialog is open. Set false by "Later" or "Skip this version". */
   visible: boolean;
   downloadedPath: string | null;
 }
 
+// Read a previous hard block at module load. The block stays active until the
+// installed version reaches the blocked release, even when the first update
+// check cannot reach the server.
+const initialHardBlock = (): UpdateManifest | null => {
+  const saved = readSaved();
+  const blocked = saved.hardBlockManifest;
+  if (!blocked) return null;
+  if (blocked.versionCode > currentVersion().versionCode) return blocked;
+  writeSaved({ ...saved, hardBlockManifest: null });
+  return null;
+};
+
+const initialBlockManifest = initialHardBlock();
+const initialPick = initialBlockManifest
+  ? apkForDevice(initialBlockManifest)
+  : null;
+
 const INITIAL: UpdatesState = {
-  phase: "idle",
-  manifest: null,
-  apkKey: null,
-  remoteSize: 0,
+  phase: initialBlockManifest ? "available" : "idle",
+  manifest: initialBlockManifest,
+  apkKey: initialPick?.key ?? null,
+  remoteSize: initialPick?.apk.size ?? 0,
   progress: 0,
   error: null,
-  required: false,
+  required: initialBlockManifest != null,
+  hardBlocked: initialBlockManifest != null,
+  hardBlockManifest: initialBlockManifest,
   visible: false,
   downloadedPath: null,
 };
@@ -71,6 +98,18 @@ export const useUpdatesStore = create<UpdatesState>(() => ({ ...INITIAL }));
 
 export const setUpdatesState = (patch: Partial<UpdatesState>): void => {
   useUpdatesStore.setState(patch);
+};
+
+/** Save the hard block so a restart while still on the old build stays blocked. */
+export const rememberHardBlock = (manifest: UpdateManifest): void => {
+  writeSaved({ ...readSaved(), hardBlockManifest: manifest });
+};
+
+/** The block no longer applies (app updated, or server no longer requires it). */
+export const forgetHardBlock = (): void => {
+  const saved = readSaved();
+  if (!saved.hardBlockManifest) return;
+  writeSaved({ ...saved, hardBlockManifest: null });
 };
 
 /** A check no more often than this, unless the user asked from Settings. */

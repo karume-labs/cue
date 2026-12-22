@@ -1,9 +1,11 @@
 import { displayNameFromMagnet, pad2 } from "@/services/torrents/parsing";
 import type { Movie, MovieTorrent, TorrentKind } from "@/types/movie";
 
+// Some releases write the season and episode with a space or dot between
+// them, e.g. "SMALLVILLE - S01 E03 - Hothead".
 const EPISODE_RANGE_RE =
-  /S(\d{1,2})[EeXx](\d{1,3})(?:\s*[-–]\s*[EeXx]?(\d{1,3})|\b[EeXx](\d{1,3}))?/;
-const EPISODE_RE = /S(\d{1,2})[EeXx](\d{1,3})/;
+  /S(\d{1,2})[\s._-]{0,2}[EeXx](\d{1,3})(?:\s*[-–]\s*[EeXx]?(\d{1,3})|\b[\s._-]{0,2}[EeXx](\d{1,3}))?/;
+const EPISODE_RE = /S(\d{1,2})[\s._-]{0,2}[EeXx](\d{1,3})/;
 const SEASON_WORD_RE = /\bSeason\s*(\d{1,2})\b/i;
 // Multi-season range packs: "S01-S09", "S1-7", "S1-S2" etc.
 const SEASON_RANGE_RE = /S(\d{1,2})\s*[-–]\s*S?(\d{1,2})\b/i;

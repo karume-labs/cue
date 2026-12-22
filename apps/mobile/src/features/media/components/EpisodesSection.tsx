@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { EpisodesSearchToolbar } from "@/features/media/components/EpisodesSearchToolbar";
 import {
+  type EpisodeStatusFilter,
   SeasonEpisodesSection,
   type SortKey,
 } from "@/features/media/components/SeasonEpisodesSection";
@@ -42,16 +43,11 @@ export const EpisodesSection = ({
   const setWatched = useAppStore((store) => store.setWatched);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("episode");
-  const showToolbar = episodes && episodes.length > 0;
+  const [status, setStatus] = useState<EpisodeStatusFilter>("all");
+  // The toolbar is a control, not fetched data: show it while episodes load so
+  // the page does not jump when the list arrives.
+  const showToolbar = episodesLoading || (episodes && episodes.length > 0);
   const episodeList = episodes ?? [];
-
-  const cycleSortBy = () => {
-    setSortBy((prev) => {
-      const keys: SortKey[] = ["episode", "rating", "date"];
-      const idx = keys.indexOf(prev);
-      return keys[(idx + 1) % keys.length];
-    });
-  };
 
   return (
     <View className="mb-8">
@@ -110,7 +106,9 @@ export const EpisodesSection = ({
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           sortBy={sortBy}
-          onSortChange={cycleSortBy}
+          onSortChange={setSortBy}
+          status={status}
+          onStatusChange={setStatus}
         />
       )}
       <SeasonEpisodesSection
@@ -127,6 +125,7 @@ export const EpisodesSection = ({
         onOpenSources={onOpenSources}
         searchQuery={searchQuery}
         sortBy={sortBy}
+        status={status}
       />
     </View>
   );

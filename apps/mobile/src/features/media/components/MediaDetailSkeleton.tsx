@@ -16,9 +16,12 @@ import { HERO_HEIGHT } from "@/features/media/components/MediaHero";
 // `w-full` inside a scroll view measured 0 and the block was not drawn.
 const { width } = Dimensions.get("window");
 
-// The first screen of this page is the backdrop, so that is the one thing the
-// page fetches and the one thing that gets a placeholder. The title, the
-// buttons and the text below arrive with the record and get no fake bars. The
+const CARD_WIDTH = 112;
+const CARD_HEIGHT = 168;
+
+// Same layout as the loaded page: backdrop with rating/year/genre and title
+// at its foot, the two primary buttons, the synopsis lines and the horizontal
+// "More Like This" row. Only fetched content is replaced by placeholders; the
 // back button is real, so the user can leave while the page loads.
 export const MediaDetailSkeleton = () => {
   const insets = useSafeAreaInsets();
@@ -42,11 +45,59 @@ export const MediaDetailSkeleton = () => {
         <Icon as={ChevronLeft} size={20} className="text-foreground" />
       </TouchableOpacity>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <Skeleton
-          className="rounded-none"
-          style={{ width, height: HERO_HEIGHT }}
-        />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom }}
+      >
+        <View style={{ width, height: HERO_HEIGHT }}>
+          <Skeleton
+            className="rounded-none"
+            style={{ width, height: HERO_HEIGHT }}
+          />
+          <View className="absolute bottom-0 left-0 right-0 px-5 pb-6">
+            <View className="flex-row items-center gap-2 mb-3">
+              <Skeleton className="h-5 w-12 rounded-md" />
+              <Skeleton className="h-3 w-10 rounded-md" />
+              <Skeleton className="h-3 w-12 rounded-md" />
+            </View>
+            <Skeleton className="h-8 w-2/3 rounded-md mb-3" />
+            <View className="flex-row flex-wrap gap-2">
+              <Skeleton className="h-7 w-20 rounded-xs" />
+              <Skeleton className="h-7 w-16 rounded-xs" />
+              <Skeleton className="h-7 w-24 rounded-xs" />
+            </View>
+          </View>
+        </View>
+
+        <View className="px-5 pt-6 pb-16">
+          <View className="flex-row gap-3 mb-8">
+            <Skeleton className="h-12 flex-1 rounded-md" />
+            <Skeleton className="h-12 flex-1 rounded-md" />
+          </View>
+
+          <Skeleton className="h-4 w-24 rounded-md mb-3" />
+          <View className="gap-2">
+            <Skeleton className="h-3 w-full rounded-md" />
+            <Skeleton className="h-3 w-full rounded-md" />
+            <Skeleton className="h-3 w-11/12 rounded-md" />
+            <Skeleton className="h-3 w-2/3 rounded-md" />
+          </View>
+        </View>
+
+        <View className="mb-8">
+          <View className="px-4 mb-3">
+            <Skeleton className="h-5 w-32 rounded-md" />
+          </View>
+          <View className="flex-row gap-3 px-4">
+            {[0, 1, 2].map((i) => (
+              <Skeleton
+                key={i.toString()}
+                className="rounded-xl"
+                style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
+              />
+            ))}
+          </View>
+        </View>
       </ScrollView>
     </View>
   );

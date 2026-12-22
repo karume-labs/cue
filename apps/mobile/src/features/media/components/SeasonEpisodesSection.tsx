@@ -14,19 +14,40 @@ const PAGE_SIZE = 50;
 
 export type SortKey = "episode" | "rating" | "date";
 
+export type EpisodeStatusFilter = "all" | "watched" | "unwatched";
+
 export const SORT_LABELS: Record<SortKey, string> = {
   episode: "Episode",
   rating: "Rating",
   date: "Air Date",
 };
 
-const SKELETON_ROWS = [0, 1, 2, 3, 4];
+// Enough rows to fill the screen under the header while episodes load, so
+// there is no empty black area below the placeholders.
+const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-// Mirrors EpisodeRow: only the still is fetched. The name, rating, date and
-// buttons arrive with the episode, so they get no placeholder bars.
-const EpisodeRowSkeleton = () => (
-  <View className="flex-row gap-3 py-3 px-5 border-b border-border/40">
-    <Skeleton className="size-24 rounded-lg" />
+// Same shape as EpisodeRow: 96 dp still with its episode badge, a title line,
+// the rating and date chips, two overview lines and the two buttons on the
+// right. The layout does not move when the real episodes arrive.
+export const EpisodeRowSkeleton = () => (
+  <View className="flex-row gap-3 py-3 border-b border-border/40">
+    <View className="size-24">
+      <Skeleton className="size-24 rounded-lg" />
+      <Skeleton className="absolute top-1 left-1 h-[22px] w-7 rounded-md" />
+    </View>
+    <View className="flex-1 justify-center gap-1.5">
+      <Skeleton className="h-4 w-3/4 rounded-md" />
+      <View className="flex-row items-center gap-2">
+        <Skeleton className="h-3 w-10 rounded-md" />
+        <Skeleton className="h-3 w-16 rounded-md" />
+      </View>
+      <Skeleton className="h-3 w-full rounded-md" />
+      <Skeleton className="h-3 w-5/6 rounded-md" />
+    </View>
+    <View className="items-center justify-center gap-2">
+      <Skeleton className="size-10 rounded-xl" />
+      <Skeleton className="size-11 rounded-xl" />
+    </View>
   </View>
 );
 
@@ -44,6 +65,7 @@ interface SeasonEpisodesSectionProps {
   onOpenSources?: (episode: TvEpisode) => void;
   searchQuery: string;
   sortBy: SortKey;
+  status?: EpisodeStatusFilter;
 }
 
 export const SeasonEpisodesSection = ({
@@ -58,6 +80,7 @@ export const SeasonEpisodesSection = ({
   onOpenSources,
   searchQuery,
   sortBy,
+  status = "all",
 }: SeasonEpisodesSectionProps) => {
   const watchHistory = useAppStore((store) => store.watchHistory);
   const setWatched = useAppStore((store) => store.setWatched);
@@ -114,6 +137,25 @@ export const SeasonEpisodesSection = ({
       );
     }
 
+    // Filter by watched state
+    if (status !== "all" && mediaId) {
+      result = result.filter((ep) => {
+        const entry =
+          watchHistory[watchKeyFor(mediaId, season, ep.episodeNumber)];
+        let watched = false;
+        if (entry) {
+          if (entry.watched) {
+            watched = true;
+          } else {
+            const runtime =
+              (ep.runtime > 0 ? ep.runtime : (movie?.runtime ?? 0)) * 60;
+            watched = runtime > 0 && entry.currentTime / runtime >= 0.95;
+          }
+        }
+        return status === "watched" ? watched : !watched;
+      });
+    }
+
     // Sort
     switch (sortBy) {
       case "rating":
@@ -132,7 +174,16 @@ export const SeasonEpisodesSection = ({
     }
 
     return result;
-  }, [episodes, searchQuery, sortBy]);
+  }, [
+    episodes,
+    searchQuery,
+    sortBy,
+    status,
+    mediaId,
+    season,
+    watchHistory,
+    movie,
+  ]);
 
   const visibleEpisodes = useMemo(
     () => processedEpisodes.slice(0, visibleCount),
@@ -143,7 +194,7 @@ export const SeasonEpisodesSection = ({
 
   if (isLoading) {
     return (
-      <View>
+      <View className="px-5">
         {SKELETON_ROWS.map((row) => (
           <EpisodeRowSkeleton key={`skeleton-row-${row}`} />
         ))}
@@ -211,10 +262,14 @@ export const SeasonEpisodesSection = ({
         </View>
       ) : null}
 
-      {processedEpisodes.length === 0 && searchQuery ? (
+      {processedEpisodes.length === 0 && (searchQuery || status !== "all") ? (
         <View className="items-center py-10 px-8">
           <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
-            No episodes match "{searchQuery}"
+            {searchQuery
+              ? `No episodes match "${searchQuery}"`
+              : status === "watched"
+                ? "No watched episodes in this season"
+                : "No unwatched episodes in this season"}
           </Text>
         </View>
       ) : null}

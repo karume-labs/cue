@@ -99,6 +99,23 @@ export const isRequired = (
   typeof manifest.minimumVersionCode === "number" &&
   current.versionCode < manifest.minimumVersionCode;
 
+// A build that is more than this many release builds behind must be updated
+// before the app can be used at all.
+export const MAX_VERSIONS_BEHIND = 3;
+
+export const versionsBehind = (
+  manifest: UpdateManifest,
+  current: AppVersion,
+): number => Math.max(0, manifest.versionCode - current.versionCode);
+
+/** True when the installed build is more than 3 releases behind. */
+export const isTooFarBehind = (
+  manifest: UpdateManifest,
+  current: AppVersion,
+): boolean =>
+  manifest.versionCode > current.versionCode &&
+  versionsBehind(manifest, current) > MAX_VERSIONS_BEHIND;
+
 /** "38.4 MB" for the dialog, so the size is known before the download. */
 export const formatSize = (bytes: number): string => {
   if (bytes <= 0) return "unknown size";

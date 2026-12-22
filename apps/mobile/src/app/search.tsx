@@ -1,14 +1,15 @@
 import { Clock, X } from "lucide-react-native";
+import { useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   ScrollView,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MediaRow from "@/components/core/MediaRow";
-import MovieCard from "@/components/core/MovieCard";
+import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import AdvancedSearchOffer from "@/features/advanced-search/components/AdvancedSearchOffer";
@@ -16,19 +17,23 @@ import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
 import { useCuesRow } from "@/features/cues/useCues";
 import SearchField from "@/features/search/SearchField";
+import SearchFilterButton, {
+  type SearchTypeFilter,
+} from "@/features/search/SearchFilterButton";
 import { useSearchEngine } from "@/features/search/useSearchEngine";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useResponsive } from "@/lib/responsive";
-import { useThemeColors } from "@/lib/useThemeColors";
 
 const SearchScreen = () => {
   // The result wall keeps the same card shape on a phone, a tablet or a
   // phone on its side, so a wide screen shows more columns rather than
   // two giant posters.
   const { columns } = useResponsive();
+  const { width } = useWindowDimensions();
   const cellStyle = { width: `${100 / columns}%` } as const;
-  const colors = useThemeColors();
+  const cellHeight = Math.round((width / columns - 16) * 1.5);
   const insets = useSafeAreaInsets();
+  const [searchType, setSearchType] = useState<SearchTypeFilter>("all");
   // One engine for every search bar: text, debounce, request, Cue picks, rank.
   const search = useSearchEngine();
   const { debounced, query, setQuery } = search;
@@ -40,6 +45,21 @@ const SearchScreen = () => {
   // Search with no query and nothing typed is a rest moment.
   const idleCredit = useCredit("search_idle", debounced.length === 0);
   const picksRow = useCuesRow(10);
+
+  const displayedResults = useMemo(
+    () =>
+      search.results.filter(
+        (movie) => searchType === "all" || movie.mediaType === searchType,
+      ),
+    [search.results, searchType],
+  );
+  const displayedLocalHits = useMemo(
+    () =>
+      search.localHits.filter(
+        (hit) => searchType === "all" || hit.movie.mediaType === searchType,
+      ),
+    [search.localHits, searchType],
+  );
 
   const selectRecent = (recent: string) => {
     setQuery(recent);
@@ -55,6 +75,7 @@ const SearchScreen = () => {
           onSubmit={search.submit}
           autoFocus
         />
+        <SearchFilterButton value={searchType} onChange={setSearchType} />
       </View>
 
       {!debounced ? (
@@ -134,12 +155,26 @@ const SearchScreen = () => {
           )}
         </ScrollView>
       ) : search.isLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        // Same grid as the result wall, so the cards do not jump when the
+        // answer arrives.
+        <ScrollView
+          className="flex-1"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        >
+          <View className="flex-row flex-wrap">
+            {Array.from({ length: columns * 4 }, (_, i) => i.toString()).map(
+              (id) => (
+                <View key={`search-sk-${id}`} style={cellStyle} className="p-2">
+                  <SkeletonCard height={cellHeight} />
+                </View>
+              ),
+            )}
+          </View>
+        </ScrollView>
       ) : (
         <FlatList
-          data={search.results}
+          data={displayedResults}
           keyExtractor={(item) => item.id.toString()}
           numColumns={columns}
           key={`search-grid-${columns}`}
@@ -151,13 +186,13 @@ const SearchScreen = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
           ListHeaderComponent={
-            search.localHits.length > 0 ? (
+            displayedLocalHits.length > 0 ? (
               <View className="mt-2 mb-2">
                 <Text variant="headline" className="text-foreground mb-2">
                   In your library
                 </Text>
                 <View className="flex-row flex-wrap -mx-2">
-                  {search.localHits.map((hit) => (
+                  {displayedLocalHits.map((hit) => (
                     <View key={hit.id} style={cellStyle} className="p-2">
                       <MovieCard movie={hit.movie} />
                     </View>
@@ -170,7 +205,7 @@ const SearchScreen = () => {
             // The on-device hits render above this block, so a missed network
             // answer must not claim that there is nothing at all.
             <View className="pt-16 gap-2 px-8">
-              {search.localHits.length === 0 && (
+              {displayedLocalHits.length === 0 && (
                 <>
                   <Text variant="title" className="text-foreground text-center">
                     No results for "{debounced}"

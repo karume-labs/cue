@@ -52,11 +52,27 @@ interface MovieCardProps {
 // to a thin strip there and the rows pile up at the top of the screen.
 export const SkeletonCard = ({ height }: { height?: number }) => {
   return (
-    <View className="w-full">
+    <View className="w-full" style={height ? { height } : undefined}>
       <Skeleton
         className={`w-full rounded-xl ${height ? "" : "aspect-2/3"}`}
         style={height ? { height } : undefined}
       />
+      {/* Same inner layout as the loaded card: title lines, year + rating,
+          and the two quick-action buttons at the bottom. */}
+      <View
+        pointerEvents="none"
+        className="absolute inset-0 justify-end px-3 pb-3 gap-1.5"
+      >
+        <View className="h-4 w-4/5 rounded-md bg-background/25" />
+        <View className="flex-row items-center justify-between">
+          <View className="h-3 w-10 rounded-md bg-background/25" />
+          <View className="h-4 w-8 rounded-md bg-background/25" />
+        </View>
+        <View className="flex-row gap-2 mt-0.5">
+          <View className="h-7 flex-1 rounded-xl bg-background/25" />
+          <View className="h-7 flex-1 rounded-xl bg-background/25" />
+        </View>
+      </View>
     </View>
   );
 };

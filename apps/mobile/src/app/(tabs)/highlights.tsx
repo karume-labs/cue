@@ -8,18 +8,11 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import {
-  FlatList,
-  Image,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { FlatList, Image, TouchableOpacity, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import FloatingSwitch from "@/components/core/FloatingSwitch";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import {
@@ -29,6 +22,7 @@ import {
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
 import CategorySheet from "@/features/highlights/CategorySheet";
+import HighlightsFilterButton from "@/features/highlights/components/HighlightsFilterButton";
 import {
   episodeLabel,
   groupByMedia,
@@ -183,69 +177,48 @@ const HighlightsScreen = () => {
       {/* style, not className: Uniwind does not style this component, and a
           list with flex:1 inside an auto-height box measured 0 and drew nothing. */}
       <SafeAreaView edges={["top"]} style={{ flex: 1 }}>
-        <View className="px-5 pt-4 pb-2">
+        <View className="px-5 pt-4 pb-2 flex-row items-center justify-between">
           <Text variant="title" className="text-foreground">
             Highlights
           </Text>
+          <TouchableOpacity
+            onPress={() =>
+              setSegment((current) =>
+                current === "highlights" ? "clips" : "highlights",
+              )
+            }
+            accessibilityRole="button"
+            accessibilityLabel={
+              segment === "highlights"
+                ? "Show your clips"
+                : "Show your highlights"
+            }
+            className="bg-card size-12 rounded-xl border border-border items-center justify-center"
+          >
+            <Icon
+              as={segment === "highlights" ? Scissors : Highlighter}
+              className="text-foreground"
+              size={18}
+            />
+          </TouchableOpacity>
         </View>
 
-        <View className="px-5 pb-3 flex-row">
+        <View className="px-5 pb-3 flex-row items-center gap-3">
           <SearchField
             value={query}
             onChangeText={setQuery}
             placeholder="Search titles, notes, categories..."
           />
+          <HighlightsFilterButton
+            likedOnly={likedOnly}
+            categoryId={filterCategory}
+            categories={categories}
+            onChange={(next) => {
+              setLikedOnly(next.likedOnly);
+              setFilterCategory(next.categoryId);
+            }}
+          />
         </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="mb-3 max-h-9"
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-        >
-          <TouchableOpacity
-            onPress={() => setLikedOnly((value) => !value)}
-            accessibilityRole="button"
-            accessibilityLabel={
-              likedOnly ? "Show every moment" : "Show only liked moments"
-            }
-            accessibilityState={{ selected: likedOnly }}
-            className={`px-3 min-h-9 rounded-full border flex-row items-center gap-1.5 justify-center ${likedOnly ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
-          >
-            <Icon
-              as={Heart}
-              size={12}
-              className={likedOnly ? "text-primary" : "text-muted-foreground"}
-              fill={likedOnly ? "currentColor" : "transparent"}
-            />
-            <Text
-              className={`text-[13px] leading-[18px] font-semibold ${likedOnly ? "text-primary" : "text-muted-foreground"}`}
-            >
-              Liked
-            </Text>
-          </TouchableOpacity>
-          {[{ id: null as string | null, name: "All" }, ...categories].map(
-            (category) => {
-              const active = filterCategory === category.id;
-              return (
-                <TouchableOpacity
-                  key={category.id ?? "all"}
-                  onPress={() => setFilterCategory(category.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Filter by ${category.name}`}
-                  accessibilityState={active ? { selected: true } : {}}
-                  className={`px-3 min-h-9 rounded-full border items-center justify-center ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/50"}`}
-                >
-                  <Text
-                    className={`text-[13px] leading-[18px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
-                  >
-                    {category.name}
-                  </Text>
-                </TouchableOpacity>
-              );
-            },
-          )}
-        </ScrollView>
 
         {groups.length === 0 &&
           (searchText ? (
@@ -272,8 +245,7 @@ const HighlightsScreen = () => {
           style={{ flex: 1 }}
           contentContainerStyle={{
             paddingHorizontal: 20,
-            // Room for the floating switch, so it never covers the last card.
-            paddingBottom: tabBarSpace(insets.bottom) + 72,
+            paddingBottom: tabBarSpace(insets.bottom),
           }}
           showsVerticalScrollIndicator={false}
           renderItem={({ item: group }) => (
@@ -335,20 +307,6 @@ const HighlightsScreen = () => {
         />
         <ScreenTip tipId="highlights" path="/highlights" />
       </SafeAreaView>
-
-      <FloatingSwitch
-        label={segment === "highlights" ? "Clips" : "Highlights"}
-        icon={segment === "highlights" ? Scissors : Highlighter}
-        accessibilityLabel={
-          segment === "highlights" ? "Show your clips" : "Show your highlights"
-        }
-        onPress={() =>
-          setSegment((current) =>
-            current === "highlights" ? "clips" : "highlights",
-          )
-        }
-        bottom={tabBarSpace(insets.bottom)}
-      />
 
       <ConfirmSheet
         open={pendingDelete != null}

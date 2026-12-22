@@ -145,10 +145,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5"
           >
             <View className="flex-row items-center gap-4 flex-1">
-              <View
-                className="size-11 rounded-xl overflow-hidden items-center justify-center"
-                style={{ backgroundColor: "#EDE9FE" }}
-              >
+              <View className="size-11 rounded-xl overflow-hidden items-center justify-center bg-primary/15">
                 <Image
                   source={require("@/../assets/credits/karume.png")}
                   className="w-full h-full"

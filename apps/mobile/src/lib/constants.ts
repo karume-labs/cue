@@ -4,6 +4,9 @@ export const TMDB_IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
 // the logo and attribution page: About shows both.
 export const TMDB_ATTRIBUTION_URL =
   "https://www.themoviedb.org/about/logos-attribution";
+// Guide on the landing page: how to create a TMDB API key. Shown on the
+// onboarding key step and in Settings.
+export const TMDB_GUIDE_URL = "https://cue.karume.one/blog/get-tmdb-key";
 // There is no key in the build. The user enters it in onboarding and it lives
 // in the secure store (see services/TmdbKeyStore.ts), which is the only read.
 

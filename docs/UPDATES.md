@@ -47,12 +47,15 @@ the builds; `android.json` is served by the site.
 
 - **Check.** `service.checkForUpdates()` reads
   `https://cue.karume.one/updates/android.json` (or
-  `EXPO_PUBLIC_UPDATE_MANIFEST_URL`). It runs 2.5 s after the first screen, at
+  `EXPO_PUBLIC_UPDATE_MANIFEST_URL`). It runs 0.8 s after the first screen, at
   most once every 6 hours. About > Check for updates runs it on demand and
   always shows an answer.
 - **Compare.** The published `versionCode` is compared with the code in the
   running app. `minimumVersionCode` in the file marks a build that must be
-  installed before the app is used again: the dialog then has no "Later".
+  installed before the app is used again: the dialog then has no "Later". A
+  build that is more than 3 version codes behind gets a full-screen block that
+  stays until the new APK is installed. The block is saved, so an offline
+  restart does not unlock the app.
 - **Offer.** The dialog shows the version, the notes and the download size
   before any data is spent. "Later" hides it for 24 hours. "Skip this version"
   hides it until the next version code.

@@ -12,20 +12,19 @@ import {
   useMemo,
   useState,
 } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { useSeasonEpisodesQuery } from "@/features/discover/services/queries";
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import { EpisodesSearchToolbar } from "@/features/media/components/EpisodesSearchToolbar";
-import type { SortKey } from "@/features/media/components/SeasonEpisodesSection";
+import {
+  EpisodeRowSkeleton,
+  type EpisodeStatusFilter,
+  type SortKey,
+} from "@/features/media/components/SeasonEpisodesSection";
 import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { BORDER, POPOVER, PRIMARY } from "@/lib/colors";
+import { BORDER, POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
 import type { Movie, TvEpisode } from "@/types/movie";
@@ -50,19 +49,12 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
 
     const [searchQuery, setSearchQuery] = useState("");
     const [sortBy, setSortBy] = useState<SortKey>("episode");
+    const [status, setStatus] = useState<EpisodeStatusFilter>("all");
     // The episode whose source is being resolved, so its row shows a spinner
     // and a second tap does not start a second switch.
     const [picking, setPicking] = useState<number | null>(null);
     const watchHistory = useAppStore((store) => store.watchHistory);
     const mediaId = `${movie.mediaType}:${movie.tmdbId}`;
-
-    const cycleSortBy = () => {
-      setSortBy((prev) => {
-        const keys: SortKey[] = ["episode", "rating", "date"];
-        const idx = keys.indexOf(prev);
-        return keys[(idx + 1) % keys.length];
-      });
-    };
 
     const overlayId = useId();
     // A sheet that is open when its screen goes away must not leave a mark.
@@ -124,6 +116,23 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
             String(ep.episodeNumber).includes(q),
         );
       }
+      if (status !== "all") {
+        result = result.filter((ep) => {
+          const entry =
+            watchHistory[watchKeyFor(mediaId, activeSeason, ep.episodeNumber)];
+          let watched = false;
+          if (entry) {
+            if (entry.watched) {
+              watched = true;
+            } else {
+              const runtime =
+                (ep.runtime > 0 ? ep.runtime : (movie.runtime ?? 0)) * 60;
+              watched = runtime > 0 && entry.currentTime / runtime >= 0.95;
+            }
+          }
+          return status === "watched" ? watched : !watched;
+        });
+      }
       switch (sortBy) {
         case "rating":
           result.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
@@ -140,7 +149,16 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
           break;
       }
       return result;
-    }, [episodes, searchQuery, sortBy]);
+    }, [
+      episodes,
+      searchQuery,
+      sortBy,
+      status,
+      watchHistory,
+      mediaId,
+      activeSeason,
+      movie.runtime,
+    ]);
 
     const progressFor = (episode: TvEpisode): number | undefined => {
       const entry =
@@ -224,21 +242,22 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
             })}
           </ScrollView>
 
-          {episodes && episodes.length > 0 && (
+          {(isLoading || (episodes && episodes.length > 0)) && (
             <EpisodesSearchToolbar
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               sortBy={sortBy}
-              onSortChange={cycleSortBy}
+              onSortChange={setSortBy}
+              status={status}
+              onStatusChange={setStatus}
             />
           )}
 
           {isLoading ? (
-            <View className="items-center py-10">
-              <ActivityIndicator color={PRIMARY} />
-              <Text className="text-muted-foreground text-[13px] leading-[18px] mt-3">
-                Loading episodes…
-              </Text>
+            <View className="px-5">
+              {[0, 1, 2, 3, 4, 5].map((id) => (
+                <EpisodeRowSkeleton key={`sheet-sk-${id}`} />
+              ))}
             </View>
           ) : rows.length === 0 ? (
             <View className="items-center px-8 py-10 gap-2">

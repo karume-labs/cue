@@ -1,38 +1,43 @@
 import { cn } from '@/lib/utils';
-import { View } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
+import { Animated, Easing, View } from 'react-native';
 import * as React from 'react';
 
 const duration = 1000;
 
 // The pulse is the only thing that moves. Colour, size and radius sit on a
-// plain View: a Reanimated view can drop the className it is given, and every
-// placeholder then came out with no shape at all.
+// plain View: an animated view can drop the className it is given, and every
+// placeholder then came out with no shape at all. React Native's own Animated
+// API is used instead of Reanimated: Reanimated throws and spams stack traces
+// when skeleton nodes unmount in a screen with SVG icons, which froze the
+// season screen on Android.
 const Skeleton: React.FC<
   React.ComponentProps<typeof View> & React.RefAttributes<View>
 > = ({ className, style, ...props }) => {
-  const sv = useSharedValue(1);
+  const opacity = React.useRef(new Animated.Value(1)).current;
 
   React.useEffect(() => {
-    sv.value = withRepeat(withTiming(0.6, { duration }), -1, true);
-    return () => cancelAnimation(sv);
-  }, [sv]);
-
-  const animatedStyle = useAnimatedStyle(
-    () => ({
-      opacity: sv.value,
-    }),
-    [sv]
-  );
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, {
+          toValue: 0.6,
+          duration,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [opacity]);
 
   return (
-    <Animated.View style={animatedStyle}>
+    <Animated.View style={{ opacity }}>
       <View
         className={cn('bg-muted rounded-xl', className)}
         style={style}

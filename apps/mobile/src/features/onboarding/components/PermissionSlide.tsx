@@ -8,7 +8,9 @@ import { Text } from "@/components/ui/text";
 export type PermissionSlideType =
   | "notifications"
   | "writeSettings"
-  | "mediaLibrary";
+  | "mediaLibrary"
+  | "allFiles"
+  | "installApps";
 
 const PERMISSION_CONTENT: Record<
   PermissionSlideType,
@@ -21,8 +23,9 @@ const PERMISSION_CONTENT: Record<
   }
 > = {
   notifications: {
-    why: "Notifications alert you when a bookmarked movie gets a new 4K release, even while the app is closed.",
-    without: "Without them, you won't be notified about new 4K releases.",
+    why: "Notifications tell you when a bookmarked movie gets a new 4K release, a download finishes, or a new update is ready, even while the app is closed.",
+    without:
+      "Without them, Cue cannot tell you when a download finishes or a new release arrives.",
     grantedLabel: "Notifications enabled",
     actionLabel: "Allow notifications",
     hint: "Read the two notes above, then tap the button. Android shows one dialog and you tap Allow.",
@@ -31,7 +34,7 @@ const PERMISSION_CONTENT: Record<
     why: "The player needs this to adjust brightness when you swipe the left edge of the screen during playback.",
     without: "Without it, brightness gestures won't work while streaming.",
     grantedLabel: "Permission granted",
-    actionLabel: "Go to settings",
+    actionLabel: "Open settings",
     hint: "Read the two notes above, then tap the button. Android opens this app's settings page. Turn the switch on there, then come back to Cue.",
   },
   mediaLibrary: {
@@ -40,6 +43,22 @@ const PERMISSION_CONTENT: Record<
     grantedLabel: "Photo library access granted",
     actionLabel: "Allow photo access",
     hint: "Read the two notes above, then tap the button. Android shows one dialog and you tap Allow.",
+  },
+  allFiles: {
+    why: "Cue keeps downloads, clips and backups in one Cue folder on your phone's storage, so they survive an app uninstall.",
+    without:
+      "Without it, Cue falls back to its private storage, and your files are removed when you uninstall the app.",
+    grantedLabel: "Files access granted",
+    actionLabel: "Allow files access",
+    hint: "Read the two notes above, then tap the button. Android opens the files access page for Cue. Turn the switch on there, then come back to Cue.",
+  },
+  installApps: {
+    why: "Cue installs its own updates and saved APK files from the app, so you can update without a file manager.",
+    without:
+      "Without it, Cue cannot open the install screen for an update and sends you to Android settings each time.",
+    grantedLabel: "App installs allowed",
+    actionLabel: "Allow app installs",
+    hint: "Read the two notes above, then tap the button. Android opens the install unknown apps page for Cue. Turn the switch on there, then come back to Cue.",
   },
 };
 

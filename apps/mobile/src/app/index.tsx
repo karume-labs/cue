@@ -1,15 +1,20 @@
 import * as MediaLibrary from "expo-media-library";
+import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
 import {
-  FolderOpen,
+  Bell,
+  HardDrive,
   HardDriveDownload,
   Settings,
+  Smartphone,
   Sparkles,
+  Sun,
 } from "lucide-react-native";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AppState,
   type FlatList,
   type GestureResponderEvent,
   PanResponder,
@@ -18,14 +23,7 @@ import {
   View,
   type ViewToken,
 } from "react-native";
-import Animated, {
-  Extrapolation,
-  interpolate,
-  type SharedValue,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PageScroll } from "@/components/layout/PageScroll";
 import { Button } from "@/components/ui/button";
@@ -33,6 +31,10 @@ import { Text } from "@/components/ui/text";
 import AdvancedSearchSlide from "@/features/advanced-search/components/AdvancedSearchSlide";
 import { useAdvancedSearchStore } from "@/features/advanced-search/state";
 import { FolderSelectionSlide } from "@/features/onboarding/components/FolderSelectionSlide";
+import {
+  PermissionSlide,
+  type PermissionSlideType,
+} from "@/features/onboarding/components/PermissionSlide";
 import { TmdbKeySlide } from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
 import { useResponsive } from "@/lib/responsive";
@@ -43,10 +45,21 @@ import {
 } from "@/services/StorageLocation";
 import { saveTmdbKey } from "@/services/TmdbKeyStore";
 import { useOnboardingStore } from "@/stores/onboardingStore";
+import SettingsPermission from "~/modules/settings-permission";
+import TorrentDaemon from "~/modules/torrent-daemon";
 
-// Three slides only: hello, the key, and where files go. Notifications and the
-// brightness permission wait for the moment they are needed, or for Settings.
-type SlideType = "welcome" | "tmdbKey" | "advancedSearch" | "storage";
+// Hello, the key, advanced search, then every permission the app uses later
+// (notifications, files access, brightness, app installs). Each permission has
+// its own step and asks only when its button is tapped.
+type SlideType =
+  | "welcome"
+  | "tmdbKey"
+  | "advancedSearch"
+  | "storage"
+  | "notifications"
+  | "allFiles"
+  | "brightness"
+  | "installApps";
 
 interface OnboardingSlide {
   id: string;
@@ -54,7 +67,12 @@ interface OnboardingSlide {
   description: string;
   type: SlideType;
   icon: LucideIcon;
+  permission?: PermissionSlideType;
 }
+
+// Index of the advanced search slide. A user who already answered that step
+// starts right after it.
+const ADVANCED_SLIDE_INDEX = 2;
 
 const BASE_SLIDES: OnboardingSlide[] = [
   {
@@ -81,6 +99,24 @@ const BASE_SLIDES: OnboardingSlide[] = [
     icon: Sparkles,
   },
   {
+    id: "notifications",
+    title: "Stay in the loop.",
+    description:
+      "Allow Cue to send notifications when a bookmarked title gets a new release, a download finishes, or an update is ready.",
+    type: "notifications",
+    icon: Bell,
+    permission: "notifications",
+  },
+  {
+    id: "allFiles",
+    title: "Let Cue use your storage.",
+    description:
+      "Cue keeps downloads, clips and backups in one Cue folder so they survive an app uninstall.",
+    type: "allFiles",
+    icon: HardDrive,
+    permission: "allFiles",
+  },
+  {
     id: "storage",
     title: "Where your files live.",
     description:
@@ -88,55 +124,48 @@ const BASE_SLIDES: OnboardingSlide[] = [
     type: "storage",
     icon: HardDriveDownload,
   },
+  {
+    id: "brightness",
+    title: "Adjust brightness in the player.",
+    description:
+      "Swipe the left edge of the video to change screen brightness, and the right edge to change volume. Android needs one permission for brightness.",
+    type: "brightness",
+    icon: Sun,
+    permission: "writeSettings",
+  },
+  {
+    id: "installApps",
+    title: "Install updates from Cue.",
+    description:
+      "Cue downloads its updates and opens the Android install screen for you. Android needs your permission for app installs.",
+    type: "installApps",
+    icon: Smartphone,
+    permission: "installApps",
+  },
 ];
 
 interface PaginatorDotProps {
-  index: number;
-  scrollX: SharedValue<number>;
-  width: number;
+  active: boolean;
 }
 
-const PaginatorDot: React.FC<PaginatorDotProps> = ({
-  index,
-  scrollX,
-  width,
-}) => {
+// One dot per slide. Only the active dot is wide and bright, so a swipe can
+// never light two dots at the same time.
+const PaginatorDot: React.FC<PaginatorDotProps> = ({ active }) => {
   const primaryColor = useThemeColors().primary;
-
-  const dotStyle = useAnimatedStyle(() => {
-    const inputRange = [
-      (index - 1) * width,
-      index * width,
-      (index + 1) * width,
-    ];
-
-    const dotWidth = interpolate(
-      scrollX.value,
-      inputRange,
-      [10, 24, 10],
-      Extrapolation.CLAMP,
-    );
-
-    const opacity = interpolate(
-      scrollX.value,
-      inputRange,
-      [0.3, 1, 0.3],
-      Extrapolation.CLAMP,
-    );
-
-    return {
-      width: dotWidth,
-      opacity,
-    };
-  });
-
   return (
-    <Animated.View
-      style={[dotStyle, { backgroundColor: primaryColor }]}
-      className="h-2.5 rounded-full"
+    <View
+      style={{ backgroundColor: primaryColor, opacity: active ? 1 : 0.3 }}
+      className={`h-2.5 rounded-full ${active ? "w-6" : "w-2.5"}`}
     />
   );
 };
+
+interface PermissionState {
+  notifications: boolean;
+  writeSettings: boolean;
+  allFiles: boolean;
+  installApps: boolean;
+}
 
 const OnboardingScreen: React.FC = () => {
   const colors = useThemeColors();
@@ -149,7 +178,6 @@ const OnboardingScreen: React.FC = () => {
   // screen, and no scroll could reach it.
   const bottomControlsHeight = Math.max(insets.bottom, 24) + 16 + 64 + 24 + 56;
   const router = useRouter();
-  const scrollX = useSharedValue(0);
   const flatListRef = useRef<FlatList>(null);
   // A download in progress holds the pager: the user cannot swipe away from a
   // step whose whole job is that download. Someone who already answered this
@@ -160,25 +188,32 @@ const OnboardingScreen: React.FC = () => {
     advancedStatus === "READY" ||
     advancedStatus === "OPTED_OUT" ||
     advancedStatus === "DISABLED";
-  const [currentIndex, setCurrentIndex] = useState(advancedAnswered ? 3 : 0);
+  const firstSlideIndex = advancedAnswered ? ADVANCED_SLIDE_INDEX + 1 : 0;
+  const [currentIndex, setCurrentIndex] = useState(firstSlideIndex);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [folderPath, setFolderPath] = useState<string | null>(
     () => getCueDirectoryPath() ?? null,
   );
   const folderPathRef = useRef(folderPath);
-  const previousIndexRef = useRef(0);
+  const previousIndexRef = useRef(firstSlideIndex);
   const permissionLockRef = useRef<number | null>(null);
   // A stable ref so the pan responder can call handleNext without it being a
   // dependency (handleNext is declared after the pan responder).
   const handleNextRef = useRef<() => void>(() => {});
   const [busy, setBusy] = useState(false);
-  // True after a tap on Next while a permission is still missing: the button
-  // must answer, so it points the user at the grant button on the slide.
+  // True after a tap on Next while a step is still not ready: the button must
+  // answer, so it points the user at the missing step.
   const [lockedHint, setLockedHint] = useState(false);
   const [keyValid, setKeyValid] = useState(false);
   // Saving to the gallery is offered here, but a "no" never blocks the way
   // forward: export asks again at the moment the user saves a clip.
   const [galleryAllowed, setGalleryAllowed] = useState(false);
+  const [permissions, setPermissions] = useState<PermissionState>({
+    notifications: false,
+    writeSettings: false,
+    allFiles: false,
+    installApps: false,
+  });
   const { completeOnboarding } = useOnboardingStore();
 
   const updateFolderPath = (path: string | null) => {
@@ -188,19 +223,29 @@ const OnboardingScreen: React.FC = () => {
 
   const slides = BASE_SLIDES;
 
-  // Pre-check the gallery permission on mount so an already-granted one shows
-  // as granted (e.g. when replaying onboarding from Settings).
-  useEffect(() => {
-    MediaLibrary.getPermissionsAsync(true)
-      .then((media) => setGalleryAllowed(media.granted))
-      .catch(() => {});
+  // Read every permission on mount and each time the app returns to the
+  // foreground (after the user flips a switch on a system settings page).
+  const refreshPermissions = useCallback(async () => {
+    const [media, notifications] = await Promise.all([
+      MediaLibrary.getPermissionsAsync(true).catch(() => null),
+      Notifications.getPermissionsAsync().catch(() => null),
+    ]);
+    setGalleryAllowed(media?.granted === true);
+    setPermissions({
+      notifications: notifications?.granted === true,
+      writeSettings: SettingsPermission.isWriteSettingsGranted() === true,
+      allFiles: TorrentDaemon.hasAllFilesAccess() === true,
+      installApps: SettingsPermission.isInstallAppsGranted?.() === true,
+    });
   }, []);
 
-  const scrollHandler = useAnimatedScrollHandler({
-    onScroll: (event) => {
-      scrollX.value = event.contentOffset.x;
-    },
-  });
+  useEffect(() => {
+    void refreshPermissions();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void refreshPermissions();
+    });
+    return () => subscription.remove();
+  }, [refreshPermissions]);
 
   const onViewableItemsChanged = useRef(
     ({ viewableItems }: { viewableItems: ViewToken[] }) => {
@@ -235,14 +280,12 @@ const OnboardingScreen: React.FC = () => {
 
   const currentSlideReady = isSlideReady(slides[currentIndex]);
 
-  // On permission slides the FlatList is locked. The pan responder intercepts
-  // horizontal swipes so swiping forward triggers the same permission flow as
-  // pressing Next. On all other slides the FlatList scrolls natively.
+  // On a locked slide the FlatList is locked. The pan responder intercepts
+  // horizontal swipes so swiping forward triggers the same flow as Next. On
+  // all other slides the FlatList scrolls natively.
   const swipePanResponder = useMemo(
     () =>
       PanResponder.create({
-        // Only claim the gesture when the slide is locked (permission slide)
-        // and the move is clearly horizontal.
         onMoveShouldSetPanResponder: (
           _: GestureResponderEvent,
           gs: PanResponderGestureState,
@@ -255,14 +298,11 @@ const OnboardingScreen: React.FC = () => {
           gs: PanResponderGestureState,
         ) => {
           if (gs.dx > 50 && currentIndex > 0) {
-            // Rightward swipe → go back.
             flatListRef.current?.scrollToIndex({
               index: currentIndex - 1,
               animated: true,
             });
           } else if (gs.dx < -50) {
-            // Leftward swipe on a locked slide → trigger the permission flow,
-            // same as pressing Next.
             handleNextRef.current();
           }
         },
@@ -273,11 +313,11 @@ const OnboardingScreen: React.FC = () => {
 
   const handleFinishOnboarding = async () => {
     // Ensure the Cue folder exists even if the user never picked one on the
-    // welcome slide. Without this, no folder is persisted and features like
-    // backup think no folder was ever chosen.
+    // storage slide. It never opens a settings page from here: files access
+    // has its own slide.
     if (!folderPath && !getCueDirectoryPath()) {
       try {
-        const defaultPath = await setDefaultCueDirectory();
+        const defaultPath = await setDefaultCueDirectory(false);
         updateFolderPath(defaultPath);
       } catch (error) {
         console.error("Failed to create default Cue directory:", error);
@@ -299,22 +339,55 @@ const OnboardingScreen: React.FC = () => {
     return granted;
   }, []);
 
-  // The single onboarding CTA. It moves the user forward and nothing else: each
-  // permission slide has its own button that asks for its grant, so no system
-  // screen opens without a tap made on purpose. On the folder slide Next
-  // creates the default Cue folder when the user didn't pick one.
+  // Each permission button asks for its own grant. The result is read back so
+  // the slide shows the granted state at once.
+  const requestPermission = useCallback(
+    async (type: PermissionSlideType) => {
+      try {
+        if (type === "notifications") {
+          await Notifications.requestPermissionsAsync().catch(() => null);
+        } else if (type === "writeSettings") {
+          await SettingsPermission.requestWriteSettings().catch(() => false);
+        } else if (type === "allFiles") {
+          await TorrentDaemon.requestAllFilesAccess().catch(() => false);
+        } else if (type === "installApps") {
+          await SettingsPermission.requestInstallApps?.().catch(() => false);
+        } else if (type === "mediaLibrary") {
+          await askMediaLibrary();
+        }
+      } finally {
+        await refreshPermissions();
+      }
+    },
+    [askMediaLibrary, refreshPermissions],
+  );
+
+  const permissionGranted = (type: PermissionSlideType): boolean => {
+    if (type === "notifications") return permissions.notifications;
+    if (type === "writeSettings") return permissions.writeSettings;
+    if (type === "allFiles") return permissions.allFiles;
+    if (type === "installApps") return permissions.installApps;
+    return galleryAllowed;
+  };
+
+  // The single onboarding CTA. It moves the user forward and nothing else:
+  // each permission slide has its own button that asks for its grant, so no
+  // system screen opens without a tap made on purpose.
   const handleNext = async () => {
     if (busy) return;
     setBusy(true);
     try {
       const slide = slides[currentIndex];
       if (slide.type === "tmdbKey" && !keyValid) {
-        // The key must pass the TMDB check before the user can continue.
+        setLockedHint(true);
+        return;
+      }
+      if (slide.type === "advancedSearch" && advancedBlocking) {
         setLockedHint(true);
         return;
       }
       if (slide.type === "storage" && !folderPath) {
-        const defaultPath = await setDefaultCueDirectory();
+        const defaultPath = await setDefaultCueDirectory(false);
         updateFolderPath(defaultPath);
       }
 
@@ -334,22 +407,26 @@ const OnboardingScreen: React.FC = () => {
   // Keep the ref in sync so the pan responder always calls the latest version.
   handleNextRef.current = handleNext;
 
+  const hintText =
+    slides[currentIndex]?.type === "tmdbKey"
+      ? "Add a valid TMDB key on this slide first, then press Next."
+      : "Finish this step first, then press Next.";
+
   return (
     <View className="flex-1 bg-background" {...swipePanResponder.panHandlers}>
       {/* The Animated FlatList */}
       <Animated.FlatList
         ref={flatListRef}
         data={slides}
+        extraData={{ permissions, galleryAllowed }}
         keyExtractor={(item) => item.id}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         scrollEnabled={currentSlideReady}
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
-        initialScrollIndex={advancedAnswered ? 3 : 0}
+        initialScrollIndex={firstSlideIndex}
         getItemLayout={(_, index) => ({
           length: width,
           offset: width * index,
@@ -378,7 +455,7 @@ const OnboardingScreen: React.FC = () => {
                 >
                   <View className="items-center mb-4">
                     <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
-                      <Settings size={40} color={colors.primary} />
+                      <item.icon size={40} color={colors.primary} />
                     </View>
                   </View>
                   <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
@@ -423,7 +500,7 @@ const OnboardingScreen: React.FC = () => {
                 >
                   <View className="items-center mb-4">
                     <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
-                      <FolderOpen size={40} color={colors.primary} />
+                      <item.icon size={40} color={colors.primary} />
                     </View>
                   </View>
                   <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
@@ -463,6 +540,35 @@ const OnboardingScreen: React.FC = () => {
               </View>
             );
           }
+          if (item.permission) {
+            const type = item.permission;
+            return (
+              <View style={{ width }} className="flex-1">
+                <PageScroll
+                  topPadding={insets.top + 24}
+                  bottomPadding={bottomControlsHeight}
+                  sidePadding={gutter + 12}
+                >
+                  <View className="items-center mb-4">
+                    <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+                      <item.icon size={40} color={colors.primary} />
+                    </View>
+                  </View>
+                  <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
+                    {item.title}
+                  </Text>
+                  <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-6">
+                    {item.description}
+                  </Text>
+                  <PermissionSlide
+                    type={type}
+                    granted={permissionGranted(type)}
+                    onRequest={() => requestPermission(type)}
+                  />
+                </PageScroll>
+              </View>
+            );
+          }
           return null;
         }}
       />
@@ -473,13 +579,8 @@ const OnboardingScreen: React.FC = () => {
         className="px-8 w-full"
       >
         <View className="flex-row justify-center h-16 items-center gap-2">
-          {slides.map((_, i) => (
-            <PaginatorDot
-              key={i.toString()}
-              index={i}
-              scrollX={scrollX}
-              width={width}
-            />
+          {slides.map((slide, i) => (
+            <PaginatorDot key={slide.id} active={i === currentIndex} />
           ))}
         </View>
 
@@ -490,7 +591,7 @@ const OnboardingScreen: React.FC = () => {
               className="text-[13px] leading-[18px] text-muted-foreground text-center"
               accessibilityLiveRegion="polite"
             >
-              Add a valid TMDB key on this slide first, then press Next.
+              {hintText}
             </Text>
           )}
         </View>

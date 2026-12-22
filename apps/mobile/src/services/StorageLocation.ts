@@ -122,10 +122,16 @@ export const hideCueFromGallery = async (cuePath: string): Promise<void> => {
 // writes to shared storage need "All files access", so when creation fails the
 // user is asked to grant it once and creation is retried. Falls back to
 // app-internal storage only if external storage is still unavailable.
-export const setDefaultCueDirectory = async (): Promise<string> => {
+// `requestAccess` is false during onboarding, where the all-files step asks
+// for the permission on its own slide. A background call must never open the
+// system settings page on its own.
+export const setDefaultCueDirectory = async (
+  requestAccess = true,
+): Promise<string> => {
   let externalPath = await TorrentDaemon.createDefaultCueDirectory();
   if (
     !externalPath &&
+    requestAccess &&
     Platform.OS === "android" &&
     !TorrentDaemon.hasAllFilesAccess()
   ) {

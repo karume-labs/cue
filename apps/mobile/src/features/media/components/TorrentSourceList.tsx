@@ -26,6 +26,8 @@ interface TorrentSourceListProps {
   onOpenSeason?: (torrent: MovieTorrent) => void;
   /** Torrent id whose download is starting. */
   busyId?: string | null;
+  /** Season-pack rows carry a chevron button on the right. */
+  hasRowAction?: boolean;
 }
 
 export const TorrentSourceList = ({
@@ -44,6 +46,7 @@ export const TorrentSourceList = ({
   onToggle,
   onOpenSeason,
   busyId,
+  hasRowAction = false,
 }: TorrentSourceListProps) => {
   const targetLabel =
     target.episode != null
@@ -61,14 +64,18 @@ export const TorrentSourceList = ({
     <View style={{ flex: 1 }}>
       {isLoading ? (
         <View className="px-4 pt-4">
-          {/* One bar per source row: the row text is fetched, the play button
-              is a control and gets no placeholder. */}
+          {/* Same row shape as TorrentRow: label line and meta line, and the
+              chevron button when the rows will have one. */}
           {Array.from({ length: 4 }, (_, i) => i.toString()).map((id) => (
             <View
               key={`tsk-${id}`}
-              className="flex-row items-center py-4 border-b border-border/40"
+              className="flex-row items-center justify-between py-4 border-b border-border/40"
             >
-              <Skeleton className="w-40 h-4" />
+              <View className="flex-1 pr-3 gap-1.5">
+                <Skeleton className="h-5 w-3/4 rounded-md" />
+                <Skeleton className="h-3 w-1/2 rounded-md" />
+              </View>
+              {hasRowAction && <Skeleton className="size-11 rounded-xl" />}
             </View>
           ))}
         </View>

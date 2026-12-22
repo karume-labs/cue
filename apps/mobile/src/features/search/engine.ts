@@ -159,6 +159,29 @@ export const rankTitles = <T extends Movie>(
     .map((row) => row.item);
 };
 
+/**
+ * Keeps every item, but puts titles that carry the query as typed first: an
+ * exact title, then a title that starts with the query, then one that holds
+ * the query inside it. Every other item stays after them in its old order, so
+ * Cues and semantic picks keep their place behind the exact matches.
+ */
+export const exactFirst = <T extends Movie>(items: T[], query: string): T[] => {
+  const q = normalizeQuery(query);
+  if (!q) return items;
+  return items
+    .map((item, index) => {
+      const title = typeof item.title === "string" ? item.title : "";
+      const t = normalizeQuery(title);
+      let tier = 0;
+      if (t === q) tier = 3;
+      else if (t.startsWith(q)) tier = 2;
+      else if (t.includes(q)) tier = 1;
+      return { item, index, tier };
+    })
+    .sort((a, b) => b.tier - a.tier || a.index - b.index)
+    .map((row) => row.item);
+};
+
 /** True when the query is long enough to send to the network. */
 export const isSearchedQuery = (text: string): boolean =>
   normalizeQuery(text).length > 0;

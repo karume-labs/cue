@@ -11,11 +11,7 @@ import MovieDownloadCard from "@/features/downloads/components/MovieDownloadCard
 import ToggleDownloadStatus from "@/features/downloads/components/ToggleDownloadStatus";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import {
-  FLOATING_BUTTON_GAP,
-  FLOATING_BUTTON_HEIGHT,
-  tabBarSpace,
-} from "@/lib/constants";
+import { tabBarSpace } from "@/lib/constants";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { ExportService } from "@/services/ExportService";
 
@@ -23,12 +19,7 @@ const pauseMovie = (id: string) => DownloadService.pauseDownload(id);
 const resumeMovie = (id: string) => DownloadService.resumeDownload(id);
 const removeMovie = (id: string) => DownloadService.cancelDownload(id);
 
-interface DownloadsScreenProps {
-  /** Extra room from the tab bar when another floating button sits below this one. */
-  bottomOffset?: number;
-}
-
-const DownloadsScreen = ({ bottomOffset = 0 }: DownloadsScreenProps) => {
+const DownloadsScreen = () => {
   const downloads = useAppStore((state) => state.downloads);
   const params = useLocalSearchParams<{
     downloadId?: string;
@@ -120,9 +111,7 @@ const DownloadsScreen = ({ bottomOffset = 0 }: DownloadsScreenProps) => {
     activeDownloads.length > 0 &&
     activeDownloads.every((d) => d.state === "paused");
 
-  const fabBottom = tabBarSpace(insets.bottom) + bottomOffset;
-  const contentBottomSpace =
-    fabBottom + FLOATING_BUTTON_HEIGHT + FLOATING_BUTTON_GAP;
+  const contentBottomSpace = tabBarSpace(insets.bottom);
 
   const handleToggleAll = async () => {
     if (toggleAction) return;
@@ -164,24 +153,35 @@ const DownloadsScreen = ({ bottomOffset = 0 }: DownloadsScreenProps) => {
       {/* Two plain lists with a state switch instead of a native pager: the
           pager mounted two scenes and could delay the first paint of the
           nested Downloads screen. */}
-      <Tabs
-        value={index === 0 ? "active" : "completed"}
-        onValueChange={(value) => setIndex(value === "completed" ? 1 : 0)}
-        className="px-5 mb-2"
-      >
-        <TabsList className="w-full">
-          <TabsTrigger value="active" className="flex-1">
-            <Text className="text-[15px] leading-[22px] font-medium">
-              Active ({activeDownloads.length})
-            </Text>
-          </TabsTrigger>
-          <TabsTrigger value="completed" className="flex-1">
-            <Text className="text-[15px] leading-[22px] font-medium">
-              Completed ({completedDownloads.length})
-            </Text>
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <View className="flex-row items-center gap-2 px-5 mb-2">
+        <View className="flex-1">
+          <Tabs
+            value={index === 0 ? "active" : "completed"}
+            onValueChange={(value) => setIndex(value === "completed" ? 1 : 0)}
+            className="w-full"
+          >
+            <TabsList className="w-full">
+              <TabsTrigger value="active" className="flex-1">
+                <Text className="text-[15px] leading-[22px] font-medium">
+                  Active ({activeDownloads.length})
+                </Text>
+              </TabsTrigger>
+              <TabsTrigger value="completed" className="flex-1">
+                <Text className="text-[15px] leading-[22px] font-medium">
+                  Completed ({completedDownloads.length})
+                </Text>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </View>
+        {index === 0 && activeDownloads.length > 0 && (
+          <ToggleDownloadStatus
+            isAllPaused={toggleAction ? toggleAction === "resume" : allPaused}
+            busy={toggleAction !== null}
+            onToggle={handleToggleAll}
+          />
+        )}
+      </View>
       {index === 0 ? (
         <View style={styles.page}>
           {activeDownloads.length > 0 ? (
@@ -260,14 +260,6 @@ const DownloadsScreen = ({ bottomOffset = 0 }: DownloadsScreenProps) => {
             </View>
           )}
         </View>
-      )}
-      {index === 0 && activeDownloads.length > 0 && (
-        <ToggleDownloadStatus
-          isAllPaused={toggleAction ? toggleAction === "resume" : allPaused}
-          busy={toggleAction !== null}
-          onToggle={handleToggleAll}
-          bottom={fabBottom}
-        />
       )}
       <MessageSheet
         open={exportResult != null}

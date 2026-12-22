@@ -13,7 +13,6 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalHost } from "@rn-primitives/portal";
 import * as ExpoLinking from "expo-linking";
 import { Stack } from "expo-router";
-import * as ScreenOrientation from "expo-screen-orientation";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -32,7 +31,7 @@ import {
   useSegments,
 } from "expo-router";
 import type React from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Linking } from "react-native";
 import { Uniwind } from "uniwind";
 import { BrandSplash } from "@/components/core/BrandSplash";
@@ -53,7 +52,9 @@ import CueMenuSheet from "@/features/cues/CueMenuSheet";
 import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
 import { runMonthlyCuesResetIfDue } from "@/features/cues/monthlyReset";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import ForceUpdateGate from "@/features/updates/ForceUpdateGate";
 import UpdateGate from "@/features/updates/UpdateGate";
+import { restoreSystemOrientation } from "@/lib/appOrientation";
 import { themeTapAt } from "@/lib/themeTiming";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
@@ -123,18 +124,24 @@ const RouteGuard: React.FC = () => {
   const inPlayer = segments[0] === "player";
 
   // The player is the only screen that turns the window to landscape. Put it
-  // back to the app's portrait layout whenever the route leaves the player,
-  // even if the player unmounted without running its own exit path (a native
-  // pop, a PiP close, or a navigation reset). Without this the page under the
-  // player could stay in landscape.
+  // back to the phone's own rotation setting whenever the route leaves the
+  // player, even if the player unmounted without running its own exit path (a
+  // native pop, a swipe-back, a PiP close, or a navigation reset). Without
+  // this the page under the player could stay in landscape.
+  const inPlayerRef = useRef(inPlayer);
+  inPlayerRef.current = inPlayer;
   useEffect(() => {
     if (inPlayer) return;
-    ScreenOrientation.lockAsync(
-      ScreenOrientation.OrientationLock.PORTRAIT_UP,
-    ).catch((error) => {
-      console.warn("[orientation] portrait route restore failed", error);
-    });
+    restoreSystemOrientation();
   }, [inPlayer]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" && !inPlayerRef.current) {
+        restoreSystemOrientation();
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   // The app opens cue://downloads?downloadId=<id> from a download notification.
   // Expo Router's own linking does not pick up the scheme while the app is
@@ -498,7 +505,10 @@ const RootLayout: React.FC = () => {
               {/* The update check runs after the first screen, and its sheet
                   sits above every route so an update is offered wherever the
                   user is. It needs the sheet provider above it. */}
-              {bootReady ? <UpdateGate /> : null}
+              {bootReady ? <UpdateGate splashDone={splashDone} /> : null}
+              {/* A build that is more than 3 releases behind is fully blocked
+                  by this screen until the new APK is installed. */}
+              {bootReady ? <ForceUpdateGate splashDone={splashDone} /> : null}
             </ThemeProvider>
           </BottomSheetModalProvider>
           <PortalHost />

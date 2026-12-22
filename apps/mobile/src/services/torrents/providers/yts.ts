@@ -24,19 +24,23 @@ const pickMovie = (results: YtsMovie[], movie: Movie): YtsMovie | undefined => {
   const sameTitle = results.filter((r) => normalizeTitle(r.title) === wanted);
   if (sameTitle.length === 0) return undefined;
   if (movie.year <= 0) return sameTitle[0];
-  // Closest year wins; a record with no year is the last choice.
-  return sameTitle.reduce((best, result) => {
-    const distance = Math.abs((result.year ?? 0) - movie.year);
-    const bestDistance = Math.abs((best.year ?? 0) - movie.year);
-    return distance < bestDistance ? result : best;
-  }, sameTitle[0]);
+  // Same name and same year only (one year off covers release-year shifts).
+  // Taking another year's film played the wrong movie: "Rio" (2011) streamed
+  // the 1939 film because that record was the only one on the first page.
+  const exactYear = sameTitle.find((r) => r.year === movie.year);
+  if (exactYear) return exactYear;
+  return sameTitle.find(
+    (r) => r.year != null && Math.abs(r.year - movie.year) <= 1,
+  );
 };
 
 // Movies: YTS
 const fetchYtsTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
+  // limit=50: the default page of 20 can miss the right record for a short
+  // title like "Rio" and return an older film with the same name instead.
   const url = `${YTS_API_BASE_URL}/list_movies.json?query_term=${encodeURIComponent(
     movie.title,
-  )}`;
+  )}&limit=50`;
   const response = await fetchWithTimeout(url);
   if (!response.ok) return [];
 

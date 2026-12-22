@@ -1,25 +1,21 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { CalendarClock, ChevronLeft, Search, X } from "lucide-react-native";
+import { CalendarClock, ChevronLeft, X } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
-import { TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
-import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { useMovieDetailsQuery } from "@/features/discover/services/queries";
 import { BulkDownloadBar } from "@/features/media/components/BulkDownloadBar";
-import { FilterChip } from "@/features/media/components/FilterChip";
+import TorrentFilterButton from "@/features/media/components/TorrentFilterButton";
 import { TorrentSourceList } from "@/features/media/components/TorrentSourceList";
 import { useTorrentSelection } from "@/features/media/hooks/useTorrentSelection";
 import { useTorrentSourceList } from "@/features/media/hooks/useTorrentSourceList";
 import { pushToPlayer } from "@/features/media/services/pickSource/routeBuilder";
 import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
-import {
-  TORRENT_FILTERS,
-  torrentId,
-} from "@/features/media/utils/torrentGroups";
+import { torrentId } from "@/features/media/utils/torrentGroups";
+import SearchField from "@/features/search/SearchField";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
-import { PLACEHOLDER } from "@/lib/colors";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import type { Movie, MovieTorrent } from "@/types/movie";
@@ -290,63 +286,23 @@ const SourcesScreen = () => {
         </View>
       )}
 
-      {/* Search */}
+      {/* Search + filters, in the same shape as the home search bar */}
       {movie && !isLoading && hasTorrents && (
-        <View className="flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xs px-4 mx-4 mt-3">
-          <Icon as={Search} size={15} className="text-muted-foreground/70" />
-          <TextInput
+        <View className="flex-row items-center gap-3 px-4 mt-3">
+          <SearchField
             value={query}
             onChangeText={setQuery}
             placeholder="Search by title, quality, size…"
-            placeholderTextColor={PLACEHOLDER}
-            autoCapitalize="none"
-            autoCorrect={false}
-            className="flex-1 text-foreground text-[15px] leading-[22px] py-2.5"
           />
-          {query.length > 0 && (
-            <TouchableOpacity
-              onPress={() => setQuery("")}
-              hitSlop={8}
-              className="p-1"
-            >
-              <Icon as={X} size={15} className="text-muted-foreground/70" />
-            </TouchableOpacity>
-          )}
-        </View>
-      )}
-
-      {/* Filters (TV only) */}
-      {showFilters && (
-        <View className="px-4 mt-3">
-          <View className="flex-row gap-2 mb-3">
-            {TORRENT_FILTERS.map((option) => (
-              <FilterChip
-                key={option.value}
-                label={option.label}
-                selected={filter === option.value}
-                onPress={() => setFilter(option.value)}
-              />
-            ))}
-          </View>
-        </View>
-      )}
-
-      {/* Show all duplicates toggle - visible for all media types */}
-      {hasCollapsedTorrents && (
-        <TouchableOpacity
-          className="flex-row items-center justify-between px-4 mb-2"
-          activeOpacity={0.7}
-          onPress={() => setShowAllTorrents(!showAllTorrents)}
-        >
-          <Text className="text-foreground/80 text-[15px] leading-[22px]">
-            Show all duplicates
-          </Text>
-          <Switch
-            checked={showAllTorrents}
-            onCheckedChange={setShowAllTorrents}
-            accessibilityLabel="Toggle showing all duplicate torrents"
+          <TorrentFilterButton
+            filter={filter}
+            onFilterChange={setFilter}
+            showAllTorrents={showAllTorrents}
+            onShowAllChange={setShowAllTorrents}
+            showKindFilter={showFilters}
+            hasCollapsedTorrents={hasCollapsedTorrents}
           />
-        </TouchableOpacity>
+        </View>
       )}
 
       {/* List: a title that is not out yet has nothing to pick. */}
@@ -382,6 +338,7 @@ const SourcesScreen = () => {
           onToggle={toggleTorrent}
           onOpenSeason={handleOpenSeason}
           busyId={startingId}
+          hasRowAction={mediaType === "tv"}
         />
       )}
 

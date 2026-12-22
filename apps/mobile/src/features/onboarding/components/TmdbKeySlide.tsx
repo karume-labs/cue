@@ -8,7 +8,7 @@ import {
   KeyCheckButton,
   type KeyCheckStatus,
 } from "@/features/onboarding/components/KeyCheckButton";
-import { TMDB_API_BASE_URL } from "@/lib/constants";
+import { TMDB_API_BASE_URL, TMDB_GUIDE_URL } from "@/lib/constants";
 
 export type KeyCheck = { ok: true } | { ok: false; message: string };
 
@@ -93,6 +93,13 @@ export const TmdbKeySlide: React.FC<TmdbKeySlideProps> = ({ onValidKey }) => {
             {index + 1}. {step}
           </Text>
         ))}
+        <Button
+          variant="link"
+          className="self-start px-0"
+          onPress={() => Linking.openURL(TMDB_GUIDE_URL)}
+        >
+          <Text>Read the guide: how to get a TMDB key</Text>
+        </Button>
         <Button
           variant="link"
           className="self-start px-0"

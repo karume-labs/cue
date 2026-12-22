@@ -36,7 +36,12 @@ import { useThemeColors } from "@/lib/useThemeColors";
 // hands the file to the Android installer. "Later" hides it for a day. A
 // download keeps running in the background, and the sheet opens again when the
 // file is ready.
-const UpdateGate: React.FC = () => {
+interface UpdateGateProps {
+  /** The branded splash has finished, so a sheet may now open over the app. */
+  splashDone: boolean;
+}
+
+const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
   const colors = useThemeColors();
   // The action buttons clear the phone's navigation bar.
   const sheetBottom = useBottomInset();
@@ -46,17 +51,18 @@ const UpdateGate: React.FC = () => {
   const progress = useUpdatesStore((s) => s.progress);
   const error = useUpdatesStore((s) => s.error);
   const required = useUpdatesStore((s) => s.required);
+  const hardBlocked = useUpdatesStore((s) => s.hardBlocked);
   const visible = useUpdatesStore((s) => s.visible);
   const remoteSize = useUpdatesStore((s) => s.remoteSize);
   const [permissionNeeded, setPermissionNeeded] = useState(false);
   const snapPoints = useMemo(() => ["58%"], []);
 
-  // Startup check, once the first screen is up: the app must never open a
-  // sheet over the splash.
+  // Ask while the branded splash is still showing. A hard block is then known
+  // before the first screen is usable, and a normal sheet waits for splashDone.
   useEffect(() => {
     const timer = setTimeout(() => {
       void checkForUpdates();
-    }, 2500);
+    }, 800);
     return () => clearTimeout(timer);
   }, []);
 
@@ -76,6 +82,9 @@ const UpdateGate: React.FC = () => {
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
       if (state !== "active" || !takeInstallerOpened()) return;
+      // In a hard block the full-screen gate keeps the downloaded file so the
+      // user can tap Install again after cancelling the Android installer.
+      if (useUpdatesStore.getState().hardBlocked) return;
       void discardDownload();
     });
     return () => subscription.remove();
@@ -87,6 +96,15 @@ const UpdateGate: React.FC = () => {
   // finished dismiss clears the mark first.
   const isPresented = useRef(false);
   useEffect(() => {
+    // The hard block owns the screen: never show the bottom sheet at the same
+    // time, and never show any sheet over the splash.
+    if (hardBlocked || !splashDone) {
+      if (isPresented.current) {
+        isPresented.current = false;
+        sheetRef.current?.dismiss();
+      }
+      return;
+    }
     if (visible && !isPresented.current) {
       isPresented.current = true;
       sheetRef.current?.present();
@@ -94,7 +112,7 @@ const UpdateGate: React.FC = () => {
       isPresented.current = false;
       sheetRef.current?.dismiss();
     }
-  }, [visible]);
+  }, [visible, hardBlocked, splashDone]);
 
   const close = () => {
     if (!useUpdatesStore.getState().visible) return;
@@ -157,7 +175,7 @@ const UpdateGate: React.FC = () => {
     "text-[15px] leading-[22px] font-semibold text-primary-foreground";
 
   // A tip waits while the update sheet is up: two layers never stack.
-  useOverlayRegistration(visible);
+  useOverlayRegistration(visible && !hardBlocked);
 
   return (
     <BottomSheetModal
@@ -171,7 +189,7 @@ const UpdateGate: React.FC = () => {
       // programmatic dismiss lands here too, and close() then does nothing.
       onDismiss={() => {
         isPresented.current = false;
-        if (!required) close();
+        if (!required && !hardBlocked) close();
       }}
     >
       <BottomSheetScrollView

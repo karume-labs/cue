@@ -24,6 +24,7 @@ import {
 } from "@/features/discover/services/queries";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { AVAILABLE_TAGS } from "@/features/onboarding/components/TagSelectionSlide";
+import { exactFirst, rankTitles } from "@/features/search/engine";
 import SearchField from "@/features/search/SearchField";
 import { useSearchEngine } from "@/features/search/useSearchEngine";
 import { selectDownloadStatesSignature } from "@/features/shared/store/selectors";
@@ -33,7 +34,6 @@ import {
   DEFAULT_FILTERS,
   type FilterState,
 } from "@/lib/filtering";
-import { useTabBarScroll } from "@/lib/tabBarScroll";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 const GENRE_CHIPS = [
@@ -42,7 +42,6 @@ const GENRE_CHIPS = [
 ];
 
 const DiscoverScreen = () => {
-  const tabScroll = useTabBarScroll();
   // The same engine as the search screen, without the Cues work the grid
   // already does: the field only needs the text and the settled query.
   const search = useSearchEngine({ withCues: false, withNetwork: false });
@@ -88,8 +87,17 @@ const DiscoverScreen = () => {
 
   const filteredMovies = useMemo(() => {
     void downloadsSignature;
-    return applyFilters(movies, filters, useAppStore.getState().downloads);
-  }, [movies, filters, downloadsSignature]);
+    // A search is ordered by relevance, never by the default rating sort:
+    // "Rio" must come before "Rio Bravo" and "That Man from Rio".
+    const activeFilters = debouncedQuery
+      ? { ...filters, sortBy: "rating" as const }
+      : filters;
+    return applyFilters(
+      movies,
+      activeFilters,
+      useAppStore.getState().downloads,
+    );
+  }, [movies, filters, downloadsSignature, debouncedQuery]);
 
   // A description ("funny cop show") is answered by the on-device index first,
   // then by the network list. With the feature off this is an empty list and
@@ -100,17 +108,36 @@ const DiscoverScreen = () => {
     docs: catalogDocs,
   });
   const gridMovies = useMemo(() => {
-    if (!advanced.semantic || advanced.movies.length === 0)
-      return filteredMovies;
+    if (!debouncedQuery) {
+      if (!advanced.semantic || advanced.movies.length === 0) {
+        return filteredMovies;
+      }
+      const seen = new Set(advanced.movies.map((movie) => movie.id));
+      return [
+        ...advanced.movies,
+        ...filteredMovies.filter((movie) => !seen.has(movie.id)),
+      ];
+    }
+    // During a search, drop network titles that do not answer the query and
+    // put the exact title and word matches first.
+    const ranked = rankTitles(filteredMovies, debouncedQuery);
+    const keyword = exactFirst(ranked, debouncedQuery);
+    if (!advanced.semantic || advanced.movies.length === 0) return keyword;
     const seen = new Set(advanced.movies.map((movie) => movie.id));
-    return [
-      ...advanced.movies,
-      ...filteredMovies.filter((movie) => !seen.has(movie.id)),
-    ];
-  }, [advanced.semantic, advanced.movies, filteredMovies]);
+    return exactFirst(
+      [...advanced.movies, ...keyword.filter((movie) => !seen.has(movie.id))],
+      debouncedQuery,
+    );
+  }, [advanced.semantic, advanced.movies, filteredMovies, debouncedQuery]);
 
-  // J2/J3: Cues take fixed slots in the grid and in the trending row.
-  const gridBlend = useCueRow(gridMovies);
+  // J2/J3: Cues take fixed slots in the grid and in the trending row. During a
+  // search the grid stays pure: Cue picks must not push an exact match down.
+  const rowBlend = useCueRow(gridMovies);
+  const gridBlend = useMemo(
+    () =>
+      debouncedQuery ? { items: gridMovies, cues: rowBlend.cues } : rowBlend,
+    [debouncedQuery, gridMovies, rowBlend],
+  );
   const trendingBlend = useCueRow(trendingMovies ?? []);
 
   return (
@@ -131,7 +158,6 @@ const DiscoverScreen = () => {
       </View>
 
       <ScrollView
-        {...tabScroll}
         horizontal
         showsHorizontalScrollIndicator={false}
         className="grow-0 shrink-0 py-3"

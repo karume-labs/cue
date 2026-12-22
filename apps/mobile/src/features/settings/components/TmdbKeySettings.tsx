@@ -6,7 +6,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import { KeyRound } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { Linking, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
@@ -15,6 +15,7 @@ import {
   type KeyCheckStatus,
 } from "@/features/onboarding/components/KeyCheckButton";
 import { checkTmdbKey } from "@/features/onboarding/components/TmdbKeySlide";
+import { TMDB_GUIDE_URL } from "@/lib/constants";
 import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 import { loadTmdbKey, saveTmdbKey } from "@/services/TmdbKeyStore";
@@ -28,7 +29,7 @@ const TmdbKeySettings: React.FC = () => {
   const colors = useThemeColors();
   // The Cancel row clears the phone's navigation bar.
   const sheetBottom = useBottomInset();
-  const snapPoints = useMemo(() => ["55%"], []);
+  const snapPoints = useMemo(() => ["65%"], []);
 
   const [hasKey, setHasKey] = useState(false);
   const [value, setValue] = useState("");
@@ -134,10 +135,21 @@ const TmdbKeySettings: React.FC = () => {
           <Text className="text-[22px] leading-[28px] font-bold text-foreground">
             TMDB API Key
           </Text>
-          <Text className="text-[13px] leading-[18px] text-muted-foreground mt-1 mb-6">
+          <Text className="text-[13px] leading-[18px] text-muted-foreground mt-1">
             The key is checked with one request before Cue saves it. The old key
             keeps working until the new one passes.
           </Text>
+          <TouchableOpacity
+            onPress={() => Linking.openURL(TMDB_GUIDE_URL)}
+            activeOpacity={0.7}
+            accessibilityRole="link"
+            accessibilityLabel="Read the guide: how to get a TMDB key"
+            className="self-start min-h-9 justify-center mb-4"
+          >
+            <Text className="text-[15px] leading-[22px] font-semibold text-primary">
+              How to get a TMDB key
+            </Text>
+          </TouchableOpacity>
 
           <Input
             value={value}

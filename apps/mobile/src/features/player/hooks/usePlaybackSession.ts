@@ -9,6 +9,7 @@ import type {
 import { usePlaybackControls } from "@/features/player/hooks/usePlaybackControls";
 import { usePlaybackResume } from "@/features/player/hooks/usePlaybackResume";
 import { usePlaybackSource } from "@/features/player/hooks/usePlaybackSource";
+import { restoreSystemOrientation } from "@/lib/appOrientation";
 import { setCastingActive, stopLanServing } from "@/services/CastService";
 import { StreamService } from "@/services/StreamService";
 import type { Movie } from "@/types/movie";
@@ -92,11 +93,7 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
   // rotating and re-laying out (that re-layout was the jitter on exit).
   const restoreWindow = useCallback(() => {
     setImmersive(false);
-    ScreenOrientation.lockAsync(
-      ScreenOrientation.OrientationLock.PORTRAIT_UP,
-    ).catch((error) => {
-      console.warn("[orientation] portrait restore failed", error);
-    });
+    restoreSystemOrientation();
   }, [setImmersive]);
 
   // A second tap during the short exit delay must not pop twice.

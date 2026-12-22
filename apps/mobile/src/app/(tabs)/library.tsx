@@ -6,14 +6,10 @@ import {
 } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
-import FloatingSwitch from "@/components/core/FloatingSwitch";
 import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -27,7 +23,6 @@ import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
 import { selectDownloadStatesSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { FLOATING_BUTTON_STACK_OFFSET, tabBarSpace } from "@/lib/constants";
 import {
   applyFilters,
   DEFAULT_FILTERS,
@@ -118,8 +113,6 @@ const LibraryScreen = () => {
       setSegment("library");
     }
   };
-  const insets = useSafeAreaInsets();
-
   return (
     <View className="flex-1 bg-background">
       <SafeAreaView
@@ -142,6 +135,25 @@ const LibraryScreen = () => {
             <Text className="text-muted-foreground text-[15px] leading-[22px]">
               Search movies, shows, anime…
             </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={toggleSegment}
+            accessibilityRole="button"
+            accessibilityLabel={
+              segment === "library"
+                ? "Show your downloads"
+                : "Show your library"
+            }
+            className="bg-card size-12 rounded-xl border border-border items-center justify-center"
+          >
+            <Icon
+              as={segment === "library" ? DownloadIcon : LibraryIcon}
+              className="text-foreground"
+              size={18}
+            />
+            {segment === "library" && activeDownloads > 0 && (
+              <View className="absolute top-2 right-2 size-2 rounded-full bg-primary" />
+            )}
           </TouchableOpacity>
           {segment === "library" && (
             <FilterBottomSheetButton onFilterChange={setFilters} />
@@ -178,22 +190,11 @@ const LibraryScreen = () => {
               display: segment === "downloads" ? "flex" : "none",
             }}
           >
-            <DownloadsScreen bottomOffset={FLOATING_BUTTON_STACK_OFFSET} />
+            <DownloadsScreen />
           </View>
         )}
         <ScreenTip tipId="library" path="/library" />
       </SafeAreaView>
-
-      <FloatingSwitch
-        label={segment === "library" ? "Downloads" : "Library"}
-        icon={segment === "library" ? DownloadIcon : LibraryIcon}
-        badge={segment === "library" && activeDownloads > 0}
-        accessibilityLabel={
-          segment === "library" ? "Show your downloads" : "Show your library"
-        }
-        onPress={toggleSegment}
-        bottom={tabBarSpace(insets.bottom)}
-      />
     </View>
   );
 };

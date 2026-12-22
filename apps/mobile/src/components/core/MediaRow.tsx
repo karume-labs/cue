@@ -139,6 +139,17 @@ const MediaRow = ({
                 className="w-full rounded-xl"
                 style={{ height: CARD_HEIGHT }}
               />
+              {/* Same bottom block as MediaCard: title line, year and rating. */}
+              <View
+                pointerEvents="none"
+                className="absolute inset-0 justify-end px-2 pb-2 gap-1"
+              >
+                <View className="h-4 w-4/5 rounded-md bg-background/25" />
+                <View className="flex-row items-center justify-between">
+                  <View className="h-3 w-8 rounded-md bg-background/25" />
+                  <View className="h-4 w-8 rounded-md bg-background/25" />
+                </View>
+              </View>
             </View>
           ))}
         </ScrollView>

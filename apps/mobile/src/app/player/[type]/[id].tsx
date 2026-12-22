@@ -5,6 +5,10 @@ import { CastContext } from "react-native-google-cast";
 import Video from "react-native-video";
 import { Text } from "@/components/ui/text";
 import { setPlaybackActive } from "@/features/credits/activity";
+import {
+  clearBadSource,
+  markBadSource,
+} from "@/features/media/services/pickSource/badSources";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
 import CastDeviceSheet from "@/features/player/components/CastDeviceSheet";
@@ -56,6 +60,7 @@ import { exportClip } from "@/services/clips/ClipService";
 import { pickFrame } from "@/services/media/framePicker";
 import { useClipsStore } from "@/stores/clipsStore";
 import { useHighlightsStore } from "@/stores/highlightsStore";
+import TorrentDaemon from "~/modules/torrent-daemon";
 
 const PlayerDetailScreen = () => {
   const route = usePlayerRoute();
@@ -85,6 +90,69 @@ const PlayerDetailScreen = () => {
   useEffect(() => {
     console.info(`[next] source key=${videoKey.slice(0, 120)}`);
   }, [videoKey]);
+
+  // A dead source stays on the buffering spinner forever when the tracker has
+  // no peer for it. A slow but healthy source is different: its downloaded
+  // bytes keep growing, and it can take a few minutes to deliver the first
+  // frame on a slow link (Rio took about two minutes, a 136 GB pack about two
+  // minutes). So the check watches the torrent byte counter and only gives up
+  // after 4 minutes with no new data at all. Closing the message goes back to
+  // the detail page, where the user can open the source list and pick another
+  // torrent.
+  const startupStateRef = useRef(state);
+  startupStateRef.current = state;
+  useEffect(() => {
+    const key = videoKey;
+    const isStream = route.mode === "stream" && Boolean(route.hash);
+    // Wait until the stream URL exists: metadata resolution happens before
+    // the player starts reading bytes.
+    if (isStream && startupStateRef.current.videoSource === null) return;
+    const stallLimitMs = isStream ? 240_000 : 180_000;
+    let lastBytes = 0;
+    let lastProgressAt = Date.now();
+    const readBytes = (): number | null => {
+      if (!isStream || !route.hash) return null;
+      try {
+        const raw = TorrentDaemon.getTorrentStats(route.hash);
+        if (!raw) return null;
+        const stats = JSON.parse(raw) as { bytes_completed?: number };
+        return typeof stats.bytes_completed === "number"
+          ? stats.bytes_completed
+          : null;
+      } catch {
+        return null;
+      }
+    };
+    const timer = setInterval(() => {
+      const current = startupStateRef.current;
+      if (
+        current.videoSource === null ||
+        current.playableDuration > 0 ||
+        current.currentTimeRef.current > 0.5 ||
+        (!current.isPreparing && !current.isBuffering)
+      ) {
+        return;
+      }
+      const bytes = readBytes();
+      if (bytes != null && bytes > lastBytes) {
+        lastBytes = bytes;
+        lastProgressAt = Date.now();
+        if (route.hash) clearBadSource(route.hash);
+      }
+      if (Date.now() - lastProgressAt < stallLimitMs) return;
+      clearInterval(timer);
+      console.warn(`[stream] startup timeout key=${key.slice(0, 80)}`);
+      // Auto-pick must skip this source next time if it never delivered a
+      // single byte. A slow source that did deliver data stays eligible.
+      if (route.hash && lastBytes === 0) markBadSource(route.hash);
+      current.setPlaybackError({
+        title: "Playback unavailable",
+        message:
+          "This source did not start. Go back and pick another source from the list.",
+      });
+    }, 5_000);
+    return () => clearInterval(timer);
+  }, [videoKey, route.mode, route.hash]);
 
   const subs = useSubtitleSession({
     isLocal: route.isLocal,

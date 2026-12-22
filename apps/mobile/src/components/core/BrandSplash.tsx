@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Appearance,
@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PRIMARY } from "@/lib/colors";
 
 // The native splash draws the same image at expo-splash-screen's default
 // imageWidth of 100 dp, which shows the reel at 152 px on this 416 dpi phone.
@@ -15,6 +16,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // same 152 px and the mark does not jump at the hand-off.
 const MARK_SIZE = 97.4;
 const FADE_MS = 260;
+// Hold the maker line on screen after the native splash has hidden, so it is
+// readable and does not flash away during a fast start.
+const MIN_SHOW_MS = 1600;
 
 const SPLASH_LOGO = require("@/../public/core/splash-icon.png");
 const KARUME_LOGO = require("@/../assets/credits/karume.png");
@@ -29,8 +33,7 @@ interface BrandSplashProps {
 
 // The start screen after the Android splash: the Cue mark in the middle and a
 // quiet "from Karume Labs" line with the Karume Labs logo at the bottom, like
-// the maker line on the WhatsApp start screen. The colour follows the native
-// splash so the hand-off does not flash.
+// the maker line on the WhatsApp start screen.
 export const BrandSplash: React.FC<BrandSplashProps> = ({
   ready,
   onShown,
@@ -39,11 +42,24 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
   const insets = useSafeAreaInsets();
   const opacity = useRef(new Animated.Value(1)).current;
   const shownRef = useRef(false);
+  const [shown, setShown] = useState(false);
+  const [minShown, setMinShown] = useState(false);
+  // Same colour as the native splash in this theme, so nothing flashes when
+  // the Android splash hands over to this overlay.
   const dark = Appearance.getColorScheme() === "dark";
   const background = dark ? "#0A0A0B" : "#1E1038";
 
+  // Start the hold timer only once this overlay has laid out and starts to
+  // replace the native splash. The old timer started at mount, while the
+  // native splash still covered it, so the line could fade out at once.
   useEffect(() => {
-    if (!ready) return;
+    if (!shown) return;
+    const timer = setTimeout(() => setMinShown(true), MIN_SHOW_MS);
+    return () => clearTimeout(timer);
+  }, [shown]);
+
+  useEffect(() => {
+    if (!ready || !shown || !minShown) return;
     const fade = Animated.timing(opacity, {
       toValue: 0,
       duration: FADE_MS,
@@ -53,11 +69,12 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
       if (finished) onDone();
     });
     return () => fade.stop();
-  }, [ready, opacity, onDone]);
+  }, [ready, shown, minShown, opacity, onDone]);
 
   const handleLayout = () => {
     if (shownRef.current) return;
     shownRef.current = true;
+    setShown(true);
     onShown();
   };
 
@@ -87,45 +104,20 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: insets.bottom + 28,
+          bottom: insets.bottom + 32,
           alignItems: "center",
         }}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-            opacity: 0.62,
-          }}
-        >
-          <View
-            style={{
-              width: 20,
-              height: 20,
-              borderRadius: 6,
-              backgroundColor: "#EDE9FE",
-              alignItems: "center",
-              justifyContent: "center",
-              overflow: "hidden",
-            }}
-          >
-            <Image
-              source={KARUME_LOGO}
-              style={{ width: 18, height: 18 }}
-              resizeMode="contain"
-            />
-          </View>
-          <Text
-            style={{
-              color: "#FFFFFF",
-              fontSize: 12,
-              lineHeight: 16,
-              fontWeight: "600",
-              letterSpacing: 0.4,
-            }}
-          >
-            from Karume Labs
+        <View className="flex-row items-center gap-2">
+          {/* Tint the dark Karume mark with the app's lavender primary colour
+              so it stays visible on the dark splash without a background box. */}
+          <Image
+            source={KARUME_LOGO}
+            style={{ width: 30, height: 30, tintColor: PRIMARY }}
+            resizeMode="contain"
+          />
+          <Text className="text-[13px] leading-[18px] font-semibold tracking-[0.3px] text-white">
+            Made by Karume Labs
           </Text>
         </View>
       </View>

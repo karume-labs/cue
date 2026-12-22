@@ -10,7 +10,9 @@ import {
 import {
   type DeliverySignal,
   dropPack,
-  readFileBytes,
+  isTorrentInDaemon,
+  isUserTorrentInUse,
+  markProbeAdded,
   waitForPackBytes,
 } from "@/features/media/services/pickSource/packDelivery";
 import {
@@ -45,9 +47,11 @@ const episodeTorrentMatches = (
 const PROBE_TIMEOUT_MS = 15_000;
 // A whole episode lookup stops after this long, then the sources screen opens
 // instead of a spinner that never ends.
-const TOTAL_RESOLVE_BUDGET_MS = 45_000;
-// How long a candidate pack may take to deliver its first bytes.
-const DELIVERY_TIMEOUT_MS = 30_000;
+const TOTAL_RESOLVE_BUDGET_MS = 210_000;
+// How long a candidate pack may take to deliver its first bytes. A slow but
+// healthy pack (Smallville 720p took about two minutes on a slow link) needs
+// the full window before it is called dead.
+const DELIVERY_TIMEOUT_MS = 180_000;
 // Only test the top few packs; probing every season and series pack at once
 // would add many swarms to the daemon.
 const MAX_PACK_CANDIDATES = 5;
@@ -78,10 +82,18 @@ const probePack = (
 ): Promise<TorrentFileInfo[]> => {
   const cached = packFileCache.get(torrent.hash);
   if (cached) return cached;
+  // Mark this hash as probe-added only when it was not already in the daemon
+  // and the user has no download or stream for it. Cleanup uses this to avoid
+  // deleting torrents that the probe did not create.
+  const ownedByProbe =
+    !isUserTorrentInUse(torrent.hash) && !isTorrentInDaemon(torrent.hash);
   const promise = withTimeout(
     probeTorrentFiles(torrent, fallbackTitle),
     PROBE_TIMEOUT_MS,
-  );
+  ).then((files) => {
+    if (ownedByProbe) markProbeAdded(torrent.hash);
+    return files;
+  });
   packFileCache.set(torrent.hash, promise);
   promise.catch(() => packFileCache.delete(torrent.hash));
   return promise;
@@ -106,31 +118,39 @@ export const resolveMovieSource = (
 
 // Pick the first candidate whose episode file really delivers bytes. Each
 // candidate is asked for its file in parallel: the first one to show bytes
-// wins, and the rest are dropped. A pack with 0 bytes is never auto-picked.
+// wins, and the rest are dropped. A pack is marked bad only after its whole
+// delivery check ends with zero bytes.
 const pickDeliverablePack = async (
   entries: ResolvedSource[],
   timeoutMs: number,
   fallbackTitle: string,
 ): Promise<ResolvedSource | undefined> => {
-  const signals: DeliverySignal[] = entries.map(() => ({ cancelled: false }));
+  // Skip any pack the user already downloads or streams before the delivery
+  // check: addMagnetFile changes its selected pieces. A skipped pack is not
+  // marked bad and is not dropped.
+  const checkable = entries.filter(
+    (entry) => !isUserTorrentInUse(entry.torrent.hash),
+  );
+  if (checkable.length === 0) return undefined;
+
+  const signals: DeliverySignal[] = checkable.map(() => ({ cancelled: false }));
   const timedOut: ResolvedSource[] = [];
 
   return new Promise<ResolvedSource | undefined>((resolve) => {
     let settled = false;
-    let remaining = entries.length;
+    let remaining = checkable.length;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const finish = (winner: ResolvedSource | undefined) => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
       for (const signal of signals) signal.cancelled = true;
-      for (const entry of entries) {
+      for (const entry of checkable) {
         if (entry === winner) continue;
-        const fileIndex = entry.file?.index ?? -1;
-        const zeroBytes = readFileBytes(entry.torrent.hash, fileIndex) === 0;
-        // A pack with zero bytes while another delivers is a poor auto-pick
-        // on this network. Skip it for a while.
-        if (winner ? zeroBytes : timedOut.includes(entry)) {
+        // Only a pack that waited its full check time and showed zero bytes is
+        // bad. A slower pack that was still trying when another won keeps its
+        // place for the next try.
+        if (timedOut.includes(entry)) {
           markBadSource(entry.torrent.hash);
         }
         void dropPack(entry.torrent.hash);
@@ -144,7 +164,7 @@ const pickDeliverablePack = async (
 
     timer = setTimeout(() => finish(undefined), timeoutMs);
 
-    for (const [index, entry] of entries.entries()) {
+    for (const [index, entry] of checkable.entries()) {
       const fileIndex = entry.file?.index;
       if (fileIndex == null) {
         remaining -= 1;

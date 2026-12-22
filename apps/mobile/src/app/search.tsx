@@ -127,19 +127,21 @@ const SearchScreen = () => {
               </View>
             </>
           )}
-          {!search.cuesOff && picksRow.movies.length > 0 && (
-            // The padding above is the gap when this is the first block; the
-            // extra margin only separates it from Recent searches.
-            <View
-              className={recentSearches.length > 0 ? "mt-6 -mx-4" : "-mx-4"}
-            >
-              <MediaRow
-                title="Cues"
-                movies={picksRow.movies}
-                cueIds={picksRow.cues}
-              />
-            </View>
-          )}
+          {!search.cuesOff &&
+            (picksRow.movies.length > 0 || picksRow.isLoading) && (
+              // The padding above is the gap when this is the first block; the
+              // extra margin only separates it from Recent searches.
+              <View
+                className={recentSearches.length > 0 ? "mt-6 -mx-4" : "-mx-4"}
+              >
+                <MediaRow
+                  title="Cues"
+                  movies={picksRow.movies}
+                  cueIds={picksRow.cues}
+                  loading={picksRow.movies.length === 0 && picksRow.isLoading}
+                />
+              </View>
+            )}
           <Text className="text-muted-foreground text-[15px] leading-[22px] mt-6 text-center">
             {recentSearches.length === 0
               ? "Search for a movie, show, or anime to start exploring."

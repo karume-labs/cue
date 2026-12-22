@@ -1,8 +1,13 @@
 import { router } from "expo-router";
 import { ChevronLeft, RefreshCw, Sliders, Sparkles } from "lucide-react-native";
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import MovieCard from "@/components/core/MovieCard";
+import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useCuesRow } from "@/features/cues/useCues";
@@ -30,9 +35,11 @@ const HOW_IT_WORKS = [
 // The Cues screen: the whole shelf, why it exists, and the way out to Settings.
 const CuesScreen = () => {
   const { columns } = useResponsive();
+  const { width } = useWindowDimensions();
   const cellStyle = { width: `${100 / columns}%` } as const;
+  const cellHeight = Math.round((width / columns - 16) * 1.5);
   const insets = useSafeAreaInsets();
-  const { movies, cues } = useCuesRow(120);
+  const { movies, cues, isLoading } = useCuesRow(120);
   const level = useAppStore((state) => state.settings.cuesLevel ?? "standard");
   const isOff = level === "off";
 
@@ -115,18 +122,30 @@ const CuesScreen = () => {
           </Text>
         </TouchableOpacity>
 
-        {movies.length > 0 && (
+        {(isLoading || movies.length > 0) && (
           <View className="mt-8">
             <Text variant="headline" className="text-foreground mb-3">
               All Cues
             </Text>
-            <View className="flex-row flex-wrap -mx-2">
-              {movies.map((movie) => (
-                <View key={movie.id} style={cellStyle} className="p-2">
-                  <MovieCard movie={movie} isCue={cues.has(movie.id)} />
-                </View>
-              ))}
-            </View>
+            {isLoading && movies.length === 0 ? (
+              <View className="flex-row flex-wrap -mx-2">
+                {Array.from({ length: columns * 3 }, (_, i) =>
+                  i.toString(),
+                ).map((id) => (
+                  <View key={`cues-sk-${id}`} style={cellStyle} className="p-2">
+                    <SkeletonCard height={cellHeight} />
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <View className="flex-row flex-wrap -mx-2">
+                {movies.map((movie) => (
+                  <View key={movie.id} style={cellStyle} className="p-2">
+                    <MovieCard movie={movie} isCue={cues.has(movie.id)} />
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
         )}
       </ScrollView>

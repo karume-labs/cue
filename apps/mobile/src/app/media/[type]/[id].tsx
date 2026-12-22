@@ -112,7 +112,7 @@ const MediaDetailScreen = () => {
 
   // A failed fetch must not leave the skeleton pulsing: it would promise a page
   // that is never coming. The error screen keeps the back button and the retry.
-  if (isLoading) return <MediaDetailSkeleton />;
+  if (isLoading) return <MediaDetailSkeleton mediaType={mediaType} />;
   if (isError || !movie) {
     return (
       <MediaDetailError
@@ -249,7 +249,7 @@ const MediaDetailScreen = () => {
           )}
         </View>
 
-        {moreLikeThis.items.length > 0 && (
+        {(isRecsLoading || moreLikeThis.items.length > 0) && (
           <View className="mb-8">
             <MediaRow
               title="More Like This"

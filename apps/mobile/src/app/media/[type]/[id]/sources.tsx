@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useMovieDetailsQuery } from "@/features/discover/services/queries";
 import { BulkDownloadBar } from "@/features/media/components/BulkDownloadBar";
@@ -246,12 +247,16 @@ const SourcesScreen = () => {
           >
             {mode === "stream" ? "Choose what to watch" : "Choose a source"}
           </Text>
-          <Text
-            className="text-muted-foreground text-[13px] leading-[18px]"
-            numberOfLines={1}
-          >
-            {movie?.title ?? ""}
-          </Text>
+          {isLoading ? (
+            <Skeleton className="h-[18px] w-32 rounded-md mt-0.5" />
+          ) : (
+            <Text
+              className="text-muted-foreground text-[13px] leading-[18px]"
+              numberOfLines={1}
+            >
+              {movie?.title ?? ""}
+            </Text>
+          )}
         </View>
         {canSelect && !isLoading && hasTorrents && (
           <TouchableOpacity
@@ -287,21 +292,30 @@ const SourcesScreen = () => {
       )}
 
       {/* Search + filters, in the same shape as the home search bar */}
-      {movie && !isLoading && hasTorrents && (
+      {(isLoading || (movie && hasTorrents)) && (
         <View className="flex-row items-center gap-3 px-4 mt-3">
-          <SearchField
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search by title, quality, size…"
-          />
-          <TorrentFilterButton
-            filter={filter}
-            onFilterChange={setFilter}
-            showAllTorrents={showAllTorrents}
-            onShowAllChange={setShowAllTorrents}
-            showKindFilter={showFilters}
-            hasCollapsedTorrents={hasCollapsedTorrents}
-          />
+          {isLoading ? (
+            <>
+              <Skeleton className="h-12 flex-1 rounded-xs" />
+              <Skeleton className="size-12 rounded-xl" />
+            </>
+          ) : (
+            <>
+              <SearchField
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search by title, quality, size…"
+              />
+              <TorrentFilterButton
+                filter={filter}
+                onFilterChange={setFilter}
+                showAllTorrents={showAllTorrents}
+                onShowAllChange={setShowAllTorrents}
+                showKindFilter={showFilters}
+                hasCollapsedTorrents={hasCollapsedTorrents}
+              />
+            </>
+          )}
         </View>
       )}
 

@@ -63,22 +63,36 @@ export const TorrentSourceList = ({
   return (
     <View style={{ flex: 1 }}>
       {isLoading ? (
-        <View className="px-4 pt-4">
-          {/* Same row shape as TorrentRow: label line and meta line, and the
-              chevron button when the rows will have one. */}
-          {Array.from({ length: 4 }, (_, i) => i.toString()).map((id) => (
-            <View
-              key={`tsk-${id}`}
-              className="flex-row items-center justify-between py-4 border-b border-border/40"
-            >
-              <View className="flex-1 pr-3 gap-1.5">
-                <Skeleton className="h-5 w-3/4 rounded-md" />
-                <Skeleton className="h-3 w-1/2 rounded-md" />
+        <ScrollView
+          style={{ flex: 1 }}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 32 }}
+        >
+          <View className="px-4 pt-4">
+            {/* Same group headings and row shape as the loaded list: label
+                line and meta line, plus the chevron button when rows have one.
+                Three groups fill the screen so no black gap shows below. */}
+            {[0, 1, 2].map((group) => (
+              <View key={`tskg-${group}`} className="mb-4">
+                <Skeleton className="h-[18px] w-28 rounded-md mb-1" />
+                {Array.from({ length: 4 }, (_, i) => i.toString()).map((id) => (
+                  <View
+                    key={`tsk-${group}-${id}`}
+                    className="flex-row items-center justify-between py-4 border-b border-border/40"
+                  >
+                    <View className="flex-1 pr-3 gap-1.5">
+                      <Skeleton className="h-5 w-3/4 rounded-md" />
+                      <Skeleton className="h-3 w-1/2 rounded-md" />
+                    </View>
+                    {hasRowAction && (
+                      <Skeleton className="size-11 rounded-xl" />
+                    )}
+                  </View>
+                ))}
               </View>
-              {hasRowAction && <Skeleton className="size-11 rounded-xl" />}
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        </ScrollView>
       ) : !hasAnyTorrent ? (
         <TorrentEmptyState
           message="No sources found for this title. Try again in a moment or double-check the search filters."

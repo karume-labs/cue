@@ -9,7 +9,10 @@ import type {
 import { usePlaybackControls } from "@/features/player/hooks/usePlaybackControls";
 import { usePlaybackResume } from "@/features/player/hooks/usePlaybackResume";
 import { usePlaybackSource } from "@/features/player/hooks/usePlaybackSource";
-import { restoreSystemOrientation } from "@/lib/appOrientation";
+import {
+  cancelSystemOrientationRestore,
+  restoreSystemOrientation,
+} from "@/lib/appOrientation";
 import { setCastingActive, stopLanServing } from "@/services/CastService";
 import { StreamService } from "@/services/StreamService";
 import type { Movie } from "@/types/movie";
@@ -200,6 +203,9 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
   // the body again (landscape), which left the app locked in landscape after
   // some exits.
   useEffect(() => {
+    // An exit restore from the last player may still have a delayed retry.
+    // Cancel it first so it cannot fire later and unlock this new player.
+    cancelSystemOrientationRestore();
     ScreenOrientation.lockAsync(
       ScreenOrientation.OrientationLock.LANDSCAPE,
     ).catch((error) => {

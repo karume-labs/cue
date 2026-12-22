@@ -5,12 +5,12 @@ import {
   Search as SearchIcon,
 } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
-import MovieCard from "@/components/core/MovieCard";
+import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
@@ -34,10 +34,12 @@ import { DownloadService } from "@/services/downloads/DownloadManager";
 // J2: an empty Library explains itself and offers Cues, instead of a bare
 // "No titles found" line.
 const LibraryEmpty = () => {
-  const { movies } = useCuesRow(4);
+  const { movies, isLoading } = useCuesRow(4);
   // The handpicked cards follow the same column count as the grid below them.
   const { columns } = useResponsive();
+  const { width } = useWindowDimensions();
   const cellStyle = { width: `${100 / columns}%` } as const;
+  const cellHeight = Math.round((width / columns - 16) * 1.5);
   // An empty Library is a rest moment: the user is not in the middle of a task.
   const credit = useCredit("library_empty");
   return (
@@ -49,11 +51,23 @@ const LibraryEmpty = () => {
         Bookmark a title to keep it here. These hand-picked titles are a start.
       </Text>
       <View className="flex-row flex-wrap -mx-2 mt-2">
-        {movies.map((movie) => (
-          <View key={movie.id} style={cellStyle} className="p-2">
-            <MovieCard movie={movie} isCue />
-          </View>
-        ))}
+        {isLoading && movies.length === 0
+          ? Array.from({ length: columns }, (_, i) => i.toString()).map(
+              (id) => (
+                <View
+                  key={`library-sk-${id}`}
+                  style={cellStyle}
+                  className="p-2"
+                >
+                  <SkeletonCard height={cellHeight} />
+                </View>
+              ),
+            )
+          : movies.map((movie) => (
+              <View key={movie.id} style={cellStyle} className="p-2">
+                <MovieCard movie={movie} isCue />
+              </View>
+            ))}
       </View>
       {credit.item && (
         <View className="mt-6 w-full max-w-[520px] self-center">

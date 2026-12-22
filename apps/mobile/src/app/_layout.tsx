@@ -54,7 +54,10 @@ import { runMonthlyCuesResetIfDue } from "@/features/cues/monthlyReset";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import ForceUpdateGate from "@/features/updates/ForceUpdateGate";
 import UpdateGate from "@/features/updates/UpdateGate";
-import { restoreSystemOrientation } from "@/lib/appOrientation";
+import {
+  cancelSystemOrientationRestore,
+  restoreSystemOrientation,
+} from "@/lib/appOrientation";
 import { themeTapAt } from "@/lib/themeTiming";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
@@ -124,24 +127,19 @@ const RouteGuard: React.FC = () => {
   const inPlayer = segments[0] === "player";
 
   // The player is the only screen that turns the window to landscape. Put it
-  // back to the phone's own rotation setting whenever the route leaves the
-  // player, even if the player unmounted without running its own exit path (a
-  // native pop, a swipe-back, a PiP close, or a navigation reset). Without
-  // this the page under the player could stay in landscape.
-  const inPlayerRef = useRef(inPlayer);
-  inPlayerRef.current = inPlayer;
+  // back to the phone's own rotation setting only when the route leaves the
+  // player (a back exit, native pop, swipe-back, PiP close, or navigation
+  // reset). A new player mount cancels any pending delayed restore.
+  const wasInPlayer = useRef(inPlayer);
   useEffect(() => {
-    if (inPlayer) return;
-    restoreSystemOrientation();
+    const leftPlayer = wasInPlayer.current && !inPlayer;
+    wasInPlayer.current = inPlayer;
+    if (inPlayer) {
+      cancelSystemOrientationRestore();
+      return;
+    }
+    if (leftPlayer) restoreSystemOrientation();
   }, [inPlayer]);
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active" && !inPlayerRef.current) {
-        restoreSystemOrientation();
-      }
-    });
-    return () => subscription.remove();
-  }, []);
 
   // The app opens cue://downloads?downloadId=<id> from a download notification.
   // Expo Router's own linking does not pick up the scheme while the app is

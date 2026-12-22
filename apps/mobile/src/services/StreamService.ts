@@ -26,6 +26,15 @@ class StreamManager {
     return this.streamUrls.size > 0 || this.pendingStarts.size > 0;
   }
 
+  // True when this torrent has an active stream or one still starting.
+  hasActiveStream(hash: string): boolean {
+    const normalized = normalizeHash(hash);
+    const active = [...this.streamUrls.keys(), ...this.pendingStarts];
+    return active.some(
+      (key) => key === normalized || key.startsWith(`${normalized}:`),
+    );
+  }
+
   async stopDaemon() {
     if (!this.daemonStarted) return;
     await TorrentDaemon.stopDaemon().catch(() => {});

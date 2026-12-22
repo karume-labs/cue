@@ -1,5 +1,6 @@
-import { FlatList, View } from "react-native";
-import MovieCard from "@/components/core/MovieCard";
+import { FlatList, ScrollView, View } from "react-native";
+import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useCueRow } from "@/features/cues/useCues";
 import {
@@ -12,15 +13,38 @@ import type { Movie } from "@/types/movie";
 // "Explore" fills the Library when the user has only a few bookmarks. It shows
 // TMDB titles related to the last thing watched, or to a bookmark, and falls
 // back to trending when the library is empty (L1).
+const CARD_WIDTH = 132;
+const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.5);
+
 const Row = ({
   title,
   movies,
   cueIds,
+  loading,
 }: {
   title: string;
   movies: Movie[];
   cueIds?: Set<string>;
+  loading?: boolean;
 }) => {
+  if (loading) {
+    return (
+      <View className="mb-6">
+        <Skeleton className="h-6 w-40 rounded-md ml-4 mb-3" />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+        >
+          {[0, 1, 2, 3].map((id) => (
+            <View key={`explore-sk-${id}`} style={{ width: CARD_WIDTH }}>
+              <SkeletonCard height={CARD_HEIGHT} />
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+    );
+  }
   if (movies.length === 0) return null;
   return (
     <View className="mb-6">
@@ -44,7 +68,10 @@ const Row = ({
 };
 
 const RelatedTo = ({ movie }: { movie: Movie }) => {
-  const { data } = useRecommendationsQuery(movie.mediaType, movie.tmdbId);
+  const { data, isLoading, isPending } = useRecommendationsQuery(
+    movie.mediaType,
+    movie.tmdbId,
+  );
   const blended = useCueRow(data ?? [], {
     contextGenres: movie.genres,
     allowFinished: true,
@@ -54,14 +81,22 @@ const RelatedTo = ({ movie }: { movie: Movie }) => {
       title={`Because you watched ${movie.title}`}
       movies={blended.items}
       cueIds={blended.cues}
+      loading={isLoading || isPending}
     />
   );
 };
 
 const Trending = () => {
-  const { data } = useTrendingQuery();
+  const { data, isLoading, isPending } = useTrendingQuery();
   const blended = useCueRow(data ?? []);
-  return <Row title="Explore" movies={blended.items} cueIds={blended.cues} />;
+  return (
+    <Row
+      title="Explore"
+      movies={blended.items}
+      cueIds={blended.cues}
+      loading={isLoading || isPending}
+    />
+  );
 };
 
 export const ExploreRecommendations = () => {

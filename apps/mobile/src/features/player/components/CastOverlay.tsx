@@ -3,8 +3,10 @@ import { Cast, Square, Volume2, VolumeX } from "lucide-react-native";
 import type React from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
+import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
 import { PRIMARY } from "@/lib/colors";
+import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
 
 export interface CastOverlayProps {
   deviceName: string;
@@ -25,6 +27,7 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
   activeSubtitleLabel,
   onStopCast,
 }) => {
+  const { tip, showTip } = useLongPressTip();
   return (
     <View className="absolute top-24 left-4 right-4 z-20 bg-black/70 rounded-lg border border-white/10 px-4 py-3">
       <View className="flex-row items-center justify-between mb-2">
@@ -50,7 +53,15 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
 
       {/* Volume slider */}
       <View className="flex-row items-center gap-3">
-        <TouchableOpacity onPress={onToggleMute} hitSlop={8}>
+        <TouchableOpacity
+          onPress={onToggleMute}
+          onLongPress={() =>
+            showTip(muted ? "Unmute cast volume" : "Mute cast volume")
+          }
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={muted ? "Unmute cast volume" : "Mute cast volume"}
+        >
           <Icon
             as={muted ? VolumeX : Volume2}
             size={14}
@@ -84,6 +95,11 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
           </Text>
         </View>
       )}
+      <LongPressTip
+        tip={tip}
+        className="left-0"
+        style={{ top: "100%", marginTop: 8 }}
+      />
     </View>
   );
 };

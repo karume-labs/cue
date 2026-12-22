@@ -1,12 +1,10 @@
 import * as Brightness from "expo-brightness";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Dimensions, Platform, Pressable } from "react-native";
+import { Platform, Pressable, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { VolumeManager } from "react-native-volume-manager";
 import SettingsPermission from "~/modules/settings-permission";
-
-const { width, height } = Dimensions.get("window");
 
 // Two taps inside this window at the same spot are treated as a double-tap, so
 // the second tap must not toggle the controls on top of the first one.
@@ -52,6 +50,7 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   onSwipeEnd,
   onBrightnessBlocked,
 }) => {
+  const { width, height } = useWindowDimensions();
   const [startBrightnessPercent, setStartBrightnessPercent] = useState(50);
   const [startVolumePercent, setStartVolumePercent] = useState(50);
   const swipeSideRef = useRef<SwipeSide>("brightness");

@@ -1,0 +1,200 @@
+---
+title: "The Player"
+description: "Every gesture and every button in the Cue player, shown with labelled screenshots from a phone: tap, double-tap, hold, swipe and drag."
+date: 2026-12-22
+readingTime: "6 min read"
+---
+
+import Shot from "@/components/blog/Shot.astro";
+import overview from "@/assets/blog/the-player/player-overview.webp";
+import gestures from "@/assets/blog/the-player/player-gestures.webp";
+import singleTap from "@/assets/blog/the-player/player-single-tap.webp";
+import holdSeek from "@/assets/blog/the-player/player-hold-seek.webp";
+import brightness from "@/assets/blog/the-player/player-brightness.webp";
+import volume from "@/assets/blog/the-player/player-volume.webp";
+import scrub from "@/assets/blog/the-player/player-scrub.webp";
+import longPress from "@/assets/blog/the-player/player-long-press.webp";
+
+The Cue player is one screen with two sets of controls: the buttons that fade
+in over the picture, and the gestures that work on the picture itself. This
+guide shows both. Every screenshot below comes from Cue 1.0.8 on an Android
+phone held sideways. The labels, lines and numbers were added to the pictures
+after the screenshots were taken.
+
+## The screen, labelled
+
+<Shot
+  src={overview}
+  alt="The Cue player with controls visible, numbered markers on each icon and a legend naming every button and bar."
+  caption="The player with its controls visible. The numbers match the list below."
+/>
+
+The controls are arranged around the picture, so the middle of the screen stays
+clear.
+
+- **Back** leaves the player and returns to the title.
+- **Title and episode** shows what is playing. For a series it includes the
+  season and episode.
+- **Cast** opens the list of TVs on the same Wi-Fi.
+- **Mini player** puts the video in a small floating window so you can use
+  other apps.
+- **Speed** cycles the playback speed: 1×, 1.25×, 1.5× and 2×.
+- **Episodes** opens the episode picker. This button appears for series only.
+- **Lock** stops taps and gestures on the picture. The controls stay up so you
+  can tap **Unlock** to release them.
+- **Clip** opens the clip editor and starts the clip at the current moment.
+- **Highlight** saves a moment with its own note and still.
+- **Fit / Fill** switches the picture between fitting the screen and filling
+  it. The icon changes to show the next choice.
+- **Subtitles** opens the subtitle track list, sync delay and position controls.
+- **Play / Pause** sits in the middle. At the end of a video it becomes
+  **Watch again**.
+- **Elapsed time** sits at the left of the bottom bar.
+- **Seek bar** shows where you are. Drag it to scrub through the video.
+- **Time left / total** sits at the right. Tap it to switch between the time
+  left and the full duration.
+
+When the episode has saved clips or highlights, two more small buttons appear
+in the bottom bar: **Prev clip** and **Next clip**. They jump to the previous or
+next saved mark.
+
+## Long-press an icon for its name
+
+There are no labels sitting on the picture all the time. When the controls are
+visible, long-press any icon in the top bar, the centre play button, the time,
+or the clip jump buttons. Its name appears above the seek bar for a moment.
+
+<Shot
+  src={longPress}
+  alt="The player with the controls visible and a small label reading Make a clip above the seek bar after a long-press on the scissors icon."
+  caption="Long-press the scissors icon and the label Make a clip appears. The label fades away on its own and does not change the action."
+/>
+
+The long-press label is only a hint. Tapping the same icon still does the action
+shown by its name.
+
+## The gestures
+
+All gestures work on the picture, not on the buttons. The screen is split into
+thirds for double-taps and halves for holds and swipes.
+
+<Shot
+  src={gestures}
+  alt="The player with dashed thirds, labels for double-tap left, centre and right, and cards for the left and right halves."
+  caption="Double-tap uses the three thirds above the picture. Hold and swipe use the left and right halves, and a single tap works anywhere on the picture."
+/>
+
+### Single tap: show or hide the controls
+
+Tap the picture once to show the controls. Tap it again to hide them. A single
+tap never pauses or seeks the video.
+
+<Shot
+  src={singleTap}
+  alt="Two stacked screenshots of the same paused video. The first has no controls, and the second has the player controls visible after a single tap."
+  caption="The same paused frame before and after one tap. The controls also hide by themselves after three seconds without a touch."
+/>
+
+### Double-tap: seek or play
+
+Double-tap one of the three thirds of the picture:
+
+- **Left third:** go back 10 seconds.
+- **Centre third:** play or pause.
+- **Right third:** go forward 10 seconds.
+
+The double-tap does not need the controls to be visible. It also works while
+the controls are showing, as long as you tap the picture and not a button.
+
+### Hold: keep seeking
+
+Press and hold a half of the picture to keep moving through the video:
+
+- **Hold the left half:** keep rewinding.
+- **Hold the right half:** keep forwarding.
+
+The video jumps 5 seconds at a time while you hold. A pill at the top shows how
+far the hold has moved, with two arrowheads for the direction. Release your
+finger to stop.
+
+<Shot
+  src={holdSeek}
+  alt="The player with the controls hidden and a pill at the top reading 10s with two forward arrowheads."
+  caption="The hold-to-seek pill. Each step is 5 seconds, and the pill adds up the total jump while you hold."
+/>
+
+The initial press moves one step at once, then the jumps repeat quickly for as
+long as you keep holding.
+
+### Swipe: brightness and volume
+
+Swipe up or down on a half of the picture to change a setting. The level bar
+appears on the opposite edge, away from your finger.
+
+- **Swipe up or down on the left half:** change brightness. The sun icon marks
+  it.
+- **Swipe up or down on the right half:** change volume. The speaker icon marks
+  it.
+
+<Shot
+  src={brightness}
+  alt="The player with the controls visible, a purple brightness level bar on the right edge, and a left-half swipe arrow."
+  caption="Brightness: swipe up to brighten and down to dim. The level bar shows the value and the sun icon names it."
+/>
+
+Brightness changes the phone screen setting. Android needs the "Modify system
+settings" permission for Cue, which the app asks for during setup. If the
+permission is missing, a short line tells you where to allow it instead of
+opening a system screen during playback.
+
+<Shot
+  src={volume}
+  alt="The player with the controls visible, a purple volume level bar on the left edge, and a right-half swipe arrow."
+  caption="Volume: swipe up to raise the sound and down to lower it. The level bar shows the value and the speaker icon names it."
+/>
+
+You can also drag the level bar itself while it is visible.
+
+### Drag: scrub the timeline
+
+Drag the seek bar at the bottom of the player to move through the video. While
+you drag, a small preview shows a still from that moment and the exact time. The
+video moves to that position when you let go.
+
+<Shot
+  src={scrub}
+  alt="The player bottom bar with a preview still and time chip above the seek bar, and callouts for the preview and drag area."
+  caption="Scrubbing: the preview still and time follow your finger, and the video moves when you release."
+/>
+
+If the episode has saved clips or highlights, thin marks sit on the seek bar
+and the scrubber snaps to them when you get close. The **Prev clip** and
+**Next clip** buttons in the bottom bar jump between the same marks without
+scrubbing.
+
+## A quick reminder
+
+- Tap once: show or hide the controls.
+- Double-tap left: back 10 seconds.
+- Double-tap centre: play or pause.
+- Double-tap right: forward 10 seconds.
+- Hold left or right: keep rewinding or forwarding in 5-second steps.
+- Swipe left half up or down: brightness.
+- Swipe right half up or down: volume.
+- Drag the seek bar: scrub, then release to jump.
+- Long-press an icon: see its name.
+
+That is the whole player. If you are new to Cue, start with
+[Getting started](/blog/getting-started). If you have not added your free TMDB
+key yet, [this guide](/blog/get-tmdb-key) shows every step.
+
+## Writer's thoughts
+
+I am thinking about how to simplify the player. One idea is a setting for the
+player buttons with three modes: **Simple**, **Pro**, and **Advanced**. Each
+mode shows a different number of buttons. Simple shows the fewest. Pro shows
+more. Advanced shows the most.
+
+You could pick the mode that fits you. If you are happy with the player as it
+is, you could keep it and not use the mode setting. Reach out if this is
+something you want, or if it is something you do not want.

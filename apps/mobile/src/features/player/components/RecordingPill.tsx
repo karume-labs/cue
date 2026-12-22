@@ -9,8 +9,10 @@ import {
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
+import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
 import { formatTime } from "@/lib/format";
+import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
 
 interface RecordingPillProps {
   /** How much has played since the recording started, in seconds. */
@@ -37,6 +39,7 @@ export const RecordingPill = ({
   onOpen,
 }: RecordingPillProps) => {
   const [expanded, setExpanded] = useState(false);
+  const { tip, showTip } = useLongPressTip();
 
   return (
     <View className="absolute right-4 bottom-32 items-end">
@@ -63,6 +66,9 @@ export const RecordingPill = ({
           <>
             <TouchableOpacity
               onPress={onTogglePause}
+              onLongPress={() =>
+                showTip(paused ? "Resume recording" : "Pause recording")
+              }
               accessibilityRole="button"
               accessibilityLabel={
                 paused ? "Resume the recording" : "Pause the recording"
@@ -77,6 +83,7 @@ export const RecordingPill = ({
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onStop}
+              onLongPress={() => showTip("Stop recording")}
               accessibilityRole="button"
               accessibilityLabel="Stop the recording and open the clip"
               className="size-9 items-center justify-center rounded-full bg-primary"
@@ -85,6 +92,7 @@ export const RecordingPill = ({
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onDiscard}
+              onLongPress={() => showTip("Discard recording")}
               accessibilityRole="button"
               accessibilityLabel="Discard the recording"
               className="size-9 items-center justify-center rounded-full bg-muted"
@@ -96,6 +104,11 @@ export const RecordingPill = ({
 
         <TouchableOpacity
           onPress={() => setExpanded((value) => !value)}
+          onLongPress={() =>
+            showTip(
+              expanded ? "Hide recording controls" : "Show recording controls",
+            )
+          }
           accessibilityRole="button"
           accessibilityLabel={
             expanded
@@ -111,6 +124,11 @@ export const RecordingPill = ({
           />
         </TouchableOpacity>
       </View>
+      <LongPressTip
+        tip={tip}
+        className="right-0"
+        style={{ bottom: "100%", marginBottom: 8 }}
+      />
     </View>
   );
 };

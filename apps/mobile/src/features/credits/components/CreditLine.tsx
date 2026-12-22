@@ -6,7 +6,9 @@ import {
   View,
 } from "react-native";
 import { Icon } from "@/components/ui/icon";
+import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
+import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
 import { openCredit } from "../open";
 import { type CreditItem, isAllowedCreditUrl } from "../types";
 
@@ -104,56 +106,65 @@ export const CreditLine: React.FC<CreditLineProps> = ({
   className = "",
 }) => {
   const label = `From Karume Labs: ${item.name}. ${item.tagline}`;
+  const { tip, showTip } = useLongPressTip();
 
   if (onVideo) {
     return (
       <View
-        className={`overflow-hidden rounded-xl border border-primary/25 bg-card/95 ${className}`}
+        className={`rounded-xl border border-primary/25 bg-card/95 ${className}`}
       >
-        <View className="flex-row items-center justify-between pl-3 pr-1.5 pt-2 pb-0.5">
-          <Eyebrow item={item} onVideo />
-          {onDismiss && (
-            <TouchableOpacity
-              onPress={onDismiss}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Hide this credit"
-              className="size-6 items-center justify-center"
-            >
-              <Icon as={X} size={12} className="text-muted-foreground" />
-            </TouchableOpacity>
-          )}
+        <View className="overflow-hidden rounded-xl">
+          <View className="flex-row items-center justify-between pl-3 pr-1.5 pt-2 pb-0.5">
+            <Eyebrow item={item} onVideo />
+            {onDismiss && (
+              <TouchableOpacity
+                onPress={onDismiss}
+                onLongPress={() => showTip("Hide credit")}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Hide this credit"
+                className="size-6 items-center justify-center"
+              >
+                <Icon as={X} size={12} className="text-muted-foreground" />
+              </TouchableOpacity>
+            )}
+          </View>
+          <TouchableOpacity
+            onPress={() => openCredit(item.url)}
+            activeOpacity={0.75}
+            accessibilityRole="link"
+            accessibilityLabel={label}
+            className="flex-row items-center gap-2.5 px-3 pt-1 pb-2.5"
+          >
+            <CreditIcon
+              item={item}
+              sizeClass="size-8"
+              textClass="text-[13px] leading-[18px] font-bold text-muted-foreground"
+            />
+            <View className="flex-1">
+              <Text
+                numberOfLines={1}
+                className="text-[13px] leading-[18px] font-bold text-card-foreground"
+              >
+                {item.name}
+              </Text>
+              <Text
+                numberOfLines={1}
+                className="text-[12px] leading-[16px] text-muted-foreground"
+              >
+                {item.tagline}
+              </Text>
+            </View>
+            <View className="size-6 rounded-full bg-secondary items-center justify-center">
+              <Icon as={ArrowUpRight} size={13} className="text-primary" />
+            </View>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          onPress={() => openCredit(item.url)}
-          activeOpacity={0.75}
-          accessibilityRole="link"
-          accessibilityLabel={label}
-          className="flex-row items-center gap-2.5 px-3 pt-1 pb-2.5"
-        >
-          <CreditIcon
-            item={item}
-            sizeClass="size-8"
-            textClass="text-[13px] leading-[18px] font-bold text-muted-foreground"
-          />
-          <View className="flex-1">
-            <Text
-              numberOfLines={1}
-              className="text-[13px] leading-[18px] font-bold text-card-foreground"
-            >
-              {item.name}
-            </Text>
-            <Text
-              numberOfLines={1}
-              className="text-[12px] leading-[16px] text-muted-foreground"
-            >
-              {item.tagline}
-            </Text>
-          </View>
-          <View className="size-6 rounded-full bg-secondary items-center justify-center">
-            <Icon as={ArrowUpRight} size={13} className="text-primary" />
-          </View>
-        </TouchableOpacity>
+        <LongPressTip
+          tip={tip}
+          className="right-0"
+          style={{ top: "100%", marginTop: 8 }}
+        />
       </View>
     );
   }

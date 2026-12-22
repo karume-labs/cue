@@ -28,10 +28,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
+import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
 import type { TimelineMark } from "@/features/player/lib/timelineMarks";
 import { ORCHID, PRIMARY } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
+import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
 import { thumbnailAt } from "@/services/media/thumbnails";
 
 export interface PlayerControlsProps {
@@ -77,8 +79,6 @@ export interface PlayerControlsProps {
 const PREVIEW_WIDTH = 120;
 // A scrub near a clip or highlight slides onto it: how close, in pixels.
 const SNAP_PX = 18;
-// How long a long-press label stays on screen.
-const TOOLTIP_MS = 1600;
 
 // The four zones of the top bar and the bottom bar use the same face, so a
 // theme change cannot make one icon look different from the next.
@@ -122,8 +122,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   const [scrubTime, setScrubTime] = useState(0);
   const [trackWidth, setTrackWidth] = useState(0);
   // Label shown by a long press on an icon-only button.
-  const [tip, setTip] = useState<string | null>(null);
-  const tipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { tip, showTip } = useLongPressTip();
   // A still of the frame under the finger. It arrives after a short pause in
   // the drag, and the decode runs natively, so the bar stays smooth.
   const [thumb, setThumb] = useState<string | null>(null);
@@ -154,20 +153,6 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
       useNativeDriver: true,
     }).start();
   }, [showControls, fadeAnim]);
-
-  useEffect(
-    () => () => {
-      if (tipTimer.current) clearTimeout(tipTimer.current);
-    },
-    [],
-  );
-
-  const showTip = (label: string) => {
-    setTip(label);
-    if (tipTimer.current) clearTimeout(tipTimer.current);
-    // The label is a hint, not a state: it fades away on its own.
-    tipTimer.current = setTimeout(() => setTip(null), TOOLTIP_MS);
-  };
 
   const span = duration > 0 ? duration : 1;
   const previewTime = scrubbing ? scrubTime : currentTime;
@@ -441,17 +426,11 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
       </View>
 
       {/* Long-press label for icon-only buttons. */}
-      {tip && (
-        <View
-          pointerEvents="none"
-          className="absolute left-0 right-0 items-center"
-          style={{ bottom: insets.bottom + 148 }}
-        >
-          <Text className="rounded-md bg-black/90 px-3 py-1.5 text-[13px] leading-[18px] text-white border border-white/20">
-            {tip}
-          </Text>
-        </View>
-      )}
+      <LongPressTip
+        tip={tip}
+        className="left-0 right-0"
+        style={{ bottom: insets.bottom + 148 }}
+      />
 
       {/* Bottom Bar */}
       <View

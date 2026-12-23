@@ -32,7 +32,7 @@ import {
 } from "expo-router";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Linking } from "react-native";
+import { AppState, Linking, View } from "react-native";
 import { Uniwind } from "uniwind";
 import { BrandSplash } from "@/components/core/BrandSplash";
 import { startIndexing } from "@/features/advanced-search/index/indexer";
@@ -51,6 +51,7 @@ import { BUNDLED_CREDITS } from "@/features/credits/types";
 import CueMenuSheet from "@/features/cues/CueMenuSheet";
 import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
 import { runMonthlyCuesResetIfDue } from "@/features/cues/monthlyReset";
+import OfflineBanner from "@/features/shared/components/OfflineBanner";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import ForceUpdateGate from "@/features/updates/ForceUpdateGate";
 import UpdateGate from "@/features/updates/UpdateGate";
@@ -86,7 +87,17 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 // window to the first screen reads as one move rather than two splash images.
 SplashScreen.setOptions({ fade: true, duration: 220 });
 
-const queryClient = new QueryClient();
+// Lists and details already come from the TMDB disk cache; keeping them in
+// memory for a while longer means a tab switch reads no disk at all, and a
+// screen that mounts again does not re-fetch just for mounting.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60_000,
+      gcTime: 30 * 60_000,
+    },
+  },
+});
 
 // Set the saved theme before the first render. Applying it in an effect made the
 // first pass lay out text with the wrong theme, and chip labels stayed clipped
@@ -496,7 +507,12 @@ const RootLayout: React.FC = () => {
                   before that measured every string in the fallback font and
                   painted it in Inter: headings lost their tops and chip labels
                   lost their last letters. The splash still covers this wait. */}
-              {bootReady ? screens : null}
+              {/* The offline bar lives above the screens rather than over them,
+                  so it pushes them down instead of covering a header. */}
+              <View style={{ flex: 1 }}>
+                <OfflineBanner />
+                {bootReady ? screens : null}
+              </View>
               {/* The Cue long-press sheet sits above every screen, so a card
                   in any list opens the same sheet. */}
               <CueMenuSheet />

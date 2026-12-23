@@ -186,10 +186,10 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
       // here forced a full restart of the episode, which is what D3 forbids.
       console.info("[pip] returned, keep playing");
       setIsPlaying(true);
-      setShowControls(true);
+      interactControls();
       setPipRevision((value) => value + 1);
     },
-    [setIsPlaying, setShowControls],
+    [setIsPlaying, setShowControls, interactControls],
   );
 
   // The latest save writer, read from the cleanup and the AppState listener so

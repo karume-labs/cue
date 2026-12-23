@@ -80,7 +80,7 @@ const StorageManager = () => {
               Manage Storage
             </Text>
             <Text className="text-[13px] leading-[18px] text-muted-foreground">
-              {downloadedCount} downloads
+              {downloadedCount} downloads · clear cached data
             </Text>
           </View>
           <Icon

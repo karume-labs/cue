@@ -43,6 +43,36 @@ const baseName = (
   return `tv-${imdbId}-s${season ?? 1}e${episode ?? 1}`;
 };
 
+/** Size of the folder on disk, for the storage screen. */
+export const getSubtitleCacheBytes = (): number => {
+  try {
+    const dir = cacheDir();
+    if (!dir.exists) return 0;
+    return dir
+      .list()
+      .reduce(
+        (sum, entry) => (entry instanceof File ? sum + (entry.size ?? 0) : sum),
+        0,
+      );
+  } catch {
+    return 0;
+  }
+};
+
+/** Drops every cached pick and file; the next play fetches them again. */
+export const clearSubtitleCache = (): void => {
+  try {
+    const dir = cacheDir();
+    if (!dir.exists) return;
+    for (const entry of dir.list()) {
+      if (entry instanceof File) entry.delete();
+      else (entry as Directory).delete();
+    }
+  } catch (error) {
+    console.warn("[subtitles] cache clear failed", error);
+  }
+};
+
 const fetchJson = async (
   url: string,
 ): Promise<{ subtitles?: StremioSubtitle[] }> => {

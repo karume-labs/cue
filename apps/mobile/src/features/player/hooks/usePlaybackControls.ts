@@ -114,7 +114,9 @@ export const usePlaybackControls = ({
       setIsPlaying(true);
       setCurrentTime(0);
       currentTimeRef.current = 0;
-      setShowControls(true);
+      // The queue moves on by itself: show the chrome and let it time out,
+      // instead of leaving it up over the next item until a tap clears it.
+      interactControls();
       return;
     }
     setIsPlaying(false);
@@ -130,6 +132,7 @@ export const usePlaybackControls = ({
     setQueueIndex,
     setResumeMode,
     setShowControls,
+    interactControls,
   ]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: videoRef is stable; the seek call reads the live element.

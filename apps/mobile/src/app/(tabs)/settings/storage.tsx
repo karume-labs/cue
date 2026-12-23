@@ -11,6 +11,10 @@ import { Text } from "@/components/ui/text";
 import { selectCompletedDownloadsSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
+import {
+  clearSubtitleCache,
+  getSubtitleCacheBytes,
+} from "@/services/subtitles/autoFetch";
 import { clearTmdbCache, getTmdbCacheBytes } from "@/services/tmdb/cache";
 import { cueCacheBytes, cueCacheCount } from "@/services/tmdb/cueCache";
 import { preloadCues } from "@/services/tmdb/cuePreload";
@@ -44,6 +48,15 @@ const StorageScreen = () => {
   const cacheMB = cacheBytes / (1024 * 1024);
   const [cueBytes, setCueBytes] = useState(() => cueCacheBytes());
   const cueCount = useState(() => cueCacheCount())[0];
+  const [subtitleBytes, setSubtitleBytes] = useState(() =>
+    getSubtitleCacheBytes(),
+  );
+
+  const refreshSizes = () => {
+    setCacheBytes(getTmdbCacheBytes());
+    setCueBytes(cueCacheBytes());
+    setSubtitleBytes(getSubtitleCacheBytes());
+  };
 
   return (
     <View className="flex-1 bg-background">
@@ -74,16 +87,22 @@ const StorageScreen = () => {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
-          TMDB Cache
-        </Text>
-        <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-xl">
-          <View>
+        <View className="flex-row items-end justify-between mb-4">
+          <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground uppercase tracking-wider">
+            App Cache
+          </Text>
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">
+            {((cacheBytes + subtitleBytes) / (1024 * 1024)).toFixed(1)} MB
+            clearable
+          </Text>
+        </View>
+        <View className="flex-row items-center justify-between p-4 mb-4 bg-card border border-border/50 rounded-xl">
+          <View className="flex-1 pr-4">
             <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Cached movie and show info
             </Text>
             <Text className="text-[13px] leading-[18px] text-muted-foreground">
-              {cacheMB.toFixed(1)} MB
+              {cacheMB.toFixed(1)} MB · posters, lists and details
             </Text>
           </View>
           <TouchableOpacity
@@ -91,14 +110,36 @@ const StorageScreen = () => {
               // Keeps `tmdb-cache/cues` and preloads again, so the Cues never
               // go slow or empty after a clear (J6).
               clearTmdbCache();
-              setCacheBytes(getTmdbCacheBytes());
-              setCueBytes(cueCacheBytes());
+              refreshSizes();
               void preloadCues("clear cache");
             }}
             className="h-12 px-4 justify-center bg-muted rounded-md"
           >
             <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
-              Clear cache
+              Clear
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View className="flex-row items-center justify-between p-4 mb-4 bg-card border border-border/50 rounded-xl">
+          <View className="flex-1 pr-4">
+            <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
+              Downloaded subtitles
+            </Text>
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
+              {(subtitleBytes / 1024).toFixed(0)} KB · fetched once, reused
+              offline
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => {
+              clearSubtitleCache();
+              refreshSizes();
+            }}
+            className="h-12 px-4 justify-center bg-muted rounded-md"
+          >
+            <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
+              Clear
             </Text>
           </TouchableOpacity>
         </View>

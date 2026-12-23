@@ -204,6 +204,7 @@ const PlayerDetailScreen = () => {
     setIsSwitchLoading: route.setIsSwitchLoading,
     setResumeMode: state.setResumeMode,
     setShowControls: controls.setShowControls,
+    interactControls: controls.interactControls,
     state,
   });
   const session = usePlaybackSession({
@@ -672,8 +673,9 @@ const PlayerDetailScreen = () => {
         touchedAt={lastTouch}
       />
 
-      {/* Up Next - shown when an episode ends (shows only, outside a queue) */}
-      {state.ended && nextEpisode && !upNext.upNextDismissed && (
+      {/* Up Next - over the last seconds of an episode, so the next one
+          starts the moment this one ends (shows only, outside a queue) */}
+      {nextEpisode && upNext.upNextVisible && (
         <UpNextCard
           episode={nextEpisode}
           countdown={upNext.upNextCountdown}

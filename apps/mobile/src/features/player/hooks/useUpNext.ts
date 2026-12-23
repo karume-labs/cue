@@ -8,6 +8,12 @@ import { decodeParam } from "@/lib/routeParams";
 import type { MediaType, Movie, TvEpisode } from "@/types/movie";
 import type { PlaybackState, ResumeMode } from "./usePlaybackState";
 
+// The card takes over the last seconds of an episode, so the viewer has seen
+// it coming before the episode ends: the countdown on the card is the video's
+// own remaining time, and the end of the episode drops straight into the next
+// one instead of into a post-roll wait.
+const UP_NEXT_LEAD_SECONDS = 5;
+
 interface UpNextOptions {
   mediaType: MediaType;
   movie: Movie | undefined;
@@ -22,12 +28,14 @@ interface UpNextOptions {
   setIsSwitchLoading: (loading: boolean) => void;
   setResumeMode: (mode: ResumeMode) => void;
   setShowControls: (visible: boolean) => void;
+  interactControls: () => void;
   state: PlaybackState;
 }
 
-// "Up Next" for shows: the following episode of the active season with a
-// Netflix-style auto-play countdown, plus in-place episode switching (local
-// download wins, then the active pack, then a fresh auto-picked source).
+// "Up Next" for shows: the following episode of the active season, announced
+// over the end of the current one and started the moment it finishes, plus
+// in-place episode switching (local download wins, then the active pack, then
+// a fresh auto-picked source).
 export const useUpNext = (options: UpNextOptions) => {
   const {
     mediaType,
@@ -43,15 +51,22 @@ export const useUpNext = (options: UpNextOptions) => {
     setIsSwitchLoading,
     setResumeMode,
     setShowControls,
+    interactControls,
     state,
   } = options;
-  const { setEnded, setIsPlaying, setCurrentTime, currentTimeRef } = state;
+  const {
+    setEnded,
+    setIsPlaying,
+    setCurrentTime,
+    currentTimeRef,
+    duration,
+    currentTime,
+  } = state;
 
-  const [upNextCountdown, setUpNextCountdown] = useState<number | null>(null);
   const [upNextDismissed, setUpNextDismissed] = useState(false);
 
-  // The next episode in the active season, shown in an "Up Next" card when the
-  // current one ends (only for shows, outside a multi-select watch queue).
+  // The next episode in the active season, announced on the card over the end
+  // of the current one (only for shows, outside a multi-select watch queue).
   const nextEpisode = useMemo(() => {
     if (mediaType !== "tv" || !seasonEpisodes || !activeEpisodeNum) {
       return undefined;
@@ -65,11 +80,49 @@ export const useUpNext = (options: UpNextOptions) => {
     return seasonEpisodes[index + 1];
   }, [mediaType, seasonEpisodes, activeEpisodeNum]);
 
+  // The pack file listing for the next episode, asked for while the card is
+  // still up. The switch at the end of the episode awaits this instead of
+  // probing the pack then, so the two episodes meet with no lookup in between.
+  const warmRef = useRef<{
+    key: string;
+    promise: Promise<number | undefined>;
+  } | null>(null);
+
+  const warmSwitchTarget = useCallback(
+    (targetSeason: number, targetEpisode: number) => {
+      if (isLocal || !hash || !magnet || !movie || movie.mediaType !== "tv") {
+        return;
+      }
+      const magnetUri = decodeParam(magnet);
+      if (!magnetUri) return;
+      const key = `${targetSeason}:${targetEpisode}`;
+      if (warmRef.current?.key === key) return;
+      warmRef.current = {
+        key,
+        promise: resolveEpisodeFileIndex(
+          movie,
+          hash,
+          magnetUri,
+          targetSeason,
+          targetEpisode,
+        ).catch(() => undefined),
+      };
+    },
+    [isLocal, hash, magnet, movie],
+  );
+
   // Switch to another episode in place: a local download wins, then the active
-  // pack (stream mode), then fall back to a fresh auto-picked source.
+  // pack (stream mode), then fall back to a fresh auto-picked source. An
+  // automatic switch keeps the control chrome out of the new episode; one the
+  // viewer asked for shows it, and it times out as usual.
   const switchToEpisode = useCallback(
-    async (targetSeason: number, targetEpisode: number) => {
+    async (
+      targetSeason: number,
+      targetEpisode: number,
+      options?: { auto?: boolean },
+    ) => {
       if (movie?.mediaType !== "tv") return;
+      const auto = options?.auto ?? false;
       const local = findLocalEpisodeDownload(
         movie,
         targetSeason,
@@ -88,16 +141,21 @@ export const useUpNext = (options: UpNextOptions) => {
       if (!isLocal && hash) {
         const magnetUri = decodeParam(magnet);
         if (magnetUri) {
+          const key = `${targetSeason}:${targetEpisode}`;
+          const warmed =
+            warmRef.current?.key === key ? warmRef.current.promise : null;
           setIsSwitchLoading(true);
           state.setIsPreparing(true);
           try {
-            const fileIndex = await resolveEpisodeFileIndex(
-              movie,
-              hash,
-              magnetUri,
-              targetSeason,
-              targetEpisode,
-            );
+            const fileIndex = warmed
+              ? await warmed
+              : await resolveEpisodeFileIndex(
+                  movie,
+                  hash,
+                  magnetUri,
+                  targetSeason,
+                  targetEpisode,
+                );
             if (fileIndex != null) {
               setSwitchFileIndex(fileIndex);
               setSwitchTarget({ season: targetSeason, episode: targetEpisode });
@@ -107,7 +165,8 @@ export const useUpNext = (options: UpNextOptions) => {
               setCurrentTime(0);
               currentTimeRef.current = 0;
               setUpNextDismissed(false);
-              setShowControls(true);
+              if (auto) setShowControls(false);
+              else interactControls();
               return;
             }
           } catch (error) {
@@ -137,6 +196,7 @@ export const useUpNext = (options: UpNextOptions) => {
       setIsSwitchLoading,
       setResumeMode,
       setShowControls,
+      interactControls,
       setSwitchFileIndex,
       setSwitchTarget,
       state.setIsPreparing,
@@ -146,35 +206,44 @@ export const useUpNext = (options: UpNextOptions) => {
   const nextEpisodeRef = useRef<() => void>(() => {});
   nextEpisodeRef.current = () => {
     if (!nextEpisode) return;
-    switchToEpisode(nextEpisode.seasonNumber, nextEpisode.episodeNumber);
+    switchToEpisode(nextEpisode.seasonNumber, nextEpisode.episodeNumber, {
+      auto: true,
+    });
   };
 
-  // Netflix-style countdown: auto-play the next episode unless the user
-  // dismisses or picks another action.
+  // The card belongs to the last seconds of the episode. It appears before the
+  // end, counts down with the video's own remaining time, and the moment the
+  // episode ends the next one starts: no second clock that can fall behind the
+  // video, and no post-roll wait after it.
+  const remainingSeconds = duration > 0 ? duration - currentTime : 0;
+  const nearEnd = duration > 0 && remainingSeconds <= UP_NEXT_LEAD_SECONDS;
+  const upNextVisible =
+    Boolean(nextEpisode) && !upNextDismissed && (ended || nearEnd);
+  const upNextCountdown = upNextVisible
+    ? Math.max(1, Math.ceil(remainingSeconds))
+    : null;
+
+  // One auto-play attempt per episode: a re-render while the episode is still
+  // ending must not start the switch twice.
+  const autoSwitchedRef = useRef(false);
   useEffect(() => {
-    if (!nextEpisode || !ended || upNextDismissed) {
-      setUpNextCountdown(null);
+    if (!upNextVisible || !nextEpisode) {
+      autoSwitchedRef.current = false;
       return;
     }
-    setUpNextCountdown(10);
-    const timer = setInterval(() => {
-      setUpNextCountdown((prev) => {
-        if (prev == null) return prev;
-        if (prev <= 1) {
-          clearInterval(timer);
-          nextEpisodeRef.current?.();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [nextEpisode, ended, upNextDismissed]);
+    // Probe the pack now, while there are still seconds left, so the switch at
+    // the end does not wait for the file listing.
+    warmSwitchTarget(nextEpisode.seasonNumber, nextEpisode.episodeNumber);
+    if (ended && !autoSwitchedRef.current) {
+      autoSwitchedRef.current = true;
+      nextEpisodeRef.current?.();
+    }
+  }, [upNextVisible, ended, nextEpisode, warmSwitchTarget]);
 
   return {
     nextEpisode,
+    upNextVisible,
     upNextCountdown,
-    upNextDismissed,
     setUpNextDismissed,
     switchToEpisode,
   };

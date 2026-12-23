@@ -190,7 +190,8 @@ const SettingsScreen = () => {
                     Video fit
                   </Text>
                   <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    Fit keeps the whole frame, fill crops the edges
+                    Fit keeps the whole frame, fill crops the edges. While a
+                    video plays, pinch the picture to switch between them.
                   </Text>
                 </View>
               </View>

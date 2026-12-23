@@ -15,6 +15,14 @@ const DOUBLE_TAP_WINDOW_MS = 250;
 // written to the OS.
 const MAX_PERCENT = 200;
 
+// A pinch that only jitters must not flip the picture, so the fingers have to
+// spread or squeeze by this much before the mode changes.
+const PINCH_FILL_SCALE = 1.1;
+const PINCH_FIT_SCALE = 0.9;
+// The fingers of a pinch lift as taps. They belong to the pinch, so a tap that
+// lands this soon after one does not toggle the controls.
+const PINCH_TAP_GUARD_MS = 400;
+
 type SwipeSide = "brightness" | "volume";
 
 interface GestureLayerProps {
@@ -30,6 +38,8 @@ interface GestureLayerProps {
   onSwipeStart: (side: SwipeSide) => void;
   onSwipeUpdate: (percent: number) => void;
   onSwipeEnd: () => void;
+  /** Spread or squeeze: the picture should fill the screen or fit inside it. */
+  onPinch: (mode: "fit" | "fill") => void;
   /** Called instead of opening a system screen when brightness is not allowed. */
   onBrightnessBlocked?: () => void;
 }
@@ -48,6 +58,7 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   onSwipeStart,
   onSwipeUpdate,
   onSwipeEnd,
+  onPinch,
   onBrightnessBlocked,
 }) => {
   const { width, height } = useWindowDimensions();
@@ -60,6 +71,11 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   const brightnessGrantedRef = useRef(Platform.OS !== "android");
   // The side the current drag is driving, or null when this drag does nothing.
   const activeSideRef = useRef<SwipeSide | null>(null);
+  // Set while a two-finger pinch is recognized. A phone held sideways often
+  // rests a second thumb on the screen, so "more than one finger down" is not
+  // a pinch; only an actual zoom is, and the swipe and hold gestures give way
+  // to it then instead of counting fingers.
+  const pinchActiveRef = useRef(false);
 
   useEffect(() => {
     (async () => {
@@ -95,6 +111,12 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     // A small movement must stay a tap, not a brightness/volume jump.
     .minDistance(12)
     .onStart((e) => {
+      // The pinch owns this contact: brightness and volume must not move with
+      // it, and no level bar should appear over the zoom.
+      if (pinchActiveRef.current) {
+        activeSideRef.current = null;
+        return;
+      }
       onControlsInteract();
       const side = e.x < width / 2 ? "brightness" : "volume";
       if (side === "brightness" && !brightnessGrantedRef.current) {
@@ -129,6 +151,13 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     .onUpdate((e) => {
       const side = activeSideRef.current;
       if (!side) return;
+      // The pinch started while this swipe was running: let go of the setting
+      // instead of dragging it along with the zoom.
+      if (pinchActiveRef.current) {
+        activeSideRef.current = null;
+        onSwipeEnd();
+        return;
+      }
       onControlsInteract();
       // Delta as percentage of screen height (swipe up = positive delta),
       // scaled so a full-screen swipe reaches the 200% ceiling.
@@ -151,8 +180,12 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   // the outer thirds can seek instead.
   const lastTapAt = useRef(0);
   const pendingTap = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set while a pinch runs, so the fingers lifting off it are not read as a
+  // tap on free space.
+  const pinchAt = useRef(0);
 
   const handlePress = (pageX: number) => {
+    if (Date.now() - pinchAt.current < PINCH_TAP_GUARD_MS) return;
     const now = Date.now();
     const inMiddle = pageX > width / 3 && pageX < (width * 2) / 3;
 
@@ -180,6 +213,9 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     lastTapAt.current = now;
     pendingTap.current = setTimeout(() => {
       pendingTap.current = null;
+      // The pinch may have started while this tap was waiting out the double
+      // tap window; a tap that resolves during one does nothing.
+      if (Date.now() - pinchAt.current < PINCH_TAP_GUARD_MS) return;
       // A single tap anywhere on free space only shows or hides the controls.
       console.info("[gesture] single tap toggle controls");
       onSingleTap();
@@ -190,6 +226,9 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     .minDuration(350)
     .maxDistance(Number.MAX_SAFE_INTEGER)
     .onStart((e) => {
+      // A resting second finger must not refuse a one-finger rewind, but a
+      // pinch that has already begun must not seek while it zooms.
+      if (pinchActiveRef.current) return;
       onLongPressStart(e.x < width / 2 ? "backward" : "forward");
     })
     .onEnd(() => {
@@ -200,13 +239,47 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
     })
     .runOnJS(true);
 
+  // Spread the fingers and the picture fills the screen, squeeze them and it
+  // fits inside it again - the same setting as the Fit/Fill button, so the two
+  // never disagree. The direction decides; a pinch that ends where it started
+  // changes nothing.
+  const pinch = Gesture.Pinch()
+    .onStart(() => {
+      pinchActiveRef.current = true;
+      pinchAt.current = Date.now();
+      // A hold-to-seek that is already running stops here: the second finger
+      // joined to zoom, not to keep skipping through the video.
+      onLongPressEnd();
+      onControlsInteract();
+    })
+    .onUpdate(() => {
+      // Keep the tap guard fresh for as long as the fingers are moving.
+      pinchAt.current = Date.now();
+    })
+    .onEnd((e) => {
+      pinchAt.current = Date.now();
+      if (e.scale >= PINCH_FILL_SCALE) onPinch("fill");
+      else if (e.scale <= PINCH_FIT_SCALE) onPinch("fit");
+    })
+    .onFinalize(() => {
+      // Only a pinch that really ran owns the taps that follow it. A handler
+      // that gave up before it began must not swallow a normal tap, so the
+      // guard is set only when this pinch had claimed the contact.
+      if (pinchActiveRef.current) pinchAt.current = Date.now();
+      pinchActiveRef.current = false;
+    })
+    .runOnJS(true);
+
   // pan and longPress race each other: whichever activates first wins, so a
   // swipe (movement) never also triggers hold-to-seek, and a hold (time) never
   // also triggers a swipe. They stay simultaneous with the taps so the single
   // tap still fires immediately instead of waiting ~300ms for the double tap to
   // fail; the timestamp guard above keeps a double-tap's second tap from also
-  // toggling the controls.
-  const composed = Gesture.Simultaneous(Gesture.Race(pan, longPress));
+  // toggling the controls. The pinch runs alongside both instead of racing
+  // them: a swipe can be well underway when the second finger lands, and a
+  // race would hand the contact to whichever noticed first. It claims the
+  // contact through `pinchActiveRef`, which the other two give way to.
+  const composed = Gesture.Simultaneous(Gesture.Race(pan, longPress), pinch);
 
   return (
     <GestureDetector gesture={composed}>

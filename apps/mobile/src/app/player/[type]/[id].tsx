@@ -76,9 +76,10 @@ const PlayerDetailScreen = () => {
   const state = usePlaybackState(route.savedCurrentTime, route.forceResume);
   const controls = useControlsVisibility();
   const hud = useGestureHud();
-  // Shown when a brightness swipe finds the permission missing. A line, not a
-  // system screen: nothing may interrupt the film.
-  const brightnessNote = useTimedNotice(4000);
+  // A short line under the controls: where a brightness swipe needs its
+  // permission, a clip that saved, the picture mode a pinch just set. A line,
+  // not a system screen or a dialog: nothing may interrupt the film.
+  const playerNote = useTimedNotice(4000);
   // Fit/fill is a global player setting: the last choice is saved and used by
   // every video from then on.
   const playerFit = useAppStore((st) => st.settings.playerFit ?? "fit");
@@ -511,13 +512,13 @@ const PlayerDetailScreen = () => {
         onInteract={hud.awake}
       />
 
-      {brightnessNote.notice && (
+      {playerNote.notice && (
         <View
           pointerEvents="none"
           className="absolute bottom-32 left-6 right-6 items-center"
         >
           <Text className="rounded-md bg-black/75 px-4 py-2 text-center text-[13px] leading-[18px] text-white">
-            {brightnessNote.notice.text}
+            {playerNote.notice.text}
           </Text>
         </View>
       )}
@@ -570,8 +571,18 @@ const PlayerDetailScreen = () => {
           onSwipeStart={hud.show}
           onSwipeUpdate={hud.update}
           onSwipeEnd={hud.hide}
+          onPinch={(mode) => {
+            if (mode === playerFit) return;
+            updateSettings({ playerFit: mode });
+            console.log(`[player] fit=${mode} (pinch)`);
+            playerNote.showNotice(
+              mode === "fill"
+                ? "Filled the screen. The edges are cropped."
+                : "Fit to screen. The whole frame is shown.",
+            );
+          }}
           onBrightnessBlocked={() =>
-            brightnessNote.showNotice(
+            playerNote.showNotice(
               'To change brightness, allow "Modify system settings" for Cue in Android Settings.',
             )
           }
@@ -802,7 +813,7 @@ const PlayerDetailScreen = () => {
             setClipPath(entry.id, result.path, result.galleryUri);
             void attachFrame("clip", entry.id, startAt, endAt);
             clipSheetRef.current?.dismiss();
-            brightnessNote.showNotice(
+            playerNote.showNotice(
               result.galleryUri
                 ? "Clip saved to your gallery."
                 : "Clip saved. Gallery save failed.",
@@ -811,7 +822,7 @@ const PlayerDetailScreen = () => {
             console.error("Clip export failed:", error);
             void attachFrame("clip", entry.id, startAt, endAt);
             clipSheetRef.current?.dismiss();
-            brightnessNote.showNotice(
+            playerNote.showNotice(
               "The clip is in Highlights, but the file cut failed.",
             );
           } finally {

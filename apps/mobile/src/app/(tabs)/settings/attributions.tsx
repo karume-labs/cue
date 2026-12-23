@@ -24,7 +24,7 @@ import { CreditLine } from "@/features/credits/components/CreditLine";
 import { refreshCredits } from "@/features/credits/creditSource";
 import { useCreditsStore } from "@/features/credits/creditsStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { PORTFOLIO_URL, tabBarSpace } from "@/lib/constants";
+import { PORTFOLIO_URL } from "@/lib/constants";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 
 const KARUME_LOGO = require("@/../assets/credits/karume.png");
@@ -77,7 +77,9 @@ const AttributionsScreen = () => {
           alignSelf: "center",
           paddingHorizontal: 20,
           paddingTop: 12,
-          paddingBottom: tabBarSpace(insets.bottom),
+          // No tab bar on this page, so the same bottom room its sibling
+          // pages use is enough.
+          paddingBottom: insets.bottom + 24,
         }}
         showsVerticalScrollIndicator={false}
       >

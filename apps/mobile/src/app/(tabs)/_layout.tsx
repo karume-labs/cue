@@ -47,31 +47,41 @@ const TabIcon: React.FC<{
 // Library screen and Clips took its slot (I1-I3). The bar floats over the
 // content: a rounded card with a shadow, icon only, no labels. The tab screens
 // keep `tabBarSpace` room under their last item so nothing hides behind it.
+// A page pushed inside a tab - Settings > About, Storage, Karume Labs - is not
+// a tab screen, so it draws no bar and keeps the screen to itself.
 const TabLayout: React.FC = () => {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   return (
     <Tabs
-      tabBar={(props) => (
-        <Animated.View
-          pointerEvents="box-none"
-          style={[
-            styles.tabBarSlot,
-            {
-              transform: [
-                {
-                  translateY: tabBarShift.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0, TAB_BAR_HIDDEN_OFFSET],
-                  }),
-                },
-              ],
-            },
-          ]}
-        >
-          <BottomTabBar {...props} />
-        </Animated.View>
-      )}
+      tabBar={(props) => {
+        // The bar belongs to a tab's own screen. The index is the stack
+        // inside the focused tab: 0 is the tab screen, anything above it is a
+        // page pushed on top of it - Settings > About, Storage or Karume Labs
+        // - and those pages get the screen to themselves.
+        const focused = props.state.routes[props.state.index];
+        if ((focused.state?.index ?? 0) > 0) return null;
+        return (
+          <Animated.View
+            pointerEvents="box-none"
+            style={[
+              styles.tabBarSlot,
+              {
+                transform: [
+                  {
+                    translateY: tabBarShift.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0, TAB_BAR_HIDDEN_OFFSET],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          >
+            <BottomTabBar {...props} />
+          </Animated.View>
+        );
+      }}
       screenOptions={{
         headerShown: false,
         // A tab that is off screen keeps its state but stops re-rendering. A

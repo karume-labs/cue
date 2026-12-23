@@ -1,10 +1,7 @@
-// Marks drawn on the player seek bar: one colour for clips, one for
-// highlights. A highlight can be a single moment, so it can have no length.
-
-export type TimelineMarkKind = "clip" | "highlight";
+// Marks drawn on the player seek bar: one per clip of this episode, above the
+// bar in the clip colour. A clip always has a length, so every mark has one.
 
 export interface TimelineMark {
-  kind: TimelineMarkKind;
   start: number;
   end: number;
 }
@@ -21,19 +18,16 @@ const safe = (value: number) =>
 // past the end. A starting point at or after the end is dropped.
 export const buildTimelineMarks = (params: {
   clips: MarkInput[];
-  highlights: MarkInput[];
   duration: number;
 }): TimelineMark[] => {
-  const { clips, highlights, duration } = params;
+  const { clips, duration } = params;
   if (!(duration > 0)) return [];
   const marks: TimelineMark[] = [];
-  const add = (kind: TimelineMarkKind, input: MarkInput) => {
-    const start = safe(input.start);
-    if (start >= duration) return;
-    const end = Math.min(duration, Math.max(start, safe(input.end ?? start)));
-    marks.push({ kind, start, end });
-  };
-  for (const clip of clips) add("clip", clip);
-  for (const highlight of highlights) add("highlight", highlight);
+  for (const clip of clips) {
+    const start = safe(clip.start);
+    if (start >= duration) continue;
+    const end = Math.min(duration, Math.max(start, safe(clip.end ?? start)));
+    marks.push({ start, end });
+  }
   return marks;
 };

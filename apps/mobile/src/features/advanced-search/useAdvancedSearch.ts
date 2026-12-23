@@ -19,7 +19,7 @@ export interface SearchDoc {
   movie?: Movie;
   /** Every name the title answers to: title, English title, aliases. */
   names: string[];
-  /** Free text: a highlight note, a description. Matched by word, not by name. */
+  /** Free text: a clip's note, a description. Matched by word, not by name. */
   text?: string;
 }
 

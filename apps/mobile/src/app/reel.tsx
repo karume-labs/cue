@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { episodeLabel } from "@/features/highlights/groupByMedia";
+import { episodeLabel } from "@/features/clips/groupByMedia";
 import ReelSlide from "@/features/reels/ReelSlide";
 import type { ReelEntry } from "@/features/reels/types";
 import { stopReelStream } from "@/features/reels/useReelSource";
@@ -21,20 +21,17 @@ import { normalizeQuery } from "@/features/search/engine";
 import { formatTime } from "@/lib/format";
 import { useCategoriesStore } from "@/stores/categoriesStore";
 import { type Clip, useClipsStore } from "@/stores/clipsStore";
-import { type Highlight, useHighlightsStore } from "@/stores/highlightsStore";
 
-// Highlights and clips, one moment per page, the way a short video app shows
-// them: swipe up for the next one, tap to pause, double tap to like. The same
-// moment opens in the full player from the button at the right.
+// The clips the user kept, one moment per page, the way a short video app
+// shows them: swipe up for the next one, tap to pause, double tap to like.
+// The same moment opens in the full player from the button at the right.
 const ReelScreen = () => {
   const params = useLocalSearchParams<{
-    kind?: string;
     start?: string;
     q?: string;
     category?: string;
     liked?: string;
   }>();
-  const kind = params.kind === "clips" ? "clips" : "highlights";
   const query = typeof params.q === "string" ? params.q : "";
   const categoryFilter =
     typeof params.category === "string" && params.category
@@ -45,9 +42,7 @@ const ReelScreen = () => {
 
   const { height } = Dimensions.get("window");
   const insets = useSafeAreaInsets();
-  const highlights = useHighlightsStore((store) => store.highlights);
   const clips = useClipsStore((store) => store.clips);
-  const setHighlightLiked = useHighlightsStore((store) => store.setLiked);
   const setClipLiked = useClipsStore((store) => store.setLiked);
   const categories = useCategoriesStore((store) => store.categories);
 
@@ -64,27 +59,25 @@ const ReelScreen = () => {
     const matches = (text: string) =>
       !searchText || normalizeQuery(text).includes(searchText);
 
-    const toHighlight = (item: Highlight): ReelEntry => ({
+    const toEntry = (item: Clip): ReelEntry => ({
       id: item.id,
-      kind: "highlight",
       title: item.title,
       note: item.note?.trim() || undefined,
       categoryName: name(item.categoryId),
       label: [
         episodeLabel(item.season, item.episode),
-        item.endSeconds != null && item.endSeconds > item.timeSeconds
-          ? `${formatTime(item.timeSeconds)} → ${formatTime(item.endSeconds)}`
-          : formatTime(item.timeSeconds),
+        `${formatTime(item.startSeconds)} → ${formatTime(item.endSeconds)}`,
       ]
         .filter(Boolean)
         .join(" · "),
-      start: item.timeSeconds,
-      end:
-        item.endSeconds != null && item.endSeconds > item.timeSeconds
-          ? item.endSeconds
-          : undefined,
+      // A cut clip already holds only its own seconds; a moment without a file
+      // of its own plays the marked range out of the original instead.
+      start: item.path ? 0 : item.startSeconds,
+      end: item.path ? undefined : item.endSeconds,
       liked: Boolean(item.liked),
       poster: item.frameUri,
+      path: item.path || undefined,
+      galleryUri: item.galleryUri,
       mode: item.mode,
       magnet: item.magnet,
       hash: item.hash,
@@ -96,60 +89,24 @@ const ReelScreen = () => {
       episode: item.episode,
     });
 
-    const toClip = (item: Clip): ReelEntry => ({
-      id: item.id,
-      kind: "clip",
-      title: item.title,
-      categoryName: name(item.categoryId),
-      label: [
-        episodeLabel(item.season, item.episode),
-        `${formatTime(item.startSeconds)} → ${formatTime(item.endSeconds)}`,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      // A cut clip already holds only its own seconds; the original film plays
-      // from the marked start.
-      start: item.path ? 0 : item.startSeconds,
-      end: item.path ? undefined : item.endSeconds,
-      liked: Boolean(item.liked),
-      poster: item.frameUri,
-      path: item.path || undefined,
-      galleryUri: item.galleryUri,
-      mediaType: item.mediaType,
-      tmdbId: item.tmdbId,
-      season: item.season,
-      episode: item.episode,
-    });
-
-    if (kind === "clips") {
-      return clips
-        .filter((item) => {
-          if (categoryFilter && item.categoryId !== categoryFilter)
-            return false;
-          if (likedOnly && !item.liked) return false;
-          return matches([item.title, name(item.categoryId) ?? ""].join(" "));
-        })
-        .map(toClip);
-    }
-    return highlights
+    return clips
       .filter((item) => {
         if (categoryFilter && item.categoryId !== categoryFilter) return false;
         if (likedOnly && !item.liked) return false;
         return matches(
-          [item.title, item.note, name(item.categoryId) ?? ""].join(" "),
+          [item.title, item.note ?? "", name(item.categoryId) ?? ""].join(" "),
         );
       })
-      .map(toHighlight);
+      .map(toEntry);
   });
 
   // The like shown on each page comes from the store, so the heart is right
   // even when the same moment was liked from the list.
   const likedById = useMemo(() => {
     const map = new Map<string, boolean>();
-    for (const item of highlights) map.set(item.id, Boolean(item.liked));
     for (const item of clips) map.set(item.id, Boolean(item.liked));
     return map;
-  }, [highlights, clips]);
+  }, [clips]);
 
   const pages = useMemo(
     () =>
@@ -169,7 +126,9 @@ const ReelScreen = () => {
   const startedHashes = useRef(new Set<string>());
 
   const trackHash = useCallback((entry: ReelEntry) => {
-    if (entry.kind === "highlight" && entry.mode === "stream" && entry.hash) {
+    // Only a moment that plays from its own source starts a stream; a cut
+    // file needs none.
+    if (!entry.path && entry.mode === "stream" && entry.hash) {
       startedHashes.current.add(entry.hash);
     }
   }, []);
@@ -183,7 +142,7 @@ const ReelScreen = () => {
   // Leaving the reel stops every stream it opened.
   const stopAll = useCallback(() => {
     for (const hash of startedHashes.current) {
-      stopReelStream({ kind: "highlight", mode: "stream", hash });
+      stopReelStream({ mode: "stream", hash });
     }
     startedHashes.current.clear();
   }, []);
@@ -194,14 +153,13 @@ const ReelScreen = () => {
   const toggleLike = useCallback(
     (entry: ReelEntry) => {
       const next = !(likedById.get(entry.id) ?? entry.liked);
-      if (entry.kind === "clip") setClipLiked(entry.id, next);
-      else setHighlightLiked(entry.id, next);
+      setClipLiked(entry.id, next);
     },
-    [likedById, setClipLiked, setHighlightLiked],
+    [likedById, setClipLiked],
   );
 
   const openPlayer = useCallback((entry: ReelEntry) => {
-    if (entry.kind === "clip" && entry.path) {
+    if (entry.path) {
       router.push({
         pathname: "/player/[type]/[id]",
         params: {
@@ -301,7 +259,7 @@ const ReelScreen = () => {
         </TouchableOpacity>
         <View className="flex-1 flex-row items-center" style={{ gap: 6 }}>
           <Text className="text-[13px] leading-[18px] font-semibold text-white">
-            {kind === "clips" ? "Clips" : "Highlights"}
+            Clips
           </Text>
           {likedOnly && (
             <Icon

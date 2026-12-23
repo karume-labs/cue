@@ -12,8 +12,9 @@ interface ReelSourceState {
 }
 
 // Finds the file behind a reel entry: the cut clip itself, a finished
-// download, or the stream the moment was saved from. A moment saved before its
-// source was stored cannot be played, and says so instead of showing black.
+// download, or the source the moment was saved from - which is what a clip
+// with no file of its own plays. A moment saved before its source was stored
+// cannot be played, and says so instead of showing black.
 export const useReelSource = (entry: ReelEntry | null): ReelSourceState => {
   const [state, setState] = useState<ReelSourceState>({
     uri: null,
@@ -28,37 +29,28 @@ export const useReelSource = (entry: ReelEntry | null): ReelSourceState => {
 
     const resolve = async () => {
       try {
-        if (entry.kind === "clip") {
-          if (entry.path) {
-            if (!cancelled) {
-              setState({
-                uri: `file://${entry.path}`,
-                error: null,
-                loading: false,
-              });
-            }
-            return;
-          }
-          if (entry.galleryUri) {
-            if (!cancelled) {
-              setState({
-                uri: entry.galleryUri,
-                error: null,
-                loading: false,
-              });
-            }
-            return;
-          }
+        if (entry.path) {
           if (!cancelled) {
             setState({
-              uri: null,
-              error: "The file for this clip is gone.",
+              uri: `file://${entry.path}`,
+              error: null,
+              loading: false,
+            });
+          }
+          return;
+        }
+        if (entry.galleryUri) {
+          if (!cancelled) {
+            setState({
+              uri: entry.galleryUri,
+              error: null,
               loading: false,
             });
           }
           return;
         }
 
+        // No file of its own: the moment plays from where it came from.
         if (entry.mode === "stream" && entry.hash) {
           const magnet = decodeParam(entry.magnet);
           if (!magnet) {
@@ -130,10 +122,8 @@ export const useReelSource = (entry: ReelEntry | null): ReelSourceState => {
 };
 
 /** Stops any stream this entry started, so leaving the reel frees the torrent. */
-export const stopReelStream = (
-  entry: Pick<ReelEntry, "kind" | "mode" | "hash">,
-) => {
-  if (entry.kind === "highlight" && entry.mode === "stream" && entry.hash) {
+export const stopReelStream = (entry: Pick<ReelEntry, "mode" | "hash">) => {
+  if (entry.mode === "stream" && entry.hash) {
     StreamService.stopStreaming(entry.hash).catch(() => {});
   }
 };

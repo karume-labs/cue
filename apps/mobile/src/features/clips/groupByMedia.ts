@@ -1,4 +1,4 @@
-// Groups highlights or clips by the media they came from, so everything from
+// Groups clips by the media they came from, so everything from
 // one show or film sits together. Groups follow the newest item inside them,
 // and the items themselves are newest first.
 

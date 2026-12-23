@@ -171,7 +171,7 @@ export const usePlayerRoute = () => {
   );
   // Set by entry points that already asked the user (Continue Watching).
   const forceResume = (Array.isArray(resume) ? resume[0] : resume) === "1";
-  // Jump to an exact second (used by Highlights and clips).
+  // Jump to an exact second (used by clips).
   const startAtRaw = Array.isArray(startAt) ? startAt[0] : startAt;
   const startAtSeconds = startAtRaw ? Number(startAtRaw) : 0;
 

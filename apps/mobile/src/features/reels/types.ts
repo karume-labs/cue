@@ -1,9 +1,8 @@
-// One moment in the reel: a highlight or a clip, flattened so the reel screen
-// and its slide do not have to know which store the item came from.
+// One moment in the reel: a clip, flattened so the reel screen and its slide
+// do not have to know which store the item came from.
 
 export interface ReelEntry {
   id: string;
-  kind: "highlight" | "clip";
   /** The show or film, e.g. "President Curtis". */
   title: string;
   /** The words the user typed when they saved the moment. */

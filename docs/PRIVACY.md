@@ -20,7 +20,7 @@ The app keeps the following in its own private storage on your phone:
 
 - Your library: bookmarks, playlists and the record of what you watched.
 - Download records and the downloaded files themselves.
-- Clips you create, highlight notes, and the still images made for their cards.
+- Clips you create, their notes, and the still images made for their cards.
 - Your settings, including the theme and your playback preferences.
 - The free TMDB API key you add, kept in the phone's encrypted storage.
 

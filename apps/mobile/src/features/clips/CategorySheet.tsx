@@ -30,7 +30,7 @@ interface CategorySheetProps {
   onClose: () => void;
 }
 
-// One panel for two jobs: give a clip or highlight a category, and keep the
+// One panel for two jobs: give a clip a category, and keep the
 // list of categories (add, rename, remove). Rows pick a category; the pencil
 // turns the panel into the editor.
 const CategorySheet: React.FC<CategorySheetProps> = ({

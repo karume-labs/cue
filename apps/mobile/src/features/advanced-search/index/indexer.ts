@@ -5,7 +5,7 @@ import { getCues } from "@/features/cues/cueData";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { cueCacheKey, readCue } from "@/services/tmdb/cueCache";
 import { useCategoriesStore } from "@/stores/categoriesStore";
-import { useHighlightsStore } from "@/stores/highlightsStore";
+import { useClipsStore } from "@/stores/clipsStore";
 import type { Movie } from "@/types/movie";
 import { embedText } from "../model/embedder";
 import { advancedSearchState, useAdvancedSearchStore } from "../state";
@@ -150,21 +150,21 @@ export const collectTitleDocs = (): TitleDoc[] => {
   return [...docs.values()];
 };
 
-/** Highlight notes, as their own small corpus: "note:<id>". */
+/** The notes on clips, as their own small corpus: "note:<id>". */
 export const collectNoteDocs = (): { id: string; text: string }[] => {
-  const highlights = useHighlightsStore.getState().highlights;
+  const clips = useClipsStore.getState().clips;
   const categories = useCategoriesStore.getState().categories;
   const nameById = new Map(
     categories.map((category) => [category.id, category.name]),
   );
-  return highlights
-    .filter((highlight) => highlight.note.trim().length > 0)
-    .map((highlight) => ({
-      id: `note:${highlight.id}`,
+  return clips
+    .filter((clip) => (clip.note ?? "").trim().length > 0)
+    .map((clip) => ({
+      id: `note:${clip.id}`,
       text: buildNoteText(
-        highlight.title,
-        highlight.note,
-        highlight.categoryId ? nameById.get(highlight.categoryId) : undefined,
+        clip.title,
+        clip.note ?? "",
+        clip.categoryId ? nameById.get(clip.categoryId) : undefined,
       ),
     }));
 };

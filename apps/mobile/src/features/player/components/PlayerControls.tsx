@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Gauge,
   Hand,
-  Highlighter,
   ListVideo,
   Maximize,
   Minimize,
@@ -51,8 +50,6 @@ export interface PlayerControlsProps {
   onSeek: (time: number) => void;
   onBack: () => void;
   onOpenSubtitles: () => void;
-  /** Saves the current moment as a highlight (H1). */
-  onHighlight?: () => void;
   /** Starts clip mode at the current position (G1). */
   onClip?: () => void;
   onOpenEpisodes?: () => void;
@@ -64,7 +61,7 @@ export interface PlayerControlsProps {
   /** True when the video fills the screen and crops the edges. */
   isFill?: boolean;
   onToggleResize?: () => void;
-  /** Clips and highlights drawn on the seek bar. */
+  /** Clips drawn on the seek bar. */
   marks?: TimelineMark[];
   /** True when taps and gestures are locked. */
   locked?: boolean;
@@ -77,7 +74,7 @@ export interface PlayerControlsProps {
 // Preview chip that follows the finger on the seek bar. Compact, with a border
 // and a shadow so it reads over any video.
 const PREVIEW_WIDTH = 120;
-// A scrub near a clip or highlight slides onto it: how close, in pixels.
+// A scrub near a clip slides onto it: how close, in pixels.
 const SNAP_PX = 18;
 
 // The four zones of the top bar and the bottom bar use the same face, so a
@@ -100,7 +97,6 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   onSeek,
   onBack,
   onOpenSubtitles,
-  onHighlight,
   onClip,
   onOpenEpisodes,
   onPip,
@@ -341,17 +337,6 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               <Icon as={Scissors} size={18} className="text-white" />
             </TouchableOpacity>
           )}
-          {onHighlight && !ended && (
-            <TouchableOpacity
-              onPress={onHighlight}
-              onLongPress={() => showTip("Save a highlight")}
-              accessibilityRole="button"
-              accessibilityLabel="Save highlight"
-              className={`${BUTTON_BASE} size-10`}
-            >
-              <Icon as={Highlighter} size={20} className="text-white" />
-            </TouchableOpacity>
-          )}
           {onToggleResize && (
             <TouchableOpacity
               onPress={onToggleResize}
@@ -442,14 +427,14 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           <Text className="text-white font-medium text-[15px] leading-[22px]">
             {formatTime(previewTime)}
           </Text>
-          {/* Previous and next clip or highlight, when this episode has any. */}
+          {/* Previous and next clip, when this episode has any. */}
           {marks.length > 0 && (
             <View className="flex-row items-center gap-2">
               <TouchableOpacity
                 onPress={() => jumpToMark("prev")}
                 onLongPress={() => showTip("Previous clip")}
                 accessibilityRole="button"
-                accessibilityLabel="Previous clip or highlight"
+                accessibilityLabel="Previous clip"
                 className={`${BUTTON_BASE} size-8`}
               >
                 <Icon as={ChevronLeft} size={16} className="text-white" />
@@ -458,7 +443,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                 onPress={() => jumpToMark("next")}
                 onLongPress={() => showTip("Next clip")}
                 accessibilityRole="button"
-                accessibilityLabel="Next clip or highlight"
+                accessibilityLabel="Next clip"
                 className={`${BUTTON_BASE} size-8`}
               >
                 <Icon as={ChevronRight} size={16} className="text-white" />
@@ -508,7 +493,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
             }}
           />
 
-          {/* Clips above the bar, highlights below. Both use logo colours. */}
+          {/* Clips above the bar, in the clip colour. */}
           {trackWidth > 0 && marks.length > 0 && (
             <View
               pointerEvents="none"
@@ -526,18 +511,17 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                     ((mark.end - mark.start) / span) * trackWidth,
                   ),
                 );
-                const isClip = mark.kind === "clip";
                 return (
                   <View
-                    key={`${mark.kind}-${mark.start}-${mark.end}`}
+                    key={`${mark.start}-${mark.end}`}
                     style={{
                       position: "absolute",
                       left,
-                      top: isClip ? 12 : 25,
+                      top: 12,
                       width,
                       height: 3,
                       borderRadius: 2,
-                      backgroundColor: isClip ? ORCHID : PRIMARY,
+                      backgroundColor: ORCHID,
                       opacity: 0.9,
                     }}
                   />

@@ -6,8 +6,10 @@ import {
 } from "zustand/middleware";
 import { storage } from "@/features/shared/store/storage";
 
-// Clips the user made in the player. The list shows in the Highlights tab
-// under "Clips"; the file itself stays in the gallery and app storage.
+// Clips the user made in the player: a moment with a range, a note and a
+// category, and a short video cut out of the source when one was exported.
+// The list shows in the Clips tab; the file itself stays in the gallery and
+// app storage.
 
 const zustandStorage: StateStorage = {
   setItem: (name, value) => storage.set(name, value),
@@ -26,18 +28,35 @@ export interface Clip {
   episode?: number;
   startSeconds: number;
   endSeconds: number;
-  /** Empty when the cut failed but the moment is still saved. */
+  /**
+   * The cut video. Empty in two different cases: the moment was saved
+   * without asking for a file, or the cut ran and failed. `exported` tells
+   * them apart.
+   */
   path: string;
+  /** Set when a video file was asked for: an empty path then means it failed. */
+  exported?: boolean;
   galleryUri?: string;
   /** A still picked from inside the clip, for the card. */
   frameUri?: string;
   frameAt?: number;
   createdAt: string;
+  /** What the user wrote about the moment, if anything. */
+  note?: string;
   /** Category id, or missing when the clip has none. */
   categoryId?: string;
   /** Set when the clip is liked, so the reel can show only liked clips. */
   liked?: boolean;
   likedAt?: string;
+  /**
+   * Enough of the player route to play the moment from its source, which is
+   * what a clip without a file of its own falls back to.
+   */
+  mode?: string;
+  magnet?: string;
+  hash?: string;
+  downloadId?: string;
+  fileIndex?: number;
 }
 
 interface ClipsState {
@@ -103,8 +122,8 @@ export const useClipsStore = create<ClipsState>()(
       name: "clips-storage",
       storage: createJSONStorage(() => zustandStorage),
       // Clips saved before the media id was stored cannot be matched to an
-      // episode any more; they keep their place in the Highlights tab.
-      version: 1,
+      // episode any more; they keep their place in the Clips tab.
+      version: 2,
       migrate: (persisted) => {
         const state = persisted as { clips?: Partial<Clip>[] } | undefined;
         return {
@@ -112,6 +131,8 @@ export const useClipsStore = create<ClipsState>()(
           clips: (state?.clips ?? []).map((clip) => ({
             ...clip,
             mediaId: clip.mediaId ?? "",
+            // Everything before version 2 came out of the export button.
+            exported: clip.exported ?? true,
           })),
         } as ClipsState;
       },

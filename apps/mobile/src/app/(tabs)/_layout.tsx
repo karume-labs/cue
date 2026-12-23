@@ -3,7 +3,7 @@ import { Tabs } from "expo-router";
 // it can slide away while a list is read. expo-router ships this bar with the
 // navigator; the package root does not re-export it.
 import { BottomTabBar } from "expo-router/build/react-navigation/bottom-tabs";
-import { Compass, Highlighter, Library, Settings } from "lucide-react-native";
+import { Compass, Library, Scissors, Settings } from "lucide-react-native";
 import type React from "react";
 import { Animated, type ColorValue, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -43,8 +43,8 @@ const TabIcon: React.FC<{
 // The bar floats in the middle of the screen with a margin on both sides: a
 // bar that touches the edges looks like part of the system chrome.
 
-// Four tabs: Home, Library, Highlights, Settings. Downloads moved inside the
-// Library screen and Highlights took its slot (I1-I3). The bar floats over the
+// Four tabs: Home, Library, Clips, Settings. Downloads moved inside the
+// Library screen and Clips took its slot (I1-I3). The bar floats over the
 // content: a rounded card with a shadow, icon only, no labels. The tab screens
 // keep `tabBarSpace` room under their last item so nothing hides behind it.
 const TabLayout: React.FC = () => {
@@ -130,11 +130,11 @@ const TabLayout: React.FC = () => {
         }}
       />
       <Tabs.Screen
-        name="highlights"
+        name="clips"
         options={{
-          title: "Highlights",
+          title: "Clips",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon as={Highlighter} color={color} focused={focused} />
+            <TabIcon as={Scissors} color={color} focused={focused} />
           ),
         }}
       />

@@ -84,7 +84,7 @@ export const usePlaybackResume = ({
     const source = state.videoSource;
     if (resumedSourceRef.current === source) return;
 
-    // A highlight or clip jump wins over the saved position.
+    // A clip jump wins over the saved position.
     const target = startAtSeconds > 0 ? startAtSeconds : savedCurrentTime;
     if (target > 0 && (startAtSeconds > 0 || resumeMode === "resume")) {
       // Give the player a moment to load the source before seeking.

@@ -3,13 +3,14 @@ import {
   type BottomSheetBackdropProps,
   BottomSheetModal,
   BottomSheetScrollView,
+  BottomSheetTextInput,
 } from "@gorhom/bottom-sheet";
 import { ChevronDown, Play, RotateCcw, Scissors } from "lucide-react-native";
 import { forwardRef, useCallback, useEffect, useId, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { BORDER, POPOVER } from "@/lib/colors";
+import { BORDER, PLACEHOLDER, POPOVER } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
 import { setOverlayOpen } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
@@ -24,11 +25,16 @@ interface ClipSheetProps {
   /** True while the clip plays back as a preview. */
   previewing?: boolean;
   message?: string | null;
+  /** What the user wrote about the moment; kept for both ways of saving it. */
+  note: string;
+  onNoteChange: (note: string) => void;
   onAdjustStart: (delta: number) => void;
   onAdjustEnd: (delta: number) => void;
   onSetEndHere: () => void;
   onPreview: () => void;
   onExport: () => void;
+  /** Keeps the moment and its note, without cutting a file out of the video. */
+  onSave: () => void;
   /** Hides the sheet and lets the recording run in the player. */
   onMinimise: () => void;
   /** Leaves the editor and throws the marked range away. */
@@ -38,8 +44,11 @@ interface ClipSheetProps {
 
 const STEPS = [-5, -1, 1, 5];
 
-// The clip editor, as a bottom sheet like the subtitles. The video keeps
-// playing behind it, so the end can be marked at the moment the user wants.
+// The clip editor, as a bottom sheet like the subtitles. One sheet keeps the
+// whole moment: the range, a note about it, and the two ways to keep it -
+// the note alone, or the note plus a short video cut from the source. The
+// video keeps playing behind it, so the end can be marked at the moment the
+// user wants.
 const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
   (
     {
@@ -50,11 +59,14 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
       exporting = false,
       previewing = false,
       message,
+      note,
+      onNoteChange,
       onAdjustStart,
       onAdjustEnd,
       onSetEndHere,
       onPreview,
       onExport,
+      onSave,
       onMinimise,
       onCancel,
       onClose,
@@ -81,7 +93,10 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
 
     const length =
       endSeconds != null ? Math.max(0, endSeconds - startSeconds) : null;
-    const canExport = endSeconds != null && !exporting;
+    // Both ways of keeping the moment need a finished range: there has to be
+    // an end before there is anything to save or to cut.
+    const canKeep = endSeconds != null && !exporting;
+    const canExport = canKeep;
     // No end yet means the recording is still running: it can be hidden and
     // left to run, and it has not finished, so it cannot be exported.
     const recording = endSeconds == null;
@@ -94,12 +109,14 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
         backgroundStyle={{ backgroundColor: POPOVER }}
         handleIndicatorStyle={{ backgroundColor: BORDER }}
         enablePanDownToClose
+        android_keyboardInputMode="adjustResize"
         onDismiss={onClose}
         onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
       >
         {/* The sheet's own scroll view: a plain one grew past the sheet in
             landscape, so the Preview and Export row sat off the screen. */}
         <BottomSheetScrollView
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             paddingHorizontal: 20,
             paddingBottom: sheetBottom,
@@ -239,6 +256,34 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
               </Text>
             </TouchableOpacity>
           </View>
+
+          {/* The other way to keep the moment: the range and the note, with no
+              video cut out of the source. It sits under Export because that is
+              the button most people reach for, and above the note because the
+              note opens the keyboard. */}
+          <TouchableOpacity
+            onPress={onSave}
+            disabled={!canKeep}
+            accessibilityLabel="Save the moment without a video file"
+            className={`h-11 rounded-xl items-center justify-center mt-2 ${canKeep ? "bg-muted border border-border/60" : "bg-muted/40"}`}
+          >
+            <Text
+              className={`text-[15px] leading-[22px] font-semibold ${canKeep ? "text-foreground" : "text-muted-foreground/60"}`}
+            >
+              Save the moment
+            </Text>
+          </TouchableOpacity>
+
+          <BottomSheetTextInput
+            value={note}
+            onChangeText={onNoteChange}
+            placeholder="What happens here?"
+            placeholderTextColor={PLACEHOLDER}
+            multiline
+            className="mt-4 bg-muted border border-border/60 rounded-xl px-3 py-2 text-foreground min-h-24"
+            style={{ textAlignVertical: "top" }}
+            accessibilityLabel="Clip note"
+          />
         </BottomSheetScrollView>
       </BottomSheetModal>
     );

@@ -21,7 +21,7 @@ import { setOverlayOpen } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 
-interface HighlightsFilterButtonProps {
+interface ClipsFilterButtonProps {
   likedOnly: boolean;
   categoryId: string | null;
   categories: { id: string; name: string }[];
@@ -33,14 +33,14 @@ interface Draft {
   categoryId: string | null;
 }
 
-// Filter icon for the Highlights search bar: likes and categories in one
+// Filter icon for the Clips search bar: likes and categories in one
 // bottom sheet, the same way the home filter works.
-const HighlightsFilterButton = ({
+const ClipsFilterButton = ({
   likedOnly,
   categoryId,
   categories,
   onChange,
-}: HighlightsFilterButtonProps) => {
+}: ClipsFilterButtonProps) => {
   const colors = useThemeColors();
   const sheetBottom = useBottomInset();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
@@ -86,7 +86,7 @@ const HighlightsFilterButton = ({
         <TouchableOpacity
           onPress={handleOpenPress}
           accessibilityRole="button"
-          accessibilityLabel="Filter highlights"
+          accessibilityLabel="Filter clips"
           className="bg-card size-12 rounded-xl border border-border items-center justify-center"
         >
           <Icon as={ListFilterIcon} className="text-foreground" size={18} />
@@ -227,4 +227,4 @@ const Chip = ({
   </TouchableOpacity>
 );
 
-export default HighlightsFilterButton;
+export default ClipsFilterButton;

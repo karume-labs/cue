@@ -1,6 +1,6 @@
 import ClipExporter from "../../../modules/clip-exporter";
 
-// A still for a highlight or a clip. The native side tries several moments in
+// A still for a clip. The native side tries several moments in
 // the range and keeps the clearest one, so the card shows a picture of what the
 // user marked, not a black frame or a fade.
 //

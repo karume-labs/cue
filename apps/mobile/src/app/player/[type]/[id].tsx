@@ -17,7 +17,6 @@ import ClipSheet from "@/features/player/components/ClipSheet";
 import EpisodesSheet from "@/features/player/components/EpisodesSheet";
 import GestureHud from "@/features/player/components/GestureHud";
 import GestureLayer from "@/features/player/components/GestureLayer";
-import HighlightSheet from "@/features/player/components/HighlightSheet";
 import { PausedCredit } from "@/features/player/components/PausedCredit";
 import PlayerControls from "@/features/player/components/PlayerControls";
 import PlayerSpinnerOverlay from "@/features/player/components/PlayerSpinnerOverlay";
@@ -59,7 +58,6 @@ import {
 import { exportClip } from "@/services/clips/ClipService";
 import { pickFrame } from "@/services/media/framePicker";
 import { useClipsStore } from "@/stores/clipsStore";
-import { useHighlightsStore } from "@/stores/highlightsStore";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
 const PlayerDetailScreen = () => {
@@ -221,10 +219,6 @@ const PlayerDetailScreen = () => {
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const castSheetRef = useRef<BottomSheetModal>(null);
   const clipSheetRef = useRef<BottomSheetModal>(null);
-  const highlightSheetRef = useRef<BottomSheetModal>(null);
-  const [highlightStart, setHighlightStart] = useState(0);
-  const [highlightEnd, setHighlightEnd] = useState<number | null>(null);
-  const [highlightMessage, setHighlightMessage] = useState<string | null>(null);
   // Taps and gestures off: the controls stay up so the lock can be released.
   const [locked, setLocked] = useState(false);
   // Any touch on the player takes the paused credit away at once.
@@ -235,7 +229,6 @@ const PlayerDetailScreen = () => {
     return () => setPlaybackActive(false);
   }, []);
   const savedClips = useClipsStore((store) => store.clips);
-  const savedHighlights = useHighlightsStore((store) => store.highlights);
   // The first tip covers the picture. The film waits while it is up, so the
   // user does not have to rewind what played under the note.
   const [tipVisible, setTipVisible] = useState(false);
@@ -243,6 +236,9 @@ const PlayerDetailScreen = () => {
   const [clipEnd, setClipEnd] = useState<number | null>(null);
   const [clipExporting, setClipExporting] = useState(false);
   const [clipMessage, setClipMessage] = useState<string | null>(null);
+  // What the user writes about the moment. Both ways of keeping it take the
+  // same note: the moment alone, or the moment plus the cut video.
+  const [clipNote, setClipNote] = useState("");
   // A clip with no end yet is a recording that is still running. Hiding the
   // sheet leaves it running and puts a pill over the picture instead, so a
   // long relay leg can be watched while it is marked.
@@ -266,15 +262,12 @@ const PlayerDetailScreen = () => {
   const addClip = useClipsStore((store) => store.addClip);
   const setClipFrame = useClipsStore((store) => store.setFrame);
   const setClipPath = useClipsStore((store) => store.setPath);
-  const setHighlightFrame = useHighlightsStore((store) => store.setFrame);
   const stalled = useStallDetector({
     playing: state.isPlaying,
     isBuffering: state.isBuffering,
     currentTime: state.currentTime,
   });
-  const addHighlight = useHighlightsStore((store) => store.addHighlight);
-
-  // Only the clips and highlights of this episode go on the seek bar.
+  // Only the clips of this episode go on the seek bar.
   const timelineMarks = useMemo(
     () =>
       buildTimelineMarks({
@@ -289,19 +282,10 @@ const PlayerDetailScreen = () => {
             start: clip.startSeconds,
             end: clip.endSeconds,
           })),
-        highlights: savedHighlights
-          .filter(
-            (item) =>
-              item.mediaId === route.mediaId &&
-              item.season === route.activeSeason &&
-              item.episode === route.activeEpisodeNum,
-          )
-          .map((item) => ({ start: item.timeSeconds, end: item.endSeconds })),
         duration: state.duration,
       }),
     [
       savedClips,
-      savedHighlights,
       route.mediaId,
       route.activeSeason,
       route.activeEpisodeNum,
@@ -338,24 +322,15 @@ const PlayerDetailScreen = () => {
 
   // The card still is picked from inside the range as soon as the item is
   // saved, while the source is still open. Best effort: no frame, no picture.
-  const attachFrame = async (
-    kind: "clip" | "highlight",
-    id: string,
-    start: number,
-    end: number | null,
-  ) => {
+  const attachFrame = async (id: string, start: number, end: number | null) => {
     const frame = await pickFrame({
       sourceUri: state.videoSource,
       startSeconds: start,
       endSeconds: end,
-      name: `${kind}-${id}`,
+      name: `clip-${id}`,
     });
     if (!frame) return;
-    if (kind === "clip") {
-      setClipFrame(id, frame.uri, frame.atSeconds);
-    } else {
-      setHighlightFrame(id, frame.uri, frame.atSeconds);
-    }
+    setClipFrame(id, frame.uri, frame.atSeconds);
   };
 
   const title = route.isDirect
@@ -623,24 +598,14 @@ const PlayerDetailScreen = () => {
           subtitleSheetRef.current?.present();
         }}
         onClip={() => {
-          // One sheet at a time: the two editors would fight the same range.
-          highlightSheetRef.current?.dismiss();
           stopClipPreview();
           setClipStart(state.currentTime);
           setClipEnd(null);
           setClipMessage(null);
+          // A new moment starts with a clean sheet: the note belongs to the
+          // last one until the user writes again.
+          setClipNote("");
           clipSheetRef.current?.present();
-        }}
-        onHighlight={() => {
-          clipSheetRef.current?.dismiss();
-          stopClipPreview();
-          setClipStart(null);
-          setClipEnd(null);
-          setClipMessage(null);
-          setHighlightStart(state.currentTime);
-          setHighlightEnd(null);
-          setHighlightMessage(null);
-          highlightSheetRef.current?.present();
         }}
         onOpenEpisodes={
           route.mediaType === "tv"
@@ -735,6 +700,38 @@ const PlayerDetailScreen = () => {
         exporting={clipExporting}
         previewing={clipPreviewing}
         message={clipMessage}
+        note={clipNote}
+        onNoteChange={setClipNote}
+        onSave={() => {
+          if (clipStart == null || clipEnd == null) return;
+          stopClipPreview();
+          // The moment is kept with its note and no file of its own: the reel
+          // and the card open it from the source at the marked range, which is
+          // why the route is stored with it.
+          const entry = addClip({
+            mediaId: route.mediaId,
+            mediaType: route.mediaType,
+            tmdbId: route.tmdbId,
+            title: media.movie?.title ?? title,
+            season: route.activeSeason,
+            episode: route.activeEpisodeNum,
+            startSeconds: clipStart,
+            endSeconds: clipEnd,
+            path: "",
+            note: clipNote.trim() || undefined,
+            mode: route.mode,
+            magnet: route.magnet,
+            hash: route.hash,
+            downloadId: route.downloadId,
+            fileIndex: route.activeFileIndex,
+          });
+          void attachFrame(entry.id, clipStart, clipEnd);
+          console.info(
+            `[clip] saved moment ${Math.floor(clipStart)}s-${Math.floor(clipEnd)}s "${clipNote.trim()}"`,
+          );
+          clipSheetRef.current?.dismiss();
+          playerNote.showNotice("Saved to Clips.");
+        }}
         onAdjustStart={(delta) => {
           if (clipStart == null) return;
           stopClipPreview();
@@ -791,12 +788,19 @@ const PlayerDetailScreen = () => {
             mediaId: route.mediaId,
             mediaType: route.mediaType,
             tmdbId: route.tmdbId,
-            title: media.movie?.title ?? "clip",
+            title: media.movie?.title ?? title,
             season: route.activeSeason,
             episode: route.activeEpisodeNum,
             startSeconds: startAt,
             endSeconds: endAt,
             path: "",
+            exported: true,
+            note: clipNote.trim() || undefined,
+            mode: route.mode,
+            magnet: route.magnet,
+            hash: route.hash,
+            downloadId: route.downloadId,
+            fileIndex: route.activeFileIndex,
           });
           setClipExporting(true);
           setClipMessage("Cutting the clip…");
@@ -808,10 +812,10 @@ const PlayerDetailScreen = () => {
               sourceUri: state.videoSource,
               startSeconds: startAt,
               endSeconds: endAt,
-              title: media.movie?.title ?? "clip",
+              title: media.movie?.title ?? title,
             });
             setClipPath(entry.id, result.path, result.galleryUri);
-            void attachFrame("clip", entry.id, startAt, endAt);
+            void attachFrame(entry.id, startAt, endAt);
             clipSheetRef.current?.dismiss();
             playerNote.showNotice(
               result.galleryUri
@@ -820,10 +824,10 @@ const PlayerDetailScreen = () => {
             );
           } catch (error) {
             console.error("Clip export failed:", error);
-            void attachFrame("clip", entry.id, startAt, endAt);
+            void attachFrame(entry.id, startAt, endAt);
             clipSheetRef.current?.dismiss();
             playerNote.showNotice(
-              "The clip is in Highlights, but the file cut failed.",
+              "The moment is in Clips, but the file cut failed.",
             );
           } finally {
             setClipExporting(false);
@@ -868,57 +872,6 @@ const PlayerDetailScreen = () => {
           isFill={playerFit === "fill"}
         />
       )}
-
-      <HighlightSheet
-        ref={highlightSheetRef}
-        startSeconds={highlightStart}
-        endSeconds={highlightEnd}
-        currentTime={state.currentTime}
-        duration={state.duration}
-        episodeLabel={route.episodeSubtitle}
-        message={highlightMessage}
-        onSetEndHere={() => {
-          if (state.currentTime <= highlightStart + 0.5) {
-            setHighlightMessage("Let it play a little, then set the end.");
-            return;
-          }
-          console.info(`[highlight] end at ${Math.floor(state.currentTime)}s`);
-          setHighlightEnd(state.currentTime);
-          setHighlightMessage(null);
-        }}
-        onClose={() => {
-          setHighlightEnd(null);
-          setHighlightMessage(null);
-          highlightSheetRef.current?.dismiss();
-        }}
-        onSave={(start, end, note) => {
-          // A direct link has no TMDB title, so the name the user gave the
-          // stream stands in and the moment is kept all the same.
-          const entry = addHighlight({
-            mediaId: route.mediaId,
-            mediaType: route.mediaType,
-            tmdbId: route.tmdbId,
-            title: media.movie?.title ?? title,
-            season: route.activeSeason,
-            episode: route.activeEpisodeNum,
-            timeSeconds: start,
-            endSeconds: end,
-            note,
-            mode: route.mode,
-            magnet: route.magnet,
-            hash: route.hash,
-            downloadId: route.downloadId,
-            fileIndex: route.activeFileIndex,
-          });
-          void attachFrame("highlight", entry.id, start, end);
-          console.info(
-            `[highlight] saved ${Math.floor(start)}s-${Math.floor(end)}s "${note}"`,
-          );
-          highlightSheetRef.current?.dismiss();
-          setHighlightEnd(null);
-          setHighlightMessage(null);
-        }}
-      />
 
       <SubtitleSheet
         ref={subtitleSheetRef}

@@ -61,7 +61,7 @@ export const docForMovie = (
   boost: extras.boost ?? 0,
 });
 
-/** The text for a highlight note, which is its own small corpus. */
+/** The text for a clip's note, which is its own small corpus. */
 export const buildNoteText = (
   title: string,
   note: string,

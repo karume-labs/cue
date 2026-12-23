@@ -21,7 +21,7 @@
       "url": "https://seiyuu.karume.one",
       "iconAsset": "seiyuu",
       "category": "app",
-      "placements": ["library_empty", "highlights_empty", "search_idle"],
+      "placements": ["library_empty", "clips_empty", "search_idle"],
       "priority": 10,
       "enabled": true
     },
@@ -32,7 +32,7 @@
       "url": "https://doki.karume.one",
       "iconAsset": "doki",
       "category": "app",
-      "placements": ["library_empty", "highlights_empty", "search_idle"],
+      "placements": ["library_empty", "clips_empty", "search_idle"],
       "priority": 10,
       "enabled": true
     },
@@ -43,7 +43,7 @@
       "url": "https://github.com/karume-labs/yoink",
       "iconAsset": "yoink",
       "category": "app",
-      "placements": ["library_empty", "highlights_empty", "player_paused"],
+      "placements": ["library_empty", "clips_empty", "player_paused"],
       "priority": 5,
       "enabled": true
     },
@@ -54,7 +54,7 @@
       "url": "https://karume.one",
       "iconAsset": "karume",
       "category": "studio",
-      "placements": ["highlights_empty"],
+      "placements": ["clips_empty"],
       "priority": 1,
       "enabled": true
     }

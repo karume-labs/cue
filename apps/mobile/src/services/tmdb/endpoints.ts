@@ -84,6 +84,40 @@ export const recommendationsFor = async (
   return data.results.slice(0, 10).map((item) => toMovie(item, mediaType));
 };
 
+/**
+ * Titles similar to one title, one page at a time.
+ */
+export const similarFor = async (
+  mediaType: MediaType,
+  tmdbId: number,
+  page = 1,
+): Promise<Movie[]> => {
+  const data = await tmdbFetch<TMDBPaginated<TMDBResultItem>>(
+    `/${mediaType}/${tmdbId}/similar`,
+    { page },
+  );
+  return data.results.map((item) => toMovie(item, mediaType));
+};
+
+/**
+ * Popular titles that share the given genre ids, one page at a time.
+ */
+export const discoverByGenres = async (
+  mediaType: MediaType,
+  genreIds: number[],
+  page = 1,
+): Promise<Movie[]> => {
+  const params: Record<string, string | number> = {
+    page,
+  };
+  if (genreIds.length > 0) params.with_genres = genreIds.join(",");
+  const data = await tmdbFetch<TMDBDiscoverResponse>(
+    `/discover/${mediaType}`,
+    params,
+  );
+  return data.results.map((item) => toMovie(item, mediaType));
+};
+
 export const fetchMediaDetail = async (
   mediaType: MediaType,
   tmdbId: number,

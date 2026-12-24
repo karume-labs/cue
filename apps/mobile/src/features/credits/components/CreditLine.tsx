@@ -22,9 +22,6 @@ const ICONS: Record<string, ImageSourcePropType> = {
   karume: require("../../../../assets/credits/karume.png"),
 };
 
-const KARUME_LOGO = ICONS.karume;
-const LIGHT_TILE = "#EDE9FE";
-
 interface CreditLineProps {
   item: CreditItem;
   onDismiss?: () => void;
@@ -52,10 +49,10 @@ const CreditIcon: React.FC<{
 
   return (
     <View
-      className={`${sizeClass} rounded-xl overflow-hidden items-center justify-center border ${
+      className={`${sizeClass} rounded-md overflow-hidden items-center justify-center border ${
         onLightTile ? "border-transparent" : "bg-muted border-border/60"
       }`}
-      style={onLightTile ? { backgroundColor: LIGHT_TILE } : undefined}
+      style={{ backgroundColor: "#EDE9FE" }}
     >
       {remoteIcon || localIcon ? (
         <Image
@@ -66,30 +63,6 @@ const CreditIcon: React.FC<{
       ) : (
         <Text className={textClass}>{item.name.slice(0, 1)}</Text>
       )}
-    </View>
-  );
-};
-
-const Eyebrow: React.FC<{ item: CreditItem; onVideo?: boolean }> = ({
-  item,
-  onVideo = false,
-}) => {
-  const mark = onVideo ? 14 : 16;
-  return (
-    <View className="flex-row items-center gap-1.5">
-      <View
-        className="items-center justify-center overflow-hidden rounded-[4px]"
-        style={{ width: mark, height: mark, backgroundColor: LIGHT_TILE }}
-      >
-        <Image
-          source={KARUME_LOGO}
-          style={{ width: mark - 2, height: mark - 2 }}
-          resizeMode="contain"
-        />
-      </View>
-      <Text className="text-[11px] leading-[15px] font-bold uppercase tracking-[1.2px] text-primary">
-        {item.category === "studio" ? "From the maker" : "From Karume Labs"}
-      </Text>
     </View>
   );
 };
@@ -111,11 +84,10 @@ export const CreditLine: React.FC<CreditLineProps> = ({
   if (onVideo) {
     return (
       <View
-        className={`rounded-xl border border-primary/25 bg-card/95 ${className}`}
+        className={`rounded-md border border-primary/25 bg-card/95 ${className}`}
       >
-        <View className="overflow-hidden rounded-xl">
+        <View className="overflow-hidden rounded-md">
           <View className="flex-row items-center justify-between pl-3 pr-1.5 pt-2 pb-0.5">
-            <Eyebrow item={item} onVideo />
             {onDismiss && (
               <TouchableOpacity
                 onPress={onDismiss}
@@ -155,7 +127,7 @@ export const CreditLine: React.FC<CreditLineProps> = ({
                 {item.tagline}
               </Text>
             </View>
-            <View className="size-6 rounded-full bg-secondary items-center justify-center">
+            <View className="size-6 rounded-md bg-secondary items-center justify-center">
               <Icon as={ArrowUpRight} size={13} className="text-primary" />
             </View>
           </TouchableOpacity>
@@ -194,7 +166,7 @@ export const CreditLine: React.FC<CreditLineProps> = ({
             {item.tagline}
           </Text>
         </View>
-        <View className="size-9 rounded-full bg-muted/70 items-center justify-center">
+        <View className="size-9 rounded-md bg-muted/70 items-center justify-center">
           <Icon as={ArrowUpRight} size={15} className="text-muted-foreground" />
         </View>
       </TouchableOpacity>
@@ -203,17 +175,16 @@ export const CreditLine: React.FC<CreditLineProps> = ({
 
   return (
     <View
-      className={`overflow-hidden rounded-2xl border border-primary/20 bg-card ${className}`}
+      className={`overflow-hidden rounded-md border border-primary/20 bg-card ${className}`}
     >
       <View className="flex-row items-center justify-between pl-4 pr-2.5 pt-3 pb-1">
-        <Eyebrow item={item} />
         {onDismiss && (
           <TouchableOpacity
             onPress={onDismiss}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Hide this credit"
-            className="size-7 rounded-full bg-muted/60 items-center justify-center"
+            className="size-7 rounded-md bg-muted/60 items-center justify-center"
           >
             <Icon as={X} size={12} className="text-muted-foreground" />
           </TouchableOpacity>
@@ -245,7 +216,7 @@ export const CreditLine: React.FC<CreditLineProps> = ({
             {item.tagline}
           </Text>
         </View>
-        <View className="size-9 rounded-full bg-primary/15 items-center justify-center">
+        <View className="size-9 rounded-md bg-primary/15 items-center justify-center">
           <Icon as={ArrowUpRight} size={16} className="text-primary" />
         </View>
       </TouchableOpacity>

@@ -298,7 +298,7 @@ const ClipCard: React.FC<{
       ? "Cut failed, moment kept"
       : "Moment saved, no video";
   return (
-    <View className="bg-card border border-border/50 rounded-xl p-3 flex-row gap-3">
+    <View className="bg-card border border-border/50 rounded-md p-3 flex-row gap-3">
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={onOpen}
@@ -375,7 +375,7 @@ const EmptyState: React.FC<{ credit: ReturnType<typeof useCredit> }> = ({
   credit,
 }) => (
   <View className="items-center pt-16 gap-3 px-6">
-    <View className="size-14 rounded-full bg-card border border-border/60 items-center justify-center">
+    <View className="size-14 rounded-md bg-card border border-border/60 items-center justify-center">
       <Icon as={Scissors} size={22} className="text-primary" />
     </View>
     <Text className="text-foreground font-bold text-[17px] leading-[24px] text-center">

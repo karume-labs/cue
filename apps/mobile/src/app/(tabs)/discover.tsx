@@ -150,7 +150,7 @@ const DiscoverScreen = () => {
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="Watch history"
-          className="bg-card size-12 rounded-xl border border-border items-center justify-center"
+          className="bg-card size-12 rounded-md border border-border items-center justify-center"
         >
           <Icon as={HistoryIcon} className="text-foreground" size={18} />
         </TouchableOpacity>

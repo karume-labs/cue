@@ -65,7 +65,7 @@ const AboutScreen = () => {
         <View className="flex-row items-center gap-3 px-4 py-3">
           <TouchableOpacity
             onPress={() => router.back()}
-            className="size-10 bg-muted/60 items-center justify-center rounded-xl border border-border/10"
+            className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </TouchableOpacity>
@@ -88,10 +88,10 @@ const AboutScreen = () => {
         showsVerticalScrollIndicator={false}
       >
         <View className="items-center mb-8">
-          <View className="size-20 rounded-2xl bg-primary/15 items-center justify-center mb-4">
+          <View className="size-20 rounded-md bg-primary/15 items-center justify-center mb-4">
             <Image
               source={require("@/../public/core/icon.png")}
-              className="w-full h-full rounded-2xl"
+              className="w-full h-full rounded-md"
               resizeMode="contain"
             />
           </View>
@@ -104,7 +104,7 @@ const AboutScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           About the App
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl p-5 mb-6">
+        <View className="bg-card border border-border/50 rounded-md p-5 mb-6">
           <Text className="text-[15px] leading-[22px] text-muted-foreground">
             Cue is a media streaming and download app that lets you discover
             movies and TV shows, stream or download them via torrents, and watch
@@ -115,7 +115,7 @@ const AboutScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Credits
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl p-5 mb-6 gap-2">
+        <View className="bg-card border border-border/50 rounded-md p-5 mb-6 gap-2">
           {/* Wording and link follow the TMDB attribution guide. */}
           <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
             TMDB
@@ -137,7 +137,7 @@ const AboutScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Made by
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl overflow-hidden mb-6">
+        <View className="bg-card border border-border/50 rounded-md overflow-hidden mb-6">
           <TouchableOpacity
             onPress={() => router.push("/(tabs)/settings/attributions")}
             activeOpacity={0.7}
@@ -145,7 +145,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5"
           >
             <View className="flex-row items-center gap-4 flex-1">
-              <View className="size-11 rounded-xl overflow-hidden items-center justify-center bg-primary/15">
+              <View className="size-11 rounded-md overflow-hidden items-center justify-center bg-primary/15">
                 <Image
                   source={require("@/../assets/credits/karume.png")}
                   className="w-full h-full"
@@ -172,7 +172,7 @@ const AboutScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Updates
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl overflow-hidden mb-6">
+        <View className="bg-card border border-border/50 rounded-md overflow-hidden mb-6">
           {/* The same life cycle as the dialog, in one row: what is happening,
               and the one button that moves it on. */}
           <TouchableOpacity
@@ -186,7 +186,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5"
           >
             <View className="flex-row items-center gap-4 flex-1">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <Icon as={RefreshCw} className="text-primary" size={20} />
               </View>
               <View className="flex-1">
@@ -218,9 +218,9 @@ const AboutScreen = () => {
 
           {phase === "downloading" && (
             <View className="px-5 pb-4">
-              <View className="h-2 overflow-hidden rounded-full bg-muted">
+              <View className="h-2 overflow-hidden rounded-md bg-muted">
                 <View
-                  className="h-full rounded-full bg-primary"
+                  className="h-full rounded-md bg-primary"
                   style={{ width: `${Math.max(2, percent)}%` }}
                 />
               </View>
@@ -277,14 +277,14 @@ const AboutScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Links
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+        <View className="bg-card border border-border/50 rounded-md overflow-hidden">
           <TouchableOpacity
             onPress={() => Linking.openURL(PORTFOLIO_URL)}
             activeOpacity={0.7}
             className="flex-row items-center justify-between p-5 border-b border-border/10"
           >
             <View className="flex-row items-center gap-4">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <Icon as={Globe} className="text-primary" size={20} />
               </View>
               <View>
@@ -304,7 +304,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5 border-b border-border/10"
           >
             <View className="flex-row items-center gap-4">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <GithubIcon color={colors.primary} size={20} />
               </View>
               <View>
@@ -324,7 +324,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5 border-b border-border/10"
           >
             <View className="flex-row items-center gap-4">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <LinkedinIcon color={colors.primary} size={20} />
               </View>
               <View>
@@ -344,7 +344,7 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5"
           >
             <View className="flex-row items-center gap-4">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <TwitterIcon color={colors.primary} size={20} />
               </View>
               <View>

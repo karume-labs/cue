@@ -32,7 +32,7 @@ const TabIcon: React.FC<{
   focused: boolean;
 }> = ({ as, color, focused }) => (
   <View
-    className={`h-7 items-center justify-center rounded-full px-3 ${
+    className={`h-7 items-center justify-center rounded-md px-3 ${
       focused ? "bg-primary/15" : ""
     }`}
   >

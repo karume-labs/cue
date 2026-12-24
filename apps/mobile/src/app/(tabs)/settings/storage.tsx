@@ -65,7 +65,7 @@ const StorageScreen = () => {
         <View className="flex-row items-center gap-3 px-4 py-3">
           <TouchableOpacity
             onPress={() => router.back()}
-            className="size-10 bg-muted/60 items-center justify-center rounded-xl border border-border/10"
+            className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </TouchableOpacity>
@@ -96,7 +96,7 @@ const StorageScreen = () => {
             clearable
           </Text>
         </View>
-        <View className="flex-row items-center justify-between p-4 mb-4 bg-card border border-border/50 rounded-xl">
+        <View className="flex-row items-center justify-between p-4 mb-4 bg-card border border-border/50 rounded-md">
           <View className="flex-1 pr-4">
             <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Cached movie and show info
@@ -121,7 +121,7 @@ const StorageScreen = () => {
           </TouchableOpacity>
         </View>
 
-        <View className="flex-row items-center justify-between p-4 mb-4 bg-card border border-border/50 rounded-xl">
+        <View className="flex-row items-center justify-between p-4 mb-4 bg-card border border-border/50 rounded-md">
           <View className="flex-1 pr-4">
             <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Downloaded subtitles
@@ -144,7 +144,7 @@ const StorageScreen = () => {
           </TouchableOpacity>
         </View>
 
-        <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-xl">
+        <View className="flex-row items-center justify-between p-4 mb-6 bg-card border border-border/50 rounded-md">
           <View>
             <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Cues (protected)
@@ -173,7 +173,7 @@ const StorageScreen = () => {
                   {(movie.sizeMB / 1024).toFixed(2)} GB
                 </Text>
               </View>
-              <View className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+              <View className="h-1.5 w-full bg-muted rounded-md overflow-hidden">
                 <View
                   style={{
                     width: `${totalSizeMB > 0 ? (movie.sizeMB / totalSizeMB) * 100 : 0}%`,

@@ -158,7 +158,7 @@ const LibraryScreen = () => {
                 ? "Show your downloads"
                 : "Show your library"
             }
-            className="bg-card size-12 rounded-xl border border-border items-center justify-center"
+            className="bg-card size-12 rounded-md border border-border items-center justify-center"
           >
             <Icon
               as={segment === "library" ? DownloadIcon : LibraryIcon}
@@ -166,7 +166,7 @@ const LibraryScreen = () => {
               size={18}
             />
             {segment === "library" && activeDownloads > 0 && (
-              <View className="absolute top-2 right-2 size-2 rounded-full bg-primary" />
+              <View className="absolute top-2 right-2 size-2 rounded-md bg-primary" />
             )}
           </TouchableOpacity>
           {segment === "library" && (

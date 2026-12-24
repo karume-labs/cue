@@ -93,10 +93,10 @@ const SettingsScreen = () => {
         }}
       >
         <View className="mt-2 px-5">
-          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
             <View className="flex-row items-center justify-between p-5 border-b border-border/10">
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={Plane} className="text-primary" size={20} />
                 </View>
                 <View>
@@ -120,7 +120,7 @@ const SettingsScreen = () => {
               className="flex-row items-center justify-between p-5"
             >
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={Subtitles} className="text-primary" size={20} />
                 </View>
                 <View>
@@ -145,7 +145,7 @@ const SettingsScreen = () => {
 
             <View className="p-5 border-t border-border/10 gap-3">
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={Gauge} className="text-primary" size={20} />
                 </View>
                 <View>
@@ -182,7 +182,7 @@ const SettingsScreen = () => {
 
             <View className="p-5 border-t border-border/10 gap-3">
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={Maximize} className="text-primary" size={20} />
                 </View>
                 <View>
@@ -224,10 +224,10 @@ const SettingsScreen = () => {
           <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
             Appearance
           </Text>
-          <View className="bg-card border border-border/50 rounded-xl">
+          <View className="bg-card border border-border/50 rounded-md">
             <View className="p-5 gap-3">
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon
                     as={theme === "light" ? Sun : Moon}
                     className="text-primary"
@@ -283,10 +283,10 @@ const SettingsScreen = () => {
           <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
             Cues
           </Text>
-          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
             <View className="p-5 gap-3">
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={Sparkles} className="text-primary" size={20} />
                 </View>
                 <View className="flex-1">
@@ -348,10 +348,10 @@ const SettingsScreen = () => {
           <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
             Watch History
           </Text>
-          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
             <View className="flex-row items-center justify-between p-5">
               <View className="flex-row items-center gap-4 flex-1 pr-3">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={HistoryIcon} className="text-primary" size={20} />
                 </View>
                 <View className="flex-1">
@@ -397,7 +397,7 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-xl">
+          <View className="bg-card border border-border/50 rounded-md">
             <SourcesManager />
           </View>
         </View>
@@ -407,32 +407,32 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-xl">
+          <View className="bg-card border border-border/50 rounded-md">
             <DownloadStorage />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-xl">
+          <View className="bg-card border border-border/50 rounded-md">
             <BackupManager />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-xl">
+          <View className="bg-card border border-border/50 rounded-md">
             <TmdbKeySettings />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
             <TouchableOpacity
               onPress={resetOnboarding}
               activeOpacity={0.7}
               className="flex-row items-center justify-between p-5"
             >
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={RotateCcw} className="text-primary" size={20} />
                 </View>
                 <View>
@@ -453,7 +453,7 @@ const SettingsScreen = () => {
 
             <View className="flex-row items-center justify-between p-5 border-t border-border/10">
               <View className="flex-row items-center gap-4 flex-1 pr-3">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={Sparkles} className="text-primary" size={20} />
                 </View>
                 <View className="flex-1">
@@ -475,14 +475,14 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
             <TouchableOpacity
               onPress={() => router.push("/(tabs)/settings/about")}
               activeOpacity={0.7}
               className="flex-row items-center justify-between p-5"
             >
               <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={Info} className="text-primary" size={20} />
                 </View>
                 <View>

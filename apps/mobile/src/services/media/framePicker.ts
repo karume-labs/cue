@@ -38,14 +38,8 @@ export const pickFrame = async ({
       end * 1000,
       name,
     );
-    console.info(
-      `[frame] ${name} at ${Math.round(result.atMs / 1000)}s score ${result.score.toFixed(2)}`,
-    );
     return { uri: `file://${result.uri}`, atSeconds: result.atMs / 1000 };
-  } catch (error) {
-    console.info(
-      `[frame] none for ${name}: ${error instanceof Error ? error.message : String(error)}`,
-    );
+  } catch (_error) {
     return null;
   }
 };

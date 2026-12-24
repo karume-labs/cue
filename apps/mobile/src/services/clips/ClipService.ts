@@ -43,9 +43,7 @@ export const exportClip = async (params: {
       const asset = await MediaLibrary.createAssetAsync(`file://${path}`);
       galleryUri = asset.uri;
     }
-  } catch (error) {
-    console.info(`[clip] gallery save failed: ${String(error)}`);
-  }
+  } catch (_error) {}
 
   return { path, galleryUri };
 };

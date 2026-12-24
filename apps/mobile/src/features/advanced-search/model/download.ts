@@ -225,7 +225,6 @@ export const reconcileAdvancedSearch = async (): Promise<void> => {
     partialBytes: partialBytes(),
   });
   if (result.status !== store.status) {
-    console.info("[advanced-search] reconcile:", result.reason);
     store.setStatus(result.status);
   }
   if (store.status === "DISABLED" || store.status === "OPTED_OUT") {

@@ -1,6 +1,7 @@
-import { Heart, Maximize } from "lucide-react-native";
+import { Check, Download, Heart, Maximize } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Image,
   Pressable,
@@ -12,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Video, { type VideoRef } from "react-native-video";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { saveMomentFile } from "@/features/clips/saveMoment";
 import { PRIMARY } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
 import type { ReelEntry } from "./types";
@@ -47,8 +49,23 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
   const { uri, error, loading } = useReelSource(active ? entry : null);
   const [position, setPosition] = useState(entry.start);
   const [duration, setDuration] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(Boolean(entry.path));
   const heartAnim = useRef(new Animated.Value(0)).current;
   const lastTapAt = useRef(0);
+
+  const handleSave = useCallback(async () => {
+    if (saving || saved) return;
+    setSaving(true);
+    try {
+      await saveMomentFile(entry);
+      setSaved(true);
+    } catch {
+      // The source is gone or the cut failed: the moment stays in Clips.
+    } finally {
+      setSaving(false);
+    }
+  }, [entry, saving, saved]);
 
   const rangeStart = entry.start;
   const rangeEnd = entry.end;
@@ -232,6 +249,23 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
             className={entry.liked ? "text-primary" : "text-white"}
             fill={entry.liked ? PRIMARY : "transparent"}
           />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={handleSave}
+          disabled={saving || saved}
+          accessibilityRole="button"
+          accessibilityLabel={saved ? "Clip saved" : "Save the clip"}
+          className="size-11 items-center justify-center rounded-md bg-black/50"
+        >
+          {saving ? (
+            <ActivityIndicator size="small" color="#fff" />
+          ) : (
+            <Icon
+              as={saved ? Check : Download}
+              size={20}
+              className="text-white"
+            />
+          )}
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => onOpenPlayer(entry)}

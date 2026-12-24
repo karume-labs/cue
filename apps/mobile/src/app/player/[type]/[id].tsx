@@ -86,9 +86,7 @@ const PlayerDetailScreen = () => {
   // D2: one key per stream. A new key makes a new player, so the next file in
   // a pack never reuses the old, ended instance.
   const videoKey = `${route.hash ?? route.mode ?? "src"}:${route.activeFileIndex ?? "auto"}:${state.videoSource ?? ""}`;
-  useEffect(() => {
-    console.info(`[next] source key=${videoKey.slice(0, 120)}`);
-  }, [videoKey]);
+  useEffect(() => {}, []);
 
   // A dead source stays on the buffering spinner forever when the tracker has
   // no peer for it. A slow but healthy source is different: its downloaded
@@ -549,7 +547,6 @@ const PlayerDetailScreen = () => {
           onPinch={(mode) => {
             if (mode === playerFit) return;
             updateSettings({ playerFit: mode });
-            console.log(`[player] fit=${mode} (pinch)`);
             playerNote.showNotice(
               mode === "fill"
                 ? "Filled the screen. The edges are cropped."
@@ -577,7 +574,6 @@ const PlayerDetailScreen = () => {
         locked={locked}
         onToggleLock={() => {
           setLocked((value) => {
-            console.info(`[lock] gestures ${value ? "on" : "off"}`);
             return !value;
           });
           controls.interactControls();
@@ -591,7 +587,6 @@ const PlayerDetailScreen = () => {
         onToggleResize={() => {
           const next = playerFit === "fill" ? "fit" : "fill";
           updateSettings({ playerFit: next });
-          console.log(`[player] fit=${next}`);
         }}
         onOpenSubtitles={() => {
           state.setIsPlaying(false);
@@ -635,7 +630,6 @@ const PlayerDetailScreen = () => {
           castSheetRef.current?.dismiss();
           CastContext.getSessionManager()
             .startSession(deviceId)
-            .then((started) => console.info(`[cast] session ${started}`))
             .catch((error) => console.warn("[cast] session failed", error));
         }}
         onStopCast={() => {
@@ -726,9 +720,6 @@ const PlayerDetailScreen = () => {
             fileIndex: route.activeFileIndex,
           });
           void attachFrame(entry.id, clipStart, clipEnd);
-          console.info(
-            `[clip] saved moment ${Math.floor(clipStart)}s-${Math.floor(clipEnd)}s "${clipNote.trim()}"`,
-          );
           clipSheetRef.current?.dismiss();
           playerNote.showNotice("Saved to Clips.");
         }}
@@ -805,9 +796,6 @@ const PlayerDetailScreen = () => {
           setClipExporting(true);
           setClipMessage("Cutting the clip…");
           try {
-            console.info(
-              `[clip] export ${startAt}s-${endAt}s from ${state.videoSource?.slice(0, 60) ?? "none"}`,
-            );
             const result = await exportClip({
               sourceUri: state.videoSource,
               startSeconds: startAt,

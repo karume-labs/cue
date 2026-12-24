@@ -1,41 +1,45 @@
 import { Check, Clapperboard, FolderOpen, Save } from "lucide-react-native";
-import { useCallback, useEffect, useState } from "react";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { cn } from "@/lib/utils";
 import {
   getCueDirectoryPath,
   pickCueDirectory,
 } from "@/services/StorageLocation";
 
+export const FOLDER_STEP_ICON = FolderOpen;
+export const FOLDER_ICON = Clapperboard;
+
+export interface FolderSelectionSlideHandle {
+  /** Opens the folder picker. Returns the chosen path, or null. */
+  pick: () => Promise<string | null>;
+}
+
 interface FolderSelectionSlideProps {
   onFolderSelected?: (path: string | null) => void;
 }
 
-export const FolderSelectionSlide: React.FC<FolderSelectionSlideProps> = ({
-  onFolderSelected,
-}) => {
+// Shows where Cue keeps its files. It has no button of its own: the one
+// onboarding CTA opens the folder picker and then moves to the next step.
+export const FolderSelectionSlide = forwardRef<
+  FolderSelectionSlideHandle,
+  FolderSelectionSlideProps
+>(({ onFolderSelected }, ref) => {
   const [folder, setFolder] = useState<string | null>(
     () => getCueDirectoryPath() ?? null,
   );
-  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    setFolder(getCueDirectoryPath() ?? null);
-  }, []);
-
-  const handlePick = useCallback(async () => {
-    setBusy(true);
-    try {
+  useImperativeHandle(ref, () => ({
+    pick: async () => {
       const path = await pickCueDirectory();
-      setFolder(path);
-      onFolderSelected?.(path);
-    } finally {
-      setBusy(false);
-    }
-  }, [onFolderSelected]);
+      if (path) {
+        setFolder(path);
+        onFolderSelected?.(path);
+      }
+      return path ?? null;
+    },
+  }));
 
   return (
     <View className="w-full">
@@ -64,53 +68,19 @@ export const FolderSelectionSlide: React.FC<FolderSelectionSlideProps> = ({
           </View>
         </View>
         {folder && (
-          <Text
-            className="text-[13px] leading-[18px] text-muted-foreground mt-3 break-all"
-            numberOfLines={2}
-          >
-            {folder}
-          </Text>
+          <View className="flex-row items-center gap-2 mt-3">
+            <Icon as={Check} size={14} className="text-primary" />
+            <Text
+              className="text-[13px] leading-[18px] text-muted-foreground flex-1 break-all"
+              numberOfLines={2}
+            >
+              {folder}
+            </Text>
+          </View>
         )}
       </View>
-      <Button
-        variant={folder ? "secondary" : "outline"}
-        onPress={handlePick}
-        disabled={busy}
-        className="w-full min-h-12 py-3 rounded-md"
-      >
-        {folder && (
-          <Icon
-            as={Check}
-            size={16}
-            className={cn("text-secondary-foreground")}
-          />
-        )}
-        {!folder && (
-          <Icon as={FolderOpen} size={16} className="text-primary-foreground" />
-        )}
-        <Text
-          className="font-semibold text-[22px] leading-[28px]"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {busy
-            ? "Opening folder picker…"
-            : folder
-              ? "Change folder"
-              : "Choose a folder"}
-        </Text>
-      </Button>
-      {!folder && (
-        <Text className="text-[13px] leading-[18px] text-muted-foreground text-center mt-3">
-          If you skip this, a{" "}
-          <Text className="font-semibold text-foreground">Cue</Text> folder will
-          be created at the root of your{" "}
-          <Text className="font-semibold text-foreground">
-            Internal Storage
-          </Text>
-          . Pick a folder below to choose a different location.
-        </Text>
-      )}
     </View>
   );
-};
+});
+
+FolderSelectionSlide.displayName = "FolderSelectionSlide";

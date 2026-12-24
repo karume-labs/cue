@@ -54,9 +54,6 @@ const evictIfNeeded = (): void => {
       total -= file.size ?? 0;
       file.delete();
     }
-    console.info(
-      `[TMDB cache] trimmed to ${(total / (1024 * 1024)).toFixed(1)} MB`,
-    );
   } catch (error) {
     console.warn("[TMDB cache] trim failed", error);
   }

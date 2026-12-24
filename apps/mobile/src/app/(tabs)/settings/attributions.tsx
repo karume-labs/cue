@@ -6,7 +6,6 @@ import {
   Sparkles,
 } from "lucide-react-native";
 import {
-  Image,
   Linking,
   ScrollView,
   StatusBar,
@@ -26,9 +25,6 @@ import { useCreditsStore } from "@/features/credits/creditsStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { PORTFOLIO_URL } from "@/lib/constants";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
-
-const KARUME_LOGO = require("@/../assets/credits/karume.png");
-const LIGHT_TILE = "#EDE9FE";
 
 // Settings > Karume Labs, opened from the Made by card on About. It holds the
 // Karume Labs about, the one permanent list of my other projects, and the
@@ -84,16 +80,6 @@ const AttributionsScreen = () => {
         showsVerticalScrollIndicator={false}
       >
         <View className="items-center mb-8">
-          <View
-            className="size-24 rounded-md overflow-hidden items-center justify-center mb-4"
-            style={{ backgroundColor: LIGHT_TILE }}
-          >
-            <Image
-              source={KARUME_LOGO}
-              className="w-full h-full"
-              resizeMode="contain"
-            />
-          </View>
           <Text className="text-2xl font-bold text-foreground">
             Karume Labs
           </Text>
@@ -199,9 +185,6 @@ const AttributionsScreen = () => {
               onPress={async () => {
                 const result = await refreshCredits({ force: true });
                 setList(result.list);
-                console.info(
-                  `[credits] debug refresh ${result.source} items=${result.list.items.length}`,
-                );
               }}
               activeOpacity={0.7}
               className="flex-row items-center justify-between p-5 border-t border-border/10"
@@ -226,7 +209,6 @@ const AttributionsScreen = () => {
             <TouchableOpacity
               onPress={() => {
                 debugResetCaps();
-                console.info("[credits] debug caps reset");
               }}
               activeOpacity={0.7}
               className="flex-row items-center justify-between p-5 border-t border-border/10"

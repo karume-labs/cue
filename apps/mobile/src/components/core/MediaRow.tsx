@@ -1,5 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { ChevronRight } from "lucide-react-native";
 import { useMemo } from "react";
 import {
   FlatList,
@@ -9,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { RatingBadge } from "@/components/core/RatingBadge";
+import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import CueBadge, { NewEpisodeBadge } from "@/features/cues/CueBadge";
@@ -116,10 +118,16 @@ const MediaRow = ({
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`See all ${title}`}
+            className="flex-row items-center gap-0.5 rounded-md border border-border/60 bg-muted/40 px-3 py-1.5"
           >
-            <Text className="text-[13px] leading-[18px] font-semibold text-primary">
-              See all
+            <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
+              See more
             </Text>
+            <Icon
+              as={ChevronRight}
+              size={14}
+              className="text-muted-foreground"
+            />
           </TouchableOpacity>
         )}
       </View>

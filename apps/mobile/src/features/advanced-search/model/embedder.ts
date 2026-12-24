@@ -35,7 +35,6 @@ const create = async (): Promise<Embedder | null> => {
     const model = modelFile("model.pte");
     const tokenizer = modelFile("tokenizer.json");
     if (!model.exists || !tokenizer.exists) {
-      console.info("[advanced-search] model files are not on disk");
       return null;
     }
     // biome-ignore lint/suspicious/noExplicitAny: optional native module
@@ -48,13 +47,11 @@ const create = async (): Promise<Embedder | null> => {
       modelPath: model.uri.replace(/^file:\/\//, ""),
       tokenizerPath: tokenizer.uri.replace(/^file:\/\//, ""),
     };
-    console.info("[advanced-search] loading model from disk");
 
     // 0.10.x exposes a task runner; older builds exposed a module class. Both
     // are supported so the feature survives a library bump.
     if (typeof mod.createTextEmbedder === "function") {
       const runner = await loadWithRetry(mod, config);
-      console.info("[advanced-search] model loaded");
       return {
         embed: async (text: string) => runner.embed(text),
         unload: async () => {
@@ -72,7 +69,6 @@ const create = async (): Promise<Embedder | null> => {
       modelSource: config.modelPath,
       tokenizerSource: config.tokenizerPath,
     });
-    console.info("[advanced-search] model loaded");
     return {
       embed: async (text: string) => {
         const vector = await instance.forward(text);

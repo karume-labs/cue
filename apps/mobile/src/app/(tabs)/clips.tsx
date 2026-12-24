@@ -1,7 +1,21 @@
 import { router } from "expo-router";
-import { Film, Heart, Scissors, Tag, Trash2 } from "lucide-react-native";
+import {
+  Check,
+  Download,
+  Film,
+  Heart,
+  Scissors,
+  Tag,
+  Trash2,
+} from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { FlatList, Image, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -15,6 +29,7 @@ import {
 import CategorySheet from "@/features/clips/CategorySheet";
 import ClipsFilterButton from "@/features/clips/components/ClipsFilterButton";
 import { episodeLabel, groupByMedia } from "@/features/clips/groupByMedia";
+import { reelEntryFromClip, saveMomentFile } from "@/features/clips/saveMoment";
 import { useEpisodeInfo } from "@/features/clips/useEpisodeInfo";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
@@ -288,6 +303,20 @@ const ClipCard: React.FC<{
     clip.episode,
   );
   const label = episodeLabel(clip.season, clip.episode);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(Boolean(clip.path));
+  const handleSave = async () => {
+    if (saving || saved) return;
+    setSaving(true);
+    try {
+      await saveMomentFile(reelEntryFromClip(clip));
+      setSaved(true);
+    } catch {
+      // Keep the card as it is: the range is still stored.
+    } finally {
+      setSaving(false);
+    }
+  };
   // A clip without a file is either a moment kept with its note, or a cut that
   // failed after the moment was already saved.
   const status = clip.path
@@ -324,6 +353,30 @@ const ClipCard: React.FC<{
             </Text>
           </TouchableOpacity>
           <View className="flex-row items-center gap-1">
+            {!saved && (
+              <TouchableOpacity
+                onPress={handleSave}
+                disabled={saving}
+                accessibilityLabel={
+                  saving ? "Saving the clip" : "Save the clip"
+                }
+                className="size-8 items-center justify-center bg-muted rounded-xs"
+              >
+                {saving ? (
+                  <ActivityIndicator size="small" />
+                ) : (
+                  <Icon as={Download} size={14} className="text-foreground" />
+                )}
+              </TouchableOpacity>
+            )}
+            {saved && (
+              <View
+                accessibilityLabel="Clip saved"
+                className="size-8 items-center justify-center bg-muted rounded-xs"
+              >
+                <Icon as={Check} size={14} className="text-primary" />
+              </View>
+            )}
             <TouchableOpacity
               onPress={onTag}
               accessibilityLabel={

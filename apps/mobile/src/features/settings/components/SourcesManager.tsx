@@ -1,3 +1,9 @@
+import {
+  BottomSheetBackdrop,
+  type BottomSheetBackdropProps,
+  BottomSheetModal,
+  BottomSheetScrollView,
+} from "@gorhom/bottom-sheet";
 import * as DocumentPicker from "expo-document-picker";
 import { router } from "expo-router";
 import {
@@ -10,7 +16,7 @@ import {
   Server,
   Trash2,
 } from "lucide-react-native";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -22,8 +28,9 @@ import {
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
-import { PLACEHOLDER } from "@/lib/colors";
+import { BORDER, PLACEHOLDER, POPOVER } from "@/lib/colors";
 import { useBottomInset } from "@/lib/safeArea";
+import { useControlledSheet } from "@/lib/useControlledSheet";
 import {
   listSourceFiles,
   type RemoteFile,
@@ -89,6 +96,20 @@ const SourcesManager = () => {
     files: RemoteFile[];
     error?: string;
   } | null>(null);
+  // The add/edit form is a bottom sheet, like the other settings sheets.
+  const { sheetRef, handleDismiss } = useControlledSheet(draft != null);
+  const snapPoints = useMemo(() => ["82%"], []);
+  const renderBackdrop = useCallback(
+    (props: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop
+        {...props}
+        disappearsOnIndex={-1}
+        appearsOnIndex={0}
+        pressBehavior="close"
+      />
+    ),
+    [],
+  );
 
   const openNew = () => {
     setFormError(null);
@@ -401,133 +422,158 @@ const SourcesManager = () => {
         </View>
       </Modal>
 
-      {draft && (
-        <View className="rounded-md border border-border/60 bg-card p-4 gap-3">
-          <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
-            {draft.id ? "Edit source" : "New source"}
-          </Text>
+      <BottomSheetModal
+        ref={sheetRef}
+        snapPoints={snapPoints}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={{ backgroundColor: POPOVER }}
+        handleIndicatorStyle={{ backgroundColor: BORDER }}
+        enablePanDownToClose
+        android_keyboardInputMode="adjustResize"
+        onDismiss={handleDismiss}
+      >
+        <BottomSheetScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingTop: 8,
+            paddingBottom: sheetBottom,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          {draft && (
+            <View className="gap-3">
+              <Text className="text-foreground text-[17px] leading-[24px] font-semibold">
+                {draft.id ? "Edit source" : "New source"}
+              </Text>
 
-          <View className="flex-row gap-2">
-            {(
-              [
-                ["file", "A file on this phone"],
-                ["server", "My media server"],
-              ] as const
-            ).map(([kind, label]) => {
-              const active = draft.kind === kind;
-              return (
+              <View className="flex-row gap-2">
+                {(
+                  [
+                    ["file", "A file on this phone"],
+                    ["server", "My media server"],
+                  ] as const
+                ).map(([kind, label]) => {
+                  const active = draft.kind === kind;
+                  return (
+                    <TouchableOpacity
+                      key={kind}
+                      onPress={() => setDraft({ ...draft, kind })}
+                      accessibilityRole="button"
+                      accessibilityState={active ? { selected: true } : {}}
+                      accessibilityLabel={label}
+                      className={`flex-1 min-h-9 rounded-md border items-center justify-center px-2 ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/60"}`}
+                    >
+                      <Text
+                        className={`text-[13px] leading-[18px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
+                      >
+                        {label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <TextInput
+                value={draft.name}
+                onChangeText={(name) => setDraft({ ...draft, name })}
+                placeholder="Name"
+                placeholderTextColor={PLACEHOLDER}
+                accessibilityLabel="Source name"
+                className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
+              />
+
+              {draft.kind === "file" ? (
                 <TouchableOpacity
-                  key={kind}
-                  onPress={() => setDraft({ ...draft, kind })}
+                  onPress={pickFile}
                   accessibilityRole="button"
-                  accessibilityState={active ? { selected: true } : {}}
-                  accessibilityLabel={label}
-                  className={`flex-1 min-h-9 rounded-md border items-center justify-center px-2 ${active ? "bg-primary/15 border-primary/40" : "bg-muted/40 border-border/60"}`}
+                  accessibilityLabel="Choose a video file"
+                  className="h-11 rounded-md bg-muted border border-border/60 px-3 flex-row items-center gap-2"
                 >
+                  <Icon as={FolderOpen} size={15} className="text-primary" />
                   <Text
-                    className={`text-[13px] leading-[18px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
+                    numberOfLines={1}
+                    className="text-foreground text-[13px] leading-[18px] flex-1"
                   >
-                    {label}
+                    {draft.uri || "Choose a video file"}
                   </Text>
                 </TouchableOpacity>
-              );
-            })}
-          </View>
+              ) : (
+                <>
+                  <TextInput
+                    value={draft.uri}
+                    onChangeText={(uri) => setDraft({ ...draft, uri })}
+                    placeholder="https://media.example.com"
+                    placeholderTextColor={PLACEHOLDER}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="url"
+                    accessibilityLabel="Server address"
+                    className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
+                  />
+                  <TextInput
+                    value={draft.username}
+                    onChangeText={(username) =>
+                      setDraft({ ...draft, username })
+                    }
+                    placeholder="User name (optional)"
+                    placeholderTextColor={PLACEHOLDER}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    accessibilityLabel="Server user name"
+                    className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
+                  />
+                  <TextInput
+                    value={draft.password}
+                    onChangeText={(password) =>
+                      setDraft({ ...draft, password })
+                    }
+                    placeholder="Password (optional)"
+                    placeholderTextColor={PLACEHOLDER}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    accessibilityLabel="Server password"
+                    className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
+                  />
+                </>
+              )}
 
-          <TextInput
-            value={draft.name}
-            onChangeText={(name) => setDraft({ ...draft, name })}
-            placeholder="Name"
-            placeholderTextColor={PLACEHOLDER}
-            accessibilityLabel="Source name"
-            className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
-          />
+              {formError && (
+                <Text className="text-destructive text-[13px] leading-[18px]">
+                  {formError}
+                </Text>
+              )}
 
-          {draft.kind === "file" ? (
-            <TouchableOpacity
-              onPress={pickFile}
-              accessibilityRole="button"
-              accessibilityLabel="Choose a video file"
-              className="h-11 rounded-md bg-muted border border-border/60 px-3 flex-row items-center gap-2"
-            >
-              <Icon as={FolderOpen} size={15} className="text-primary" />
-              <Text
-                numberOfLines={1}
-                className="text-foreground text-[13px] leading-[18px] flex-1"
-              >
-                {draft.uri || "Choose a video file"}
-              </Text>
-            </TouchableOpacity>
-          ) : (
-            <>
-              <TextInput
-                value={draft.uri}
-                onChangeText={(uri) => setDraft({ ...draft, uri })}
-                placeholder="https://media.example.com"
-                placeholderTextColor={PLACEHOLDER}
-                autoCapitalize="none"
-                autoCorrect={false}
-                keyboardType="url"
-                accessibilityLabel="Server address"
-                className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
-              />
-              <TextInput
-                value={draft.username}
-                onChangeText={(username) => setDraft({ ...draft, username })}
-                placeholder="User name (optional)"
-                placeholderTextColor={PLACEHOLDER}
-                autoCapitalize="none"
-                autoCorrect={false}
-                accessibilityLabel="Server user name"
-                className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
-              />
-              <TextInput
-                value={draft.password}
-                onChangeText={(password) => setDraft({ ...draft, password })}
-                placeholder="Password (optional)"
-                placeholderTextColor={PLACEHOLDER}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-                accessibilityLabel="Server password"
-                className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[13px] leading-[18px]"
-              />
-            </>
+              <View className="flex-row justify-end gap-2">
+                <TouchableOpacity
+                  onPress={() => {
+                    setDraft(null);
+                    setFormError(null);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Cancel"
+                  className="min-h-9 px-4 rounded-md border border-border items-center justify-center"
+                >
+                  <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={save}
+                  accessibilityRole="button"
+                  accessibilityLabel="Save source"
+                  className="min-h-9 px-4 rounded-md bg-primary items-center justify-center"
+                >
+                  <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
+                    Save
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           )}
-
-          {formError && (
-            <Text className="text-destructive text-[13px] leading-[18px]">
-              {formError}
-            </Text>
-          )}
-
-          <View className="flex-row justify-end gap-2">
-            <TouchableOpacity
-              onPress={() => {
-                setDraft(null);
-                setFormError(null);
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Cancel"
-              className="min-h-9 px-4 rounded-md border border-border items-center justify-center"
-            >
-              <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
-                Cancel
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={save}
-              accessibilityRole="button"
-              accessibilityLabel="Save source"
-              className="min-h-9 px-4 rounded-md bg-primary items-center justify-center"
-            >
-              <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
-                Save
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
+        </BottomSheetScrollView>
+      </BottomSheetModal>
 
       <ConfirmSheet
         open={pendingRemove != null}

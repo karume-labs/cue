@@ -246,31 +246,31 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
             <TouchableOpacity
               onPress={onExport}
               disabled={!canExport}
-              accessibilityLabel="Export the clip"
+              accessibilityLabel="Save the clip"
               className={`flex-1 h-11 rounded-md items-center justify-center ${canExport ? "bg-primary" : "bg-muted/40"}`}
             >
               <Text
                 className={`text-[15px] leading-[22px] font-bold ${canExport ? "text-primary-foreground" : "text-muted-foreground/60"}`}
               >
-                {exporting ? "Saving…" : "Export"}
+                {exporting ? "Saving…" : "Save"}
               </Text>
             </TouchableOpacity>
           </View>
 
           {/* The other way to keep the moment: the range and the note, with no
-              video cut out of the source. It sits under Export because that is
+              video cut out of the source. It sits under Save because that is
               the button most people reach for, and above the note because the
               note opens the keyboard. */}
           <TouchableOpacity
             onPress={onSave}
             disabled={!canKeep}
-            accessibilityLabel="Save the moment without a video file"
+            accessibilityLabel="Keep the moment without a video file"
             className={`h-11 rounded-md items-center justify-center mt-2 ${canKeep ? "bg-muted border border-border/60" : "bg-muted/40"}`}
           >
             <Text
               className={`text-[15px] leading-[22px] font-semibold ${canKeep ? "text-foreground" : "text-muted-foreground/60"}`}
             >
-              Save the moment
+              Keep moment
             </Text>
           </TouchableOpacity>
 

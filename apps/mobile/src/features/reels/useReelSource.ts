@@ -15,6 +15,48 @@ interface ReelSourceState {
 // download, or the source the moment was saved from - which is what a clip
 // with no file of its own plays. A moment saved before its source was stored
 // cannot be played, and says so instead of showing black.
+//
+// Throws with a user-facing message when the source is gone, so the same
+// resolver can be used by the reel and by "Save" in the Clips list.
+export const resolveReelEntryUri = async (
+  entry: Pick<
+    ReelEntry,
+    | "path"
+    | "galleryUri"
+    | "mode"
+    | "magnet"
+    | "hash"
+    | "downloadId"
+    | "fileIndex"
+  >,
+): Promise<string> => {
+  if (entry.path) return `file://${entry.path}`;
+  if (entry.galleryUri) return entry.galleryUri;
+
+  if (entry.mode === "stream" && entry.hash) {
+    const magnet = decodeParam(entry.magnet);
+    if (!magnet) throw new Error("This moment has no source to play.");
+    return entry.fileIndex != null
+      ? await StreamService.startStreamingFile(
+          magnet,
+          entry.hash,
+          entry.fileIndex,
+        )
+      : await StreamService.startStreaming(magnet, entry.hash);
+  }
+
+  if (entry.mode === "local" && entry.downloadId) {
+    const download = useAppStore.getState().downloads[entry.downloadId];
+    const uri = download
+      ? ((await resolveDownloadFileUri(download)) ?? null)
+      : null;
+    if (!uri) throw new Error("This download is no longer on the device.");
+    return uri;
+  }
+
+  throw new Error("This moment has no source to play.");
+};
+
 export const useReelSource = (entry: ReelEntry | null): ReelSourceState => {
   const [state, setState] = useState<ReelSourceState>({
     uri: null,
@@ -27,91 +69,18 @@ export const useReelSource = (entry: ReelEntry | null): ReelSourceState => {
     setState({ uri: null, error: null, loading: true });
     if (!entry) return;
 
-    const resolve = async () => {
-      try {
-        if (entry.path) {
-          if (!cancelled) {
-            setState({
-              uri: `file://${entry.path}`,
-              error: null,
-              loading: false,
-            });
-          }
-          return;
-        }
-        if (entry.galleryUri) {
-          if (!cancelled) {
-            setState({
-              uri: entry.galleryUri,
-              error: null,
-              loading: false,
-            });
-          }
-          return;
-        }
-
-        // No file of its own: the moment plays from where it came from.
-        if (entry.mode === "stream" && entry.hash) {
-          const magnet = decodeParam(entry.magnet);
-          if (!magnet) {
-            if (!cancelled) {
-              setState({
-                uri: null,
-                error: "This moment has no source to play.",
-                loading: false,
-              });
-            }
-            return;
-          }
-          const url =
-            entry.fileIndex != null
-              ? await StreamService.startStreamingFile(
-                  magnet,
-                  entry.hash,
-                  entry.fileIndex,
-                )
-              : await StreamService.startStreaming(magnet, entry.hash);
-          if (!cancelled) {
-            setState({ uri: url, error: null, loading: false });
-          }
-          return;
-        }
-
-        if (entry.mode === "local" && entry.downloadId) {
-          const download = useAppStore.getState().downloads[entry.downloadId];
-          const uri = download
-            ? ((await resolveDownloadFileUri(download)) ?? null)
-            : null;
-          if (!cancelled) {
-            setState({
-              uri,
-              error: uri ? null : "This download is no longer on the device.",
-              loading: false,
-            });
-          }
-          return;
-        }
-
-        if (!cancelled) {
-          setState({
-            uri: null,
-            error: "This moment has no source to play.",
-            loading: false,
-          });
-        }
-      } catch (error) {
-        console.warn("Failed to open a moment in the reel", error);
-        if (!cancelled) {
-          setState({
-            uri: null,
-            error: "This moment could not be opened.",
-            loading: false,
-          });
-        }
-      }
-    };
-
-    void resolve();
+    void resolveReelEntryUri(entry)
+      .then((uri) => {
+        if (!cancelled) setState({ uri, error: null, loading: false });
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const message =
+          error instanceof Error && error.message
+            ? error.message
+            : "This moment could not be opened.";
+        setState({ uri: null, error: message, loading: false });
+      });
 
     return () => {
       cancelled = true;

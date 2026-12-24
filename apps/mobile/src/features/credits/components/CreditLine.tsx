@@ -87,7 +87,7 @@ export const CreditLine: React.FC<CreditLineProps> = ({
         className={`rounded-md border border-primary/25 bg-card/95 ${className}`}
       >
         <View className="overflow-hidden rounded-md">
-          <View className="flex-row items-center justify-between pl-3 pr-1.5 pt-2 pb-0.5">
+          <View className="flex-row items-center justify-between pl-2.5 pr-1 pt-1 pb-0">
             {onDismiss && (
               <TouchableOpacity
                 onPress={onDismiss}
@@ -106,29 +106,29 @@ export const CreditLine: React.FC<CreditLineProps> = ({
             activeOpacity={0.75}
             accessibilityRole="link"
             accessibilityLabel={label}
-            className="flex-row items-center gap-2.5 px-3 pt-1 pb-2.5"
+            className="flex-row items-center gap-2 px-2.5 pb-2"
           >
             <CreditIcon
               item={item}
-              sizeClass="size-8"
-              textClass="text-[13px] leading-[18px] font-bold text-muted-foreground"
+              sizeClass="size-7"
+              textClass="text-[12px] leading-[16px] font-bold text-muted-foreground"
             />
             <View className="flex-1">
               <Text
                 numberOfLines={1}
-                className="text-[13px] leading-[18px] font-bold text-card-foreground"
+                className="text-[12px] leading-[16px] font-bold text-card-foreground"
               >
                 {item.name}
               </Text>
               <Text
                 numberOfLines={1}
-                className="text-[12px] leading-[16px] text-muted-foreground"
+                className="text-[11px] leading-[14px] text-muted-foreground"
               >
                 {item.tagline}
               </Text>
             </View>
-            <View className="size-6 rounded-md bg-secondary items-center justify-center">
-              <Icon as={ArrowUpRight} size={13} className="text-primary" />
+            <View className="size-5 rounded-md bg-secondary items-center justify-center">
+              <Icon as={ArrowUpRight} size={12} className="text-primary" />
             </View>
           </TouchableOpacity>
         </View>
@@ -148,26 +148,26 @@ export const CreditLine: React.FC<CreditLineProps> = ({
         activeOpacity={0.7}
         accessibilityRole="link"
         accessibilityLabel={label}
-        className={`flex-row items-center gap-4 p-5 ${className}`}
+        className={`flex-row items-center gap-3 p-4 ${className}`}
       >
         <CreditIcon
           item={item}
-          sizeClass="size-11"
+          sizeClass="size-10"
           textClass="text-[15px] leading-[22px] font-bold text-muted-foreground"
         />
         <View className="flex-1">
-          <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+          <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
             {item.name}
           </Text>
           <Text
-            numberOfLines={2}
+            numberOfLines={1}
             className="mt-0.5 text-[13px] leading-[18px] text-muted-foreground"
           >
             {item.tagline}
           </Text>
         </View>
-        <View className="size-9 rounded-md bg-muted/70 items-center justify-center">
-          <Icon as={ArrowUpRight} size={15} className="text-muted-foreground" />
+        <View className="size-8 rounded-md bg-muted/70 items-center justify-center">
+          <Icon as={ArrowUpRight} size={14} className="text-muted-foreground" />
         </View>
       </TouchableOpacity>
     );
@@ -177,7 +177,7 @@ export const CreditLine: React.FC<CreditLineProps> = ({
     <View
       className={`overflow-hidden rounded-md border border-primary/20 bg-card ${className}`}
     >
-      <View className="flex-row items-center justify-between pl-4 pr-2.5 pt-3 pb-1">
+      <View className="flex-row items-center justify-between pl-3 pr-2 pt-2 pb-0.5">
         {onDismiss && (
           <TouchableOpacity
             onPress={onDismiss}
@@ -195,29 +195,29 @@ export const CreditLine: React.FC<CreditLineProps> = ({
         activeOpacity={0.75}
         accessibilityRole="link"
         accessibilityLabel={label}
-        className="flex-row items-center gap-3 px-4 pt-1.5 pb-4"
+        className="flex-row items-center gap-3 px-3 pt-1 pb-3"
       >
         <CreditIcon
           item={item}
-          sizeClass="size-12"
-          textClass="text-[17px] leading-[24px] font-bold text-muted-foreground"
+          sizeClass="size-10"
+          textClass="text-[15px] leading-[22px] font-bold text-muted-foreground"
         />
         <View className="flex-1">
           <Text
             numberOfLines={1}
-            className="text-[16px] leading-[22px] font-semibold text-foreground"
+            className="text-[15px] leading-[22px] font-semibold text-foreground"
           >
             {item.name}
           </Text>
           <Text
-            numberOfLines={2}
+            numberOfLines={1}
             className="mt-0.5 text-[13px] leading-[18px] text-muted-foreground"
           >
             {item.tagline}
           </Text>
         </View>
-        <View className="size-9 rounded-md bg-primary/15 items-center justify-center">
-          <Icon as={ArrowUpRight} size={16} className="text-primary" />
+        <View className="size-8 rounded-md bg-primary/15 items-center justify-center">
+          <Icon as={ArrowUpRight} size={14} className="text-primary" />
         </View>
       </TouchableOpacity>
     </View>

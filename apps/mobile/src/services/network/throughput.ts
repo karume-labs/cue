@@ -36,10 +36,8 @@ export const measureThroughput = async (): Promise<number> => {
       const kbps = Math.round((bytes * 8) / 1000 / seconds);
       cachedKbps = kbps;
       measuredAt = Date.now();
-      console.info(`[net] throughput ${kbps} kbit/s`);
       return kbps;
-    } catch (error) {
-      console.info(`[net] throughput probe failed: ${String(error)}`);
+    } catch (_error) {
       return cachedKbps;
     } finally {
       clearTimeout(timer);

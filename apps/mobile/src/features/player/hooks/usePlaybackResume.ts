@@ -90,9 +90,6 @@ export const usePlaybackResume = ({
       // Give the player a moment to load the source before seeking.
       const timer = setTimeout(() => {
         // Tagged so a device test can prove playback started at the saved time.
-        console.info(
-          `[resume] seek ${target}s (mode=${startAtSeconds > 0 ? "startAt" : resumeMode})`,
-        );
         state.videoRef.current?.seek(target);
         resumedSourceRef.current = source;
       }, 500);

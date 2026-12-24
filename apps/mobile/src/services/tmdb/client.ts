@@ -26,7 +26,6 @@ const fetchFromNetwork = async <T>(
   );
   // V2 Step 1 (item 10): request-count baseline for the cache workstream.
   // Tagged so `adb logcat -s ReactNativeJS` can count calls per screen load.
-  console.info(`[TMDB] ${response.status} ${path}`);
   if (!response.ok) {
     const body = await response.text();
     throw new Error(`TMDB request failed (${response.status}): ${body}`);
@@ -61,7 +60,6 @@ export const tmdbFetch = async <T>(
 
   const cached = readCache(cacheKey);
   if (cached) {
-    console.info(`[TMDB] cache ${cached.fresh ? "hit" : "stale"} ${path}`);
     if (!cached.fresh && !inFlight.has(cacheKey)) {
       // Serve the stale copy now and refresh it in the background.
       const refresh = fetchFromNetwork(apiKey, path, params, cacheKey);

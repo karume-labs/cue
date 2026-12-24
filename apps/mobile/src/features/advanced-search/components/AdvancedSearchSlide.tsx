@@ -1,7 +1,7 @@
 import { Check, Sparkles, WifiOff } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { AppState, TouchableOpacity, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { AppState, View } from "react-native";
 import { PageScroll } from "@/components/layout/PageScroll";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -11,12 +11,28 @@ import { formatModelSize, measureModelBytes } from "../model/manifest";
 import { requestNotificationPermission } from "../notifications";
 import { useAdvancedSearchStore } from "../state";
 
+// The onboarding CTA starts the download. Notifications are asked for first;
+// a "no" never blocks the download.
+export const enableAdvancedSearch = async () => {
+  await requestNotificationPermission();
+  useAdvancedSearchStore.getState().setStatus("DOWNLOADING");
+  void advancedSearchDownloader.start();
+};
+
+export const retryAdvancedSearch = () => {
+  useAdvancedSearchStore.getState().setStatus("DOWNLOADING");
+  void advancedSearchDownloader.start();
+};
+
 interface AdvancedSearchSlideProps {
-  /** Called when the user is done with this step, by any route. */
-  onContinue: () => void;
   topInset: number;
   /** Room left for a fixed button bar below the slide, in onboarding. */
   bottomPadding?: number;
+  /**
+   * Set on the standalone screen a notification opens. It adds one button for
+   * that screen; onboarding leaves it out, because the onboarding CTA acts.
+   */
+  onContinue?: () => void;
 }
 
 const EXAMPLES = ["funny cop show", "anime where the hero is a pirate"];
@@ -27,21 +43,19 @@ const EXAMPLES = ["funny cop show", "anime where the hero is a pirate"];
  * and can always leave after a failure.
  */
 export const AdvancedSearchSlide = ({
-  onContinue,
   topInset,
   bottomPadding = 24,
+  onContinue,
 }: AdvancedSearchSlideProps) => {
   const status = useAdvancedSearchStore((state) => state.status);
   const progress = useAdvancedSearchStore((state) => state.progress);
   const bytes = useAdvancedSearchStore((state) => state.bytes);
   const totalBytes = useAdvancedSearchStore((state) => state.totalBytes);
   const lastError = useAdvancedSearchStore((state) => state.lastError);
-  const setStatus = useAdvancedSearchStore((state) => state.setStatus);
   const [size, setSize] = useState(0);
   const [onCellular, setOnCellular] = useState(false);
   const [offline, setOffline] = useState(false);
-  const [permissionDenied, setPermissionDenied] = useState(false);
-
+  const [permissionDenied, _setPermissionDenied] = useState(false);
   // The exact size, read from the model files before anything is downloaded.
   useEffect(() => {
     let alive = true;
@@ -87,18 +101,6 @@ export const AdvancedSearchSlide = ({
     return () => subscription.remove();
   }, []);
 
-  const enable = useCallback(async () => {
-    const granted = await requestNotificationPermission();
-    setPermissionDenied(!granted);
-    setStatus("DOWNLOADING");
-    void advancedSearchDownloader.start();
-  }, [setStatus]);
-
-  const notNow = useCallback(() => {
-    setStatus("OPTED_OUT");
-    onContinue();
-  }, [onContinue, setStatus]);
-
   const percent = Math.round(progress * 100);
   const sizeLabel = useMemo(() => formatModelSize(size), [size]);
 
@@ -129,11 +131,13 @@ export const AdvancedSearchSlide = ({
           It works offline from now on. Titles are being prepared in the
           background, and search gets better as they arrive.
         </Text>
-        <Button className="w-full min-h-12 rounded-md" onPress={onContinue}>
-          <Text className="font-bold text-[17px] leading-[24px] text-primary-foreground">
-            Continue
-          </Text>
-        </Button>
+        {onContinue && (
+          <Button className="w-full min-h-12 rounded-md" onPress={onContinue}>
+            <Text className="font-bold text-[17px] leading-[24px] text-primary-foreground">
+              Continue
+            </Text>
+          </Button>
+        )}
       </>,
     );
   }
@@ -193,31 +197,23 @@ export const AdvancedSearchSlide = ({
         <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
           The download stopped.
         </Text>
-        <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-8">
-          {lastError ??
-            "The model did not arrive in one piece. Try again, or carry on without it."}
+        <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-2">
+          {lastError ?? "The model did not arrive in one piece. Try again."}
         </Text>
-        <Button
-          className="w-full min-h-12 rounded-md"
-          onPress={() => {
-            setStatus("DOWNLOADING");
-            void advancedSearchDownloader.start();
-          }}
-        >
-          <Text className="font-bold text-[17px] leading-[24px] text-primary-foreground">
-            Retry
+        {onContinue ? (
+          <Button
+            className="w-full min-h-12 rounded-md"
+            onPress={retryAdvancedSearch}
+          >
+            <Text className="font-bold text-[17px] leading-[24px] text-primary-foreground">
+              Retry
+            </Text>
+          </Button>
+        ) : (
+          <Text className="text-[13px] leading-[18px] text-muted-foreground text-center">
+            Tap Retry below to start the download again.
           </Text>
-        </Button>
-        <TouchableOpacity
-          onPress={notNow}
-          accessibilityRole="button"
-          accessibilityLabel="Continue without Advanced search"
-          className="mt-4 min-h-12 items-center justify-center rounded-md border border-border"
-        >
-          <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
-            Continue without Advanced search
-          </Text>
-        </TouchableOpacity>
+        )}
       </>,
     );
   }
@@ -261,22 +257,20 @@ export const AdvancedSearchSlide = ({
         </Text>
       )}
 
-      <View className="mt-8 flex-row gap-3">
+      {onContinue ? (
         <Button
-          variant="outline"
-          className="flex-1 min-h-12 rounded-md"
-          onPress={notNow}
+          className="mt-8 w-full min-h-12 rounded-md"
+          onPress={enableAdvancedSearch}
         >
-          <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
-            Not now
+          <Text className="font-bold text-[17px] leading-[24px] text-primary-foreground">
+            Download
           </Text>
         </Button>
-        <Button className="flex-1 min-h-12 rounded-md" onPress={enable}>
-          <Text className="text-[15px] leading-[22px] font-bold text-primary-foreground">
-            Enable
-          </Text>
-        </Button>
-      </View>
+      ) : (
+        <Text className="mt-8 text-[13px] leading-[18px] text-muted-foreground text-center">
+          Tap the button below to download it once.
+        </Text>
+      )}
     </>,
   );
 };

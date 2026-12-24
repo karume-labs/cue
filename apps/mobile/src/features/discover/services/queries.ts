@@ -1,14 +1,16 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
+  discoverByGenres,
   discoverMovies,
   discoverTv,
   fetchMediaDetail,
   fetchSeasonEpisodes,
   recommendationsFor,
   searchMulti,
+  similarFor,
   trending,
 } from "@/services/tmdb/endpoints";
-import { normalizeGenre } from "@/services/tmdb/genres";
+import { GENRE_IDS, normalizeGenre } from "@/services/tmdb/genres";
 import { searchTorrents } from "@/services/torrents/search";
 import type { MediaType, Movie, MovieResponse } from "@/types/movie";
 
@@ -66,12 +68,9 @@ export const fetchMediaDetailWithTorrents = async (
   // EZTV 6 s, so it always ends. A slow index therefore still ends with its
   // sources instead of being cut off, which used to leave the picker empty on
   // titles whose search took longer than the old 12 s cap.
-  const started = Date.now();
+  const _started = Date.now();
   try {
     const torrents = await searchTorrents(movie);
-    console.info(
-      `[sources] ${mediaType} ${id} torrents=${torrents.length} ms=${Date.now() - started}`,
-    );
     return { ...movie, torrents };
   } catch (error) {
     console.error("Failed to fetch torrents:", error);
@@ -183,6 +182,67 @@ export const useRecommendationsQuery = (mediaType: MediaType, id: number) => {
     queryKey: [...discoverKeys.details(), "similar", mediaType, id] as const,
     queryFn: () => recommendationsFor(mediaType, id),
     enabled: Boolean(mediaType && id),
+    staleTime: 5 * 60_000,
+  });
+};
+
+// One page of "More like this": TMDB similar titles, the recommendations on
+// the first page, and a genre discovery page when TMDB has few similar titles.
+// Every page is deduped and a title already seen never repeats.
+export const fetchMoreLikeThisPage = async (
+  mediaType: MediaType,
+  tmdbId: number,
+  page: number,
+  genreNames: string[],
+): Promise<{ items: Movie[]; hasMore: boolean }> => {
+  const [similar, recs] = await Promise.all([
+    similarFor(mediaType, tmdbId, page).catch(() => []),
+    page === 1 ? recommendationsFor(mediaType, tmdbId).catch(() => []) : [],
+  ]);
+  let items = [...recs, ...similar];
+  if (items.length === 0 && page <= 3) {
+    const ids = genreNames
+      .map((name) => {
+        const entry = GENRE_IDS[normalizeGenre(name) ?? name];
+        return entry?.[mediaType];
+      })
+      .filter((id): id is number => typeof id === "number");
+    if (ids.length > 0) {
+      items = await discoverByGenres(mediaType, ids, page).catch(() => []);
+    }
+  }
+  const seen = new Set<string>();
+  const unique = items.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+  return { items: unique, hasMore: page < 10 };
+};
+
+export const useMoreLikeThisQuery = (
+  mediaType: MediaType,
+  tmdbId: number,
+  genreNames: string[],
+) => {
+  // Genre names only change when the title changes, so the key stays stable.
+  const genresKey = genreNames.join(",");
+  return useInfiniteQuery({
+    queryKey: [
+      ...discoverKeys.details(),
+      "more-like-this",
+      mediaType,
+      tmdbId,
+      genresKey,
+    ] as const,
+    queryFn: ({ pageParam = 1 }) =>
+      fetchMoreLikeThisPage(mediaType, tmdbId, pageParam, genreNames),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
+      lastPage.hasMore && lastPage.items.length > 0
+        ? lastPageParam + 1
+        : undefined,
+    enabled: Boolean(mediaType && tmdbId),
     staleTime: 5 * 60_000,
   });
 };

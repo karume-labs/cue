@@ -177,14 +177,12 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
 
   const handlePiPStatusChanged = useCallback(
     (data: OnPictureInPictureStatusChangedData) => {
-      console.info(`[pip] active=${data.isActive}`);
       if (data.isActive) {
         setShowControls(false);
         return;
       }
       // Back from PiP: keep playing and show the controls. Stopping the stream
       // here forced a full restart of the episode, which is what D3 forbids.
-      console.info("[pip] returned, keep playing");
       setIsPlaying(true);
       interactControls();
       setPipRevision((value) => value + 1);
@@ -211,7 +209,6 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     ).catch((error) => {
       console.warn("[orientation] landscape lock failed", error);
     });
-    console.info("[bars] immersive on mount");
     setImmersive(true);
 
     return () => {
@@ -231,7 +228,6 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
-        console.info("[bars] app active, immersive re-applied");
         setImmersive(true);
         return;
       }

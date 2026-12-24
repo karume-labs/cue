@@ -256,6 +256,9 @@ const MediaDetailScreen = () => {
               movies={moreLikeThis.items}
               cueIds={moreLikeThis.cues}
               loading={isRecsLoading}
+              onSeeAll={() =>
+                router.push(`/similar/${mediaType}/${tmdbId}` as never)
+              }
             />
           </View>
         )}

@@ -151,6 +151,11 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   }, [showControls, fadeAnim]);
 
   const span = duration > 0 ? duration : 1;
+  // The slider track is inset by its thumb radius on each end, while the
+  // progress bars span the full box. Marks use the same inset so they line up
+  // with the track and the time they belong to.
+  const trackInset = 10;
+  const trackLength = Math.max(1, trackWidth - trackInset * 2);
   const previewTime = scrubbing ? scrubTime : currentTime;
   const previewWidth = Math.min(PREVIEW_WIDTH, trackWidth || PREVIEW_WIDTH);
   const previewLeft = Math.max(
@@ -501,14 +506,17 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
             >
               {marks.map((mark) => {
                 const left = Math.max(
-                  0,
-                  Math.min(trackWidth, (mark.start / span) * trackWidth),
+                  trackInset,
+                  Math.min(
+                    trackInset + trackLength,
+                    trackInset + (mark.start / span) * trackLength,
+                  ),
                 );
                 const width = Math.max(
                   3,
                   Math.min(
-                    trackWidth - left,
-                    ((mark.end - mark.start) / span) * trackWidth,
+                    trackInset + trackLength - left,
+                    ((mark.end - mark.start) / span) * trackLength,
                   ),
                 );
                 return (

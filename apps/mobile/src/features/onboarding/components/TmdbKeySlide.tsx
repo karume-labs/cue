@@ -1,13 +1,8 @@
-import type React from "react";
-import { useState } from "react";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import { Linking, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import {
-  KeyCheckButton,
-  type KeyCheckStatus,
-} from "@/features/onboarding/components/KeyCheckButton";
 import { TMDB_API_BASE_URL, TMDB_GUIDE_URL } from "@/lib/constants";
 
 export type KeyCheck = { ok: true } | { ok: false; message: string };
@@ -58,81 +53,96 @@ const KEY_STEPS = [
   "Copy the key shown as 'API Key' (not the Read Access Token) and paste it below.",
 ];
 
-interface TmdbKeySlideProps {
-  onValidKey: (key: string) => void;
+export interface TmdbKeySlideHandle {
+  /** Checks the typed key. Returns true when the key works and is saved. */
+  check: () => Promise<boolean>;
 }
 
-// Onboarding slide that asks for the TMDB key and checks it before continuing.
-export const TmdbKeySlide: React.FC<TmdbKeySlideProps> = ({ onValidKey }) => {
-  const [value, setValue] = useState("");
-  const [status, setStatus] = useState<KeyCheckStatus>("idle");
-  const [error, setError] = useState<string | null>(null);
+interface TmdbKeySlideProps {
+  onValidKey: (key: string) => void;
+  /** True while a check is running, so the onboarding CTA can show it. */
+  onCheckingChange: (checking: boolean) => void;
+}
 
-  const submit = async () => {
-    setStatus("checking");
-    setError(null);
-    const result = await checkTmdbKey(value);
-    if (result.ok) {
-      setStatus("accepted");
-      onValidKey(value.trim());
-    } else {
-      setStatus("rejected");
-      setError(result.message);
-    }
-  };
+// Onboarding slide that asks for the TMDB key. It has no button of its own:
+// the one onboarding CTA checks the key and moves to the next step.
+export const TmdbKeySlide = forwardRef<TmdbKeySlideHandle, TmdbKeySlideProps>(
+  ({ onValidKey, onCheckingChange }, ref) => {
+    const [value, setValue] = useState("");
+    const [checking, setChecking] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-  return (
-    <View className="gap-3">
-      <View className="gap-1">
-        <Text className="font-semibold">How to get a key</Text>
-        {KEY_STEPS.map((step, index) => (
-          <Text
-            key={step}
-            className="text-[15px] leading-[22px] text-muted-foreground"
+    useImperativeHandle(ref, () => ({
+      check: async () => {
+        if (checking) return false;
+        setChecking(true);
+        onCheckingChange(true);
+        setError(null);
+        try {
+          const result = await checkTmdbKey(value);
+          if (result.ok) {
+            onValidKey(value.trim());
+            return true;
+          }
+          setError(result.message);
+          return false;
+        } finally {
+          setChecking(false);
+          onCheckingChange(false);
+        }
+      },
+    }));
+
+    return (
+      <View className="gap-3">
+        <View className="gap-1">
+          <Text className="font-semibold">How to get a key</Text>
+          {KEY_STEPS.map((step, index) => (
+            <Text
+              key={step}
+              className="text-[15px] leading-[22px] text-muted-foreground"
+            >
+              {index + 1}. {step}
+            </Text>
+          ))}
+          <Button
+            variant="link"
+            className="self-start px-0"
+            onPress={() => Linking.openURL(TMDB_GUIDE_URL)}
           >
-            {index + 1}. {step}
+            <Text>Read the guide: how to get a TMDB key</Text>
+          </Button>
+          <Button
+            variant="link"
+            className="self-start px-0"
+            onPress={() => Linking.openURL(TMDB_API_SETTINGS_URL)}
+          >
+            <Text>Open themoviedb.org API page</Text>
+          </Button>
+        </View>
+        <Input
+          value={value}
+          onChangeText={(text) => {
+            setValue(text);
+            setError(null);
+          }}
+          placeholder="TMDB API key"
+          autoCapitalize="none"
+          autoCorrect={false}
+          editable={!checking}
+          accessibilityLabel="TMDB API key"
+        />
+        {error && (
+          <Text
+            className="text-[15px] leading-[22px] text-destructive/80"
+            accessibilityLiveRegion="polite"
+          >
+            {error}
           </Text>
-        ))}
-        <Button
-          variant="link"
-          className="self-start px-0"
-          onPress={() => Linking.openURL(TMDB_GUIDE_URL)}
-        >
-          <Text>Read the guide: how to get a TMDB key</Text>
-        </Button>
-        <Button
-          variant="link"
-          className="self-start px-0"
-          onPress={() => Linking.openURL(TMDB_API_SETTINGS_URL)}
-        >
-          <Text>Open themoviedb.org API page</Text>
-        </Button>
+        )}
       </View>
-      <Input
-        value={value}
-        onChangeText={(text) => {
-          setValue(text);
-          setError(null);
-          setStatus("idle");
-        }}
-        placeholder="TMDB API key"
-        autoCapitalize="none"
-        autoCorrect={false}
-        editable={status !== "checking"}
-      />
-      {error && (
-        // Soft red, the same weight as the rejected button: readable as an
-        // error without a loud line of full red under the field.
-        <Text className="text-[15px] leading-[22px] text-destructive/80">
-          {error}
-        </Text>
-      )}
-      <KeyCheckButton
-        status={status}
-        idleLabel="Check key"
-        onPress={submit}
-        disabled={!value.trim()}
-      />
-    </View>
-  );
-};
+    );
+  },
+);
+
+TmdbKeySlide.displayName = "TmdbKeySlide";

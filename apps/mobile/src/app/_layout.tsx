@@ -59,7 +59,6 @@ import {
   cancelSystemOrientationRestore,
   restoreSystemOrientation,
 } from "@/lib/appOrientation";
-import { themeTapAt } from "@/lib/themeTiming";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
   registerBackgroundTasks,
@@ -264,26 +263,19 @@ const RootLayout: React.FC = () => {
   }, []);
   const bootReady = fontsLoaded || Boolean(fontError) || bootTimedOut;
 
-  useEffect(() => {
-    console.info(
-      `[font] Inter loaded=${fontsLoaded} error=${fontError ?? "none"}`,
-    );
-  }, [fontsLoaded, fontError]);
+  useEffect(() => {}, []);
 
   // Theme choice: the same value drives the CSS variables and the native chrome.
   // setTheme also calls Appearance.setColorScheme, which makes Android redraw the
   // window, so the call is timed and logged to keep the cost visible.
   useEffect(() => {
-    const start = Date.now();
+    const _start = Date.now();
     // The Settings buttons already switched the theme in the press handler, in
     // the same batch as the store write. Setting it again here would notify
     // every styled component a second time for nothing.
     if (Uniwind.currentTheme !== theme) {
       Uniwind.setTheme(theme);
     }
-    console.info(
-      `[theme] applied ${theme} setTheme=${Date.now() - start}ms sinceTap=${themeTapAt() ? Date.now() - themeTapAt() : -1}ms`,
-    );
   }, [theme]);
 
   // Credits: the saved list (or the one in the APK) is in place at once. A
@@ -297,7 +289,6 @@ const RootLayout: React.FC = () => {
       // About still shows the list that came with the app.
       clearCreditsCache();
       setList(BUNDLED_CREDITS);
-      console.info("[credits] off: cache cleared, no requests");
       return;
     }
     setList(readCredits().list);
@@ -318,8 +309,7 @@ const RootLayout: React.FC = () => {
   // background and takes over when it arrives.
   useEffect(() => {
     let alive = true;
-    const start = applySavedCues();
-    console.info(`[cues] list ${start.source} count=${start.count}`);
+    const _start = applySavedCues();
     setCuesReady(true);
     // J6: fill the cache for any Cue that is not on disk yet.
     void preloadCues("app start");

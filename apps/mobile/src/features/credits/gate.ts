@@ -63,9 +63,7 @@ export const useCredit = (
     if (picked) {
       showingRef.current = picked.id;
       markShown(surface, picked.id, now);
-      console.info(`[credits] show ${picked.id} on ${surface}`);
     } else if (__DEV__) {
-      console.info(`[credits] none on ${surface}`);
     }
     setItem(picked);
   }, [
@@ -87,7 +85,6 @@ export const useCredit = (
     dismiss: () => {
       if (!item) return;
       dismissItem(item.id, Date.now());
-      console.info(`[credits] dismiss ${item.id} for 30 days`);
       setItem(null);
     },
   };

@@ -137,7 +137,6 @@ class StreamManager {
     try {
       await this.ensureDaemonStarted();
       await TorrentDaemon.cleanupStreamingDirectories();
-      console.info("[stream] orphaned stream data cleaned");
     } catch (error) {
       console.error("Failed to clean orphaned stream data:", error);
     }

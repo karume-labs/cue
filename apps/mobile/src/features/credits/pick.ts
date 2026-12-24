@@ -26,8 +26,7 @@ const isScheduled = (item: CreditItem, now: number): boolean => {
 /** The item to show on this surface now, or `null` when nothing may show. */
 // Dev only: says why nothing showed, so a device test can tell one rule from
 // another. Never runs in a release build.
-const blocked = (why: string, surface: CreditPlacement): null => {
-  if (__DEV__) console.info(`[credits] blocked ${why} on ${surface}`);
+const blocked = (_why: string, _surface: CreditPlacement): null => {
   return null;
 };
 

@@ -198,13 +198,9 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
       onControlsInteract();
       if (inMiddle) {
         // Double tap in the middle plays or pauses. A single tap never does.
-        console.info("[gesture] double tap center play/pause");
         onCenterTap();
         return;
       }
-      console.info(
-        `[gesture] double tap ${pageX < width / 2 ? "left" : "right"}`,
-      );
       if (pageX < width / 2) onDoubleTapLeft();
       else onDoubleTapRight();
       return;
@@ -217,7 +213,6 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
       // tap window; a tap that resolves during one does nothing.
       if (Date.now() - pinchAt.current < PINCH_TAP_GUARD_MS) return;
       // A single tap anywhere on free space only shows or hides the controls.
-      console.info("[gesture] single tap toggle controls");
       onSingleTap();
     }, DOUBLE_TAP_WINDOW_MS);
   };

@@ -28,14 +28,25 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PageScroll } from "@/components/layout/PageScroll";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import AdvancedSearchSlide from "@/features/advanced-search/components/AdvancedSearchSlide";
+import AdvancedSearchSlide, {
+  enableAdvancedSearch,
+  retryAdvancedSearch,
+} from "@/features/advanced-search/components/AdvancedSearchSlide";
 import { useAdvancedSearchStore } from "@/features/advanced-search/state";
-import { FolderSelectionSlide } from "@/features/onboarding/components/FolderSelectionSlide";
+import {
+  FolderSelectionSlide,
+  type FolderSelectionSlideHandle,
+} from "@/features/onboarding/components/FolderSelectionSlide";
 import {
   PermissionSlide,
   type PermissionSlideType,
+  permissionActionLabel,
+  permissionHint,
 } from "@/features/onboarding/components/PermissionSlide";
-import { TmdbKeySlide } from "@/features/onboarding/components/TmdbKeySlide";
+import {
+  TmdbKeySlide,
+  type TmdbKeySlideHandle,
+} from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
 import { useResponsive } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
@@ -179,9 +190,10 @@ const OnboardingScreen: React.FC = () => {
   const bottomControlsHeight = Math.max(insets.bottom, 24) + 16 + 64 + 24 + 56;
   const router = useRouter();
   const flatListRef = useRef<FlatList>(null);
-  // A download in progress holds the pager: the user cannot swipe away from a
-  // step whose whole job is that download. Someone who already answered this
-  // step (or finished it from a notification) starts after it.
+  const keyRef = useRef<TmdbKeySlideHandle>(null);
+  const folderRef = useRef<FolderSelectionSlideHandle>(null);
+  // A step holds the pager until it is done: the one CTA finishes the step and
+  // moves on, so a swipe can never skip the key, the model or a permission.
   const advancedStatus = useAdvancedSearchStore((state) => state.status);
   const advancedBlocking = advancedStatus === "DOWNLOADING";
   const advancedAnswered =
@@ -205,8 +217,9 @@ const OnboardingScreen: React.FC = () => {
   // answer, so it points the user at the missing step.
   const [lockedHint, setLockedHint] = useState(false);
   const [keyValid, setKeyValid] = useState(false);
+  const [checkingKey, setCheckingKey] = useState(false);
   // Saving to the gallery is offered here, but a "no" never blocks the way
-  // forward: export asks again at the moment the user saves a clip.
+  // forward: save asks again at the moment the user saves a clip.
   const [galleryAllowed, setGalleryAllowed] = useState(false);
   const [permissions, setPermissions] = useState<PermissionState>({
     notifications: false,
@@ -230,13 +243,16 @@ const OnboardingScreen: React.FC = () => {
       MediaLibrary.getPermissionsAsync(true).catch(() => null),
       Notifications.getPermissionsAsync().catch(() => null),
     ]);
-    setGalleryAllowed(media?.granted === true);
-    setPermissions({
+    const gallery = media?.granted === true;
+    const next: PermissionState = {
       notifications: notifications?.granted === true,
       writeSettings: SettingsPermission.isWriteSettingsGranted() === true,
       allFiles: TorrentDaemon.hasAllFilesAccess() === true,
       installApps: SettingsPermission.isInstallAppsGranted?.() === true,
-    });
+    };
+    setGalleryAllowed(gallery);
+    setPermissions(next);
+    return { ...next, gallery };
   }, []);
 
   useEffect(() => {
@@ -270,11 +286,12 @@ const OnboardingScreen: React.FC = () => {
     );
   };
 
-  // Only the key blocks the way forward. Everything else can be skipped and
-  // asked for later, where the user needs it.
+  // Only finished steps let the pager move, so every step is done through the
+  // one CTA that owns its action.
   const isSlideReady = (slide: OnboardingSlide): boolean => {
     if (slide.type === "tmdbKey") return keyValid;
-    if (slide.type === "advancedSearch") return !advancedBlocking;
+    if (slide.type === "advancedSearch") return advancedAnswered;
+    if (slide.permission) return permissionGranted(slide.permission);
     return true;
   };
 
@@ -327,22 +344,10 @@ const OnboardingScreen: React.FC = () => {
     router.replace("/(tabs)/discover");
   };
 
-  // The gallery dialog. It runs from a tap on the slide button only, and a
-  // refusal just leaves the toggle off.
-  const askMediaLibrary = useCallback(async () => {
-    const media = await MediaLibrary.requestPermissionsAsync(true).catch(
-      () => null,
-    );
-    const granted = media?.granted === true;
-    setGalleryAllowed(granted);
-    if (granted) setLockedHint(false);
-    return granted;
-  }, []);
-
-  // Each permission button asks for its own grant. The result is read back so
+  // Each permission is asked for by the one CTA. The result is read back so
   // the slide shows the granted state at once.
   const requestPermission = useCallback(
-    async (type: PermissionSlideType) => {
+    async (type: PermissionSlideType): Promise<boolean> => {
       try {
         if (type === "notifications") {
           await Notifications.requestPermissionsAsync().catch(() => null);
@@ -353,13 +358,22 @@ const OnboardingScreen: React.FC = () => {
         } else if (type === "installApps") {
           await SettingsPermission.requestInstallApps?.().catch(() => false);
         } else if (type === "mediaLibrary") {
-          await askMediaLibrary();
+          const media = await MediaLibrary.requestPermissionsAsync(true).catch(
+            () => null,
+          );
+          return media?.granted === true;
         }
       } finally {
-        await refreshPermissions();
+        // The state is refreshed below; the caller reads its own result.
       }
+      const next = await refreshPermissions();
+      if (type === "notifications") return next.notifications;
+      if (type === "writeSettings") return next.writeSettings;
+      if (type === "allFiles") return next.allFiles;
+      if (type === "installApps") return next.installApps;
+      return next.gallery;
     },
-    [askMediaLibrary, refreshPermissions],
+    [refreshPermissions],
   );
 
   const permissionGranted = (type: PermissionSlideType): boolean => {
@@ -370,27 +384,52 @@ const OnboardingScreen: React.FC = () => {
     return galleryAllowed;
   };
 
-  // The single onboarding CTA. It moves the user forward and nothing else:
-  // each permission slide has its own button that asks for its grant, so no
-  // system screen opens without a tap made on purpose.
+  // The single onboarding CTA. It does the step's own action and then moves
+  // to the next step, so no step can be skipped with a second button.
   const handleNext = async () => {
     if (busy) return;
+    const slide = slides[currentIndex];
     setBusy(true);
     try {
-      const slide = slides[currentIndex];
       if (slide.type === "tmdbKey" && !keyValid) {
-        setLockedHint(true);
-        return;
-      }
-      if (slide.type === "advancedSearch" && advancedBlocking) {
-        setLockedHint(true);
-        return;
-      }
-      if (slide.type === "storage" && !folderPath) {
-        const defaultPath = await setDefaultCueDirectory(false);
-        updateFolderPath(defaultPath);
+        const ok = await keyRef.current?.check();
+        if (!ok) {
+          setLockedHint(true);
+          return;
+        }
+      } else if (slide.type === "advancedSearch") {
+        if (advancedBlocking) {
+          setLockedHint(true);
+          return;
+        }
+        if (!advancedAnswered) {
+          if (advancedStatus === "DOWNLOAD_FAILED") {
+            retryAdvancedSearch();
+          } else {
+            await enableAdvancedSearch();
+          }
+          setLockedHint(false);
+          return;
+        }
+      } else if (slide.permission) {
+        if (!permissionGranted(slide.permission)) {
+          const ok = await requestPermission(slide.permission);
+          if (!ok) {
+            setLockedHint(true);
+            return;
+          }
+        }
+      } else if (slide.type === "storage" && !folderPathRef.current) {
+        const picked = await folderRef.current?.pick();
+        if (picked) {
+          updateFolderPath(picked);
+        } else {
+          const defaultPath = await setDefaultCueDirectory(false);
+          updateFolderPath(defaultPath);
+        }
       }
 
+      setLockedHint(false);
       if (currentIndex < slides.length - 1) {
         flatListRef.current?.scrollToIndex({
           index: currentIndex + 1,
@@ -407,10 +446,39 @@ const OnboardingScreen: React.FC = () => {
   // Keep the ref in sync so the pan responder always calls the latest version.
   handleNextRef.current = handleNext;
 
+  const currentSlide = slides[currentIndex];
   const hintText =
-    slides[currentIndex]?.type === "tmdbKey"
-      ? "Add a valid TMDB key on this slide first, then press Next."
-      : "Finish this step first, then press Next.";
+    currentSlide?.type === "tmdbKey"
+      ? "Add a valid TMDB key first, then press the button again."
+      : currentSlide?.type === "advancedSearch"
+        ? "Wait for the download to finish, then press the button again."
+        : currentSlide?.permission
+          ? permissionHint(currentSlide.permission)
+          : "Finish this step first, then press the button again.";
+
+  const advancedPercent = Math.round(
+    useAdvancedSearchStore((state) => state.progress) * 100,
+  );
+  let ctaLabel =
+    currentIndex === slides.length - 1 ? "Let's go golfing" : "Next";
+  if (currentSlide?.type === "welcome") {
+    ctaLabel = "Get started";
+  } else if (currentSlide?.type === "tmdbKey") {
+    ctaLabel = checkingKey ? "Checking…" : keyValid ? "Continue" : "Check key";
+  } else if (currentSlide?.type === "advancedSearch") {
+    if (advancedBlocking) ctaLabel = `Downloading ${advancedPercent}%`;
+    else if (advancedStatus === "DOWNLOAD_FAILED") ctaLabel = "Retry";
+    else if (advancedAnswered) ctaLabel = "Continue";
+    else ctaLabel = "Download";
+  } else if (
+    currentSlide?.permission &&
+    !permissionGranted(currentSlide.permission)
+  ) {
+    ctaLabel = permissionActionLabel(currentSlide.permission);
+  } else if (currentSlide?.type === "storage" && !folderPath) {
+    ctaLabel = "Choose folder";
+  }
+  const ctaDisabled = busy || checkingKey || advancedBlocking;
 
   return (
     <View className="flex-1 bg-background" {...swipePanResponder.panHandlers}>
@@ -465,6 +533,8 @@ const OnboardingScreen: React.FC = () => {
                     {item.description}
                   </Text>
                   <TmdbKeySlide
+                    ref={keyRef}
+                    onCheckingChange={setCheckingKey}
                     onValidKey={async (key) => {
                       await saveTmdbKey(key);
                       setKeyValid(true);
@@ -478,12 +548,6 @@ const OnboardingScreen: React.FC = () => {
             return (
               <View style={{ width }} className="flex-1">
                 <AdvancedSearchSlide
-                  onContinue={() => {
-                    flatListRef.current?.scrollToIndex({
-                      index: currentIndex + 1,
-                      animated: true,
-                    });
-                  }}
                   topInset={insets.top}
                   bottomPadding={bottomControlsHeight}
                 />
@@ -509,32 +573,22 @@ const OnboardingScreen: React.FC = () => {
                   <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-5">
                     {item.description}
                   </Text>
-                  <FolderSelectionSlide onFolderSelected={updateFolderPath} />
+                  <FolderSelectionSlide
+                    ref={folderRef}
+                    onFolderSelected={updateFolderPath}
+                  />
 
-                  {/* The gallery grant, said plainly. A "no" is fine here and
-                      the export asks again when a clip is saved. */}
-                  <View className="mt-4 flex-row items-center justify-between rounded-md border border-border/60 bg-card px-4 py-3">
-                    <View className="flex-1 pr-3">
-                      <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
-                        Save clips to your gallery
-                      </Text>
-                      <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                        {galleryAllowed
-                          ? "Allowed. Clips go to a Cue album."
-                          : "Optional. You can allow it when you save a clip."}
-                      </Text>
-                    </View>
-                    <Button
-                      variant={galleryAllowed ? "secondary" : "outline"}
-                      size="sm"
-                      className="min-h-9 rounded-md"
-                      disabled={galleryAllowed}
-                      onPress={askMediaLibrary}
-                    >
-                      <Text className="text-[13px] leading-[18px] font-bold">
-                        {galleryAllowed ? "Allowed" : "Allow"}
-                      </Text>
-                    </Button>
+                  {/* Gallery access is explained here and asked for again
+                      when a clip is saved. */}
+                  <View className="mt-4 rounded-md border border-border/60 bg-card px-4 py-3">
+                    <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
+                      Save clips to your gallery
+                    </Text>
+                    <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                      {galleryAllowed
+                        ? "Allowed. Clips go to a Cue album."
+                        : "Asked when you save your first clip."}
+                    </Text>
                   </View>
                 </PageScroll>
               </View>
@@ -563,7 +617,6 @@ const OnboardingScreen: React.FC = () => {
                   <PermissionSlide
                     type={type}
                     granted={permissionGranted(type)}
-                    onRequest={() => requestPermission(type)}
                   />
                 </PageScroll>
               </View>
@@ -598,7 +651,7 @@ const OnboardingScreen: React.FC = () => {
 
         <Button
           className="w-full min-h-12 py-3 rounded-md"
-          disabled={busy}
+          disabled={ctaDisabled}
           onPress={handleNext}
         >
           <Text
@@ -606,7 +659,7 @@ const OnboardingScreen: React.FC = () => {
             numberOfLines={1}
             adjustsFontSizeToFit
           >
-            {currentIndex === slides.length - 1 ? "Let's go golfing" : "Next"}
+            {ctaLabel}
           </Text>
         </Button>
       </View>

@@ -13,6 +13,5 @@ export const runMonthlyCuesResetIfDue = (now = Date.now()): boolean => {
   const last = state.lastCuesResetAt ?? 0;
   if (last > 0 && now - last < MONTHLY_CUES_RESET_MS) return false;
   state.resetCuesPreferences(now);
-  console.info("[cues] monthly reset level=heavy hidden=0");
   return true;
 };

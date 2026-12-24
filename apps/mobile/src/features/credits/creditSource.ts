@@ -109,23 +109,16 @@ export const refreshCredits = async (
     });
     if (response.status === 304) {
       markAttempt();
-      console.info("[credits] list unchanged");
       return { list: currentCredits(), source: "saved" };
     }
     if (!response.ok) throw new Error(`status ${response.status}`);
     const list = readCreditList(await response.json());
     if (!list) throw new Error("unusable list");
     save(list, response.headers.get("etag"));
-    console.info(
-      `[credits] list latest items=${list.items.length} enabled=${list.enabled}`,
-    );
     return { list, source: "latest" };
-  } catch (error) {
+  } catch (_error) {
     markAttempt();
     const fallback = saved ? "saved" : "bundled";
-    console.info(
-      `[credits] list ${fallback} (${error instanceof Error ? error.message : "no list"})`,
-    );
     return { list: currentCredits(), source: fallback };
   } finally {
     clearTimeout(timer);

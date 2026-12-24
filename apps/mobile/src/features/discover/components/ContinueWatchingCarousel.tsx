@@ -61,13 +61,33 @@ const ContinueWatchingCarousel = () => {
       allKnownMovies[m.id] = m;
     });
 
-    // Latest entry per title - episode entries dedupe to a single show card and
-    // carry the exact episode to resume.
+    // A show stores one episode slot per watched episode plus a show-level
+    // mirror slot. The mirror only repeats the latest write and must never hide
+    // the episodes, so entries with episode keys win.
+    const episodeMedia = new Set<string>();
+    for (const key of Object.keys(watchHistory)) {
+      const parsed = parseEpisodeKey(key);
+      if (parsed) episodeMedia.add(parsed.mediaId);
+    }
+
+    // Latest in-progress entry per title. A show whose last episode finished
+    // stays in the row with the next episode, so finishing one episode no
+    // longer removes the whole show. Marking an episode watched by hand still
+    // removes it.
     const inProgress: Record<
       string,
       {
         movie: Movie;
         resumeTarget?: { season: number; episode: number };
+        updatedAt: number;
+      }
+    > = {};
+    const finishedEpisode: Record<
+      string,
+      {
+        movie: Movie;
+        resumeTarget: { season: number; episode: number };
+        updatedAt: number;
       }
     > = {};
 
@@ -76,22 +96,68 @@ const ContinueWatchingCarousel = () => {
       const mediaId = parsed?.mediaId ?? id;
       const movie = entry.movie ?? allKnownMovies[mediaId];
       if (!movie) continue;
+      // The show-level mirror of a title that has episode entries is ignored:
+      // the episodes carry the real state.
+      if (!parsed && episodeMedia.has(mediaId)) continue;
       const progress = progressPercent(entry, movie);
+      const updatedAt = entry.updatedAt ?? 0;
+
       if (
-        progress <= CONTINUE_WATCHING_MIN_PERCENT ||
-        progress >= CONTINUE_WATCHING_MAX_PERCENT
+        progress > CONTINUE_WATCHING_MIN_PERCENT &&
+        progress < CONTINUE_WATCHING_MAX_PERCENT
       ) {
+        const current = inProgress[movie.id];
+        if (!current || updatedAt >= current.updatedAt) {
+          inProgress[movie.id] = {
+            movie,
+            resumeTarget: parsed
+              ? { season: parsed.season, episode: parsed.episode }
+              : undefined,
+            updatedAt,
+          };
+        }
         continue;
       }
-      inProgress[movie.id] = {
-        movie,
-        resumeTarget: parsed
-          ? { season: parsed.season, episode: parsed.episode }
-          : undefined,
-      };
+
+      // An episode that played to its natural end: offer the next episode.
+      if (
+        parsed &&
+        movie.mediaType === "tv" &&
+        progress >= CONTINUE_WATCHING_MAX_PERCENT &&
+        !entry.watched
+      ) {
+        const current = finishedEpisode[movie.id];
+        if (!current || updatedAt >= current.updatedAt) {
+          finishedEpisode[movie.id] = {
+            movie,
+            resumeTarget: {
+              season: parsed.season,
+              episode: parsed.episode + 1,
+            },
+            updatedAt,
+          };
+        }
+      }
     }
 
-    const nextMovies = Object.values(inProgress)
+    const entriesOut = new Map<
+      string,
+      {
+        movie: Movie;
+        resumeTarget?: { season: number; episode: number };
+        updatedAt: number;
+      }
+    >();
+    for (const [id, item] of Object.entries(inProgress))
+      entriesOut.set(id, item);
+    for (const [id, item] of Object.entries(finishedEpisode)) {
+      if (!entriesOut.has(id)) entriesOut.set(id, item);
+    }
+
+    const sorted = [...entriesOut.values()].sort(
+      (a, b) => b.updatedAt - a.updatedAt,
+    );
+    const nextMovies = sorted
       .map(({ movie }) => movie)
       .filter((movie) => {
         if (isOfflineMode && !isMediaDownloaded(downloads, movie.id))
@@ -103,8 +169,9 @@ const ContinueWatchingCarousel = () => {
       string,
       { season: number; episode: number }
     > = {};
-    for (const { movie, resumeTarget } of Object.values(inProgress)) {
-      if (resumeTarget) nextResumeTargets[movie.id] = resumeTarget;
+    for (const item of sorted) {
+      if (item.resumeTarget)
+        nextResumeTargets[item.movie.id] = item.resumeTarget;
     }
     return { movies: nextMovies, resumeTargets: nextResumeTargets };
     // completedSignature changes only when a download completes or is removed.

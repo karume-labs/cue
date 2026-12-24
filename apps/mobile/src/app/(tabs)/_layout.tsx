@@ -32,7 +32,7 @@ const TabIcon: React.FC<{
   focused: boolean;
 }> = ({ as, color, focused }) => (
   <View
-    className={`h-7 items-center justify-center rounded-md px-3 ${
+    className={`h-8 items-center justify-center rounded-md px-3 ${
       focused ? "bg-primary/15" : ""
     }`}
   >
@@ -98,16 +98,17 @@ const TabLayout: React.FC = () => {
           marginHorizontal: 32,
           bottom: insets.bottom + TAB_BAR_MARGIN,
           height: TAB_BAR_HEIGHT,
-          borderRadius: TAB_BAR_HEIGHT / 2,
+          // Rounded md like every other card in the app, not a full pill.
+          borderRadius: 14,
           borderTopWidth: 0,
           borderWidth: 1,
           borderColor: colors.border,
           backgroundColor: colors.card,
-          // The library puts the icons at the top of the box; this small top
-          // padding centres them in the bar.
+          // A little room above and below the icons keeps them centred and
+          // stops them touching the rounded edge.
           paddingTop: 10,
-          paddingBottom: 0,
-          paddingHorizontal: 10,
+          paddingBottom: 10,
+          paddingHorizontal: 12,
           elevation: 8,
           shadowColor: "#000000",
           shadowOpacity: 0.2,

@@ -102,7 +102,6 @@ export const CueMenuSheet = () => {
               <TouchableOpacity
                 onPress={() => {
                   unhideCue(target.key);
-                  console.info(`[cues] unhidden ${target.key}`);
                   close();
                 }}
                 activeOpacity={0.7}
@@ -141,7 +140,6 @@ export const CueMenuSheet = () => {
               <TouchableOpacity
                 onPress={() => {
                   hideCue(target.key);
-                  console.info(`[cues] hidden ${target.key}`);
                   markHidden();
                 }}
                 activeOpacity={0.7}

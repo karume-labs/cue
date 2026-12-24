@@ -76,12 +76,8 @@ export const refreshCues = async (): Promise<CueLoadResult> => {
     if (latest.length === 0) throw new Error("no usable Cues");
     saveCues(latest);
     setCues(latest);
-    console.info(`[cues] list latest count=${latest.length}`);
     return { source: "latest", count: latest.length };
-  } catch (error) {
-    console.info(
-      `[cues] refresh failed (${error instanceof Error ? error.message : "no list"}), kept the current list`,
-    );
+  } catch (_error) {
     return { source: "saved", count: 0 };
   }
 };

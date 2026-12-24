@@ -125,13 +125,12 @@ export const useCues = (): {
   const newEpisodeKey = candidates
     .map(({ movie }) => movie.lastEpisodeAir ?? "")
     .join("|");
-  const newEpisodeCount = newEpisodeIds(
+  const _newEpisodeCount = newEpisodeIds(
     candidates.map(({ movie }) => movie),
   ).length;
   useEffect(() => {
     if (!newEpisodeKey) return;
-    console.info(`[cues] new episode cues=${newEpisodeCount}`);
-  }, [newEpisodeKey, newEpisodeCount]);
+  }, [newEpisodeKey]);
 
   return { candidates, isLoading };
 };
@@ -156,13 +155,11 @@ export const useTasteProfile = (): TasteProfile => {
   // J3: proof for the 30-day recency term: franchises whose stored
   // last-watched time is inside the window.
   const cutoff = Date.now() - RECENT_WINDOW_MS;
-  const recent = [...taste.franchiseLastWatched.values()].filter(
+  const _recent = [...taste.franchiseLastWatched.values()].filter(
     (at) => at > cutoff,
   ).length;
-  const genres = Object.keys(taste.genres).length;
-  useEffect(() => {
-    console.info(`[cues] taste recent=${recent} genres=${genres}`);
-  }, [recent, genres]);
+  const _genres = Object.keys(taste.genres).length;
+  useEffect(() => {}, []);
 
   return taste;
 };
@@ -223,7 +220,7 @@ export { cueKey };
 export const useCuesRow = (
   limit = 12,
 ): { movies: Movie[]; cues: Set<string>; isLoading: boolean } => {
-  const started = useRef(Date.now());
+  const _started = useRef(Date.now());
   const { candidates, isLoading } = useCues();
   const hiddenList = useAppStore((state) => state.hiddenCues);
   const taste = useTasteProfile();
@@ -231,10 +228,7 @@ export const useCuesRow = (
 
   useEffect(() => {
     if (candidates.length === 0) return;
-    console.info(
-      `[cues] row ready cues=${Math.min(candidates.length, limit)} ms=${Date.now() - started.current}`,
-    );
-  }, [candidates.length, limit]);
+  }, [candidates.length]);
 
   return useMemo(() => {
     const hidden = new Set(hiddenKey ? hiddenKey.split(",") : []);

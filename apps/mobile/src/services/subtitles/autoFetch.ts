@@ -159,8 +159,7 @@ export const autoFetchSubtitle = async (params: {
     };
     new File(dir, `${name}.${language}.json`).write(JSON.stringify(result));
     return result;
-  } catch (error) {
-    console.info(`[subtitles] auto-fetch failed: ${String(error)}`);
+  } catch (_error) {
     return null;
   }
 };

@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Animated,
-  Appearance,
-  Image,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Animated, Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PRIMARY } from "@/lib/colors";
 
 // The native splash draws the same image at expo-splash-screen's default
 // imageWidth of 100 dp, which shows the reel at 152 px on this 416 dpi phone.
@@ -44,10 +36,9 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
   const shownRef = useRef(false);
   const [shown, setShown] = useState(false);
   const [minShown, setMinShown] = useState(false);
-  // Same colour as the native splash in this theme, so nothing flashes when
-  // the Android splash hands over to this overlay.
-  const dark = Appearance.getColorScheme() === "dark";
-  const background = dark ? "#0A0A0B" : "#1E1038";
+  // The splash is always black, in both themes, so nothing flashes when the
+  // Android splash hands over to this overlay.
+  const background = "#0A0A0B";
 
   // Start the hold timer only once this overlay has laid out and starts to
   // replace the native splash. The old timer started at mount, while the
@@ -109,13 +100,25 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
         }}
       >
         <View className="flex-row items-center gap-2">
-          {/* Tint the dark Karume mark with the app's lavender primary colour
-              so it stays visible on the dark splash without a background box. */}
-          <Image
-            source={KARUME_LOGO}
-            style={{ width: 30, height: 30, tintColor: PRIMARY }}
-            resizeMode="contain"
-          />
+          {/* The real Karume Labs mark on a light tile, so its own colours
+              stay clear on the black splash. */}
+          <View
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 8,
+              backgroundColor: "#EDE9FE",
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "hidden",
+            }}
+          >
+            <Image
+              source={KARUME_LOGO}
+              style={{ width: 26, height: 26 }}
+              resizeMode="contain"
+            />
+          </View>
           <Text className="text-[13px] leading-[18px] font-semibold tracking-[0.3px] text-white">
             Made by Karume Labs
           </Text>

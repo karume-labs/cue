@@ -14,11 +14,11 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#1E1038",
+        "backgroundColor": "#0A0A0B",
         "foregroundImage": "public/core/adaptive-icon.png"
       },
       "package": "com.karume_labs.cue",
-      "versionCode": 11,
+      "versionCode": 12,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES",
         "android.permission.CHANGE_WIFI_MULTICAST_STATE"
@@ -64,7 +64,7 @@
         "expo-splash-screen",
         {
           "image": "public/core/splash-icon.png",
-          "backgroundColor": "#1E1038",
+          "backgroundColor": "#0A0A0B",
           "dark": {
             "image": "public/core/splash-icon-dark.png",
             "backgroundColor": "#0A0A0B"

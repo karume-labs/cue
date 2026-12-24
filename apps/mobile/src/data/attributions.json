@@ -46,17 +46,6 @@
       "placements": ["library_empty", "clips_empty", "player_paused"],
       "priority": 5,
       "enabled": true
-    },
-    {
-      "id": "karume-labs",
-      "name": "Karume Labs",
-      "tagline": "I just never thought I couldn't",
-      "url": "https://karume.one",
-      "iconAsset": "karume",
-      "category": "studio",
-      "placements": ["clips_empty"],
-      "priority": 1,
-      "enabled": true
     }
   ]
 }

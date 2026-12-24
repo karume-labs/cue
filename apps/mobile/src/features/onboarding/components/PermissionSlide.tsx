@@ -1,7 +1,5 @@
 import { Check } from "lucide-react-native";
-import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
@@ -65,33 +63,23 @@ const PERMISSION_CONTENT: Record<
 interface PermissionSlideProps {
   type: PermissionSlideType;
   granted: boolean;
-  /**
-   * Opens the system dialog or the system settings page. It runs only when the
-   * user taps the button on this slide, so nobody is pulled out of the app
-   * before reading the slide.
-   */
-  onRequest: () => Promise<unknown>;
 }
 
-// Explains a permission, then offers one button that asks for it. Nothing is
-// asked on its own: the user reads the slide first and starts the request.
+/** Label of the one onboarding CTA while this permission is not granted yet. */
+export const permissionActionLabel = (type: PermissionSlideType): string =>
+  PERMISSION_CONTENT[type].actionLabel;
+
+/** Short hint shown when the user taps the CTA and still needs the grant. */
+export const permissionHint = (type: PermissionSlideType): string =>
+  PERMISSION_CONTENT[type].hint;
+
+// Explains a permission. It has no button of its own: the one onboarding CTA
+// opens the system dialog or settings page, and moves on once granted.
 export const PermissionSlide: React.FC<PermissionSlideProps> = ({
   type,
   granted,
-  onRequest,
 }) => {
   const content = PERMISSION_CONTENT[type];
-  const [asking, setAsking] = useState(false);
-
-  const ask = async () => {
-    if (asking) return;
-    setAsking(true);
-    try {
-      await onRequest();
-    } finally {
-      setAsking(false);
-    }
-  };
 
   return (
     <View className="w-full">
@@ -113,21 +101,9 @@ export const PermissionSlide: React.FC<PermissionSlideProps> = ({
           </Text>
         </View>
       ) : (
-        <View className="gap-3">
-          <Text className="text-[13px] leading-[18px] text-muted-foreground text-center">
-            {content.hint}
-          </Text>
-          <Button
-            variant="secondary"
-            onPress={ask}
-            disabled={asking}
-            accessibilityLabel={content.actionLabel}
-          >
-            <Text className="font-semibold">
-              {asking ? "Opening…" : content.actionLabel}
-            </Text>
-          </Button>
-        </View>
+        <Text className="text-[13px] leading-[18px] text-muted-foreground text-center">
+          {content.hint}
+        </Text>
       )}
     </View>
   );

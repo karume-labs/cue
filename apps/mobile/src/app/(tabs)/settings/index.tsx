@@ -255,12 +255,9 @@ const SettingsScreen = () => {
                         // render made the whole tree render twice, and the second
                         // pass is what held the colours back for about a second.
                         markThemeTap();
-                        const start = Date.now();
+                        const _start = Date.now();
                         Uniwind.setTheme(option.value);
                         updateSettings({ theme: option.value });
-                        console.info(
-                          `[theme] press ${option.value} write=${Date.now() - start}ms`,
-                        );
                       }}
                       accessibilityLabel={`Theme ${option.label}`}
                       activeOpacity={0.7}

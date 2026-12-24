@@ -11,7 +11,6 @@ export const useCueMenu = () => {
   return useCallback(
     (title: string, type: string, tmdbId: number) => {
       const key = cueKey({ type, tmdbId });
-      console.info(`[cues] menu open ${key}`);
       openMenu({ key, title });
     },
     [openMenu],

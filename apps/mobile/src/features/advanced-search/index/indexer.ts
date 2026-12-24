@@ -197,7 +197,6 @@ export const startIndexing = async (): Promise<void> => {
     let sinceSave = 0;
     for (const doc of items) {
       if (shouldPause()) {
-        console.info("[advanced-search] indexing paused");
         break;
       }
       if (index.has(doc.id)) continue;
@@ -219,9 +218,6 @@ export const startIndexing = async (): Promise<void> => {
     index.save();
     useAdvancedSearchStore.getState().setIndexedCount(index.size);
     publish({ indexed: index.size });
-    console.info(
-      `[advanced-search] indexed ${index.size} of ${items.length} documents`,
-    );
   } catch (error) {
     console.warn("[advanced-search] indexing failed", error);
   } finally {

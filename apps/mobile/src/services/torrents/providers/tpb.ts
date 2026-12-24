@@ -33,16 +33,13 @@ const fetchTpbTorrents = async (
 
   const response = await fetchWithTimeout(url);
   if (!response.ok) {
-    console.info(`[sources] tpb status=${response.status} ${url}`);
     return [];
   }
 
   const results = (await response.json()) as TpbResult[] | string;
   if (!Array.isArray(results)) {
-    console.info("[sources] tpb returned no list");
     return [];
   }
-  console.info(`[sources] tpb items=${results.length}`);
 
   // A movie query also returns other films that carry the same word
   // ("Home" also finds "Daddy's Home", "Home Sweet Hell"). A release name

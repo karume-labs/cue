@@ -104,7 +104,5 @@ export const registerBackgroundTasks = async () => {
     await BackgroundTask.registerTaskAsync(BACKGROUND_MOVIE_UPDATER, {
       minimumInterval: 15, // 15 minutes
     });
-  } catch (err) {
-    console.log("Task registration failed:", err);
-  }
+  } catch (_err) {}
 };

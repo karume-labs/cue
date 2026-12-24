@@ -44,7 +44,6 @@ async function ensureLanServing(): Promise<void> {
   try {
     await TorrentDaemon.startLanServing(storagePath);
     lanServing = true;
-    console.info("[cast] LAN server started");
   } catch (error) {
     console.warn("[cast] LAN server failed", error);
     throw error;
@@ -164,9 +163,6 @@ export async function resolveStreamCastURL(
     );
   }
   const fileName = streamFileName(infoHash, fileIndex);
-  console.info(
-    `[cast] stream url ready ${url} (${fileName ?? "unknown file"})`,
-  );
   return { url, contentType: contentTypeForName(fileName), fileName };
 }
 

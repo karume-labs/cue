@@ -43,7 +43,7 @@ export const MediaDetailSkeleton = ({
 
       <TouchableOpacity
         onPress={() => router.back()}
-        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-xl border border-border/10"
+        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
         style={{ top: insets.top + 12, zIndex: 10 }}
         hitSlop={8}
         accessibilityRole="button"
@@ -54,7 +54,7 @@ export const MediaDetailSkeleton = ({
 
       {/* Same slot as the loaded bookmark button at the top right. */}
       <View
-        className="absolute right-4 size-10 bg-background/40 items-center justify-center rounded-xl border border-border/10"
+        className="absolute right-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
         style={{ top: insets.top + 12, zIndex: 10 }}
       >
         <Skeleton className="size-5 rounded-md" />
@@ -109,7 +109,7 @@ export const MediaDetailSkeleton = ({
               <Skeleton className="h-5 w-24 rounded-md mb-3" />
               <View className="flex-row items-center gap-3 mb-2 px-5">
                 <Skeleton className="h-12 flex-1 rounded-xs" />
-                <Skeleton className="size-12 rounded-xl" />
+                <Skeleton className="size-12 rounded-md" />
               </View>
               <View className="px-5">
                 {[0, 1, 2].map((i) => (
@@ -128,7 +128,7 @@ export const MediaDetailSkeleton = ({
             {[0, 1, 2, 3, 4].map((i) => (
               <Skeleton
                 key={i.toString()}
-                className="rounded-xl"
+                className="rounded-md"
                 style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
               />
             ))}

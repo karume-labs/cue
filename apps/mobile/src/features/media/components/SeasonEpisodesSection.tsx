@@ -32,7 +32,7 @@ const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const EpisodeRowSkeleton = () => (
   <View className="flex-row gap-3 py-3 border-b border-border/40">
     <View className="size-24">
-      <Skeleton className="size-24 rounded-lg" />
+      <Skeleton className="size-24 rounded-md" />
       <Skeleton className="absolute top-1 left-1 h-[22px] w-7 rounded-md" />
     </View>
     <View className="flex-1 justify-center gap-1.5">
@@ -45,8 +45,8 @@ export const EpisodeRowSkeleton = () => (
       <Skeleton className="h-3 w-5/6 rounded-md" />
     </View>
     <View className="items-center justify-center gap-2">
-      <Skeleton className="size-10 rounded-xl" />
-      <Skeleton className="size-11 rounded-xl" />
+      <Skeleton className="size-10 rounded-md" />
+      <Skeleton className="size-11 rounded-md" />
     </View>
   </View>
 );

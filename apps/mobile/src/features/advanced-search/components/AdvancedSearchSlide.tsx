@@ -118,7 +118,7 @@ export const AdvancedSearchSlide = ({
     return body(
       <>
         <View className="items-center mb-4">
-          <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+          <View className="rounded-md bg-primary/20 items-center justify-center size-20">
             <Icon as={Check} size={40} className="text-primary" />
           </View>
         </View>
@@ -142,7 +142,7 @@ export const AdvancedSearchSlide = ({
     return body(
       <>
         <View className="items-center mb-4">
-          <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+          <View className="rounded-md bg-primary/20 items-center justify-center size-20">
             <Icon as={Sparkles} size={40} className="text-primary" />
           </View>
         </View>
@@ -154,9 +154,9 @@ export const AdvancedSearchSlide = ({
           and a notification tells you when it is done.
         </Text>
 
-        <View className="h-3 rounded-full bg-muted overflow-hidden">
+        <View className="h-3 rounded-md bg-muted overflow-hidden">
           <View
-            className="h-full rounded-full bg-primary"
+            className="h-full rounded-md bg-primary"
             style={{ width: `${Math.max(2, percent)}%` }}
           />
         </View>
@@ -170,7 +170,7 @@ export const AdvancedSearchSlide = ({
         </View>
 
         {offline && (
-          <View className="mt-6 flex-row items-center gap-2 rounded-xl border border-border/60 bg-card px-4 py-3">
+          <View className="mt-6 flex-row items-center gap-2 rounded-md border border-border/60 bg-card px-4 py-3">
             <Icon as={WifiOff} size={16} className="text-muted-foreground" />
             <Text className="flex-1 text-[13px] leading-[18px] text-muted-foreground">
               Waiting for connection. The download resumes by itself.
@@ -226,7 +226,7 @@ export const AdvancedSearchSlide = ({
   return body(
     <>
       <View className="items-center mb-4">
-        <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+        <View className="rounded-md bg-primary/20 items-center justify-center size-20">
           <Icon as={Sparkles} size={40} className="text-primary" />
         </View>
       </View>
@@ -239,7 +239,7 @@ export const AdvancedSearchSlide = ({
         leaves the device.
       </Text>
 
-      <View className="rounded-xl border border-border/60 bg-card px-4 py-3 gap-1">
+      <View className="rounded-md border border-border/60 bg-card px-4 py-3 gap-1">
         {EXAMPLES.map((example) => (
           <Text
             key={example}

@@ -39,7 +39,7 @@ const Skeleton: React.FC<
   return (
     <Animated.View style={{ opacity }}>
       <View
-        className={cn('bg-muted rounded-xl', className)}
+        className={cn('bg-muted rounded-md', className)}
         style={style}
         {...props}
       />

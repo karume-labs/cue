@@ -85,7 +85,7 @@ export const TorrentSourceList = ({
                       <Skeleton className="h-3 w-1/2 rounded-md" />
                     </View>
                     {hasRowAction && (
-                      <Skeleton className="size-11 rounded-xl" />
+                      <Skeleton className="size-11 rounded-md" />
                     )}
                   </View>
                 ))}

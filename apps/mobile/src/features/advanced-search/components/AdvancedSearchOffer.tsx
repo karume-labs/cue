@@ -67,11 +67,11 @@ export const AdvancedSearchOffer = () => {
     >
       <View className="flex-1 justify-end bg-black/50">
         <View
-          className="bg-card border-t border-border rounded-t-xl px-5 pt-4"
+          className="bg-card border-t border-border rounded-t-md px-5 pt-4"
           style={{ paddingBottom: sheetBottom }}
         >
           <View className="flex-row items-center gap-3">
-            <View className="size-10 rounded-lg bg-primary/15 items-center justify-center">
+            <View className="size-10 rounded-md bg-primary/15 items-center justify-center">
               <Icon as={Sparkles} size={18} className="text-primary" />
             </View>
             <Text className="flex-1 text-[17px] leading-[24px] font-bold text-foreground">
@@ -85,9 +85,9 @@ export const AdvancedSearchOffer = () => {
                 Downloading · {percent}%. You can close this; the download
                 carries on.
               </Text>
-              <View className="mt-3 h-3 rounded-full bg-muted overflow-hidden">
+              <View className="mt-3 h-3 rounded-md bg-muted overflow-hidden">
                 <View
-                  className="h-full rounded-full bg-primary"
+                  className="h-full rounded-md bg-primary"
                   style={{ width: `${Math.max(2, percent)}%` }}
                 />
               </View>

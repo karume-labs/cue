@@ -19,9 +19,9 @@ export const ContinueWatchingProgress = ({
           {Math.round(progress)}%
         </Text>
       </View>
-      <View className="h-1 bg-muted rounded-full">
+      <View className="h-1 bg-muted rounded-md">
         <View
-          className="h-full bg-primary rounded-full"
+          className="h-full bg-primary rounded-md"
           style={{ width: `${progress}%` }}
         />
       </View>

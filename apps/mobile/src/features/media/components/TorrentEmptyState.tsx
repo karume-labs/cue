@@ -15,7 +15,7 @@ export const TorrentEmptyState = ({
   onAction,
 }: TorrentEmptyStateProps) => (
   <View className="items-center justify-center py-12 px-6 gap-4">
-    <View className="size-16 rounded-full bg-muted/40 items-center justify-center">
+    <View className="size-16 rounded-md bg-muted/40 items-center justify-center">
       <Icon as={Inbox} size={28} className="text-muted-foreground" />
     </View>
     <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
@@ -24,7 +24,7 @@ export const TorrentEmptyState = ({
     <TouchableOpacity
       onPress={onAction}
       activeOpacity={0.7}
-      className="flex-row items-center justify-center gap-2 bg-primary rounded-xl px-6 py-3.5"
+      className="flex-row items-center justify-center gap-2 bg-primary rounded-md px-6 py-3.5"
     >
       <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
         {actionLabel}

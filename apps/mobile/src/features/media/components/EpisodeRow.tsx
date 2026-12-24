@@ -43,11 +43,11 @@ export const EpisodeRow = memo(
           {episode.stillUrl ? (
             <Image
               source={{ uri: episode.stillUrl }}
-              className="size-24 rounded-lg bg-muted"
+              className="size-24 rounded-md bg-muted"
               resizeMode="cover"
             />
           ) : (
-            <View className="size-24 rounded-lg bg-muted items-center justify-center">
+            <View className="size-24 rounded-md bg-muted items-center justify-center">
               <Text className="text-muted-foreground text-[22px] leading-[28px] font-bold">
                 {episode.episodeNumber}
               </Text>
@@ -124,7 +124,7 @@ export const EpisodeRow = memo(
               disabled={downloading}
               activeOpacity={0.7}
               accessibilityLabel={`More actions for episode ${episode.episodeNumber}`}
-              className="size-10 rounded-xl bg-muted border border-border/60 items-center justify-center"
+              className="size-10 rounded-md bg-muted border border-border/60 items-center justify-center"
             >
               {downloading ? (
                 <ActivityIndicator size="small" color={PRIMARY} />
@@ -146,7 +146,7 @@ export const EpisodeRow = memo(
                 ? `Episode ${episode.episodeNumber} has not aired yet`
                 : `Play episode ${episode.episodeNumber}`
             }
-            className={`size-11 rounded-xl items-center justify-center ${notAired ? "bg-muted" : "bg-primary/10"}`}
+            className={`size-11 rounded-md items-center justify-center ${notAired ? "bg-muted" : "bg-primary/10"}`}
           >
             {loading ? (
               <ActivityIndicator size="small" color={PRIMARY} />
@@ -162,7 +162,7 @@ export const EpisodeRow = memo(
       {progress != null && progress > 0 && (
         <View className="h-0.5 bg-primary/20 overflow-hidden">
           <View
-            className="h-full bg-primary rounded-full"
+            className="h-full bg-primary rounded-md"
             style={{ width: `${Math.min(progress, 100)}%` }}
           />
         </View>

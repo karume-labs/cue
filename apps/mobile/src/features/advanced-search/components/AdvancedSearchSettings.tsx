@@ -101,14 +101,14 @@ export const AdvancedSearchSettings = () => {
   }, [setIndexedCount, setStatus]);
 
   return (
-    <View className="rounded-xl border border-border/60 bg-card px-4 py-3">
+    <View className="rounded-md border border-border/60 bg-card px-4 py-3">
       <Pressable
         onPress={() => setSheet(on ? "off" : "intro")}
         accessibilityRole="button"
         accessibilityLabel={`Advanced search, ${statusLine()}`}
         className="flex-row items-center gap-3"
       >
-        <View className="size-9 rounded-lg bg-primary/15 items-center justify-center">
+        <View className="size-9 rounded-md bg-primary/15 items-center justify-center">
           <Icon as={Sparkles} size={16} className="text-primary" />
         </View>
         <View className="flex-1">
@@ -173,7 +173,7 @@ export const AdvancedSearchSettings = () => {
       >
         <View className="flex-1 justify-end bg-black/50">
           <View
-            className="bg-card border-t border-border rounded-t-xl px-5 pt-4"
+            className="bg-card border-t border-border rounded-t-md px-5 pt-4"
             style={{ paddingBottom: sheetBottom }}
           >
             {sheet === "intro" && (
@@ -216,9 +216,9 @@ export const AdvancedSearchSettings = () => {
                   You can close this. The download carries on, and the row above
                   keeps the count.
                 </Text>
-                <View className="mt-4 h-3 rounded-full bg-muted overflow-hidden">
+                <View className="mt-4 h-3 rounded-md bg-muted overflow-hidden">
                   <View
-                    className="h-full rounded-full bg-primary"
+                    className="h-full rounded-md bg-primary"
                     style={{ width: `${Math.max(2, percent)}%` }}
                   />
                 </View>

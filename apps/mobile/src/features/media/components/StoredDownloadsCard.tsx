@@ -28,7 +28,7 @@ export const StoredDownloadsCard = ({
     label: string;
   } | null>(null);
   return (
-    <View className="bg-card rounded-xl border border-border p-4">
+    <View className="bg-card rounded-md border border-border p-4">
       <Text className="text-[15px] leading-[22px] font-bold text-foreground mb-4">
         Stored on device
       </Text>
@@ -41,7 +41,7 @@ export const StoredDownloadsCard = ({
             className="flex-row items-center justify-between mb-3 last:mb-0"
           >
             <View className="flex-row items-center gap-3 flex-1">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <Icon as={Download} size={16} className="text-primary" />
               </View>
               <View className="flex-1">
@@ -66,7 +66,7 @@ export const StoredDownloadsCard = ({
                   busy: exportingId === download.id,
                   disabled: exportingId === download.id,
                 }}
-                className="flex-row items-center gap-1.5 bg-primary/10 px-3 py-2 rounded-xl"
+                className="flex-row items-center gap-1.5 bg-primary/10 px-3 py-2 rounded-md"
               >
                 {exportingId === download.id ? (
                   <ActivityIndicator size="small" color={PRIMARY} />
@@ -79,7 +79,7 @@ export const StoredDownloadsCard = ({
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setPendingRemove({ id: download.id, label })}
-                className="flex-row items-center gap-1.5 bg-destructive/10 px-3 py-2 rounded-xl"
+                className="flex-row items-center gap-1.5 bg-destructive/10 px-3 py-2 rounded-md"
               >
                 <Icon as={Trash2} size={14} className="text-destructive" />
                 <Text className="text-destructive text-[13px] leading-[18px] font-bold">

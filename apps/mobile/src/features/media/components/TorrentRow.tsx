@@ -81,7 +81,7 @@ export const TorrentRow = ({
             onPress={() => onOpenSeason(torrent)}
             activeOpacity={0.7}
             accessibilityLabel={`View Season ${torrent.season} episodes`}
-            className="size-11 rounded-xl bg-muted border border-border/60 items-center justify-center"
+            className="size-11 rounded-md bg-muted border border-border/60 items-center justify-center"
           >
             <Icon
               as={ChevronRight}

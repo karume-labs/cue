@@ -70,7 +70,7 @@ const MovieDownloadCard = ({
   return (
     <View
       className={cn(
-        "flex-row items-center gap-4 bg-card/50 p-3 rounded-xl border border-border/50 mb-3 overflow-hidden",
+        "flex-row items-center gap-4 bg-card/50 p-3 rounded-md border border-border/50 mb-3 overflow-hidden",
         highlighted && "border-primary bg-primary/10",
       )}
     >
@@ -78,14 +78,14 @@ const MovieDownloadCard = ({
         {movie.medium_cover_image ? (
           <Image
             source={{ uri: movie.medium_cover_image }}
-            className="w-16 h-24 rounded-xl bg-muted"
+            className="w-16 h-24 rounded-md bg-muted"
             resizeMode="cover"
           />
         ) : (
-          <View className="w-16 h-24 rounded-xl bg-muted" />
+          <View className="w-16 h-24 rounded-md bg-muted" />
         )}
         {isComplete && (
-          <View className="absolute inset-0 bg-background/40 items-center justify-center rounded-xl">
+          <View className="absolute inset-0 bg-background/40 items-center justify-center rounded-md">
             <Icon as={CheckCircle2} size={24} className="text-primary" />
           </View>
         )}
@@ -145,10 +145,10 @@ const MovieDownloadCard = ({
                 </Text>
               )}
             </View>
-            <View className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+            <View className="h-1.5 w-full bg-muted rounded-md overflow-hidden">
               <View
                 className={cn(
-                  "h-full rounded-full",
+                  "h-full rounded-md",
                   isPaused ? "bg-muted-foreground/50" : "bg-primary",
                 )}
                 style={{
@@ -173,7 +173,7 @@ const MovieDownloadCard = ({
             disabled={exporting}
             accessibilityLabel="Save to gallery"
             accessibilityState={{ busy: exporting, disabled: exporting }}
-            className="p-2.5 rounded-xl bg-primary/10 border border-primary/20"
+            className="p-2.5 rounded-md bg-primary/10 border border-primary/20"
           >
             {exporting ? (
               <ActivityIndicator size="small" color={PRIMARY} />
@@ -185,7 +185,7 @@ const MovieDownloadCard = ({
         {!isComplete && (
           <TouchableOpacity
             onPress={() => (isPaused ? onResume?.(id) : onPause?.(id))}
-            className="p-2.5 rounded-xl bg-background border border-border/50"
+            className="p-2.5 rounded-md bg-background border border-border/50"
           >
             <Icon
               as={isPaused ? Play : Pause}
@@ -200,7 +200,7 @@ const MovieDownloadCard = ({
           onPress={() => setConfirmRemove(true)}
           accessibilityRole="button"
           accessibilityLabel="Remove this download"
-          className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20"
+          className="p-2.5 rounded-md bg-destructive/10 border border-destructive/20"
         >
           <Icon as={Trash2} size={18} className="text-destructive" />
         </TouchableOpacity>

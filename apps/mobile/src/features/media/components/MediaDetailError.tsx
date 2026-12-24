@@ -28,7 +28,7 @@ export const MediaDetailError = ({
 
       <TouchableOpacity
         onPress={() => router.back()}
-        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-xl border border-border/10"
+        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
         style={{ top: insets.top + 12, zIndex: 10 }}
         hitSlop={8}
         accessibilityRole="button"
@@ -52,7 +52,7 @@ export const MediaDetailError = ({
           <TouchableOpacity
             onPress={onRetry}
             disabled={isRetrying}
-            className="bg-primary rounded-xl px-6 py-3 mt-2"
+            className="bg-primary rounded-md px-6 py-3 mt-2"
             accessibilityRole="button"
             accessibilityLabel="Retry loading this title"
           >

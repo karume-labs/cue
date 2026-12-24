@@ -35,9 +35,9 @@ const ActiveDownloadView = ({ download }: { download: DownloadState }) => (
         {(download.speed / 1000000).toFixed(1)} MB/s
       </Text>
     </View>
-    <View className="h-1 w-full bg-muted rounded-full overflow-hidden mb-3">
+    <View className="h-1 w-full bg-muted rounded-md overflow-hidden mb-3">
       <View
-        className="h-full bg-primary rounded-full"
+        className="h-full bg-primary rounded-md"
         style={{ width: `${download.progress * 100}%` }}
       />
     </View>
@@ -61,9 +61,9 @@ const PausedDownloadView = ({ download }: { download: DownloadState }) => (
         {(download.progress * 100).toFixed(0)}%
       </Text>
     </View>
-    <View className="h-1 w-full bg-muted rounded-full overflow-hidden mb-3">
+    <View className="h-1 w-full bg-muted rounded-md overflow-hidden mb-3">
       <View
-        className="h-full bg-muted-foreground/50 rounded-full"
+        className="h-full bg-muted-foreground/50 rounded-md"
         style={{ width: `${download.progress * 100}%` }}
       />
     </View>

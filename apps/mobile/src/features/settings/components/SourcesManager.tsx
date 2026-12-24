@@ -218,7 +218,7 @@ const SourcesManager = () => {
       {sources.map((source) => (
         <View
           key={source.id}
-          className="rounded-xl border border-border/60 bg-muted/20 p-3 gap-2"
+          className="rounded-md border border-border/60 bg-muted/20 p-3 gap-2"
         >
           <View className="flex-row items-center gap-2">
             <Icon
@@ -233,7 +233,7 @@ const SourcesManager = () => {
               {source.name}
             </Text>
             <View
-              className={`px-2 py-0.5 rounded-full border ${
+              className={`px-2 py-0.5 rounded-md border ${
                 source.status === "ok"
                   ? "bg-primary/15 border-primary/40"
                   : source.status === "error"
@@ -343,7 +343,7 @@ const SourcesManager = () => {
       >
         <View className="flex-1 justify-end bg-black/50">
           <View
-            className="bg-card border-t border-border rounded-t-xl px-5 pt-4 max-h-[80%]"
+            className="bg-card border-t border-border rounded-t-md px-5 pt-4 max-h-[80%]"
             style={{ paddingBottom: sheetBottom }}
           >
             <View className="flex-row items-center justify-between mb-2">
@@ -402,7 +402,7 @@ const SourcesManager = () => {
       </Modal>
 
       {draft && (
-        <View className="rounded-xl border border-border/60 bg-card p-4 gap-3">
+        <View className="rounded-md border border-border/60 bg-card p-4 gap-3">
           <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
             {draft.id ? "Edit source" : "New source"}
           </Text>

@@ -71,7 +71,7 @@ const OfflineBanner = () => {
         hitSlop={10}
         accessibilityRole="button"
         accessibilityLabel="Dismiss the offline notice"
-        className="size-7 items-center justify-center rounded-full"
+        className="size-7 items-center justify-center rounded-md"
       >
         <Icon as={X} size={16} className="text-muted-foreground" />
       </TouchableOpacity>

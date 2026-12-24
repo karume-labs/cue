@@ -43,9 +43,9 @@ export const RecordingPill = ({
 
   return (
     <View className="absolute right-4 bottom-32 items-end">
-      <View className="flex-row items-center gap-2 rounded-full border border-border/60 bg-card/95 px-3 py-2">
+      <View className="flex-row items-center gap-2 rounded-md border border-border/60 bg-card/95 px-3 py-2">
         <View
-          className={`size-2.5 rounded-full ${paused ? "bg-muted-foreground" : "bg-destructive"}`}
+          className={`size-2.5 rounded-md ${paused ? "bg-muted-foreground" : "bg-destructive"}`}
         />
 
         <TouchableOpacity
@@ -73,7 +73,7 @@ export const RecordingPill = ({
               accessibilityLabel={
                 paused ? "Resume the recording" : "Pause the recording"
               }
-              className="size-9 items-center justify-center rounded-full bg-muted"
+              className="size-9 items-center justify-center rounded-md bg-muted"
             >
               <Icon
                 as={paused ? Play : Pause}
@@ -86,7 +86,7 @@ export const RecordingPill = ({
               onLongPress={() => showTip("Stop recording")}
               accessibilityRole="button"
               accessibilityLabel="Stop the recording and open the clip"
-              className="size-9 items-center justify-center rounded-full bg-primary"
+              className="size-9 items-center justify-center rounded-md bg-primary"
             >
               <Icon as={Square} size={16} className="text-primary-foreground" />
             </TouchableOpacity>
@@ -95,7 +95,7 @@ export const RecordingPill = ({
               onLongPress={() => showTip("Discard recording")}
               accessibilityRole="button"
               accessibilityLabel="Discard the recording"
-              className="size-9 items-center justify-center rounded-full bg-muted"
+              className="size-9 items-center justify-center rounded-md bg-muted"
             >
               <Icon as={X} size={16} className="text-muted-foreground" />
             </TouchableOpacity>

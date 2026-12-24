@@ -88,7 +88,7 @@ const CastDeviceSheet = forwardRef<BottomSheetModal, CastDeviceSheetProps>(
               </Text>
             </View>
           ) : (
-            <View className="overflow-hidden rounded-xl border border-border/50">
+            <View className="overflow-hidden rounded-md border border-border/50">
               {devices.map((device, index) => {
                 const selected = currentDeviceId === device.deviceId;
                 return (
@@ -114,7 +114,7 @@ const CastDeviceSheet = forwardRef<BottomSheetModal, CastDeviceSheetProps>(
                       ) : null}
                     </View>
                     {selected && (
-                      <View className="bg-primary rounded-full size-5 items-center justify-center">
+                      <View className="bg-primary rounded-md size-5 items-center justify-center">
                         <Check size={13} color={BACKGROUND} strokeWidth={3} />
                       </View>
                     )}
@@ -130,7 +130,7 @@ const CastDeviceSheet = forwardRef<BottomSheetModal, CastDeviceSheetProps>(
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel="Stop casting"
-              className="mt-5 flex-row items-center gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3.5"
+              className="mt-5 flex-row items-center gap-3 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3.5"
             >
               <Icon
                 as={Square}

@@ -209,7 +209,7 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
             onPress={onSetEndHere}
             disabled={exporting}
             accessibilityLabel="Set the end at the current moment"
-            className="h-11 rounded-xl border border-border bg-muted/40 items-center justify-center mt-1"
+            className="h-11 rounded-md border border-border bg-muted/40 items-center justify-center mt-1"
           >
             <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
               Set end here · {formatTime(currentTime)}
@@ -232,7 +232,7 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
               accessibilityLabel={
                 previewing ? "Stop the preview" : "Preview the clip"
               }
-              className={`flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1.5 ${endSeconds == null || exporting ? "bg-muted/40" : "bg-muted border border-border/60"}`}
+              className={`flex-1 h-11 rounded-md flex-row items-center justify-center gap-1.5 ${endSeconds == null || exporting ? "bg-muted/40" : "bg-muted border border-border/60"}`}
             >
               {previewing ? (
                 <Icon as={RotateCcw} size={14} className="text-foreground" />
@@ -247,7 +247,7 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
               onPress={onExport}
               disabled={!canExport}
               accessibilityLabel="Export the clip"
-              className={`flex-1 h-11 rounded-xl items-center justify-center ${canExport ? "bg-primary" : "bg-muted/40"}`}
+              className={`flex-1 h-11 rounded-md items-center justify-center ${canExport ? "bg-primary" : "bg-muted/40"}`}
             >
               <Text
                 className={`text-[15px] leading-[22px] font-bold ${canExport ? "text-primary-foreground" : "text-muted-foreground/60"}`}
@@ -265,7 +265,7 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
             onPress={onSave}
             disabled={!canKeep}
             accessibilityLabel="Save the moment without a video file"
-            className={`h-11 rounded-xl items-center justify-center mt-2 ${canKeep ? "bg-muted border border-border/60" : "bg-muted/40"}`}
+            className={`h-11 rounded-md items-center justify-center mt-2 ${canKeep ? "bg-muted border border-border/60" : "bg-muted/40"}`}
           >
             <Text
               className={`text-[15px] leading-[22px] font-semibold ${canKeep ? "text-foreground" : "text-muted-foreground/60"}`}
@@ -280,7 +280,7 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
             placeholder="What happens here?"
             placeholderTextColor={PLACEHOLDER}
             multiline
-            className="mt-4 bg-muted border border-border/60 rounded-xl px-3 py-2 text-foreground min-h-24"
+            className="mt-4 bg-muted border border-border/60 rounded-md px-3 py-2 text-foreground min-h-24"
             style={{ textAlignVertical: "top" }}
             accessibilityLabel="Clip note"
           />

@@ -42,7 +42,7 @@ const StorageManager = () => {
             {storageInfo.totalGB.toFixed(1)}GB used
           </Text>
         </View>
-        <View className="h-3 w-full bg-muted rounded-full overflow-hidden flex-row">
+        <View className="h-3 w-full bg-muted rounded-md overflow-hidden flex-row">
           <View
             style={{ width: `${(otherUsedGB / storageInfo.totalGB) * 100}%` }}
             className="h-full bg-secondary"
@@ -56,13 +56,13 @@ const StorageManager = () => {
         </View>
         <View className="flex-row items-center mt-2 gap-4">
           <View className="flex-row items-center gap-1.5">
-            <View className="size-2 rounded-full bg-primary" />
+            <View className="size-2 rounded-md bg-primary" />
             <Text className="text-[13px] leading-[18px] text-muted-foreground">
               Downloads ({totalMoviesSizeGB.toFixed(1)}GB)
             </Text>
           </View>
           <View className="flex-row items-center gap-1.5">
-            <View className="size-2 rounded-full bg-secondary" />
+            <View className="size-2 rounded-md bg-secondary" />
             <Text className="text-[13px] leading-[18px] text-muted-foreground">
               Other Apps ({otherUsedGB.toFixed(1)}GB)
             </Text>
@@ -73,7 +73,7 @@ const StorageManager = () => {
       <Link href="/settings/storage" asChild>
         <TouchableOpacity
           activeOpacity={0.7}
-          className="flex-row items-center justify-between p-4 bg-card border border-border/50 rounded-xl"
+          className="flex-row items-center justify-between p-4 bg-card border border-border/50 rounded-md"
         >
           <View>
             <Text className="text-[15px] leading-[22px] font-semibold text-foreground">

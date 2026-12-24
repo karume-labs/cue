@@ -73,7 +73,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
           <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-4">
             Font Size
           </Text>
-          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
+          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md">
             <Button
               onPress={() =>
                 updateSubtitlePrefs({
@@ -123,11 +123,11 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
                 key={color.hex}
                 onPress={() => updateSubtitlePrefs({ color: color.hex })}
                 activeOpacity={0.7}
-                className={`p-1 rounded-full border-2 ${subtitlePrefs.color === color.hex ? "border-primary" : "border-transparent"}`}
+                className={`p-1 rounded-md border-2 ${subtitlePrefs.color === color.hex ? "border-primary" : "border-transparent"}`}
               >
                 <View
                   style={{ backgroundColor: color.hex }}
-                  className="size-12 rounded-full shadow-sm"
+                  className="size-12 rounded-md shadow-sm"
                 />
               </TouchableOpacity>
             ))}
@@ -167,7 +167,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
           <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-4">
             Position
           </Text>
-          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
+          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md">
             <Button
               onPress={() =>
                 updateSubtitlePrefs({
@@ -210,7 +210,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
         </View>
 
         {/* Preview Section */}
-        <View className="mt-auto items-center justify-center p-6 bg-background/50 border border-border/50 rounded-xl">
+        <View className="mt-auto items-center justify-center p-6 bg-background/50 border border-border/50 rounded-md">
           <Text
             style={{
               fontSize: subtitlePrefs.fontSize,

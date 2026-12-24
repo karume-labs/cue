@@ -66,7 +66,7 @@ export const PlaylistEpisodeRow: React.FC<PlaylistEpisodeRowProps> = ({
         </Text>
       </View>
       <View className="flex-row items-center gap-3">
-        <View className="size-11 rounded-xl bg-primary/10 items-center justify-center">
+        <View className="size-11 rounded-md bg-primary/10 items-center justify-center">
           <Icon as={Play} size={18} className="text-primary" />
         </View>
         {onRemove && (

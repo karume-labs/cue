@@ -129,7 +129,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3">
             Track
           </Text>
-          <View className="mb-6 overflow-hidden rounded-xl border border-border/50">
+          <View className="mb-6 overflow-hidden rounded-md border border-border/50">
             {tracks.map((track, index) => {
               const selected = selectedTrackId === track.id;
               return (
@@ -160,7 +160,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3">
             Sync Delay
           </Text>
-          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl">
+          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md">
             <Button
               onPress={() =>
                 onChangeDelay(Math.round((delay - 0.25) * 100) / 100)
@@ -196,7 +196,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           <Text className="text-[13px] leading-[18px] font-semibold text-muted-foreground uppercase tracking-widest mb-3 mt-6">
             Position
           </Text>
-          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-xl mb-2">
+          <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md mb-2">
             <Button
               onPress={() => onChangePosition(position - 5)}
               variant="outline"
@@ -233,7 +233,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
 );
 
 const IconCheck = () => (
-  <View className="bg-primary rounded-full size-5 items-center justify-center">
+  <View className="bg-primary rounded-md size-5 items-center justify-center">
     <Check size={13} color={BACKGROUND} strokeWidth={3} />
   </View>
 );

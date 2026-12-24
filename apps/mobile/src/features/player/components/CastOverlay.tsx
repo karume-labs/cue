@@ -29,7 +29,7 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
 }) => {
   const { tip, showTip } = useLongPressTip();
   return (
-    <View className="absolute top-24 left-4 right-4 z-20 bg-black/70 rounded-lg border border-white/10 px-4 py-3">
+    <View className="absolute top-24 left-4 right-4 z-20 bg-black/70 rounded-md border border-white/10 px-4 py-3">
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center gap-2 flex-1">
           <Icon as={Cast} size={16} className="text-primary" />
@@ -42,7 +42,7 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
         </View>
         <TouchableOpacity
           onPress={onStopCast}
-          className="flex-row items-center gap-1.5 bg-red-500/20 px-3 py-1.5 rounded-xl"
+          className="flex-row items-center gap-1.5 bg-red-500/20 px-3 py-1.5 rounded-md"
         >
           <Icon as={Square} size={12} className="text-red-400 fill-red-400" />
           <Text className="text-red-400 font-bold text-[13px] leading-[18px]">

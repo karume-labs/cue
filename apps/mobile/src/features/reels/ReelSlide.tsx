@@ -193,7 +193,7 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
           style={{ gap: 6, marginTop: 2 }}
         >
           {entry.categoryName && (
-            <View className="rounded-full border border-white/25 bg-black/50 px-2 py-[2px]">
+            <View className="rounded-md border border-white/25 bg-black/50 px-2 py-[2px]">
               <Text className="text-[12px] leading-[16px] font-semibold text-white">
                 {entry.categoryName}
               </Text>
@@ -203,9 +203,9 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
             {formatTime(elapsed)} / {formatTime(total)}
           </Text>
         </View>
-        <View className="mt-2 h-[3px] rounded-full bg-white/25 overflow-hidden">
+        <View className="mt-2 h-[3px] rounded-md bg-white/25 overflow-hidden">
           <View
-            className="h-full rounded-full bg-primary"
+            className="h-full rounded-md bg-primary"
             style={{
               width: `${total > 0 ? Math.min(100, (elapsed / total) * 100) : 0}%`,
             }}
@@ -224,7 +224,7 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
             entry.liked ? "Remove from liked" : "Like this moment"
           }
           accessibilityState={{ selected: entry.liked }}
-          className="size-11 items-center justify-center rounded-full bg-black/50"
+          className="size-11 items-center justify-center rounded-md bg-black/50"
         >
           <Icon
             as={Heart}
@@ -237,7 +237,7 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
           onPress={() => onOpenPlayer(entry)}
           accessibilityRole="button"
           accessibilityLabel="Open in the player"
-          className="size-11 items-center justify-center rounded-full bg-black/50"
+          className="size-11 items-center justify-center rounded-md bg-black/50"
         >
           <Icon as={Maximize} size={20} className="text-white" />
         </TouchableOpacity>

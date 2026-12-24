@@ -80,7 +80,7 @@ const SNAP_PX = 18;
 // The four zones of the top bar and the bottom bar use the same face, so a
 // theme change cannot make one icon look different from the next.
 const BUTTON_BASE =
-  "rounded-full bg-black/40 items-center justify-center border border-white/10";
+  "rounded-md bg-black/40 items-center justify-center border border-white/10";
 
 const PlayerControls: React.FC<PlayerControlsProps> = ({
   title,
@@ -300,7 +300,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                 locked ? "Unlock taps and gestures" : "Lock taps and gestures"
               }
               accessibilityState={locked ? { selected: true } : {}}
-              className={`size-10 rounded-full items-center justify-center border ${
+              className={`size-10 rounded-md items-center justify-center border ${
                 locked
                   ? "bg-primary/25 border-primary"
                   : "bg-black/40 border-white/10"
@@ -383,7 +383,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
             disabled={!showControls}
             accessibilityRole="button"
             accessibilityLabel="Watch again"
-            className="size-20 rounded-full bg-black/50 items-center justify-center border border-white/20"
+            className="size-20 rounded-md bg-black/50 items-center justify-center border border-white/20"
           >
             <Icon as={RotateCcw} size={32} className="text-white" />
           </TouchableOpacity>
@@ -398,7 +398,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
             disabled={!showControls}
             accessibilityRole="button"
             accessibilityLabel={isPlaying ? "Pause" : "Play"}
-            className="size-20 rounded-full bg-black/50 items-center justify-center border border-white/20"
+            className="size-20 rounded-md bg-black/50 items-center justify-center border border-white/20"
           >
             <Icon
               as={isPlaying ? Pause : Play}
@@ -473,7 +473,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
         >
           {/* Lighter remaining bar (full width) */}
           <View
-            className="absolute rounded-full"
+            className="absolute rounded-md"
             style={{
               left: 0,
               top: 18,
@@ -484,7 +484,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           />
           {/* Buffered progress (lighter) */}
           <View
-            className="absolute rounded-full bg-white/25"
+            className="absolute rounded-md bg-white/25"
             style={{
               left: 0,
               top: 18,

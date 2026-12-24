@@ -17,10 +17,11 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Cuts a clip out of a video without re-encoding. The starting point snaps back
- * to the nearest key frame, then every video and audio sample is copied into a
- * new MP4. Works for local files and for the local HTTP stream the torrent
- * daemon serves. (G1)
+ * Cuts a clip out of a video. The video is re-encoded with the Cue and Karume
+ * Labs logos burned in (bottom left and bottom right) and the audio is copied
+ * as it is. When the device cannot re-encode the file, the cut falls back to a
+ * plain stream copy without logos, so the clip still saves. Works for local
+ * files and for the local HTTP stream the torrent daemon serves. (G1)
  */
 class ClipExporterModule : Module() {
   override fun definition() = ModuleDefinition {
@@ -154,7 +155,21 @@ class ClipExporterModule : Module() {
       val output = File(dir, fileName)
       if (output.exists()) output.delete()
 
-      remux(sourceUri, startMs.toLong(), endMs.toLong(), output, headers)
+      try {
+        WatermarkTranscoder(
+          context,
+          sourceUri,
+          startMs.toLong(),
+          endMs.toLong(),
+          output,
+          headers,
+        ).run()
+      } catch (error: Exception) {
+        // Fall back to the plain cut when this device cannot re-encode, so the
+        // moment still saves as a clip.
+        if (output.exists()) output.delete()
+        remux(sourceUri, startMs.toLong(), endMs.toLong(), output, headers)
+      }
       output.absolutePath
     }
   }

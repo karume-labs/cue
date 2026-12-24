@@ -77,7 +77,7 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
   const canInstall = Boolean(apkKey && manifest);
 
   const buttonClass =
-    "min-h-11 items-center justify-center rounded-lg px-4 py-2.5";
+    "min-h-11 items-center justify-center rounded-md px-4 py-2.5";
   const outlineButton = `${buttonClass} border border-border`;
   const filledButton = `${buttonClass} bg-primary flex-row gap-2`;
   const labelClass = "text-[15px] leading-[22px] font-semibold text-foreground";
@@ -105,7 +105,7 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
           showsVerticalScrollIndicator={false}
         >
           <View className="mb-4 flex-row items-center gap-3">
-            <View className="size-12 items-center justify-center rounded-full bg-primary/15">
+            <View className="size-12 items-center justify-center rounded-md bg-primary/15">
               <Icon as={ShieldAlert} size={24} className="text-primary" />
             </View>
             <View className="flex-1">
@@ -161,9 +161,9 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
 
           {phase === "downloading" ? (
             <View className="gap-2 mb-4">
-              <View className="h-2 overflow-hidden rounded-full bg-muted">
+              <View className="h-2 overflow-hidden rounded-md bg-muted">
                 <View
-                  className="h-full rounded-full bg-primary"
+                  className="h-full rounded-md bg-primary"
                   style={{ width: `${Math.round(progress * 100)}%` }}
                 />
               </View>
@@ -181,7 +181,7 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
           ) : null}
 
           {permissionNeeded ? (
-            <View className="gap-2 rounded-lg bg-muted/50 p-3 mb-4">
+            <View className="gap-2 rounded-md bg-muted/50 p-3 mb-4">
               <Text className="text-[14px] leading-[20px] text-foreground">
                 Android needs your permission before Cue can install the update.
               </Text>

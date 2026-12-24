@@ -253,7 +253,7 @@ const ReelScreen = () => {
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel="Close the reel"
-          className="size-10 items-center justify-center rounded-full bg-black/50"
+          className="size-10 items-center justify-center rounded-md bg-black/50"
         >
           <Icon as={ChevronLeft} size={22} className="text-white" />
         </TouchableOpacity>

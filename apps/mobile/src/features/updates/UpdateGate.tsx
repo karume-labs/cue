@@ -167,7 +167,7 @@ const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
       : null;
 
   const buttonClass =
-    "min-h-11 items-center justify-center rounded-lg px-4 py-2.5";
+    "min-h-11 items-center justify-center rounded-md px-4 py-2.5";
   const outlineClass = `${buttonClass} border border-border`;
   const filledClass = `${buttonClass} bg-primary`;
   const labelClass = "text-[15px] leading-[22px] font-semibold text-foreground";
@@ -200,7 +200,7 @@ const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
       >
         <View>
           <View className="mb-3 flex-row items-center gap-3">
-            <View className="size-10 items-center justify-center rounded-full bg-primary/15">
+            <View className="size-10 items-center justify-center rounded-md bg-primary/15">
               <Icon as={RefreshCw} className="text-primary" size={20} />
             </View>
             <Text className="flex-1 text-[20px] leading-[26px] font-bold text-foreground">
@@ -233,9 +233,9 @@ const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
               </Text>
               {phase === "downloading" ? (
                 <View className="gap-2">
-                  <View className="h-2 overflow-hidden rounded-full bg-muted">
+                  <View className="h-2 overflow-hidden rounded-md bg-muted">
                     <View
-                      className="h-full rounded-full bg-primary"
+                      className="h-full rounded-md bg-primary"
                       style={{ width: `${Math.round(progress * 100)}%` }}
                     />
                   </View>
@@ -251,7 +251,7 @@ const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
                 </Text>
               ) : null}
               {permissionNeeded ? (
-                <View className="gap-2 rounded-lg bg-muted/50 p-3">
+                <View className="gap-2 rounded-md bg-muted/50 p-3">
                   <Text className="text-[14px] leading-[20px] text-foreground">
                     Android needs your permission before Cue can install the
                     update.

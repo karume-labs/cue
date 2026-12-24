@@ -59,7 +59,7 @@ const AttributionsScreen = () => {
           <TouchableOpacity
             onPress={() => router.back()}
             accessibilityLabel="Back"
-            className="size-10 bg-muted/60 items-center justify-center rounded-xl border border-border/10"
+            className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </TouchableOpacity>
@@ -85,7 +85,7 @@ const AttributionsScreen = () => {
       >
         <View className="items-center mb-8">
           <View
-            className="size-24 rounded-3xl overflow-hidden items-center justify-center mb-4"
+            className="size-24 rounded-md overflow-hidden items-center justify-center mb-4"
             style={{ backgroundColor: LIGHT_TILE }}
           >
             <Image
@@ -105,7 +105,7 @@ const AttributionsScreen = () => {
             activeOpacity={0.7}
             accessibilityRole="link"
             accessibilityLabel="karume.one"
-            className="mt-4 min-h-9 flex-row items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-4"
+            className="mt-4 min-h-9 flex-row items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-4"
           >
             <Text className="text-[13px] leading-[18px] font-semibold text-primary">
               karume.one
@@ -117,7 +117,7 @@ const AttributionsScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           About
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl p-5 mb-8">
+        <View className="bg-card border border-border/50 rounded-md p-5 mb-8">
           <Text className="text-[15px] leading-[22px] text-muted-foreground">
             Karume Labs is my small studio for useful apps. Cue is one of them,
             and the projects below are the others. Each one is built with care
@@ -128,7 +128,7 @@ const AttributionsScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           My other projects
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl overflow-hidden mb-8">
+        <View className="bg-card border border-border/50 rounded-md overflow-hidden mb-8">
           {projects.map((project, index) => (
             <View
               key={project.id}
@@ -147,10 +147,10 @@ const AttributionsScreen = () => {
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
           Credits at rest
         </Text>
-        <View className="bg-card border border-border/50 rounded-xl overflow-hidden">
+        <View className="bg-card border border-border/50 rounded-md overflow-hidden">
           <View className="flex-row items-center justify-between p-5">
             <View className="flex-row items-center gap-4 flex-1">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <Icon as={Sparkles} className="text-primary" size={20} />
               </View>
               <View className="flex-1">

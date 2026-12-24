@@ -71,11 +71,11 @@ const PlaylistsScreen = () => {
               {cover ? (
                 <ImageBackground
                   source={{ uri: cover }}
-                  className="size-16 rounded-xl overflow-hidden"
+                  className="size-16 rounded-md overflow-hidden"
                   imageStyle={{ borderRadius: 6 }}
                 />
               ) : (
-                <View className="size-16 rounded-xl bg-muted/40 items-center justify-center">
+                <View className="size-16 rounded-md bg-muted/40 items-center justify-center">
                   <Icon
                     as={ListVideo}
                     size={20}

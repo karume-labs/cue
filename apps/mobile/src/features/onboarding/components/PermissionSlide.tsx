@@ -95,7 +95,7 @@ export const PermissionSlide: React.FC<PermissionSlideProps> = ({
 
   return (
     <View className="w-full">
-      <View className="bg-card border border-border rounded-xl p-4 mb-4">
+      <View className="bg-card border border-border rounded-md p-4 mb-4">
         <Text className="text-[15px] leading-[22px]">
           <Text className="text-primary font-semibold">Why we need it: </Text>
           <Text className="text-muted-foreground">{content.why}</Text>

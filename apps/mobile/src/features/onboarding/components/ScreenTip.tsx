@@ -135,9 +135,9 @@ const ScreenTip: React.FC<ScreenTipProps> = ({
       }}
       className="px-4 items-center"
     >
-      <View className="w-full max-w-[560px] bg-card border border-border rounded-xl p-4">
+      <View className="w-full max-w-[560px] bg-card border border-border rounded-md p-4">
         <View className="flex-row items-center gap-3">
-          <View className="size-10 rounded-full bg-primary/15 items-center justify-center">
+          <View className="size-10 rounded-md bg-primary/15 items-center justify-center">
             <Icon as={icon} size={20} className="text-primary" />
           </View>
           <Text className="flex-1 text-foreground font-bold text-[17px] leading-[24px]">

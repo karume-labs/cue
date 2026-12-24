@@ -54,7 +54,7 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
   return (
     <View className="w-full" style={height ? { height } : undefined}>
       <Skeleton
-        className={`w-full rounded-xl ${height ? "" : "aspect-2/3"}`}
+        className={`w-full rounded-md ${height ? "" : "aspect-2/3"}`}
         style={height ? { height } : undefined}
       />
       {/* Same inner layout as the loaded card: title lines, year + rating,
@@ -69,8 +69,8 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
           <View className="h-4 w-8 rounded-md bg-background/25" />
         </View>
         <View className="flex-row gap-2 mt-0.5">
-          <View className="h-7 flex-1 rounded-xl bg-background/25" />
-          <View className="h-7 flex-1 rounded-xl bg-background/25" />
+          <View className="h-7 flex-1 rounded-md bg-background/25" />
+          <View className="h-7 flex-1 rounded-md bg-background/25" />
         </View>
       </View>
     </View>
@@ -225,7 +225,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
     >
       <ImageBackground
         source={coverUri ? { uri: coverUri } : undefined}
-        className="w-full aspect-2/3 rounded-xl overflow-hidden justify-end bg-muted"
+        className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted"
         resizeMode="cover"
       >
         {(isCue || isNewEpisode(movie)) && (
@@ -249,7 +249,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
 
         {/* Watched badge */}
         {isWatched && (
-          <View className="absolute top-2.5 left-2.5 size-6 rounded-full bg-black/40 border border-border/20 items-center justify-center">
+          <View className="absolute top-2.5 left-2.5 size-6 rounded-md bg-black/40 border border-border/20 items-center justify-center">
             <Icon
               as={CheckCircle}
               size={13}
@@ -262,7 +262,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
         <TouchableOpacity
           onPress={handleToggleBookmark}
           activeOpacity={0.7}
-          className={`absolute top-2.5 right-2.5 size-9 rounded-xl items-center justify-center border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-black/40 border-border/20"}`}
+          className={`absolute top-2.5 right-2.5 size-9 rounded-md items-center justify-center border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-black/40 border-border/20"}`}
         >
           <Icon
             as={Bookmark}
@@ -311,7 +311,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
           {/* Quick actions */}
           <View className="flex-row gap-2 mt-0.5">
             {isBusyDownloading ? (
-              <View className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-xl px-1.5 py-2">
+              <View className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-md px-1.5 py-2">
                 <ActivityIndicator size="small" color={FOREGROUND} />
                 <Text className="text-foreground font-bold text-[13px] leading-[18px]">
                   {Math.round((downloadProgress ?? 0) * 100)}%
@@ -321,7 +321,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
               <TouchableOpacity
                 onPress={handleDownload}
                 activeOpacity={0.8}
-                className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-xl px-1.5 py-2"
+                className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-md px-1.5 py-2"
               >
                 <Icon
                   as={isOffline ? CheckCircle : Download}
@@ -342,7 +342,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
               onPress={handleWatch}
               disabled={isResolving}
               activeOpacity={0.8}
-              className="flex-1 flex-row items-center justify-center gap-1 bg-primary rounded-xl px-1.5 py-2"
+              className="flex-1 flex-row items-center justify-center gap-1 bg-primary rounded-md px-1.5 py-2"
             >
               {isResolving ? (
                 <ActivityIndicator size="small" color={FOREGROUND} />
@@ -371,9 +371,9 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
           </View>
 
           {isInProgress && (
-            <View className="h-0.5 bg-primary/20 rounded-full mt-0.5">
+            <View className="h-0.5 bg-primary/20 rounded-md mt-0.5">
               <View
-                className="h-full bg-primary rounded-full"
+                className="h-full bg-primary rounded-md"
                 style={{ width: `${progress}%` }}
               />
             </View>

@@ -135,12 +135,12 @@ const FilterBottomSheetButton = ({
       <View>
         <Button
           onPress={handleOpenPress}
-          className="bg-card size-12 rounded-xl border border-border items-center justify-center"
+          className="bg-card size-12 rounded-md border border-border items-center justify-center"
         >
           <Icon as={ListFilterIcon} className="text-foreground" size={18} />
         </Button>
         {appliedCount > 0 && (
-          <View className="absolute -top-1 -right-1 bg-primary rounded-full size-4 items-center justify-center">
+          <View className="absolute -top-1 -right-1 bg-primary rounded-md size-4 items-center justify-center">
             <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
               {appliedCount}
             </Text>

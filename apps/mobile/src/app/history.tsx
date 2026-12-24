@@ -232,7 +232,7 @@ const WatchHistoryScreen = () => {
           <TouchableOpacity
             onPress={() => router.back()}
             accessibilityLabel="Back"
-            className="size-10 bg-muted/60 items-center justify-center rounded-xl border border-border/10"
+            className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </TouchableOpacity>
@@ -256,9 +256,9 @@ const WatchHistoryScreen = () => {
       </SafeAreaView>
 
       {!enabled && (
-        <View className="mx-5 mt-2 rounded-xl border border-primary/30 bg-primary/10 p-4">
+        <View className="mx-5 mt-2 rounded-md border border-primary/30 bg-primary/10 p-4">
           <View className="flex-row gap-3">
-            <View className="size-9 rounded-xl bg-primary/15 items-center justify-center">
+            <View className="size-9 rounded-md bg-primary/15 items-center justify-center">
               <Icon as={HistoryIcon} size={18} className="text-primary" />
             </View>
             <View className="flex-1">
@@ -318,7 +318,7 @@ const WatchHistoryScreen = () => {
                 accessibilityRole="button"
                 accessibilityLabel={`Show history by ${option.label}`}
                 accessibilityState={{ selected }}
-                className={`h-8 justify-center px-3 rounded-full border ${
+                className={`h-8 justify-center px-3 rounded-md border ${
                   selected
                     ? "bg-primary/15 border-primary/40"
                     : "bg-muted/40 border-border/50"
@@ -372,7 +372,7 @@ const WatchHistoryScreen = () => {
         }
         ListEmptyComponent={
           <View className="items-center pt-16 px-6 gap-3">
-            <View className="size-14 rounded-full bg-card border border-border/60 items-center justify-center">
+            <View className="size-14 rounded-md bg-card border border-border/60 items-center justify-center">
               <Icon as={HistoryIcon} size={22} className="text-primary" />
             </View>
             <Text className="text-foreground font-bold text-[17px] leading-[24px] text-center">
@@ -616,7 +616,7 @@ const HistoryViewChips: React.FC<{
           accessibilityRole="button"
           accessibilityLabel={`Show this title as ${option.label}`}
           accessibilityState={{ selected }}
-          className={`px-2 py-1 rounded-full border ${
+          className={`px-2 py-1 rounded-md border ${
             selected
               ? "bg-primary/15 border-primary/40"
               : "bg-muted/50 border-border/50"
@@ -682,7 +682,7 @@ const AggregateCard: React.FC<{
   const accessibilityTitle = badge ? `${title} ${badge}` : title;
 
   return (
-    <View className="bg-card border border-border/50 rounded-xl p-3 mb-3">
+    <View className="bg-card border border-border/50 rounded-md p-3 mb-3">
       <View className="flex-row gap-3">
         <TouchableOpacity
           onPress={onOpen}
@@ -690,7 +690,7 @@ const AggregateCard: React.FC<{
           accessibilityRole="button"
           accessibilityLabel={`Open ${title}`}
         >
-          <View className="w-[72px] h-[108px] rounded-lg overflow-hidden bg-muted items-center justify-center">
+          <View className="w-[72px] h-[108px] rounded-md overflow-hidden bg-muted items-center justify-center">
             {cover ? (
               <Image
                 source={{ uri: cover }}
@@ -774,9 +774,9 @@ const AggregateCard: React.FC<{
                     </Text>
                   )}
                 </View>
-                <View className="h-1.5 bg-primary/20 rounded-full">
+                <View className="h-1.5 bg-primary/20 rounded-md">
                   <View
-                    className="h-full bg-primary rounded-full"
+                    className="h-full bg-primary rounded-md"
                     style={{
                       width: `${progress > 0 ? Math.max(2, progress) : 0}%`,
                     }}
@@ -810,7 +810,7 @@ const AggregateCard: React.FC<{
               accessibilityRole="button"
               accessibilityLabel={`Resume ${accessibilityTitle}`}
               accessibilityState={{ busy: resuming, disabled: resuming }}
-              className="size-9 rounded-full bg-primary/15 items-center justify-center"
+              className="size-9 rounded-md bg-primary/15 items-center justify-center"
             >
               {resuming ? (
                 <ActivityIndicator size="small" color={PRIMARY} />
@@ -829,7 +829,7 @@ const AggregateCard: React.FC<{
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={`Mark ${accessibilityTitle} as watched`}
-              className="size-9 rounded-full bg-muted/70 items-center justify-center"
+              className="size-9 rounded-md bg-muted/70 items-center justify-center"
             >
               <Icon
                 as={CheckCircle}
@@ -843,7 +843,7 @@ const AggregateCard: React.FC<{
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`Delete ${accessibilityTitle} from watch history`}
-            className="size-9 rounded-full bg-muted/70 items-center justify-center"
+            className="size-9 rounded-md bg-muted/70 items-center justify-center"
           >
             <Icon as={Trash2} size={15} className="text-muted-foreground" />
           </TouchableOpacity>
@@ -867,7 +867,7 @@ const HistoryRow: React.FC<{
   const time = historyTimeLabel(item.updatedAt);
 
   return (
-    <View className="bg-card border border-border/50 rounded-xl p-3 mb-3">
+    <View className="bg-card border border-border/50 rounded-md p-3 mb-3">
       <View className="flex-row gap-3">
         <TouchableOpacity
           onPress={onOpen}
@@ -875,7 +875,7 @@ const HistoryRow: React.FC<{
           accessibilityRole="button"
           accessibilityLabel={`Open ${item.movie.title}`}
         >
-          <View className="w-[72px] h-[108px] rounded-lg overflow-hidden bg-muted items-center justify-center">
+          <View className="w-[72px] h-[108px] rounded-md overflow-hidden bg-muted items-center justify-center">
             {cover ? (
               <Image
                 source={{ uri: cover }}
@@ -950,9 +950,9 @@ const HistoryRow: React.FC<{
                     </Text>
                   )}
                 </View>
-                <View className="h-1.5 bg-primary/20 rounded-full">
+                <View className="h-1.5 bg-primary/20 rounded-md">
                   <View
-                    className="h-full bg-primary rounded-full"
+                    className="h-full bg-primary rounded-md"
                     style={{ width: `${Math.max(2, item.progress)}%` }}
                   />
                 </View>
@@ -979,7 +979,7 @@ const HistoryRow: React.FC<{
                   : `Resume ${item.movie.title}`
               }
               accessibilityState={{ busy: resuming, disabled: resuming }}
-              className="size-9 rounded-full bg-primary/15 items-center justify-center"
+              className="size-9 rounded-md bg-primary/15 items-center justify-center"
             >
               {resuming ? (
                 <ActivityIndicator size="small" color={PRIMARY} />
@@ -998,7 +998,7 @@ const HistoryRow: React.FC<{
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={`Mark ${item.movie.title} as watched`}
-              className="size-9 rounded-full bg-muted/70 items-center justify-center"
+              className="size-9 rounded-md bg-muted/70 items-center justify-center"
             >
               <Icon
                 as={CheckCircle}
@@ -1012,7 +1012,7 @@ const HistoryRow: React.FC<{
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`Delete ${item.movie.title} from watch history`}
-            className="size-9 rounded-full bg-muted/70 items-center justify-center"
+            className="size-9 rounded-md bg-muted/70 items-center justify-center"
           >
             <Icon as={Trash2} size={15} className="text-muted-foreground" />
           </TouchableOpacity>

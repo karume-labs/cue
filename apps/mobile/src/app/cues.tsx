@@ -54,7 +54,7 @@ const CuesScreen = () => {
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="Back"
-          className="size-10 items-center justify-center rounded-xl bg-muted border border-border/60"
+          className="size-10 items-center justify-center rounded-md bg-muted border border-border/60"
         >
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
         </TouchableOpacity>
@@ -80,10 +80,10 @@ const CuesScreen = () => {
           start to make sense.
         </Text>
 
-        <View className="bg-card border border-border/60 rounded-xl p-4 mt-6 gap-4">
+        <View className="bg-card border border-border/60 rounded-md p-4 mt-6 gap-4">
           {HOW_IT_WORKS.map(({ icon, title, body }) => (
             <View key={title} className="flex-row gap-3">
-              <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <Icon as={icon} size={18} className="text-primary" />
               </View>
               <View className="flex-1">
@@ -99,7 +99,7 @@ const CuesScreen = () => {
         </View>
 
         {isOff && (
-          <View className="bg-primary/10 border border-primary/30 rounded-xl p-4 mt-4">
+          <View className="bg-primary/10 border border-primary/30 rounded-md p-4 mt-4">
             <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
               Cues are off
             </Text>

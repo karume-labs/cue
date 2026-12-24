@@ -30,7 +30,7 @@ const FloatingSwitch = ({
     onPress={onPress}
     accessibilityRole="button"
     accessibilityLabel={accessibilityLabel}
-    className="absolute right-5 flex-row items-center gap-2 rounded-full bg-primary px-4 min-h-12"
+    className="absolute right-5 flex-row items-center gap-2 rounded-md bg-primary px-4 min-h-12"
     style={{
       bottom,
       elevation: 8,
@@ -44,7 +44,7 @@ const FloatingSwitch = ({
     <Text className="text-primary-foreground text-[15px] leading-[22px] font-semibold">
       {label}
     </Text>
-    {badge && <View className="size-2 rounded-full bg-primary-foreground" />}
+    {badge && <View className="size-2 rounded-md bg-primary-foreground" />}
   </TouchableOpacity>
 );
 

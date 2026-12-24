@@ -236,7 +236,7 @@ const SourcesScreen = () => {
       <View className="flex-row items-center px-4 pt-14 pb-3 gap-3 border-b border-border/40 bg-background">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="size-10 bg-muted items-center justify-center rounded-xl border border-border/10"
+          className="size-10 bg-muted items-center justify-center rounded-md border border-border/10"
         >
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
         </TouchableOpacity>
@@ -275,7 +275,7 @@ const SourcesScreen = () => {
 
       {/* Target badge */}
       {target.season != null && (
-        <View className="flex-row items-center justify-between bg-primary/10 border border-primary/20 rounded-xl mx-4 mt-3 px-4 py-2.5">
+        <View className="flex-row items-center justify-between bg-primary/10 border border-primary/20 rounded-md mx-4 mt-3 px-4 py-2.5">
           <Text className="text-primary text-[15px] leading-[22px] font-bold">
             {target.episode != null
               ? `S${target.season}E${target.episode}`
@@ -297,7 +297,7 @@ const SourcesScreen = () => {
           {isLoading ? (
             <>
               <Skeleton className="h-12 flex-1 rounded-xs" />
-              <Skeleton className="size-12 rounded-xl" />
+              <Skeleton className="size-12 rounded-md" />
             </>
           ) : (
             <>

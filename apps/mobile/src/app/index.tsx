@@ -155,7 +155,7 @@ const PaginatorDot: React.FC<PaginatorDotProps> = ({ active }) => {
   return (
     <View
       style={{ backgroundColor: primaryColor, opacity: active ? 1 : 0.3 }}
-      className={`h-2.5 rounded-full ${active ? "w-6" : "w-2.5"}`}
+      className={`h-2.5 rounded-md ${active ? "w-6" : "w-2.5"}`}
     />
   );
 };
@@ -454,7 +454,7 @@ const OnboardingScreen: React.FC = () => {
                   sidePadding={gutter + 12}
                 >
                   <View className="items-center mb-4">
-                    <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+                    <View className="rounded-md bg-primary/20 items-center justify-center size-20">
                       <item.icon size={40} color={colors.primary} />
                     </View>
                   </View>
@@ -499,7 +499,7 @@ const OnboardingScreen: React.FC = () => {
                   sidePadding={gutter + 12}
                 >
                   <View className="items-center mb-4">
-                    <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+                    <View className="rounded-md bg-primary/20 items-center justify-center size-20">
                       <item.icon size={40} color={colors.primary} />
                     </View>
                   </View>
@@ -513,7 +513,7 @@ const OnboardingScreen: React.FC = () => {
 
                   {/* The gallery grant, said plainly. A "no" is fine here and
                       the export asks again when a clip is saved. */}
-                  <View className="mt-4 flex-row items-center justify-between rounded-xl border border-border/60 bg-card px-4 py-3">
+                  <View className="mt-4 flex-row items-center justify-between rounded-md border border-border/60 bg-card px-4 py-3">
                     <View className="flex-1 pr-3">
                       <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
                         Save clips to your gallery
@@ -550,7 +550,7 @@ const OnboardingScreen: React.FC = () => {
                   sidePadding={gutter + 12}
                 >
                   <View className="items-center mb-4">
-                    <View className="rounded-xl bg-primary/20 items-center justify-center size-20">
+                    <View className="rounded-md bg-primary/20 items-center justify-center size-20">
                       <item.icon size={40} color={colors.primary} />
                     </View>
                   </View>

@@ -169,7 +169,7 @@ const MediaDetailScreen = () => {
 
       <TouchableOpacity
         onPress={() => router.back()}
-        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-xl border border-border/10"
+        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
         style={{ top: insets.top + 12, zIndex: 10 }}
         hitSlop={8}
       >
@@ -178,7 +178,7 @@ const MediaDetailScreen = () => {
 
       <TouchableOpacity
         onPress={handleToggleBookmark}
-        className={`absolute right-4 size-10 items-center justify-center rounded-xl border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-background/40 border-border/10"}`}
+        className={`absolute right-4 size-10 items-center justify-center rounded-md border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-background/40 border-border/10"}`}
         style={{ top: insets.top + 12, zIndex: 10 }}
         hitSlop={8}
       >

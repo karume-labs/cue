@@ -49,7 +49,7 @@ const MediaCard = ({ movie, isCue }: { movie: Movie; isCue?: boolean }) => {
     >
       <ImageBackground
         source={coverUri ? { uri: coverUri } : undefined}
-        className="w-full aspect-2/3 rounded-xl overflow-hidden justify-end bg-muted"
+        className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted"
         resizeMode="cover"
       >
         <LinearGradient
@@ -136,7 +136,7 @@ const MediaRow = ({
               style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
             >
               <Skeleton
-                className="w-full rounded-xl"
+                className="w-full rounded-md"
                 style={{ height: CARD_HEIGHT }}
               />
               {/* Same bottom block as MediaCard: title line, year and rating. */}

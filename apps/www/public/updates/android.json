@@ -1,34 +1,36 @@
 {
   "app": "cue",
-  "version": "1.0.9",
-  "versionCode": 10,
+  "version": "1.0.10",
+  "versionCode": 11,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-22T08:45:02.379Z",
+  "releasedAt": "2026-12-24T08:16:17.655Z",
   "notes": [
-    "Player double-tap zones now follow the live screen size after the player turns sideways",
-    "Every icon-only player control now shows its name on long press, including the recording pill, cast mute, Up Next close and the paused credit close",
-    "New player guide with labelled screenshots: https://cue.karume.one/blog/the-player"
+    "Up Next now shows in the last five seconds and switches to the next episode at the exact moment the current one ends",
+    "Pinch the video with two fingers to switch between fit and fill",
+    "Highlights are now clips: one list, notes you can search by word or by meaning, and a clip with no file plays its marked range",
+    "A dismissable offline bar sits above the screens and clears when the connection returns",
+    "New rounded design, simpler onboarding, compact credits, and downloaded subtitles get their own row on the storage screen"
   ],
   "apks": {
     "arm64-v8a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.9/app-arm64-v8a-release.apk",
-      "size": 103822023,
-      "sha256": "79160308f23edefc0018401942cb5132d6c2f764472747a1a6bc419bc6649f0e"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-arm64-v8a-release.apk",
+      "size": 103823279,
+      "sha256": "035f6daf6d2fff75f4b76b43920f666988334164671c87a85b664e695593df49"
     },
     "armeabi-v7a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.9/app-armeabi-v7a-release.apk",
-      "size": 41643367,
-      "sha256": "0f0eef2c4575c7ba897da403b42bba44a3a33b57f841dc07678053064ec98424"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-armeabi-v7a-release.apk",
+      "size": 41644623,
+      "sha256": "ccd7c9e9f48fac118e032c754ec4674ed16bc91f4fa21ddc009c6812fc7a03de"
     },
     "x86_64": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.9/app-x86_64-release.apk",
-      "size": 94534886,
-      "sha256": "7350baeca1f0eb70ef5709664e98f999b8c0725e1fa7ab0d7026701172588a34"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-x86_64-release.apk",
+      "size": 94536142,
+      "sha256": "0bc83a7a0499b9b398d30b72b07c75a0973b11e00dc6d02c50424e44837bc497"
     },
     "universal": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.9/app-universal-release.apk",
-      "size": 223222057,
-      "sha256": "28eaab08dfdd68375f0004021931c238e084b50ab7d89ece92c193fbc5732a95"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-universal-release.apk",
+      "size": 223223313,
+      "sha256": "7d507051daa459e17abb2cf7fc4fa6526ec886ed4e54a14041db16d21e81fd14"
     }
   }
 }

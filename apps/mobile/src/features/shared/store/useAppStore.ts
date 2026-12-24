@@ -81,6 +81,8 @@ export const useAppStore = create<AppState>()(
           // Tracking off: playback keeps its position for this session only and
           // nothing new is written to the saved history.
           if (state.settings.watchHistoryEnabled === false) return state;
+          // Near-zero guard: ignore tiny seeking steps that would otherwise
+          if (currentTime < 1) return state;
           return {
             watchHistory: {
               ...state.watchHistory,

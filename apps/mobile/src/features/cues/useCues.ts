@@ -171,6 +171,8 @@ interface UseCueRowOptions {
   contextGenres?: string[];
   contextFranchise?: string;
   allowFinished?: boolean;
+  /** Cap on how many Cues a row takes, so a row with few real matches does not become mostly Cues. */
+  maxCues?: number;
 }
 
 /**
@@ -186,7 +188,7 @@ export const useCueRow = (
   const taste = useTasteProfile();
   const { candidates } = useCues();
   const hiddenKey = hiddenList.join(",");
-  const { contextGenres, contextFranchise, allowFinished } = options;
+  const { contextGenres, contextFranchise, allowFinished, maxCues } = options;
 
   return useMemo(() => {
     const hidden = new Set(hiddenKey ? hiddenKey.split(",") : []);
@@ -197,6 +199,7 @@ export const useCueRow = (
       contextGenres,
       contextFranchise,
       allowFinished,
+      maxCues,
     });
   }, [
     items,
@@ -207,6 +210,7 @@ export const useCueRow = (
     contextGenres,
     contextFranchise,
     allowFinished,
+    maxCues,
   ]);
 };
 

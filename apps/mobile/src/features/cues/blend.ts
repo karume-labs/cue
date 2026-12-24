@@ -121,6 +121,8 @@ export interface BlendOptions {
   contextFranchise?: string;
   /** Let finished picks show (only used by "More like this"). */
   allowFinished?: boolean;
+  /** Cap on how many Cues a row takes, so a row with few real matches does not become mostly Cues. */
+  maxCues?: number;
   /** Current time in ms. A test passes a fixed value. */
   now?: number;
 }
@@ -195,7 +197,9 @@ export const blendRow = (
 
   const chosen: CueCandidate[] = [];
   const perFranchise = new Map<string, number>();
+  const maxCues = opts.maxCues ?? Number.POSITIVE_INFINITY;
   for (const { candidate } of eligible) {
+    if (chosen.length >= maxCues) break;
     if (chosen.length >= cueSlots(Math.max(items.length, 8), opts.level).length)
       break;
     const franchise = candidate.cue.franchise;

@@ -84,6 +84,7 @@ export const useMediaDetailActions = ({
             },
           ],
           seasonWatchHistory,
+          (movie?.runtime ?? 0) * 60,
         ) ?? { season: targetSeason, episode: 1 })
       : undefined;
 

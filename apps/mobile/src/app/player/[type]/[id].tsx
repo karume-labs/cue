@@ -155,6 +155,7 @@ const PlayerDetailScreen = () => {
     isLocal: route.isLocal,
     downloadId: route.downloadId,
     imdbId: media.movie?.imdb_id,
+    tmdbId: media.movie?.tmdbId ?? (Number(route.tmdbId) || undefined),
     mediaType: route.mediaType,
     season: route.activeSeason,
     episode: route.activeEpisodeNum,
@@ -331,10 +332,18 @@ const PlayerDetailScreen = () => {
     setClipFrame(id, frame.uri, frame.atSeconds);
   };
 
+  const activeEpisodeName =
+    route.mediaType === "tv" && route.activeEpisodeNum != null
+      ? media.seasonEpisodes?.find(
+          (ep) => ep.episodeNumber === route.activeEpisodeNum,
+        )?.name
+      : undefined;
   const title = route.isDirect
     ? (route.directTitle ?? "Video")
     : route.episodeSubtitle
-      ? `${media.movie?.title ?? ""} · ${route.episodeSubtitle}`
+      ? `${media.movie?.title ?? ""} · ${route.episodeSubtitle}${
+          activeEpisodeName ? ` · ${activeEpisodeName}` : ""
+        }`
       : (media.movie?.title ?? "");
 
   // iOS Live Activity: it starts when the player opens and ends when the
@@ -439,7 +448,9 @@ const PlayerDetailScreen = () => {
               // notification. Without them the controls show a bare file name.
               metadata: {
                 title: route.directTitle ?? media.movie?.title ?? "Cue",
-                artist: route.episodeSubtitle ?? "Cue",
+                artist: route.episodeSubtitle
+                  ? `${route.episodeSubtitle}${activeEpisodeName ? ` · ${activeEpisodeName}` : ""}`
+                  : "Cue",
                 imageUri: media.movie?.large_cover_image,
               },
             }}
@@ -475,6 +486,7 @@ const PlayerDetailScreen = () => {
         anim={seeks.seekPillAnim}
         delta={seeks.seekDelta}
         direction={seeks.seekDirection}
+        hint={seeks.seekHint}
       />
 
       <GestureHud

@@ -7,6 +7,7 @@ import { SITE_URL } from "@/lib/constants";
 const ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: "1.0" },
   { path: "/blog", changeFrequency: "weekly", priority: "0.8" },
+  { path: "/updates", changeFrequency: "weekly", priority: "0.7" },
   { path: "/privacy", changeFrequency: "monthly", priority: "0.3" },
   { path: "/terms", changeFrequency: "monthly", priority: "0.3" },
   { path: "/copyright", changeFrequency: "monthly", priority: "0.3" },

@@ -1,12 +1,17 @@
 import type React from 'react';
 import { cn } from '@/lib/utils';
+import { useThemeColors } from '@/lib/useThemeColors';
 import { Platform, TextInput, type TextInputProps } from 'react-native';
 
 const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
   className,
   placeholderClassName,
+  selectionColor,
+  cursorColor,
   ...props
 }) => {
+  const colors = useThemeColors();
+  const primary = colors.primary;
   return (
     <TextInput
       className={cn(
@@ -28,6 +33,10 @@ const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
         }),
         className
       )}
+      // The caret and the selection follow the theme primary colour on every
+      // text field in the app.
+      selectionColor={selectionColor ?? primary}
+      cursorColor={cursorColor ?? primary}
       {...props}
     />
   );

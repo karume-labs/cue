@@ -10,6 +10,8 @@ interface SeekPillProps {
   anim: Animated.Value;
   delta: number;
   direction: SeekDirection;
+  /** Short line under the number, e.g. the new time or "Hold to seek". */
+  hint?: string;
 }
 
 // One solid arrowhead: the play triangle, turned to point the way the seek
@@ -36,10 +38,9 @@ const Arrowhead = ({
 );
 
 // YouTube-style seek readout: it appears at the top centre of the screen,
-// springs in, pulses each time the delta ticks up, and fades out on release.
-// The two arrowheads in front of the time show the direction (e.g. ">> 35s",
-// "1:05" past a minute).
-const SeekPill = ({ anim, delta, direction }: SeekPillProps) => {
+// springs in, pulses each time the delta ticks up, and stays for a moment
+// after release so the amount seeked can be read.
+const SeekPill = ({ anim, delta, direction, hint }: SeekPillProps) => {
   const insets = useSafeAreaInsets();
   const popAnim = useRef(new Animated.Value(0)).current;
   const prevDelta = useRef(delta);
@@ -119,9 +120,16 @@ const SeekPill = ({ anim, delta, direction }: SeekPillProps) => {
               <Arrowhead backward={!isForward} />
               <Arrowhead backward={!isForward} overlap />
             </View>
-            <Text className="text-white text-[15px] leading-[22px] font-bold">
-              {label}
-            </Text>
+            <View>
+              <Text className="text-white text-[15px] leading-[22px] font-bold">
+                {label}
+              </Text>
+              {hint ? (
+                <Text className="text-white/75 text-[11px] leading-[14px]">
+                  {hint}
+                </Text>
+              ) : null}
+            </View>
           </View>
         </Badge>
       </Animated.View>

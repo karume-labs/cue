@@ -1,21 +1,14 @@
-import { Clock, X } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import {
-  FlatList,
-  ScrollView,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { FlatList, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MediaRow from "@/components/core/MediaRow";
 import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
-import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import AdvancedSearchOffer from "@/features/advanced-search/components/AdvancedSearchOffer";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
 import { useCuesRow } from "@/features/cues/useCues";
+import RecentSearchBadges from "@/features/search/RecentSearchBadges";
 import SearchField from "@/features/search/SearchField";
 import SearchFilterButton, {
   type SearchTypeFilter,
@@ -78,55 +71,21 @@ const SearchScreen = () => {
         <SearchFilterButton value={searchType} onChange={setSearchType} />
       </View>
 
+      {!debounced && (
+        <RecentSearchBadges
+          searches={recentSearches}
+          onSelect={selectRecent}
+          onRemove={removeRecentSearch}
+          onClear={clearRecentSearches}
+        />
+      )}
+
       {!debounced ? (
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16 }}
           showsVerticalScrollIndicator={false}
         >
-          {recentSearches.length > 0 && (
-            <>
-              <View className="flex-row items-center justify-between mb-3">
-                <Text variant="headline" className="text-foreground">
-                  Recent searches
-                </Text>
-                <TouchableOpacity onPress={clearRecentSearches} hitSlop={8}>
-                  <Text className="text-primary text-[13px] leading-[18px]">
-                    Clear
-                  </Text>
-                </TouchableOpacity>
-              </View>
-              <View className="flex-row flex-wrap gap-2">
-                {recentSearches.map((recent) => (
-                  <TouchableOpacity
-                    key={recent}
-                    onPress={() => selectRecent(recent)}
-                    className="min-h-9 flex-row items-center gap-1.5 bg-card border border-border/60 rounded-xs pl-3 pr-2"
-                  >
-                    <Icon
-                      as={Clock}
-                      size={13}
-                      className="text-muted-foreground"
-                    />
-                    <Text className="text-foreground text-[15px] leading-[22px]">
-                      {recent}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => removeRecentSearch(recent)}
-                      hitSlop={8}
-                      accessibilityLabel={`Remove ${recent}`}
-                    >
-                      <Icon
-                        as={X}
-                        size={13}
-                        className="text-muted-foreground/60"
-                      />
-                    </TouchableOpacity>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </>
-          )}
           {!search.cuesOff &&
             (picksRow.movies.length > 0 || picksRow.isLoading) && (
               // The padding above is the gap when this is the first block; the

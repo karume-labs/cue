@@ -1,0 +1,61 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { DOWNLOAD_URL } from "@/lib/constants";
+---
+
+<BaseLayout
+  title="Open in Cue"
+  description="Open a shared movie, show or episode in the Cue app."
+>
+  <section class="mx-auto max-w-xl px-6 py-20 text-center" data-animate>
+    <p class="text-sm uppercase tracking-widest text-primary">Open in Cue</p>
+    <h1 id="open-title" class="mt-4 font-display text-3xl font-extrabold tracking-tight">
+      Opening Cue…
+    </h1>
+    <p id="open-detail" class="mt-4 text-muted-foreground">
+      If the app does not open by itself, tap the button below.
+    </p>
+    <a
+      id="open-button"
+      href="#"
+      class="mt-8 inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
+    >
+      Open in Cue
+    </a>
+    <p class="mt-6 text-sm text-muted-foreground">
+      Do not have Cue yet?
+      <a href={DOWNLOAD_URL} class="text-primary hover:underline">
+        Download the APK
+      </a>
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get("to") ?? "";
+  const path = raw.startsWith("/") ? raw : `/${raw}`;
+  const title = document.getElementById("open-title");
+  const detail = document.getElementById("open-detail");
+  const button = document.getElementById("open-button") as HTMLAnchorElement | null;
+
+  // Only same-site paths are forwarded to the app.
+  if (!raw || raw.startsWith("//") || raw.includes("://")) {
+    if (title) title.textContent = "This link is not valid.";
+    if (detail) detail.textContent = "Ask for a new link from the Cue app.";
+    if (button) button.style.display = "none";
+  } else {
+    const deepLink = `cue://${path.replace(/^\/+/, "")}`;
+    if (button) button.href = deepLink;
+    window.setTimeout(() => {
+      window.location.href = deepLink;
+    }, 150);
+    window.setTimeout(() => {
+      if (title) title.textContent = "Cue did not open.";
+      if (detail) {
+        detail.textContent =
+          "Cue may not be installed on this phone. Install it, then tap Open in Cue again.";
+      }
+    }, 2500);
+  }
+</script>

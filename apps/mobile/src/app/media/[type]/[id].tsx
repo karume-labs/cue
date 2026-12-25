@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { Bookmark, ChevronLeft } from "lucide-react-native";
+import { Bookmark, ChevronLeft, Share2 } from "lucide-react-native";
 import { useRef, useState } from "react";
 import {
   RefreshControl,
@@ -28,12 +28,14 @@ import { useMediaDetailActions } from "@/features/media/hooks/useMediaDetailActi
 import { useMediaSeasons } from "@/features/media/hooks/useMediaSeasons";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { downloadsForMedia } from "@/features/shared/store/selectors";
+import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
   CONTINUE_WATCHING_MAX_PERCENT,
   CONTINUE_WATCHING_MIN_PERCENT,
 } from "@/lib/constants";
 import { useDebounceCallback } from "@/lib/hooks/useDebounceCallback";
+import { mediaPath, shareMedia } from "@/lib/share";
 import { ExportService } from "@/services/ExportService";
 import type { MediaType } from "@/types/movie";
 
@@ -78,7 +80,15 @@ const MediaDetailScreen = () => {
   const exportingRef = useRef<string | null>(null);
   const [loadingEpisode, setLoadingEpisode] = useState<number | null>(null);
   const handleToggleBookmark = useDebounceCallback(() => {
-    if (movie) toggleBookmark(movie);
+    if (!movie) return;
+    const wasSaved = useAppStore
+      .getState()
+      .bookmarks.some((item) => item.id === movie.id);
+    toggleBookmark(movie);
+    toast(
+      wasSaved ? "Removed from your library" : "Added to your library",
+      wasSaved ? "info" : "success",
+    );
   }, 300);
 
   const {
@@ -176,20 +186,41 @@ const MediaDetailScreen = () => {
         <Icon as={ChevronLeft} size={20} className="text-foreground" />
       </TouchableOpacity>
 
-      <TouchableOpacity
-        onPress={handleToggleBookmark}
-        className={`absolute right-4 size-10 items-center justify-center rounded-md border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-background/40 border-border/10"}`}
+      <View
+        className="absolute right-4 flex-row gap-2"
         style={{ top: insets.top + 12, zIndex: 10 }}
-        hitSlop={8}
       >
-        <Icon
-          as={Bookmark}
-          size={20}
-          className={
-            isBookmarked ? "text-primary fill-primary" : "text-foreground"
+        <TouchableOpacity
+          onPress={() =>
+            void shareMedia({
+              title: movie.title,
+              path: mediaPath(movie.mediaType, movie.tmdbId),
+              note: movie.year ? `${movie.year}` : undefined,
+            })
           }
-        />
-      </TouchableOpacity>
+          className="size-10 items-center justify-center rounded-md border bg-background/40 border-border/10"
+          hitSlop={8}
+          accessibilityLabel={`Share ${movie.title}`}
+        >
+          <Icon as={Share2} size={20} className="text-foreground" />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={handleToggleBookmark}
+          className={`size-10 items-center justify-center rounded-md border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-background/40 border-border/10"}`}
+          hitSlop={8}
+          accessibilityLabel={
+            isBookmarked ? "Remove from library" : "Save to library"
+          }
+        >
+          <Icon
+            as={Bookmark}
+            size={20}
+            className={
+              isBookmarked ? "text-primary fill-primary" : "text-foreground"
+            }
+          />
+        </TouchableOpacity>
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}

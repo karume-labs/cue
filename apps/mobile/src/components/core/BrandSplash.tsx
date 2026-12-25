@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PRIMARY } from "@/lib/colors";
 
 // The native splash draws the same image at expo-splash-screen's default
 // imageWidth of 100 dp, which shows the reel at 152 px on this 416 dpi phone.
@@ -100,25 +101,13 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
         }}
       >
         <View className="flex-row items-center gap-2">
-          {/* The real Karume Labs mark on a light tile, so its own colours
-              stay clear on the black splash. */}
-          <View
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              backgroundColor: "#EDE9FE",
-              alignItems: "center",
-              justifyContent: "center",
-              overflow: "hidden",
-            }}
-          >
-            <Image
-              source={KARUME_LOGO}
-              style={{ width: 26, height: 26 }}
-              resizeMode="contain"
-            />
-          </View>
+          {/* The Karume Labs mark in the same purple as the other icons, no
+              backing tile, so it sits clean on the black splash. */}
+          <Image
+            source={KARUME_LOGO}
+            style={{ width: 28, height: 28, tintColor: PRIMARY }}
+            resizeMode="contain"
+          />
           <Text className="text-[13px] leading-[18px] font-semibold tracking-[0.3px] text-white">
             Made by Karume Labs
           </Text>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { RELEASES } from "@/data/releases";
+import { REPO_URL } from "@/lib/constants";
+
+const latest = RELEASES[0];
+---
+
+<BaseLayout
+  title="Updates"
+  description="What changed in each version of Cue, in plain words, with a link to the release files on GitHub."
+  breadcrumbs={[{ name: "Updates", item: "/updates" }]}
+>
+  <section class="mx-auto max-w-3xl px-6 py-16" data-animate>
+    <p class="text-sm uppercase tracking-widest text-primary">Updates</p>
+    <h1 class="mt-4 font-display text-4xl font-extrabold tracking-tight">
+      What's new in Cue
+    </h1>
+    <p class="mt-4 text-lg text-muted-foreground">
+      Every release in plain words. Open a release on GitHub to download the APK
+      files or read the full notes.
+    </p>
+
+    <a
+      href={REPO_URL + "/releases"}
+      class="mt-6 inline-block text-sm text-primary hover:underline"
+    >
+      All releases on GitHub
+    </a>
+
+    <ol class="mt-12 divide-y divide-border border-t border-border">
+      {
+        RELEASES.map((release) => (
+          <li class="py-10">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="font-display text-2xl font-bold text-foreground">
+                Cue {release.version}
+              </h2>
+              {release === latest && (
+                <span class="rounded-md bg-primary/15 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                  Latest
+                </span>
+              )}
+              <span class="text-xs uppercase tracking-widest text-muted-foreground">
+                {release.date}
+              </span>
+            </div>
+            <p class="mt-2 text-lg font-medium text-foreground">
+              {release.title}
+            </p>
+            <p class="mt-2 leading-relaxed text-muted-foreground">
+              {release.summary}
+            </p>
+            <ul class="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
+              {release.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <a
+              href={release.githubUrl}
+              class="mt-5 inline-block text-sm text-primary hover:underline"
+            >
+              See Cue {release.version} on GitHub
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>

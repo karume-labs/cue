@@ -50,7 +50,6 @@ export const useUpNext = (options: UpNextOptions) => {
     setSwitchFileIndex,
     setIsSwitchLoading,
     setResumeMode,
-    setShowControls,
     interactControls,
     state,
   } = options;
@@ -119,10 +118,9 @@ export const useUpNext = (options: UpNextOptions) => {
     async (
       targetSeason: number,
       targetEpisode: number,
-      options?: { auto?: boolean },
+      _options?: { auto?: boolean },
     ) => {
       if (movie?.mediaType !== "tv") return;
-      const auto = options?.auto ?? false;
       const local = findLocalEpisodeDownload(
         movie,
         targetSeason,
@@ -165,8 +163,9 @@ export const useUpNext = (options: UpNextOptions) => {
               setCurrentTime(0);
               currentTimeRef.current = 0;
               setUpNextDismissed(false);
-              if (auto) setShowControls(false);
-              else interactControls();
+              // The new episode shows the controls for three seconds, then
+              // they hide on the usual timer.
+              interactControls();
               return;
             }
           } catch (error) {
@@ -195,7 +194,6 @@ export const useUpNext = (options: UpNextOptions) => {
       setIsPlaying,
       setIsSwitchLoading,
       setResumeMode,
-      setShowControls,
       interactControls,
       setSwitchFileIndex,
       setSwitchTarget,

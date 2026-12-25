@@ -35,6 +35,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Linking, View } from "react-native";
 import { Uniwind } from "uniwind";
 import { BrandSplash } from "@/components/core/BrandSplash";
+import ToastHost from "@/components/ui/toast";
 import { startIndexing } from "@/features/advanced-search/index/indexer";
 import { reconcileAdvancedSearch } from "@/features/advanced-search/model/download";
 import { loadEmbedder } from "@/features/advanced-search/model/embedder";
@@ -69,6 +70,7 @@ import { NOTIFICATION_ROUTE_KEY } from "@/services/NotificationService";
 import { measureThroughput } from "@/services/network/throughput";
 import { StreamService } from "@/services/StreamService";
 import { preloadCues } from "@/services/tmdb/cuePreload";
+import { scheduleWidgetSync } from "@/services/widgets/widgetSync";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 // Register the background task. expo-task-manager can fire the
@@ -204,6 +206,21 @@ const RouteGuard: React.FC = () => {
 
 const RootLayout: React.FC = () => {
   const router = useRouter();
+  // Keep the home screen widgets in step with saved titles, progress and
+  // downloads, including when the app returns to the foreground.
+  useEffect(() => {
+    scheduleWidgetSync();
+    const unsubscribe = useAppStore.subscribe(() => {
+      scheduleWidgetSync();
+    });
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") scheduleWidgetSync();
+    });
+    return () => {
+      unsubscribe();
+      subscription.remove();
+    };
+  }, []);
   const hasSeenOnboarding = useOnboardingStore(
     (store) => store.hasSeenOnboarding,
   );
@@ -518,6 +535,7 @@ const RootLayout: React.FC = () => {
           <PortalHost />
         </SettingsProvider>
       </QueryClientProvider>
+      <ToastHost />
       {!splashDone && (
         <BrandSplash
           ready={splashHandedOff && bootReady && cuesReady}

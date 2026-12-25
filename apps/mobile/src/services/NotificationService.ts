@@ -1,16 +1,21 @@
 import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { PRIMARY } from "@/lib/colors";
 
 // Set up the notification handler to show alerts even when app is active
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
+  // Inside the app the UI already says what happened, so no banner or sound.
+  // In the background the full alert shows, as before.
+  handleNotification: async () => {
+    const active = AppState.currentState === "active";
+    return {
+      shouldShowAlert: !active,
+      shouldPlaySound: !active,
+      shouldSetBadge: false,
+      shouldShowBanner: !active,
+      shouldShowList: !active,
+    };
+  },
 });
 
 export const requestNotificationPermissions = async () => {

@@ -4,17 +4,21 @@ import {
   BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
+import { Check } from "lucide-react-native";
 import {
   forwardRef,
   useCallback,
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
+import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useSeasonEpisodesQuery } from "@/features/discover/services/queries";
+import { EpisodeActionsSheet } from "@/features/media/components/EpisodeActionsSheet";
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import { EpisodesSearchToolbar } from "@/features/media/components/EpisodesSearchToolbar";
 import {
@@ -23,10 +27,14 @@ import {
   type SortKey,
 } from "@/features/media/components/SeasonEpisodesSection";
 import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
+import { downloadEpisode } from "@/features/media/services/pickSource/playActions";
+import { watchedSeasonsFor } from "@/features/media/utils/watchedSeasons";
+import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { BORDER, POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
+import { mediaPath } from "@/lib/share";
 import type { Movie, TvEpisode } from "@/types/movie";
 
 interface EpisodesSheetProps {
@@ -54,7 +62,16 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
     // and a second tap does not start a second switch.
     const [picking, setPicking] = useState<number | null>(null);
     const watchHistory = useAppStore((store) => store.watchHistory);
+    const setWatched = useAppStore((store) => store.setWatched);
+    const preferredQuality = useAppStore(
+      (store) => store.settings.preferredQuality ?? "720p",
+    );
     const mediaId = `${movie.mediaType}:${movie.tmdbId}`;
+    const [actionEpisode, setActionEpisode] = useState<TvEpisode | null>(null);
+    const actionsSheetRef = useRef<BottomSheetModal>(null);
+    const [downloadingEpisode, setDownloadingEpisode] = useState<number | null>(
+      null,
+    );
 
     const overlayId = useId();
     // A sheet that is open when its screen goes away must not leave a mark.
@@ -102,6 +119,13 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
       seasonCount > 0
         ? Array.from({ length: seasonCount }, (_, index) => index + 1)
         : [initialSeason];
+
+    const watchedSeasons = watchedSeasonsFor({
+      mediaId,
+      seasons,
+      watchHistory,
+      episodeRuntimeSeconds: (movie.runtime ?? 0) * 60,
+    });
 
     // Search and sort run on the loaded rows, in memory and off the render of
     // the video: the player keeps playing while the list changes.
@@ -190,102 +214,200 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
     };
 
     return (
-      <BottomSheetModal
-        ref={ref}
-        snapPoints={snapPoints}
-        backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: POPOVER /* --color-popover */ }}
-        handleIndicatorStyle={{
-          backgroundColor: BORDER /* --color-border */,
-        }}
-        enablePanDownToClose
-        onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
-      >
-        {/* The sheet's own scroll view: a plain one grew past the sheet in
-            landscape, so the lower episode rows could not be reached. */}
-        <BottomSheetScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: sheetBottom }}
-          showsVerticalScrollIndicator={false}
+      <>
+        <BottomSheetModal
+          ref={ref}
+          snapPoints={snapPoints}
+          backdropComponent={renderBackdrop}
+          backgroundStyle={{ backgroundColor: POPOVER /* --color-popover */ }}
+          handleIndicatorStyle={{
+            backgroundColor: BORDER /* --color-border */,
+          }}
+          enablePanDownToClose
+          onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
         >
-          <Text variant="headline" className="text-foreground mb-4 px-6">
-            Episodes
-          </Text>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="mb-3"
-            contentContainerStyle={{ paddingHorizontal: 24, gap: 8 }}
+          {/* The sheet's own scroll view: a plain one grew past the sheet in
+            landscape, so the lower episode rows could not be reached. */}
+          <BottomSheetScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingBottom: sheetBottom }}
+            showsVerticalScrollIndicator={false}
           >
-            {seasons.map((seasonNum) => {
-              const selected = seasonNum === activeSeason;
-              return (
-                <TouchableOpacity
-                  key={seasonNum}
-                  onPress={() => {
-                    setActiveSeason(seasonNum);
-                    setSearchQuery("");
-                  }}
-                  accessibilityLabel={`Season ${seasonNum}`}
-                  accessibilityState={selected ? { selected: true } : {}}
-                  activeOpacity={0.7}
-                  className={`min-h-9 px-4 justify-center rounded-xs border ${selected ? "bg-primary border-primary" : "bg-muted border-border"}`}
-                >
-                  <Text
-                    className={`text-[15px] leading-[22px] font-semibold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
+            <Text variant="headline" className="text-foreground mb-4 px-6">
+              Episodes
+            </Text>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="mb-3"
+              contentContainerStyle={{ paddingHorizontal: 24, gap: 8 }}
+            >
+              {seasons.map((seasonNum) => {
+                const selected = seasonNum === activeSeason;
+                const watched = watchedSeasons.includes(seasonNum);
+                return (
+                  <TouchableOpacity
+                    key={seasonNum}
+                    onPress={() => {
+                      setActiveSeason(seasonNum);
+                      setSearchQuery("");
+                    }}
+                    accessibilityLabel={`Season ${seasonNum}${watched ? ", watched" : ""}`}
+                    accessibilityState={selected ? { selected: true } : {}}
+                    activeOpacity={0.7}
+                    className={`min-h-9 flex-row items-center gap-1.5 px-4 justify-center rounded-xs border ${
+                      selected
+                        ? "bg-primary border-primary"
+                        : watched
+                          ? "bg-transparent border-primary"
+                          : "bg-muted border-border"
+                    }`}
                   >
-                    {seasonNum}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+                    {watched && !selected && (
+                      <Icon as={Check} size={13} className="text-primary" />
+                    )}
+                    <Text
+                      className={`text-[15px] leading-[22px] font-semibold ${
+                        selected
+                          ? "text-primary-foreground"
+                          : watched
+                            ? "text-primary"
+                            : "text-muted-foreground"
+                      }`}
+                    >
+                      {seasonNum}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
 
-          {(isLoading || (episodes && episodes.length > 0)) && (
-            <EpisodesSearchToolbar
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              sortBy={sortBy}
-              onSortChange={setSortBy}
-              status={status}
-              onStatusChange={setStatus}
-            />
-          )}
+            {(isLoading || (episodes && episodes.length > 0)) && (
+              <EpisodesSearchToolbar
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                status={status}
+                onStatusChange={setStatus}
+              />
+            )}
 
-          {isLoading ? (
-            <View className="px-5">
-              {[0, 1, 2, 3, 4, 5].map((id) => (
-                <EpisodeRowSkeleton key={`sheet-sk-${id}`} />
-              ))}
-            </View>
-          ) : rows.length === 0 ? (
-            <View className="items-center px-8 py-10 gap-2">
-              <Text className="text-foreground font-bold text-[17px] leading-[24px]">
-                {searchQuery ? "No matching episodes" : "No episode info"}
-              </Text>
-              <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
-                {searchQuery
-                  ? `Nothing matches "${searchQuery}". Clear the search to see the season.`
-                  : `TMDB did not return episodes for Season ${activeSeason}. You can still pick a source from the full list.`}
-              </Text>
-            </View>
-          ) : (
-            <View className="px-5">
-              {rows.map((episode) => (
-                <EpisodeRow
-                  key={String(episode.id)}
-                  episode={episode}
-                  loading={picking === episode.episodeNumber}
-                  progress={progressFor(episode)}
-                  watched={isWatched(episode)}
-                  onPlay={() => pick(episode)}
-                />
-              ))}
-            </View>
-          )}
-        </BottomSheetScrollView>
-      </BottomSheetModal>
+            {isLoading ? (
+              <View className="px-5">
+                {[0, 1, 2, 3, 4, 5].map((id) => (
+                  <EpisodeRowSkeleton key={`sheet-sk-${id}`} />
+                ))}
+              </View>
+            ) : rows.length === 0 ? (
+              <View className="items-center px-8 py-10 gap-2">
+                <Text className="text-foreground font-bold text-[17px] leading-[24px]">
+                  {searchQuery ? "No matching episodes" : "No episode info"}
+                </Text>
+                <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
+                  {searchQuery
+                    ? `Nothing matches "${searchQuery}". Clear the search to see the season.`
+                    : `TMDB did not return episodes for Season ${activeSeason}. You can still pick a source from the full list.`}
+                </Text>
+              </View>
+            ) : (
+              <View className="px-5">
+                {rows.map((episode) => (
+                  <EpisodeRow
+                    key={String(episode.id)}
+                    episode={episode}
+                    loading={picking === episode.episodeNumber}
+                    downloading={downloadingEpisode === episode.episodeNumber}
+                    progress={progressFor(episode)}
+                    watched={isWatched(episode)}
+                    onPlay={() => pick(episode)}
+                    onMore={() => {
+                      setActionEpisode(episode);
+                      actionsSheetRef.current?.present();
+                    }}
+                    onToggleWatched={() => {
+                      const next = !isWatched(episode);
+                      setWatched(
+                        watchKeyFor(
+                          mediaId,
+                          activeSeason,
+                          episode.episodeNumber,
+                        ),
+                        next,
+                        movie,
+                        (episode.runtime > 0
+                          ? episode.runtime
+                          : (movie.runtime ?? 0)) * 60,
+                      );
+                      toast(
+                        next
+                          ? `Episode ${episode.episodeNumber} marked watched`
+                          : `Episode ${episode.episodeNumber} marked unwatched`,
+                        "success",
+                      );
+                    }}
+                  />
+                ))}
+              </View>
+            )}
+          </BottomSheetScrollView>
+        </BottomSheetModal>
+
+        <EpisodeActionsSheet
+          ref={actionsSheetRef}
+          episode={actionEpisode}
+          watched={actionEpisode ? isWatched(actionEpisode) : false}
+          sharePath={mediaPath(movie.mediaType, movie.tmdbId)}
+          shareTitle={movie.title}
+          onClose={() => setActionEpisode(null)}
+          onDownload={() => {
+            if (!actionEpisode || downloadingEpisode != null) return;
+            const target = actionEpisode;
+            setDownloadingEpisode(target.episodeNumber);
+            void downloadEpisode(
+              movie,
+              activeSeason,
+              target.episodeNumber,
+              preferredQuality,
+            )
+              .then((started) => {
+                toast(
+                  started
+                    ? `Downloading episode ${target.episodeNumber}`
+                    : "No source found for this episode",
+                  started ? "success" : "error",
+                );
+              })
+              .finally(() => setDownloadingEpisode(null));
+          }}
+          onToggleWatched={
+            actionEpisode
+              ? () => {
+                  const next = !isWatched(actionEpisode);
+                  setWatched(
+                    watchKeyFor(
+                      mediaId,
+                      activeSeason,
+                      actionEpisode.episodeNumber,
+                    ),
+                    next,
+                    movie,
+                    (actionEpisode.runtime > 0
+                      ? actionEpisode.runtime
+                      : (movie.runtime ?? 0)) * 60,
+                  );
+                  toast(
+                    next
+                      ? `Episode ${actionEpisode.episodeNumber} marked watched`
+                      : `Episode ${actionEpisode.episodeNumber} marked unwatched`,
+                    "success",
+                  );
+                }
+              : undefined
+          }
+        />
+      </>
     );
   },
 );

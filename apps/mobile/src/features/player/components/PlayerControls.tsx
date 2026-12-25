@@ -19,6 +19,7 @@ import {
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Image,
   Platform,
@@ -119,26 +120,40 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   const [trackWidth, setTrackWidth] = useState(0);
   // Label shown by a long press on an icon-only button.
   const { tip, showTip } = useLongPressTip();
-  // A still of the frame under the finger. It arrives after a short pause in
-  // the drag, and the decode runs natively, so the bar stays smooth.
+  // A still of the frame under the finger. The scrub preview asks for its
+  // frame at once (no wait), and the newest request wins: an older answer that
+  // comes in late is dropped. Until the frame arrives the preview box shows a
+  // skeleton, so the user knows a preview is on the way.
   const [thumb, setThumb] = useState<string | null>(null);
+  const [thumbLoading, setThumbLoading] = useState(false);
+  const thumbRequestRef = useRef(0);
 
   useEffect(() => {
     if (!scrubbing) {
+      thumbRequestRef.current += 1;
       setThumb(null);
+      setThumbLoading(false);
       return;
     }
+    const requestId = ++thumbRequestRef.current;
     let alive = true;
-    const timer = setTimeout(async () => {
-      const uri = await thumbnailAt({
-        sourceUri: thumbnailSource,
-        seconds: scrubTime,
+    setThumb(null);
+    setThumbLoading(true);
+    thumbnailAt({
+      sourceUri: thumbnailSource,
+      seconds: scrubTime,
+    })
+      .then((uri) => {
+        if (!alive || requestId !== thumbRequestRef.current) return;
+        setThumb(uri);
+        setThumbLoading(false);
+      })
+      .catch(() => {
+        if (!alive || requestId !== thumbRequestRef.current) return;
+        setThumbLoading(false);
       });
-      if (alive) setThumb(uri);
-    }, 160);
     return () => {
       alive = false;
-      clearTimeout(timer);
     };
   }, [scrubbing, scrubTime, thumbnailSource]);
 
@@ -234,8 +249,8 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           </TouchableOpacity>
         </View>
         <Text
-          className="text-white font-bold text-[22px] leading-[28px] flex-1 text-center mx-4"
-          numberOfLines={1}
+          className="text-white font-bold text-[17px] leading-[22px] flex-1 text-center mx-3"
+          numberOfLines={2}
           pointerEvents="none"
         >
           {title}
@@ -566,7 +581,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                   elevation: 8,
                 }}
               >
-                {thumb && (
+                {thumb ? (
                   <Image
                     source={{ uri: thumb }}
                     style={{
@@ -577,6 +592,16 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                     resizeMode="cover"
                     accessibilityLabel={`Preview at ${formatTime(scrubTime)}`}
                   />
+                ) : (
+                  <View
+                    className="items-center justify-center rounded-md bg-muted"
+                    style={{ width: previewWidth - 6, height: 68 }}
+                    accessibilityLabel="Loading the scrub preview"
+                  >
+                    {thumbLoading ? (
+                      <ActivityIndicator size="small" color={PRIMARY} />
+                    ) : null}
+                  </View>
                 )}
                 <Text
                   className={`text-white font-semibold text-[13px] leading-[18px] ${thumb ? "mt-1" : ""}`}

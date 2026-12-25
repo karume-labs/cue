@@ -1,0 +1,7 @@
+{
+  "name": "CueWidgets",
+  "platforms": ["android"],
+  "android": {
+    "modules": ["expo.modules.cuewidgets.CueWidgetsModule"]
+  }
+}

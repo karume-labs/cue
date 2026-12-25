@@ -1,4 +1,9 @@
-import { clearUpdateFiles, downloadApk, updateFilePath } from "./downloader";
+import {
+  clearResumeRecord,
+  clearUpdateFiles,
+  downloadApk,
+  updateFilePath,
+} from "./downloader";
 import { runInstaller } from "./installer";
 import {
   apkForDevice,
@@ -9,6 +14,10 @@ import {
   isRequired,
   isTooFarBehind,
 } from "./manifest";
+import {
+  clearUpdateDownloadNotice,
+  updateDownloadNotice,
+} from "./progressNotification";
 import {
   forgetHardBlock,
   isSnoozed,
@@ -25,6 +34,9 @@ import {
 
 // A download in flight. Set false by Cancel; the file is removed.
 let cancelToken: { cancelled: boolean } | null = null;
+// The one running download promise, so leaving and opening the screen again
+// joins it instead of starting a second download from zero.
+let activeDownload: Promise<void> | null = null;
 
 // True after the Android installer was opened. The sheet then knows that a
 // return to the app means the install step is over.
@@ -108,43 +120,67 @@ export const checkForUpdates = async (force = false): Promise<void> => {
   }
 };
 
-export const startDownload = async (): Promise<void> => {
-  const { manifest, apkKey } = useUpdatesStore.getState();
-  if (!manifest || !apkKey) return;
-  const apk = manifest.apks[apkKey];
-  if (!apk) return;
-  const path = updateFilePath(manifest.versionCode, apkKey);
-  cancelToken = { cancelled: false };
-  setUpdatesState({ phase: "downloading", progress: 0, error: null });
-  try {
-    const uri = await downloadApk(
-      apk.url,
-      path,
-      (fraction) =>
-        setUpdatesState({ progress: Math.min(1, Math.max(0, fraction)) }),
-      cancelToken,
-    );
-    // A download that ran while the sheet was closed brings the sheet back:
-    // the update is ready, so the app says so. For a hard block the full-screen
-    // gate shows the install step instead.
-    setUpdatesState({
-      phase: "ready",
-      downloadedPath: uri,
-      progress: 1,
-      visible: true,
-    });
-  } catch (error) {
-    setUpdatesState({
-      phase: "available",
-      error: messageOf(error),
-    });
-  } finally {
-    cancelToken = null;
-  }
+export const startDownload = (): Promise<void> => {
+  if (activeDownload) return activeDownload;
+  const run = (async () => {
+    const { manifest, apkKey } = useUpdatesStore.getState();
+    if (!manifest || !apkKey) return;
+    const apk = manifest.apks[apkKey];
+    if (!apk) return;
+    const path = updateFilePath(manifest.versionCode, apkKey);
+    cancelToken = { cancelled: false };
+    setUpdatesState({ phase: "downloading", error: null });
+    let lastNotice = 0;
+    try {
+      const uri = await downloadApk(
+        apk.url,
+        path,
+        (fraction, written, total) => {
+          const clamped = Math.min(1, Math.max(0, fraction));
+          setUpdatesState({ progress: clamped });
+          // Status bar progress while Cue is in the background, at most four
+          // updates a second.
+          const now = Date.now();
+          if (now - lastNotice > 250) {
+            lastNotice = now;
+            void updateDownloadNotice(
+              clamped * 100,
+              manifest.version,
+              `${formatSize(written)} of ${formatSize(total || apk.size)}`,
+            );
+          }
+        },
+        cancelToken,
+      );
+      void clearUpdateDownloadNotice();
+      // A download that ran while the sheet was closed brings the sheet back:
+      // the update is ready, so the app says so. For a hard block the
+      // full-screen gate shows the install step instead.
+      setUpdatesState({
+        phase: "ready",
+        downloadedPath: uri,
+        progress: 1,
+        visible: true,
+      });
+    } catch (error) {
+      void clearUpdateDownloadNotice();
+      setUpdatesState({
+        phase: "available",
+        error: messageOf(error),
+      });
+    } finally {
+      cancelToken = null;
+      activeDownload = null;
+    }
+  })();
+  activeDownload = run;
+  return run;
 };
 
 export const cancelDownload = (): void => {
   if (cancelToken) cancelToken.cancelled = true;
+  void clearUpdateDownloadNotice();
+  void clearResumeRecord();
   setUpdatesState({ phase: "available", progress: 0 });
 };
 

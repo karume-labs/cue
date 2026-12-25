@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
 import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
+import { useThemeColors } from "@/lib/useThemeColors";
 import { openCredit } from "../open";
 import { type CreditItem, isAllowedCreditUrl } from "../types";
 
@@ -37,28 +38,25 @@ const CreditIcon: React.FC<{
   sizeClass: string;
   textClass: string;
 }> = ({ item, sizeClass, textClass }) => {
+  const colors = useThemeColors();
   const localIcon = item.iconAsset ? ICONS[item.iconAsset] : undefined;
   const remoteIcon =
     item.iconUrl && isAllowedCreditUrl(item.iconUrl)
       ? { uri: item.iconUrl }
       : undefined;
 
-  // The Karume Labs mark is dark pixel art, so it sits on a light tile where
-  // it stays clear on both themes.
-  const onLightTile = item.iconAsset === "karume";
+  // The Karume Labs mark takes the theme primary colour like the line icons
+  // around it. Every logo sits directly on the card, with no tile behind it.
+  const tinted = item.iconAsset === "karume";
 
   return (
-    <View
-      className={`${sizeClass} rounded-md overflow-hidden items-center justify-center border ${
-        onLightTile ? "border-transparent" : "bg-muted border-border/60"
-      }`}
-      style={{ backgroundColor: "#EDE9FE" }}
-    >
+    <View className={`${sizeClass} items-center justify-center`}>
       {remoteIcon || localIcon ? (
         <Image
           source={remoteIcon ?? localIcon}
           className="w-full h-full"
-          resizeMode={onLightTile && localIcon ? "contain" : "cover"}
+          style={tinted ? { tintColor: colors.primary } : undefined}
+          resizeMode="contain"
         />
       ) : (
         <Text className={textClass}>{item.name.slice(0, 1)}</Text>

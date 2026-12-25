@@ -10,14 +10,27 @@ import { Text } from "@/components/ui/text";
 import MovieDownloadCard from "@/features/downloads/components/MovieDownloadCard";
 import ToggleDownloadStatus from "@/features/downloads/components/ToggleDownloadStatus";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
+import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { ExportService } from "@/services/ExportService";
 
-const pauseMovie = (id: string) => DownloadService.pauseDownload(id);
-const resumeMovie = (id: string) => DownloadService.resumeDownload(id);
-const removeMovie = (id: string) => DownloadService.cancelDownload(id);
+const downloadTitle = (id: string) =>
+  useAppStore.getState().downloads[id]?.movie.title ?? "Download";
+
+const pauseMovie = (id: string) => {
+  DownloadService.pauseDownload(id);
+  toast(`${downloadTitle(id)} paused`);
+};
+const resumeMovie = (id: string) => {
+  DownloadService.resumeDownload(id);
+  toast(`Resuming ${downloadTitle(id)}`);
+};
+const removeMovie = (id: string) => {
+  DownloadService.cancelDownload(id);
+  toast("Download removed");
+};
 
 const DownloadsScreen = () => {
   const downloads = useAppStore((state) => state.downloads);

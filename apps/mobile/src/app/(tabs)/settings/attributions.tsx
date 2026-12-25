@@ -6,6 +6,7 @@ import {
   Sparkles,
 } from "lucide-react-native";
 import {
+  Image,
   Linking,
   ScrollView,
   StatusBar,
@@ -23,6 +24,7 @@ import { CreditLine } from "@/features/credits/components/CreditLine";
 import { refreshCredits } from "@/features/credits/creditSource";
 import { useCreditsStore } from "@/features/credits/creditsStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { PRIMARY } from "@/lib/colors";
 import { PORTFOLIO_URL } from "@/lib/constants";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 
@@ -80,6 +82,11 @@ const AttributionsScreen = () => {
         showsVerticalScrollIndicator={false}
       >
         <View className="items-center mb-8">
+          <Image
+            source={require("@/../assets/credits/karume.png")}
+            style={{ width: 96, height: 96, tintColor: PRIMARY }}
+            resizeMode="contain"
+          />
           <Text className="text-2xl font-bold text-foreground">
             Karume Labs
           </Text>

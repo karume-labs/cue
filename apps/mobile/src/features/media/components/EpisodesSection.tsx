@@ -8,6 +8,8 @@ import {
 } from "@/features/media/components/SeasonEpisodesSection";
 import { SeasonPicker } from "@/features/media/components/SeasonPicker";
 import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
+import { watchedSeasonsFor } from "@/features/media/utils/watchedSeasons";
+import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import type { Movie, TvEpisode } from "@/types/movie";
 
@@ -48,6 +50,13 @@ export const EpisodesSection = ({
   // the page does not jump when the list arrives.
   const showToolbar = episodesLoading || (episodes && episodes.length > 0);
   const episodeList = episodes ?? [];
+  const mediaIdForShow = `${movie.mediaType}:${movie.tmdbId}`;
+  const watchedSeasons = watchedSeasonsFor({
+    mediaId: mediaIdForShow,
+    seasons,
+    watchHistory,
+    episodeRuntimeSeconds: (movie.runtime ?? 0) * 60,
+  });
 
   return (
     <View className="mb-8">
@@ -57,6 +66,7 @@ export const EpisodesSection = ({
       <SeasonPicker
         seasons={seasons}
         activeSeason={activeSeason}
+        watchedSeasons={watchedSeasons}
         onSelect={onSelectSeason}
       />
       <View className="flex-row items-center justify-between mt-4 mb-1">
@@ -81,6 +91,12 @@ export const EpisodesSection = ({
                   (ep.runtime > 0 ? ep.runtime : movie.runtime) * 60,
                 );
               }
+              toast(
+                allWatched
+                  ? `Season ${season} marked unwatched`
+                  : `Season ${season} marked watched`,
+                "success",
+              );
             }}
             className="min-h-9 px-4 justify-center bg-muted border border-border/60 rounded-xs"
           >

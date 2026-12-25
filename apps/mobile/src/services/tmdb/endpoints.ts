@@ -128,6 +128,23 @@ export const fetchMediaDetail = async (
   return detailToMovie(data, mediaType);
 };
 
+// The IMDb id for a title, for the subtitle lookup when the screen did not
+// load the detail record (a local download or a library item). Null when TMDB
+// has none or is offline.
+export const fetchImdbId = async (
+  mediaType: MediaType,
+  tmdbId: number,
+): Promise<string | undefined> => {
+  try {
+    const data = await tmdbFetch<{ imdb_id?: string | null }>(
+      `/${mediaType}/${tmdbId}/external_ids`,
+    );
+    return data.imdb_id ?? undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 // Fetches a TV season's episodes with their titles, air dates, ratings and
 // synopses. Only valid for TV series.
 export const fetchSeasonEpisodes = async (

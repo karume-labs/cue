@@ -7,7 +7,9 @@ import { EpisodeActionsSheet } from "@/features/media/components/EpisodeActionsS
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
 import { hasAired } from "@/features/media/utils/release";
+import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { mediaPath } from "@/lib/share";
 import type { Movie, TvEpisode } from "@/types/movie";
 
 const PAGE_SIZE = 50;
@@ -237,6 +239,25 @@ export const SeasonEpisodesSection = ({
               onMore={() => openActions(episode)}
               watched={isWatched(episode)}
               notAired={!aired}
+              onToggleWatched={
+                mediaId
+                  ? () => {
+                      const next = !isWatched(episode);
+                      setWatched(
+                        watchKeyFor(mediaId, season, episode.episodeNumber),
+                        next,
+                        movie ?? undefined,
+                        runtimeSecondsFor(episode),
+                      );
+                      toast(
+                        next
+                          ? `Episode ${episode.episodeNumber} marked watched`
+                          : `Episode ${episode.episodeNumber} marked unwatched`,
+                        "success",
+                      );
+                    }
+                  : undefined
+              }
             />
           );
         })}
@@ -278,6 +299,8 @@ export const SeasonEpisodesSection = ({
         ref={actionsSheetRef}
         episode={actionEpisode}
         watched={actionEpisode ? isWatched(actionEpisode) : false}
+        sharePath={movie ? mediaPath(movie.mediaType, movie.tmdbId) : undefined}
+        shareTitle={movie?.title}
         onClose={() => setActionEpisode(null)}
         onOpenSources={
           onOpenSources && actionEpisode && hasAired(actionEpisode.airDate)
@@ -291,13 +314,21 @@ export const SeasonEpisodesSection = ({
         }
         onToggleWatched={
           mediaId && actionEpisode
-            ? () =>
+            ? () => {
+                const next = !isWatched(actionEpisode);
                 setWatched(
                   watchKeyFor(mediaId, season, actionEpisode.episodeNumber),
-                  !isWatched(actionEpisode),
+                  next,
                   movie ?? undefined,
                   runtimeSecondsFor(actionEpisode),
-                )
+                );
+                toast(
+                  next
+                    ? `Episode ${actionEpisode.episodeNumber} marked watched`
+                    : `Episode ${actionEpisode.episodeNumber} marked unwatched`,
+                  "success",
+                );
+              }
             : undefined
         }
       />

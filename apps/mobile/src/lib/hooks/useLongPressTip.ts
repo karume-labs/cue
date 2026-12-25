@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** How long a long-press label stays on screen. */
@@ -20,6 +21,9 @@ export const useLongPressTip = (durationMs = TIP_MS) => {
   const showTip = useCallback(
     (label: string) => {
       if (timer.current) clearTimeout(timer.current);
+      // A small vibration at the moment the label appears, so a long press is
+      // felt as well as seen.
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       setTip(label);
       timer.current = setTimeout(() => {
         timer.current = null;

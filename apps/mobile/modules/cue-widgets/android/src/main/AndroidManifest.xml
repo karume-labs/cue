@@ -1,0 +1,37 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <receiver
+      android:name="expo.modules.cuewidgets.ContinueWatchingWidget"
+      android:exported="true"
+      android:label="@string/widget_continue_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_continue_info" />
+    </receiver>
+    <receiver
+      android:name="expo.modules.cuewidgets.DownloadsWidget"
+      android:exported="true"
+      android:label="@string/widget_downloads_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_downloads_info" />
+    </receiver>
+    <receiver
+      android:name="expo.modules.cuewidgets.SavedWidget"
+      android:exported="true"
+      android:label="@string/widget_saved_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_saved_info" />
+    </receiver>
+  </application>
+</manifest>

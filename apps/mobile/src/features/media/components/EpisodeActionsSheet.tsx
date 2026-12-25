@@ -2,14 +2,15 @@ import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
   BottomSheetModal,
-  BottomSheetView,
+  BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
-import { Check, Download, Sparkles } from "lucide-react-native";
-import { forwardRef, useCallback, useMemo } from "react";
-import { TouchableOpacity } from "react-native";
+import { Check, Download, Share2, Sparkles } from "lucide-react-native";
+import { forwardRef, useCallback, useEffect, useMemo, useState } from "react";
+import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useBottomInset } from "@/lib/safeArea";
+import { shareMedia } from "@/lib/share";
 import { useThemeColors } from "@/lib/useThemeColors";
 import type { TvEpisode } from "@/types/movie";
 
@@ -17,30 +18,46 @@ interface EpisodeActionsSheetProps {
   /** The episode the sheet acts on. `null` closes the sheet. */
   episode: TvEpisode | null;
   watched: boolean;
+  /** Path of the show page, for the Share action. */
+  sharePath?: string;
+  shareTitle?: string;
   onClose: () => void;
   onOpenSources?: () => void;
   onDownload?: () => void;
   onToggleWatched?: () => void;
 }
 
-// The episode actions that do not fit in the row. The row keeps the play
-// button, so the episode title and summary get the width.
-//
-// The list opens the sheet with `present()` from the press handler, the same
-// way every other sheet in the app opens. Opening it from an effect on the
-// episode prop left it closed when the list re-rendered in the same frame.
+// The episode actions that do not fit in the row: the same set everywhere an
+// episode is listed (season list, player picker): read the full summary, share
+// a link, pick another source, download, and mark watched or unwatched.
 export const EpisodeActionsSheet = forwardRef<
   BottomSheetModal,
   EpisodeActionsSheetProps
 >(
   (
-    { episode, watched, onClose, onOpenSources, onDownload, onToggleWatched },
+    {
+      episode,
+      watched,
+      sharePath,
+      shareTitle,
+      onClose,
+      onOpenSources,
+      onDownload,
+      onToggleWatched,
+    },
     ref,
   ) => {
     const colors = useThemeColors();
     // The last row clears the phone's navigation bar.
     const sheetBottom = useBottomInset();
-    const snapPoints = useMemo(() => ["40%"], []);
+    const snapPoints = useMemo(() => ["58%", "90%"], []);
+    const [expanded, setExpanded] = useState(false);
+
+    // A new episode starts with the short summary again.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reset on episode change
+    useEffect(() => {
+      setExpanded(false);
+    }, [episode?.id]);
 
     const renderBackdrop = useCallback(
       (props: BottomSheetBackdropProps) => (
@@ -63,27 +80,50 @@ export const EpisodeActionsSheet = forwardRef<
     };
 
     const actions = [
-      onOpenSources && {
-        key: "sources",
-        label: "Choose another source",
-        icon: Sparkles,
-        onPress: () => run(onOpenSources),
-      },
-      onDownload && {
-        key: "download",
-        label: "Download episode",
-        icon: Download,
-        onPress: () => run(onDownload),
-      },
-      onToggleWatched && {
-        key: "watched",
-        label: watched ? "Mark as unwatched" : "Mark as watched",
-        icon: Check,
-        onPress: () => run(onToggleWatched),
-      },
-    ].filter(
-      (action): action is NonNullable<typeof action> => action !== undefined,
-    );
+      sharePath
+        ? {
+            key: "share",
+            label: "Share this episode",
+            icon: Share2,
+            onPress: () =>
+              run(() => {
+                void shareMedia({
+                  title:
+                    shareTitle && episode
+                      ? `${shareTitle} · S${episode.seasonNumber ?? ""}E${episode.episodeNumber}`
+                      : "Cue",
+                  path: sharePath,
+                });
+              }),
+          }
+        : null,
+      onOpenSources
+        ? {
+            key: "sources",
+            label: "Choose another source",
+            icon: Sparkles,
+            onPress: () => run(onOpenSources),
+          }
+        : null,
+      onDownload
+        ? {
+            key: "download",
+            label: "Download episode",
+            icon: Download,
+            onPress: () => run(onDownload),
+          }
+        : null,
+      onToggleWatched
+        ? {
+            key: "watched",
+            label: watched ? "Mark as unwatched" : "Mark as watched",
+            icon: Check,
+            onPress: () => run(onToggleWatched),
+          }
+        : null,
+    ].filter((action): action is NonNullable<typeof action> => action !== null);
+
+    const overview = episode?.overview?.trim();
 
     return (
       <BottomSheetModal
@@ -95,8 +135,8 @@ export const EpisodeActionsSheet = forwardRef<
         enablePanDownToClose
         onDismiss={onClose}
       >
-        <BottomSheetView
-          style={{
+        <BottomSheetScrollView
+          contentContainerStyle={{
             paddingHorizontal: 24,
             paddingTop: 8,
             paddingBottom: sheetBottom,
@@ -107,12 +147,33 @@ export const EpisodeActionsSheet = forwardRef<
               <Text className="text-[22px] leading-[28px] font-bold text-foreground">
                 Episode {episode.episodeNumber}
               </Text>
-              <Text
-                className="text-muted-foreground text-[13px] leading-[18px] mt-1 mb-6"
-                numberOfLines={2}
-              >
+              <Text className="text-muted-foreground text-[13px] leading-[18px] mt-1 mb-4">
                 {episode.name || `Episode ${episode.episodeNumber}`}
               </Text>
+              {overview ? (
+                <View className="mb-5 rounded-md border border-border/60 bg-muted/40 p-3">
+                  <Text
+                    className="text-foreground text-[14px] leading-[20px]"
+                    numberOfLines={expanded ? undefined : 3}
+                  >
+                    {overview}
+                  </Text>
+                  {overview.length > 160 && (
+                    <TouchableOpacity
+                      onPress={() => setExpanded((value) => !value)}
+                      hitSlop={8}
+                      className="mt-2 self-start"
+                      accessibilityLabel={
+                        expanded ? "Show less summary" : "Read more summary"
+                      }
+                    >
+                      <Text className="text-primary text-[13px] leading-[18px] font-semibold">
+                        {expanded ? "Show less" : "Read more"}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              ) : null}
             </>
           )}
           {actions.map((action) => (
@@ -128,7 +189,7 @@ export const EpisodeActionsSheet = forwardRef<
               </Text>
             </TouchableOpacity>
           ))}
-        </BottomSheetView>
+        </BottomSheetScrollView>
       </BottomSheetModal>
     );
   },

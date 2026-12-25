@@ -1,5 +1,12 @@
 import * as Brightness from "expo-brightness";
-import { Sun, Volume2 } from "lucide-react-native";
+import {
+  Sun,
+  SunDim,
+  SunMedium,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import { Animated, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -18,10 +25,25 @@ interface GestureHudProps {
 }
 
 const BAR_HEIGHT = 200;
-const BAR_WIDTH = 56;
+// Slimmer than before so the bar sits lightly over the film.
+const BAR_WIDTH = 34;
+// Above 100% the bar is in volume boost: a deeper purple marks the extra range.
+const BOOST_COLOR = "#7C3AED";
+
+const iconForLevel = (side: GestureHudSide, percent: number): typeof Sun => {
+  if (side === "brightness") {
+    if (percent <= 5) return SunDim;
+    if (percent <= 66) return SunMedium;
+    return Sun;
+  }
+  if (percent <= 1) return VolumeX;
+  if (percent <= 100) return Volume1;
+  return Volume2;
+};
 
 // VLC-style vertical bar shown while swiping: brightness on the left edge,
-// volume on the right edge. The fill takes the full width of the pill.
+// volume on the right edge. The icon and the fill follow the level, and the
+// volume bar spans 0-200%, with the part over 100% in a darker purple.
 const GestureHud = ({
   side,
   percent,
@@ -31,8 +53,14 @@ const GestureHud = ({
 }: GestureHudProps) => {
   const anim = useRef(new Animated.Value(0)).current;
   const isBrightness = side === "brightness";
-  const clampedPercent = Math.min(Math.max(percent, 0), 100);
-  const fillHeight = (clampedPercent / 100) * BAR_HEIGHT;
+  const max = isBrightness ? 100 : 200;
+  const clampedPercent = Math.min(Math.max(percent, 0), max);
+  const fillHeight = (clampedPercent / max) * BAR_HEIGHT;
+  const boostHeight =
+    !isBrightness && clampedPercent > 100
+      ? ((clampedPercent - 100) / max) * BAR_HEIGHT
+      : 0;
+  const LevelIcon = iconForLevel(side, clampedPercent);
 
   useEffect(() => {
     if (visible) {
@@ -54,12 +82,15 @@ const GestureHud = ({
 
   const handleInteraction = (y: number) => {
     onInteract?.();
-    const p = Math.max(0, Math.min(100, ((BAR_HEIGHT - y) / BAR_HEIGHT) * 100));
-    onPercentChange?.(p);
-    const native = p / 100;
+    const p = Math.max(0, Math.min(1, (BAR_HEIGHT - y) / BAR_HEIGHT));
+    const value = p * max;
+    onPercentChange?.(value);
+    const native = value / 100;
     if (isBrightness) {
-      Brightness.setBrightnessAsync(native).catch(() => {});
+      Brightness.setBrightnessAsync(Math.min(1, native)).catch(() => {});
     } else {
+      // Values over 1 ask the device for volume boost; a device that cannot
+      // do it clamps silently.
       VolumeManager.setVolume(native).catch(() => {});
     }
   };
@@ -90,7 +121,7 @@ const GestureHud = ({
           style={{ width: BAR_WIDTH, height: BAR_HEIGHT }}
           className="items-center rounded-md bg-black/60 overflow-hidden"
         >
-          {/* Full-width fill bar using brand color */}
+          {/* Full fill for the 0-100 range. */}
           <View
             style={{
               width: "100%",
@@ -100,20 +131,32 @@ const GestureHud = ({
               backgroundColor: PRIMARY,
             }}
           />
+          {/* The part from 100% to 200% on the volume bar, in a deeper purple. */}
+          {boostHeight > 0 && (
+            <View
+              style={{
+                width: "100%",
+                height: boostHeight,
+                position: "absolute",
+                bottom: (100 / max) * BAR_HEIGHT,
+                backgroundColor: BOOST_COLOR,
+              }}
+            />
+          )}
 
-          {/* Icon at the bottom */}
+          {/* Icon at the bottom, matching the level. */}
           <View
             style={{
               position: "absolute",
-              bottom: 16,
+              bottom: 14,
               alignItems: "center",
             }}
           >
             <Icon
-              as={isBrightness ? Sun : Volume2}
-              size={24}
+              as={LevelIcon}
+              size={20}
               className="text-white"
-              style={{ opacity: 0.9 }}
+              style={{ opacity: 0.95 }}
             />
           </View>
         </View>

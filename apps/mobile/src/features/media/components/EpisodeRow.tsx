@@ -16,8 +16,10 @@ interface EpisodeRowProps {
   /** 0–100 watch progress, shows a thin bar under the row. */
   progress?: number;
   onPlay: () => void;
-  /** Opens the sheet with the other actions (source, download, watched). */
+  /** Opens the sheet with the other actions (source, download, share). */
   onMore?: () => void;
+  /** One tap marks this episode watched, or not watched again. */
+  onToggleWatched?: () => void;
   /** True when the episode is finished or was marked watched by hand. */
   watched?: boolean;
   /** True while the air date is in the future: the episode cannot play. */
@@ -34,6 +36,7 @@ export const EpisodeRow = memo(
     progress,
     onPlay,
     onMore,
+    onToggleWatched,
     watched,
     notAired,
   }: EpisodeRowProps) => (
@@ -118,6 +121,30 @@ export const EpisodeRow = memo(
         </View>
 
         <View className="items-center justify-center gap-2">
+          {onToggleWatched && (
+            <TouchableOpacity
+              onPress={onToggleWatched}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={
+                watched
+                  ? `Mark episode ${episode.episodeNumber} as unwatched`
+                  : `Mark episode ${episode.episodeNumber} as watched`
+              }
+              accessibilityState={{ checked: Boolean(watched) }}
+              className={`size-10 rounded-md border items-center justify-center ${
+                watched
+                  ? "bg-primary/15 border-primary"
+                  : "bg-muted border-border/60"
+              }`}
+            >
+              <Icon
+                as={Check}
+                size={17}
+                className={watched ? "text-primary" : "text-muted-foreground"}
+              />
+            </TouchableOpacity>
+          )}
           {onMore && (
             <TouchableOpacity
               onPress={onMore}

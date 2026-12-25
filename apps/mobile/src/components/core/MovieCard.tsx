@@ -25,6 +25,7 @@ import {
   openSources,
   pushToPlayer,
 } from "@/features/media/services/pickSource/routeBuilder";
+import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { BACKGROUND, FOREGROUND } from "@/lib/colors";
 import {
@@ -208,7 +209,14 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
 
   const handleToggleBookmark = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    const saved = useAppStore
+      .getState()
+      .bookmarks.some((item) => item.id === movie.id);
     toggleBookmark(movie);
+    toast(
+      saved ? "Removed from your library" : "Added to your library",
+      saved ? "info" : "success",
+    );
   };
 
   return (

@@ -1,0 +1,8 @@
+<resources>
+  <string name="widget_continue_label">Cue · Continue watching</string>
+  <string name="widget_continue_description">Resume what you were watching.</string>
+  <string name="widget_downloads_label">Cue · Downloads</string>
+  <string name="widget_downloads_description">Live progress of your downloads.</string>
+  <string name="widget_saved_label">Cue · Saved titles</string>
+  <string name="widget_saved_description">Your saved movies and shows.</string>
+</resources>

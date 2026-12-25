@@ -35,6 +35,7 @@ import {
   startDownload,
 } from "@/features/updates/service";
 import { useUpdatesStore } from "@/features/updates/store";
+import { PRIMARY } from "@/lib/colors";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
@@ -145,10 +146,10 @@ const AboutScreen = () => {
             className="flex-row items-center justify-between p-5"
           >
             <View className="flex-row items-center gap-4 flex-1">
-              <View className="size-11 rounded-md overflow-hidden items-center justify-center bg-primary/15">
+              <View className="size-11 items-center justify-center">
                 <Image
                   source={require("@/../assets/credits/karume.png")}
-                  className="w-full h-full"
+                  style={{ width: 36, height: 36, tintColor: PRIMARY }}
                   resizeMode="contain"
                 />
               </View>

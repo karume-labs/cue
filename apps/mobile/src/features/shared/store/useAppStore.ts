@@ -189,7 +189,7 @@ export const useAppStore = create<AppState>()(
             (q) => q.toLowerCase() !== trimmed.toLowerCase(),
           );
           return {
-            recentSearches: [trimmed, ...withoutMatch].slice(0, 10),
+            recentSearches: [trimmed, ...withoutMatch].slice(0, 8),
           };
         }),
 

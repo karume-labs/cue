@@ -1,20 +1,30 @@
 import { Directory, File, Paths } from "expo-file-system";
+import { fetchImdbId } from "@/services/tmdb/endpoints";
 
 // Auto-fetch subtitles for whatever is playing. The provider is the public
-// OpenSubtitles addon used by Stremio: it needs no API key, but it needs an
-// IMDb id (TMDB gives us one) and, for shows, the season and episode numbers.
-// The downloaded file is cached on disk, so a second play is offline.
+// OpenSubtitles addon used by Stremio: it needs no API key. It needs an IMDb
+// id (TMDB gives us one, and this module looks it up when the screen did not
+// load it) and, for shows, the season and episode numbers.
 //
-// Fallback chain: wanted language, then English, then the first result.
+// The old version tried only the first result and gave up if its download
+// failed, which is why many shows had no subtitle. Now every result in the
+// wanted language, then English, then the rest is tried in turn, a damaged
+// file is thrown away, and a missing IMDb id is filled in from TMDB.
 
 const BASE_URL = "https://opensubtitles-v3.strem.io";
 const CACHE_DIR_NAME = "subtitle-cache";
 const REQUEST_TIMEOUT_MS = 8_000;
+// A valid subtitle file is always bigger than this and has a timing arrow.
+const MIN_SUBTITLE_BYTES = 80;
+const MAX_CANDIDATES = 8;
 
 interface StremioSubtitle {
   id: string;
   url: string;
   lang: string;
+  SubEncoding?: string;
+  subtitleFileName?: string;
+  name?: string;
 }
 
 export interface AutoSubtitle {
@@ -102,31 +112,60 @@ const readCached = (name: string, language: string): AutoSubtitle | null => {
   }
 };
 
-const pickSubtitle = (
+// Wanted language first, then English, then everything else. Within one
+// language a UTF-8 file is preferred, because it never shows broken letters.
+const orderCandidates = (
   subtitles: StremioSubtitle[],
   language: string,
-): StremioSubtitle | undefined => {
+): StremioSubtitle[] => {
   const wanted = twoLetter(language);
-  return (
-    subtitles.find((sub) => twoLetter(sub.lang) === wanted) ??
-    subtitles.find((sub) => twoLetter(sub.lang) === "en") ??
-    subtitles[0]
-  );
+  const rank = (sub: StremioSubtitle): number => {
+    const lang = twoLetter(sub.lang);
+    const langRank = lang === wanted ? 0 : lang === "en" ? 1 : 2;
+    const utf8 = /utf-?8/i.test(sub.SubEncoding ?? "") ? 0 : 1;
+    return langRank * 10 + utf8;
+  };
+  return [...subtitles]
+    .filter((sub) => Boolean(sub.url))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, MAX_CANDIDATES);
+};
+
+const looksLikeSubtitle = (file: File): boolean => {
+  try {
+    if (!file.exists || (file.size ?? 0) < MIN_SUBTITLE_BYTES) return false;
+    const head = file.textSync().slice(0, 2000);
+    return head.includes("-->");
+  } catch {
+    return false;
+  }
+};
+
+const normalizeImdbId = (value?: string): string | undefined => {
+  const trimmed = value?.trim();
+  return trimmed?.startsWith("tt") ? trimmed : undefined;
 };
 
 /**
  * Looks for a subtitle in the preferred language and returns the local file
- * URI. Returns null when the provider has nothing (or has no IMDb id).
+ * URI. Returns null when every provider has nothing (or has no IMDb id).
  */
 export const autoFetchSubtitle = async (params: {
   imdbId?: string;
+  tmdbId?: number;
   type: "movie" | "tv";
   season?: number;
   episode?: number;
   language?: string;
 }): Promise<AutoSubtitle | null> => {
-  const { imdbId, type, season, episode } = params;
+  const { type, season, episode } = params;
   const language = twoLetter(params.language || "en");
+  let imdbId = normalizeImdbId(params.imdbId);
+  if (!imdbId && params.tmdbId) {
+    // A local download or a title opened from the library does not carry the
+    // IMDb id, so ask TMDB for it once.
+    imdbId = normalizeImdbId(await fetchImdbId(type, params.tmdbId));
+  }
   if (!imdbId) return null;
 
   const name = baseName(imdbId, type, season, episode);
@@ -138,28 +177,46 @@ export const autoFetchSubtitle = async (params: {
       ? `movie/${imdbId}`
       : `series/${imdbId}:${season ?? 1}:${episode ?? 1}`;
 
-  try {
+  const tryOnce = async (): Promise<AutoSubtitle | null> => {
     const payload = await fetchJson(`${BASE_URL}/subtitles/${idPath}.json`);
     const subtitles = payload.subtitles ?? [];
     if (subtitles.length === 0) return null;
 
-    const choice = pickSubtitle(subtitles, language);
-    if (!choice?.url) return null;
-
     const dir = ensureCacheDir();
-    const ext = choice.url.endsWith(".srt") ? "srt" : "vtt";
-    const target = new File(dir, `${name}.${twoLetter(choice.lang)}.${ext}`);
-    if (target.exists) target.delete();
-    await File.downloadFileAsync(choice.url, target);
-
-    const result: AutoSubtitle = {
-      uri: target.uri,
-      language: choice.lang,
-      provider: "OpenSubtitles",
-    };
-    new File(dir, `${name}.${language}.json`).write(JSON.stringify(result));
-    return result;
-  } catch (_error) {
+    for (const choice of orderCandidates(subtitles, language)) {
+      const ext = choice.url.toLowerCase().includes(".vtt") ? "vtt" : "srt";
+      const target = new File(dir, `${name}.${twoLetter(choice.lang)}.${ext}`);
+      try {
+        if (target.exists) target.delete();
+        await File.downloadFileAsync(choice.url, target);
+        if (!looksLikeSubtitle(target)) {
+          if (target.exists) target.delete();
+          continue;
+        }
+      } catch {
+        if (target.exists) target.delete();
+        continue;
+      }
+      const result: AutoSubtitle = {
+        uri: target.uri,
+        language: choice.lang,
+        provider: "OpenSubtitles",
+      };
+      new File(dir, `${name}.${language}.json`).write(JSON.stringify(result));
+      return result;
+    }
     return null;
+  };
+
+  try {
+    return await tryOnce();
+  } catch {
+    // One retry covers a short network drop at the start of playback.
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      return await tryOnce();
+    } catch {
+      return null;
+    }
   }
 };

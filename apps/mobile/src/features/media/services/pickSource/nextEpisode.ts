@@ -28,19 +28,31 @@ export const nextEpisodeToPlay = (
   mediaId: string,
   seasonEpisodeCounts: { season: number; count: number }[],
   watchHistory: Record<string, WatchHistoryEntry>,
+  episodeRuntimeSeconds = 0,
 ): EpisodeRef | undefined => {
   if (seasonEpisodeCounts.length === 0) return undefined;
 
-  const watched: { season: number; episode: number; currentTime: number }[] =
-    [];
+  const watched: {
+    season: number;
+    episode: number;
+    currentTime: number;
+    done: boolean;
+  }[] = [];
   for (const key of Object.keys(watchHistory)) {
     if (!key.startsWith(`${mediaId}:s`)) continue;
     const match = key.match(/s(\d{2})e(\d{2})$/);
     if (!match) continue;
+    const entry = watchHistory[key];
     watched.push({
       season: Number(match[1]),
       episode: Number(match[2]),
-      currentTime: watchHistory[key].currentTime,
+      currentTime: entry.currentTime,
+      // A hand-marked episode is finished. A naturally finished one is close
+      // to the runtime, when the runtime is known.
+      done:
+        Boolean(entry.watched) ||
+        (episodeRuntimeSeconds > 0 &&
+          entry.currentTime / episodeRuntimeSeconds >= 0.95),
     });
   }
 
@@ -57,8 +69,9 @@ export const nextEpisodeToPlay = (
     (a, b) => a.season - b.season || a.episode - b.episode,
   )[watched.length - 1];
 
-  // Resume a partially-watched episode instead of skipping past it.
-  if (last.currentTime > 30) {
+  // Resume a partially-watched episode instead of skipping past it. Finished
+  // and hand-marked episodes move on to the next one.
+  if (!last.done && last.currentTime > 30) {
     return { season: last.season, episode: last.episode };
   }
 

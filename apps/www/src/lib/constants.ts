@@ -44,6 +44,7 @@ export const REPO_URL = "https://github.com/karume-labs/cue";
  */
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
+  { href: "/updates", label: "Updates" },
   { href: "/blog", label: "Blog" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },

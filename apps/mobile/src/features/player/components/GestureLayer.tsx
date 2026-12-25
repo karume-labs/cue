@@ -99,11 +99,14 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   }, []);
 
   const applyNative = useCallback((side: SwipeSide, percent: number) => {
-    const native = Math.min(1, percent / 100);
     if (side === "brightness") {
-      Brightness.setBrightnessAsync(native).catch(() => {});
+      // Brightness has 100% as its ceiling.
+      Brightness.setBrightnessAsync(Math.min(1, percent / 100)).catch(() => {});
     } else {
-      VolumeManager.setVolume(native).catch(() => {});
+      // Volume spans 0-200%: 100% is half the bar and the top half boosts.
+      VolumeManager.setVolume(Math.max(0, Math.min(2, percent / 100))).catch(
+        () => {},
+      );
     }
   }, []);
 

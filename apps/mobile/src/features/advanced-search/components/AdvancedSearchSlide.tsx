@@ -158,10 +158,16 @@ export const AdvancedSearchSlide = ({
           and a notification tells you when it is done.
         </Text>
 
-        <View className="h-3 rounded-md bg-muted overflow-hidden">
+        <View
+          className="rounded-md bg-muted overflow-hidden"
+          style={{ height: 12 }}
+        >
           <View
-            className="h-full rounded-md bg-primary"
-            style={{ width: `${Math.max(2, percent)}%` }}
+            className="rounded-md bg-primary"
+            style={{
+              height: 12,
+              width: `${percent > 0 ? Math.max(2, percent) : 0}%`,
+            }}
           />
         </View>
         <View className="flex-row items-center justify-between mt-3">

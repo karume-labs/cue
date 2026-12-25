@@ -21,6 +21,8 @@ interface SubtitleSessionOptions {
   downloadId?: string;
   /** Used to auto-fetch a subtitle (E2). */
   imdbId?: string;
+  /** Used to look up the IMDb id when the record has none. */
+  tmdbId?: number;
   mediaType?: MediaType;
   season?: number;
   episode?: number;
@@ -38,6 +40,7 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
     isLocal,
     downloadId,
     imdbId,
+    tmdbId,
     mediaType,
     season,
     episode,
@@ -119,7 +122,9 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
   // sheet says so and the user can still pick a track manually.
   useEffect(() => {
     let cancelled = false;
-    if (isLocal || externalSubtitleUri || !imdbId || !subtitlePrefs.enabled) {
+    // A local file without a sidecar still gets a subtitle: the id is looked
+    // up from TMDB when the saved record has none.
+    if (externalSubtitleUri || (!imdbId && !tmdbId) || !subtitlePrefs.enabled) {
       setSubtitleStatus("idle");
       return;
     }
@@ -128,6 +133,7 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
       Intl.DateTimeFormat().resolvedOptions().locale?.slice(0, 2) || "en";
     autoFetchSubtitle({
       imdbId,
+      tmdbId,
       type: mediaType ?? "movie",
       season,
       episode,
@@ -145,9 +151,9 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
       cancelled = true;
     };
   }, [
-    isLocal,
     externalSubtitleUri,
     imdbId,
+    tmdbId,
     mediaType,
     season,
     episode,

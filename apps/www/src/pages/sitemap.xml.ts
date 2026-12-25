@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
+import { getReleases } from "@/data/githubReleases";
 import { SITE_URL } from "@/lib/constants";
 
 // Every public route, with the change cadence a crawler should assume. Blog
@@ -7,7 +8,7 @@ import { SITE_URL } from "@/lib/constants";
 const ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: "1.0" },
   { path: "/blog", changeFrequency: "weekly", priority: "0.8" },
-  { path: "/updates", changeFrequency: "weekly", priority: "0.7" },
+  { path: "/releases", changeFrequency: "weekly", priority: "0.7" },
   { path: "/privacy", changeFrequency: "monthly", priority: "0.3" },
   { path: "/terms", changeFrequency: "monthly", priority: "0.3" },
   { path: "/copyright", changeFrequency: "monthly", priority: "0.3" },
@@ -20,8 +21,14 @@ export const GET: APIRoute = async () => {
     changeFrequency: "monthly" as const,
     priority: "0.6",
   }));
+  const releases = await getReleases();
+  const releaseRoutes = releases.map((release) => ({
+    path: release.siteUrl,
+    changeFrequency: "monthly" as const,
+    priority: "0.5",
+  }));
   const lastModified = new Date().toISOString();
-  const urls = [...ROUTES, ...postRoutes]
+  const urls = [...ROUTES, ...postRoutes, ...releaseRoutes]
     .map(
       ({ path, changeFrequency, priority }) => `  <url>
     <loc>${new URL(path, SITE_URL)}</loc>

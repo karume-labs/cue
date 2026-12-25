@@ -1,0 +1,77 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getReleases, REPO_RELEASES_URL } from "@/data/githubReleases";
+
+const releases = await getReleases();
+---
+
+<BaseLayout
+  title="Releases"
+  description="Every Cue release, read from GitHub Releases, with links to the release page and the APK files."
+  breadcrumbs={[{ name: "Releases", item: "/releases" }]}
+>
+  <section class="mx-auto max-w-3xl px-6 py-16" data-animate>
+    <p class="text-sm uppercase tracking-widest text-primary">Releases</p>
+    <h1 class="mt-4 font-display text-4xl font-extrabold tracking-tight">
+      Cue releases
+    </h1>
+    <p class="mt-4 text-lg text-muted-foreground">
+      Every release in plain words. Open a release here for the notes and the
+      APK files, or open it on GitHub.
+    </p>
+
+    <a
+      href={REPO_RELEASES_URL}
+      rel="noopener noreferrer"
+      target="_blank"
+      class="mt-6 inline-block text-sm text-primary hover:underline"
+    >
+      All releases on GitHub
+    </a>
+
+    <ol class="mt-12 divide-y divide-border border-t border-border">
+      {
+        releases.map((release) => (
+          <li class="py-10">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="font-display text-2xl font-bold text-foreground">
+                <a href={release.siteUrl} class="hover:text-primary">
+                  Cue {release.version}
+                </a>
+              </h2>
+              {release.latest && (
+                <span class="rounded-md bg-primary/15 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                  Latest
+                </span>
+              )}
+              <span class="text-xs uppercase tracking-widest text-muted-foreground">
+                {release.date}
+              </span>
+            </div>
+            <p class="mt-2 text-lg font-medium text-foreground">
+              {release.title}
+            </p>
+            {release.summary && (
+              <p class="mt-2 leading-relaxed text-muted-foreground">
+                {release.summary}
+              </p>
+            )}
+            <div class="mt-5 flex flex-wrap gap-4 text-sm">
+              <a href={release.siteUrl} class="text-primary hover:underline">
+                Release notes
+              </a>
+              <a
+                href={release.githubUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+                class="text-primary hover:underline"
+              >
+                View on GitHub
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>

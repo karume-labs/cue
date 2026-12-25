@@ -1,0 +1,107 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  formatSize,
+  getReleases,
+  type SiteRelease,
+} from "@/data/githubReleases";
+
+export async function getStaticPaths() {
+  const releases = await getReleases();
+  return releases.map((release) => ({
+    params: { tag: release.tag },
+    props: { release },
+  }));
+}
+
+interface Props {
+  release: SiteRelease;
+}
+
+const { release } = Astro.props;
+const assets = [...release.assets].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<BaseLayout
+  title={`Cue ${release.version}`}
+  description={`Release notes for Cue ${release.version}. ${release.summary}`}
+  breadcrumbs={[
+    { name: "Releases", item: "/releases" },
+    { name: `Cue ${release.version}`, item: release.siteUrl },
+  ]}
+>
+  <section class="mx-auto max-w-3xl px-6 py-16" data-animate>
+    <a href="/releases" class="text-sm text-primary hover:underline">
+      ← All releases
+    </a>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <h1 class="font-display text-4xl font-extrabold tracking-tight">
+        Cue {release.version}
+      </h1>
+      {release.latest && (
+        <span class="rounded-md bg-primary/15 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          Latest
+        </span>
+      )}
+      <span class="text-xs uppercase tracking-widest text-muted-foreground">
+        {release.date}
+      </span>
+    </div>
+
+    <p class="mt-3 text-lg font-medium text-foreground">{release.title}</p>
+    {release.summary && (
+      <p class="mt-2 leading-relaxed text-muted-foreground">
+        {release.summary}
+      </p>
+    )}
+
+    {release.notes.length > 0 && (
+      <ul class="mt-6 list-disc space-y-2 pl-5 text-muted-foreground">
+        {release.notes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    )}
+
+    <h2 class="mt-12 font-display text-2xl font-bold text-foreground">
+      Files
+    </h2>
+    {assets.length > 0 ? (
+      <div class="mt-4 overflow-hidden rounded-md border border-border">
+        {assets.map((asset) => (
+          <div class="flex flex-col gap-2 border-b border-border bg-card p-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
+            <p class="min-w-0 break-all text-sm font-semibold text-foreground">
+              {asset.name}
+            </p>
+            <div class="flex shrink-0 items-center gap-4">
+              <span class="text-sm text-muted-foreground">
+                {formatSize(asset.size)}
+              </span>
+              <a
+                href={asset.url}
+                rel="noopener noreferrer"
+                class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-orchid"
+              >
+                Download
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <p class="mt-3 text-sm text-muted-foreground">
+        The files for this release are on GitHub.
+      </p>
+    )}
+
+    <a
+      href={release.githubUrl}
+      rel="noopener noreferrer"
+      target="_blank"
+      class="mt-8 inline-block text-sm text-primary hover:underline"
+    >
+      View Cue {release.version} on GitHub
+    </a>
+  </section>
+</BaseLayout>

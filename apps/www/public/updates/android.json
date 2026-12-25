@@ -1,36 +1,37 @@
 {
   "app": "cue",
   "version": "1.0.10",
-  "versionCode": 16,
+  "versionCode": 17,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-25T01:04:01.509Z",
+  "releasedAt": "2026-12-25T01:31:06.373Z",
   "notes": [
     "Saved clips and photos show https://cue.karume.one in the middle, and the Karume Labs logo sits straight on the picture with no tile behind it.",
     "Share a clip with a link that carries the clip data, opens the reel on that clip and shows Add to my clips.",
     "Filter Clips by source: All, Mine or From shared.",
     "Save clips and photos to your device from the Clips list.",
-    "Onboarding asks for photo library access to save clips and photos, and Advanced search now comes after the Notifications step."
+    "Onboarding asks for photo library access to save clips and photos, and Advanced search now comes after the Notifications step.",
+    "The You're offline bar no longer pushes tab headers down or leaves an empty gap under it."
   ],
   "apks": {
     "arm64-v8a": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-arm64-v8a-release.apk",
-      "size": 103941806,
-      "sha256": "52c0116737b6d775eb5e6fca49cc65b0089443d5ceadba826c65e072d8585940"
+      "size": 103941754,
+      "sha256": "23dfe45e1f47923b3d908414ba21cbbf2cd771cdbf1c1edb970d77346e85940d"
     },
     "armeabi-v7a": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-armeabi-v7a-release.apk",
-      "size": 41763150,
-      "sha256": "5e815161aa8f33f868325eb3adbea1a8501ed2dca6ff30c228d05f69e82dc64a"
+      "size": 41763098,
+      "sha256": "e66ca9e8336d81641c5ecd7a8306693c0408f42f0c1d3808a928cf80f4f9acb7"
     },
     "x86_64": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-x86_64-release.apk",
-      "size": 94654669,
-      "sha256": "7add091f96ca2ad0dbef87ccd16395ab8b14e64f374af6abed4e19516806c976"
+      "size": 94654617,
+      "sha256": "d08274ce570da7a75a3aefb33ad1e4847421b158d0b359a1bb298fa78b3396d1"
     },
     "universal": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-universal-release.apk",
-      "size": 223341840,
-      "sha256": "f559d78c0d171d00943123a11d51ee4199ca626c9bfe8b26e8a4111cded449b3"
+      "size": 223341788,
+      "sha256": "c8af986645b664bd560fb717e9b1ebee4e3b52e9011a0f7f60adf7fb7a515e4d"
     }
   }
 }

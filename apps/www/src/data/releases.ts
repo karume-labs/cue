@@ -29,6 +29,7 @@ export const RELEASES: Release[] = [
       "Filter Clips by source: All, Mine or From shared, and see which clips came from a shared link.",
       "Save clips and photos to your device from the Clips list, even when they are already stored in the app.",
       "Onboarding asks for photo library access to save clips and photos, and Advanced search now comes after the Notifications step.",
+      "The You're offline bar no longer pushes tab headers down or leaves an empty gap under it.",
       "The next episode shows up 5 seconds before the end and starts by itself, with the controls out of the way.",
       "Pinch the video to switch between fit and fill. Save a clip from the player, the Clips list or the Clips reel.",
       "More Like This has a See more card that opens the full list of similar titles.",

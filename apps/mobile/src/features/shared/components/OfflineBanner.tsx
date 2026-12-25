@@ -41,18 +41,29 @@ const useOfflineNotice = () => {
   };
 };
 
+interface OfflineBannerProps {
+  /** Reports the height the bar takes, so screens do not add the top inset twice. */
+  onHeightChange?: (height: number) => void;
+}
+
 // The whole-app "you are offline" bar. It sits above the screens rather than
 // over them, so nothing is covered while it is up.
-const OfflineBanner = () => {
+const OfflineBanner = ({ onHeightChange }: OfflineBannerProps) => {
   const insets = useSafeAreaInsets();
   const segments = useSegments() as string[];
   const { visible, dismiss } = useOfflineNotice();
+  const shown = visible && !HIDDEN_SEGMENTS.has(segments[0] ?? "");
 
-  if (!visible || HIDDEN_SEGMENTS.has(segments[0] ?? "")) return null;
+  useEffect(() => {
+    if (!shown) onHeightChange?.(0);
+  }, [shown, onHeightChange]);
+
+  if (!shown) return null;
 
   return (
     <View
       accessibilityRole="alert"
+      onLayout={(event) => onHeightChange?.(event.nativeEvent.layout.height)}
       style={{ paddingTop: insets.top + 8 }}
       className="flex-row items-center gap-3 border-b border-border/60 bg-muted px-4 pb-2.5"
     >

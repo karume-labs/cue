@@ -33,6 +33,10 @@ import {
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Linking, View } from "react-native";
+import {
+  SafeAreaInsetsContext,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
 import { BrandSplash } from "@/components/core/BrandSplash";
 import ToastHost from "@/components/ui/toast";
@@ -272,6 +276,18 @@ const RootLayout: React.FC = () => {
   // this the app draws with what it has, so a cold start shows the screen with
   // its skeletons instead of a black page.
   const [bootTimedOut, setBootTimedOut] = useState(false);
+  const insets = useSafeAreaInsets();
+  // The offline bar already covers the status bar area. Screens under it get a
+  // top inset of zero, so their headers sit right below the bar instead of
+  // leaving a second status bar gap.
+  const [offlineHeight, setOfflineHeight] = useState(0);
+  const screenInsets = useMemo(
+    () =>
+      offlineHeight > 0
+        ? { ...insets, top: Math.max(0, insets.top - offlineHeight) }
+        : insets,
+    [insets, offlineHeight],
+  );
   useEffect(() => {
     // Short: the bundled font loads in about 200 ms, so 900 ms only covers a
     // slow device. The splash must not outstay the first screen.
@@ -517,8 +533,12 @@ const RootLayout: React.FC = () => {
               {/* The offline bar lives above the screens rather than over them,
                   so it pushes them down instead of covering a header. */}
               <View style={{ flex: 1 }}>
-                <OfflineBanner />
-                {bootReady ? screens : null}
+                <OfflineBanner onHeightChange={setOfflineHeight} />
+                {bootReady ? (
+                  <SafeAreaInsetsContext.Provider value={screenInsets}>
+                    {screens}
+                  </SafeAreaInsetsContext.Provider>
+                ) : null}
               </View>
               {/* The Cue long-press sheet sits above every screen, so a card
                   in any list opens the same sheet. */}

@@ -1,6 +1,7 @@
 // @ts-check
 
 import mdx from "@astrojs/mdx";
+import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
@@ -12,6 +13,9 @@ export default defineConfig({
   server: {
     port: 4321,
   },
+  // Every page stays static except the shared-link preview and its OG image,
+  // which render per request on Vercel.
+  adapter: vercel(),
   // Guides are MDX so a post can drop in screenshots with tap markers, screen
   // recordings and notes without leaving the page.
   integrations: [mdx()],

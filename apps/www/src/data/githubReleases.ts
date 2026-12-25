@@ -94,6 +94,30 @@ const mapGithubRelease = (raw: GithubRelease, index: number): SiteRelease => {
   };
 };
 
+const compareVersions = (a: string, b: string): number => {
+  const left = a.split(".").map(Number);
+  const right = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+    const diff = (left[i] ?? 0) - (right[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+};
+
+// GitHub is the source for the release list. A static entry that GitHub does
+// not list yet (a release page published a moment before its site build) is
+// added from src/data/releases.ts, so the new version is never missing.
+const mergeStaticReleases = (releases: SiteRelease[]): SiteRelease[] => {
+  const seen = new Set(releases.map((release) => release.version));
+  const missing = fromStatic().filter((release) => !seen.has(release.version));
+  return [...releases, ...missing]
+    .sort(
+      (a, b) =>
+        b.date.localeCompare(a.date) || compareVersions(b.version, a.version),
+    )
+    .map((release, index) => ({ ...release, latest: index === 0 }));
+};
+
 let cached: Promise<SiteRelease[]> | null = null;
 
 /**
@@ -120,7 +144,7 @@ export const getReleases = (): Promise<SiteRelease[]> => {
           (raw) => typeof raw.tag_name === "string" && raw.tag_name.length > 0,
         )
         .map(mapGithubRelease);
-      return releases.length > 0 ? releases : fromStatic();
+      return mergeStaticReleases(releases.length > 0 ? releases : fromStatic());
     } catch {
       return fromStatic();
     }

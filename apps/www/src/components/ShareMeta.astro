@@ -19,29 +19,47 @@ interface Props {
   title: string;
   description: string;
   canonical: URL;
+  image?: string;
+  imageAlt?: string;
+  ogType?: string;
 }
 
-const { title, description, canonical } = Astro.props;
+const {
+  title,
+  description,
+  canonical,
+  image,
+  imageAlt,
+  ogType = "website",
+} = Astro.props;
+const custom = Boolean(image);
+const ogImage = image
+  ? new URL(image, Astro.site)
+  : new URL("og.png", Astro.site);
+const twitterImage = image
+  ? ogImage
+  : new URL("twitter.png", Astro.site);
+const alt = imageAlt ?? OG_IMAGE_ALT;
 ---
 
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:type" content="website" />
+<meta property="og:type" content={ogType} />
 <meta property="og:url" content={canonical} />
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:locale" content={LOCALE} />
-<meta property="og:image" content={new URL("og.png", Astro.site)} />
+<meta property="og:image" content={ogImage} />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={OG_IMAGE_ALT} />
+<meta property="og:image:alt" content={alt} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:site" content={TWITTER_HANDLE} />
 <meta name="twitter:creator" content={TWITTER_HANDLE} />
-<meta name="twitter:image" content={new URL("twitter.png", Astro.site)} />
+<meta name="twitter:image" content={twitterImage} />
 <meta name="twitter:image:type" content="image/png" />
 <meta name="twitter:image:width" content="1200" />
-<meta name="twitter:image:height" content="600" />
-<meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
+<meta name="twitter:image:height" content={custom ? "630" : "600"} />
+<meta name="twitter:image:alt" content={alt} />

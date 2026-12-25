@@ -13,6 +13,11 @@ interface Props {
   description?: string;
   breadcrumbs?: Breadcrumb[];
   faq?: Faq[];
+  image?: string;
+  imageAlt?: string;
+  ogType?: string;
+  canonical?: string;
+  noindex?: boolean;
 }
 
 // Shared HTML shell. Every page sets its own title/description so the two
@@ -22,6 +27,11 @@ const {
   description = SITE_DESCRIPTION,
   breadcrumbs = [],
   faq = [],
+  image,
+  imageAlt,
+  ogType,
+  canonical,
+  noindex,
 } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_TITLE;
 ---
@@ -43,6 +53,11 @@ const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_TITLE;
       description={description}
       breadcrumbs={breadcrumbs}
       faq={faq}
+      image={image}
+      imageAlt={imageAlt}
+      ogType={ogType}
+      canonical={canonical}
+      noindex={noindex}
     />
     <!-- Reveals start content at opacity 0; without JS this keeps it readable. -->
     <noscript>

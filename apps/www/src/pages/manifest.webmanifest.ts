@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { SITE_NAME } from "@/lib/constants";
+import { ANDROID_PACKAGE_NAME, SITE_NAME } from "@/lib/constants";
 import { SITE_DESCRIPTION } from "@/lib/seo";
 
 // The install surface mirrors the icons already linked in `SeoHead.astro`.
@@ -13,6 +13,9 @@ const MANIFEST = {
   start_url: "/",
   scope: "/",
   display: "standalone",
+  // Lets Chrome's getInstalledRelatedApps() match the Android app. The app
+  // declares the same site through plugins/with-asset-statements.ts.
+  related_applications: [{ platform: "play", id: ANDROID_PACKAGE_NAME }],
   background_color: "#0a0a0b",
   theme_color: "#0a0a0b",
   lang: "en",

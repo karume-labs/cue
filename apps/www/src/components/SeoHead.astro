@@ -14,9 +14,24 @@ interface Props {
   description: string;
   breadcrumbs?: Breadcrumb[];
   faq?: Faq[];
+  image?: string;
+  imageAlt?: string;
+  ogType?: string;
+  canonical?: string;
+  noindex?: boolean;
 }
 
-const { title, description, breadcrumbs = [], faq = [] } = Astro.props;
+const {
+  title,
+  description,
+  breadcrumbs = [],
+  faq = [],
+  image,
+  imageAlt,
+  ogType,
+  canonical: canonicalOverride,
+  noindex = false,
+} = Astro.props;
 
 // Canonical + Open Graph URLs derive from `Astro.site`, fed by the deployed
 // origin in astro.config.mjs, so one value governs every absolute URL this
@@ -28,7 +43,9 @@ const { title, description, breadcrumbs = [], faq = [] } = Astro.props;
 // sitemap write `/privacy`. Canonicalising to the extensionless form keeps
 // those three from disagreeing about which URL is the real one.
 const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const canonical = new URL(pathname, Astro.site);
+const canonical = canonicalOverride
+  ? new URL(canonicalOverride, Astro.site)
+  : new URL(pathname, Astro.site);
 const structuredData = buildStructuredData({ breadcrumbs, faq });
 ---
 
@@ -41,10 +58,19 @@ const structuredData = buildStructuredData({ breadcrumbs, faq });
 <meta name="format-detection" content="telephone=no,address=no,email=no" />
 <meta
   name="robots"
-  content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+  content={noindex
+    ? "noindex, follow"
+    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
 />
 <link rel="canonical" href={canonical} />
-<ShareMeta title={title} description={description} canonical={canonical} />
+<ShareMeta
+  title={title}
+  description={description}
+  canonical={canonical}
+  image={image}
+  imageAlt={imageAlt}
+  ogType={ogType}
+/>
 <meta name="theme-color" content="#0a0a0b" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

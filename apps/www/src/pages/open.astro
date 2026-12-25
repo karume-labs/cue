@@ -1,97 +1,278 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { DOWNLOAD_URL } from "@/lib/constants";
+import {
+  metaDescription,
+  metaFacts,
+  metaTitle,
+  ogImageUrl,
+  parseShareMeta,
+  posterUrl,
+} from "@/lib/shareMeta";
+
+// Rendered per request so every shared movie or show link carries its own
+// title, summary, poster card and Play Store-style preview.
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+const raw = params.get("to") ?? "";
+const sharedClip = params.get("clip") ?? "";
+const path = raw.startsWith("/") ? raw : `/${raw}`;
+
+let clip: { title: string; note?: string } | null = null;
+if (sharedClip) {
+  try {
+    const data = JSON.parse(sharedClip) as {
+      v?: number;
+      title?: unknown;
+      note?: unknown;
+      start?: unknown;
+      end?: unknown;
+    };
+    if (
+      data &&
+      data.v === 1 &&
+      typeof data.title === "string" &&
+      typeof data.start === "number" &&
+      typeof data.end === "number"
+    ) {
+      clip = {
+        title: data.title.trim() || "Shared clip",
+        note: typeof data.note === "string" ? data.note.trim() : undefined,
+      };
+    }
+  } catch {
+    clip = null;
+  }
+}
+
+const invalidPath = raw.startsWith("//") || raw.includes("://");
+const isMediaPath = /^\/media\/(movie|tv)\/\d+\/?$/.test(path);
+const meta = !sharedClip && !invalidPath && isMediaPath
+  ? parseShareMeta(params.get("m"))
+  : null;
+const validClip = Boolean(sharedClip && clip);
+const validPath = Boolean(!sharedClip && raw && !invalidPath);
+const automatic = validClip || validPath;
+const deepLink = validClip
+  ? `cue://reel?shared=${encodeURIComponent(sharedClip)}`
+  : automatic
+    ? `cue://${path.replace(/^\/+/, "")}`
+    : "";
+
+const mediaPoster = meta ? posterUrl(meta.p, "w342") : "";
+
+const shareTitle = meta
+  ? metaTitle(meta)
+  : clip
+    ? clip.title
+    : "Open in Cue";
+const shareDescription = meta
+  ? metaDescription(meta)
+  : clip
+    ? clip.note || "A clip shared from Cue. Open the link to watch it in the app."
+    : "Open a shared movie, show or episode in the Cue app.";
+const shareImage = meta ? ogImageUrl(meta, Astro.site ?? "https://cue.karume.one") : undefined;
+const shareImageAlt = meta ? `${metaTitle(meta)} on Cue` : undefined;
+const shareType = meta
+  ? meta.k === "tv"
+    ? "video.tv_show"
+    : "video.movie"
+  : "website";
+const facts = meta ? metaFacts(meta) : "";
+const genres = meta?.g ?? "";
+const overview = meta?.o ?? "";
 ---
 
 <BaseLayout
-  title="Open in Cue"
-  description="Open a shared movie, show or episode in the Cue app."
+  title={shareTitle}
+  description={shareDescription}
+  image={shareImage}
+  imageAlt={shareImageAlt}
+  ogType={shareType}
+  canonical={Astro.url.href}
+  noindex
 >
-  <section class="mx-auto max-w-xl px-6 py-20 text-center" data-animate>
-    <p class="text-sm uppercase tracking-widest text-primary">Open in Cue</p>
-    <h1 id="open-title" class="mt-4 font-display text-3xl font-extrabold tracking-tight">
-      Opening Cue…
-    </h1>
-    <p id="open-detail" class="mt-4 text-muted-foreground">
-      If the app does not open by itself, tap the button below.
-    </p>
-    <a
-      id="open-button"
-      href="#"
-      class="mt-8 inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
-    >
-      Open in Cue
-    </a>
-    <p class="mt-6 text-sm text-muted-foreground">
-      Do not have Cue yet?
-      <a href={DOWNLOAD_URL} class="text-primary hover:underline">
-        Download the APK
-      </a>
-    </p>
+  <section class="mx-auto max-w-2xl px-6 py-16" data-animate>
+    {meta ? (
+      <div class="flex flex-col gap-6 sm:flex-row">
+        {mediaPoster && (
+          <img
+            src={mediaPoster}
+            alt={`${meta.n} poster`}
+            width="160"
+            height="240"
+            class="h-60 w-40 flex-none rounded-lg border border-border bg-card object-cover"
+          />
+        )}
+        <div class="min-w-0">
+          <p class="text-sm uppercase tracking-widest text-primary">
+            Open in Cue
+          </p>
+          <h1 id="open-title" class="mt-3 font-display text-3xl font-extrabold tracking-tight">
+            {metaTitle(meta)}
+          </h1>
+          {(facts || genres) && (
+            <p class="mt-2 text-sm text-muted-foreground">
+              {[facts, genres].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          {overview && (
+            <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
+              {overview}
+            </p>
+          )}
+          <p
+            id="open-status"
+            aria-live="polite"
+            class="mt-6 text-sm text-muted-foreground"
+          >
+            {automatic
+              ? "Checking for Cue…"
+              : "If the app does not open by itself, tap the button below."}
+          </p>
+        </div>
+      </div>
+    ) : (
+      <div class="text-center">
+        <p class="text-sm uppercase tracking-widest text-primary">Open in Cue</p>
+        <h1 id="open-title" class="mt-4 font-display text-3xl font-extrabold tracking-tight">
+          {clip
+            ? clip.title
+            : automatic
+              ? "Opening Cue…"
+              : "This link is not valid."}
+        </h1>
+        <p
+          id="open-status"
+          aria-live="polite"
+          class="mt-4 text-muted-foreground"
+        >
+          {!raw && !sharedClip
+            ? "Ask for a new link from the Cue app."
+            : validClip
+              ? clip?.note || "The clip opens in the Cue reel."
+              : sharedClip && !validClip
+                ? "This clip link is not valid. Ask for a new link from the Cue app."
+                : !automatic
+                  ? "Ask for a new link from the Cue app."
+                  : "Checking for Cue…"}
+        </p>
+      </div>
+    )}
+
+    {automatic && (
+      <>
+        <div id="open-actions" class="mt-8 flex flex-wrap items-center gap-4">
+          <a
+            id="open-button"
+            href={deepLink}
+            class="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
+          >
+            Open in Cue
+          </a>
+          <p class="text-sm text-muted-foreground">
+            Do not have Cue yet?
+            <a href="/#get-the-app" class="text-primary hover:underline">
+              Download the APK
+            </a>
+          </p>
+        </div>
+        <div
+          id="open-missing"
+          hidden
+          class="mt-8 rounded-md border border-border bg-card p-6"
+        >
+          <p class="text-sm uppercase tracking-widest text-primary">
+            Cue is not installed
+          </p>
+          <h2 class="mt-2 font-display text-xl font-bold text-foreground">
+            You do not have Cue on this phone
+          </h2>
+          <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Install Cue first to open this link. The download page checks your
+            phone and puts the right APK first.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-4">
+            <a
+              id="go-to-download"
+              href="/#get-the-app"
+              class="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
+            >
+              Go to download
+            </a>
+            <a
+              id="open-anyway"
+              href={deepLink}
+              class="text-sm text-primary hover:underline"
+            >
+              Already have Cue? Open it
+            </a>
+          </div>
+        </div>
+      </>
+    )}
+    {!automatic && (
+      <p class="mt-8 text-center text-sm text-muted-foreground">
+        Do not have Cue yet?
+        <a href="/#get-the-app" class="text-primary hover:underline">
+          Download the APK
+        </a>
+      </p>
+    )}
   </section>
 </BaseLayout>
 
-<script>
-  const params = new URLSearchParams(window.location.search);
-  const raw = params.get("to") ?? "";
-  const sharedClip = params.get("clip") ?? "";
-  const path = raw.startsWith("/") ? raw : `/${raw}`;
-  const title = document.getElementById("open-title");
-  const detail = document.getElementById("open-detail");
-  const button = document.getElementById("open-button") as HTMLAnchorElement | null;
+{automatic && (
+  <script is:inline define:vars={{ deepLink }}>
+    const status = document.getElementById("open-status");
+    const actions = document.getElementById("open-actions");
+    const missing = document.getElementById("open-missing");
 
-  let sharedValid = false;
-  if (sharedClip) {
-    try {
-      const data = JSON.parse(sharedClip);
-      sharedValid =
-        data && data.v === 1 && typeof data.title === "string" &&
-        typeof data.start === "number" && typeof data.end === "number";
-    } catch {
-      sharedValid = false;
-    }
-  }
+    const showMissing = () => {
+      if (actions) actions.hidden = true;
+      if (missing) missing.hidden = false;
+      if (status) {
+        status.textContent =
+          "Cue is not installed on this phone. Install it to open this link.";
+      }
+    };
 
-  // Only same-site paths, or a valid shared clip, are forwarded to the app.
-  if (sharedClip && sharedValid) {
-    if (title) title.textContent = "Opening the shared clip…";
-    if (detail) detail.textContent = "The clip opens in the Cue reel.";
-    const deepLink = `cue://reel?shared=${encodeURIComponent(sharedClip)}`;
-    if (button) button.href = deepLink;
-    window.setTimeout(() => {
+    const openApp = () => {
+      if (status) status.textContent = "Opening Cue…";
       window.location.href = deepLink;
-    }, 150);
-    window.setTimeout(() => {
-      if (title) title.textContent = "Cue did not open.";
-      if (detail) {
-        detail.textContent =
-          "Cue may not be installed on this phone. Install it, then tap Open in Cue again.";
+      window.setTimeout(() => {
+        if (status) {
+          status.textContent =
+            "Cue did not open. If Cue is not installed, download it first, then tap Open in Cue again.";
+        }
+      }, 2500);
+    };
+
+    // Chrome on Android can tell whether Cue is installed. Other browsers can
+    // not check, so they keep the old deep-link attempt and fallback text.
+    const checkInstalled = async () => {
+      if (!/Android/i.test(navigator.userAgent)) return null;
+      if (typeof navigator.getInstalledRelatedApps !== "function") return null;
+      const timeout = new Promise((resolve) => {
+        window.setTimeout(() => resolve(null), 1500);
+      });
+      try {
+        return await Promise.race([
+          navigator.getInstalledRelatedApps(),
+          timeout,
+        ]);
+      } catch {
+        return null;
       }
-    }, 2500);
-  } else if (!raw && !sharedClip) {
-    if (title) title.textContent = "This link is not valid.";
-    if (detail) detail.textContent = "Ask for a new link from the Cue app.";
-    if (button) button.style.display = "none";
-  } else if (sharedClip && !sharedValid) {
-    if (title) title.textContent = "This clip link is not valid.";
-    if (detail) detail.textContent = "Ask for a new link from the Cue app.";
-    if (button) button.style.display = "none";
-  } else if (raw.startsWith("//") || raw.includes("://")) {
-    if (title) title.textContent = "This link is not valid.";
-    if (detail) detail.textContent = "Ask for a new link from the Cue app.";
-    if (button) button.style.display = "none";
-  } else {
-    const deepLink = `cue://${path.replace(/^\/+/, "")}`;
-    if (button) button.href = deepLink;
-    window.setTimeout(() => {
-      window.location.href = deepLink;
-    }, 150);
-    window.setTimeout(() => {
-      if (title) title.textContent = "Cue did not open.";
-      if (detail) {
-        detail.textContent =
-          "Cue may not be installed on this phone. Install it, then tap Open in Cue again.";
+    };
+
+    void (async () => {
+      const apps = await checkInstalled();
+      if (Array.isArray(apps) && apps.length === 0) {
+        showMissing();
+        return;
       }
-    }, 2500);
-  }
-</script>
+      openApp();
+    })();
+  </script>
+)}

@@ -11,12 +11,21 @@
 // by itself.
 
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const appJson = JSON.parse(readFileSync(join(root, "apps/mobile/app.json"), "utf8")).expo;
+const appJson = JSON.parse(
+  readFileSync(join(root, "apps/mobile/app.json"), "utf8"),
+).expo;
 // The version comes from app.json by default. UPDATE_VERSION and
 // UPDATE_VERSION_CODE let a run publish an already built pair of APKs whose
 // native version is older than app.json (a bump that was not prebuilt yet).
@@ -41,7 +50,8 @@ const FILES = [
   { key: "universal", from: "app-universal-release.apk" },
 ];
 
-const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+const sha256 = (path) =>
+  createHash("sha256").update(readFileSync(path)).digest("hex");
 
 mkdirSync(outDir, { recursive: true });
 
@@ -69,8 +79,17 @@ const manifest = {
   apks,
 };
 
-writeFileSync(join(outDir, "android.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`\nwrote ${join("apps/www/public/updates", "android.json")} for ${version} (${versionCode})`);
+writeFileSync(
+  join(outDir, "android.json"),
+  `${JSON.stringify(manifest, null, 2)}\n`,
+);
+console.log(
+  `\nwrote ${join("apps/www/public/updates", "android.json")} for ${version} (${versionCode})`,
+);
 
-const assets = FILES.map(({ from }) => join("apps/www/public/updates", from)).join(" ");
-console.log(`\nUpload the same files to the release when you are ready:\n  gh release create v${version} ${assets} --title "Cue ${version}" --notes "..."`);
+const assets = FILES.map(({ from }) =>
+  join("apps/www/public/updates", from),
+).join(" ");
+console.log(
+  `\nUpload the same files to the release when you are ready:\n  gh release create v${version} ${assets} --title "Cue ${version}" --notes "..."`,
+);

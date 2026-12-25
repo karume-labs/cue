@@ -9,6 +9,9 @@ export const SITE_URL = "https://cue.karume.one";
 
 export const SITE_NAME = "Cue";
 
+/** The Android application ID, used by the web manifest and app links. */
+export const ANDROID_PACKAGE_NAME = "com.karume_labs.cue";
+
 export const TAGLINE = "Your shows. Your sources. Your phone.";
 
 /**

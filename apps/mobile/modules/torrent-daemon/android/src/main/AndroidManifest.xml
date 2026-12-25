@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
@@ -16,6 +17,18 @@
       android:name=".CastForegroundService"
       android:exported="false"
       android:foregroundServiceType="mediaPlayback" />
+    <!-- Release reminders: fires at the saved time and after a reboot. -->
+    <receiver
+      android:name=".MediaReminderReceiver"
+      android:enabled="true"
+      android:exported="false">
+      <!-- Only BOOT_COMPLETED: it arrives after the user unlocks, so the
+           reminder prefs are readable. LOCKED_BOOT_COMPLETED runs before
+           unlock and cannot read credential-encrypted prefs. -->
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
   </application>
 
 </manifest>

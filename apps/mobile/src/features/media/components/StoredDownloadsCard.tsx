@@ -1,4 +1,4 @@
-import { Download, Save, Trash2 } from "lucide-react-native";
+import { Download, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
@@ -71,7 +71,7 @@ export const StoredDownloadsCard = ({
                 {exportingId === download.id ? (
                   <ActivityIndicator size="small" color={PRIMARY} />
                 ) : (
-                  <Icon as={Save} size={14} className="text-primary" />
+                  <Icon as={Download} size={14} className="text-primary" />
                 )}
                 <Text className="text-primary text-[13px] leading-[18px] font-bold">
                   {exportingId === download.id ? "Saving…" : "Save"}

@@ -9,7 +9,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -17,7 +26,10 @@ import androidx.core.app.ServiceCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import daemon.Daemon
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.LinkedHashMap
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
@@ -53,10 +65,23 @@ class TorrentDownloadService : Service() {
     val title: String,
     val label: String,
     val state: String,
+    val poster: String = "",
+  )
+
+  // Live rate and bytes left from the daemon, used for the speed and the
+  // estimated time left in the notification.
+  private data class SpeedInfo(
+    val bytesPerSecond: Double = 0.0,
+    val remainingBytes: Double = 0.0,
   )
 
   private val entries = LinkedHashMap<String, DownloadEntry>()
   private val lastProgress = HashMap<String, Double>()
+  // Poster bitmaps by URL (poster with the Cue badge drawn on top). Null
+  // marks a download that failed, so it is not tried again every tick.
+  private val posterCache = HashMap<String, Bitmap?>()
+  private val posterLoading = HashSet<String>()
+  private var posterExecutor: java.util.concurrent.ExecutorService? = null
   private var scheduler: ScheduledExecutorService? = null
   private var foregroundEntryId: String? = null
   private lateinit var prefs: SharedPreferences
@@ -95,6 +120,8 @@ class TorrentDownloadService : Service() {
   override fun onDestroy() {
     scheduler?.shutdownNow()
     scheduler = null
+    posterExecutor?.shutdownNow()
+    posterExecutor = null
     super.onDestroy()
   }
 
@@ -116,7 +143,7 @@ class TorrentDownloadService : Service() {
       ServiceCompat.startForeground(
         this,
         notifId(first),
-        buildProgressNotification(first, progress),
+        buildProgressNotification(first, progress, readSpeedInfo(first)),
         ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
       )
     }
@@ -141,7 +168,7 @@ class TorrentDownloadService : Service() {
         }
 
         lastProgress[entry.id] = progress
-        postProgress(entry, progress)
+        postProgress(entry, progress, readSpeedInfo(entry))
       }
 
       completed.forEach { entries.remove(it.id) }
@@ -156,7 +183,11 @@ class TorrentDownloadService : Service() {
         ServiceCompat.startForeground(
           this,
           notifId(first),
-          buildProgressNotification(first, lastProgress[first.id] ?: Daemon.getProgress(first.hash)),
+          buildProgressNotification(
+            first,
+            lastProgress[first.id] ?: Daemon.getProgress(first.hash),
+            readSpeedInfo(first),
+          ),
           ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
       }
@@ -167,8 +198,8 @@ class TorrentDownloadService : Service() {
     }
   }
 
-  private fun postProgress(entry: DownloadEntry, progress: Double) {
-    val notification = buildProgressNotification(entry, progress)
+  private fun postProgress(entry: DownloadEntry, progress: Double, info: SpeedInfo) {
+    val notification = buildProgressNotification(entry, progress, info)
     if (entry.id == foregroundEntryId) {
       ServiceCompat.startForeground(
         this,
@@ -181,11 +212,20 @@ class TorrentDownloadService : Service() {
     }
   }
 
-  private fun buildProgressNotification(entry: DownloadEntry, progress: Double): Notification {
+  private fun buildProgressNotification(
+    entry: DownloadEntry,
+    progress: Double,
+    info: SpeedInfo,
+  ): Notification {
     val percent = (progress.coerceIn(0.0, 1.0) * 100).toInt()
     val status = when (entry.state) {
       "queued" -> "Queued"
       "paused" -> "Paused · $percent%"
+      "downloading" -> listOfNotNull(
+        "$percent%",
+        formatSpeed(info).takeIf { it.isNotEmpty() },
+        formatEta(info).takeIf { it.isNotEmpty() },
+      ).joinToString(" · ")
       else -> "$percent%"
     }
     val text =
@@ -195,33 +235,167 @@ class TorrentDownloadService : Service() {
         status
       }
 
-    return NotificationCompat.Builder(this, CHANNEL_ID)
+    val builder = NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_stat_download)
       .setContentTitle("Downloading ${entry.title}")
       .setContentText(text)
       .setOngoing(entry.state != "paused")
       .setOnlyAlertOnce(true)
       .setPriority(NotificationCompat.PRIORITY_LOW)
+      // Progress category and public visibility let HyperOS show the row in
+      // the HyperIsland and on the lock screen.
+      .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setProgress(
         if (entry.state == "queued") 0 else 100,
         percent,
         entry.state == "queued",
       )
       .setContentIntent(contentIntent(entry))
-      .build()
+
+    applyPoster(builder, entry)
+
+    // Ask Android 15+ / 16 to promote this ongoing download notification to a
+    // Live Update, which HyperOS shows in the HyperIsland. Ignored on older
+    // releases and when the user turns Live Updates off.
+    if (Build.VERSION.SDK_INT >= 36) {
+      val promoted = Bundle()
+      promoted.putBoolean("android.requestPromotedOngoing", true)
+      builder.addExtras(promoted)
+    }
+
+    return builder.build()
+  }
+
+  // Reads the daemon stats JSON once per tick. Falls back to zero when the
+  // stats are not ready (queued torrent, stopped daemon).
+  private fun readSpeedInfo(entry: DownloadEntry): SpeedInfo {
+    if (entry.state != "downloading") return SpeedInfo()
+    return try {
+      val stats = JSONObject(Daemon.getTorrentStats(entry.hash))
+      val speed = stats.optDouble("download_speed", 0.0)
+      val total = stats.optDouble("total_bytes", 0.0)
+      val done = stats.optDouble("bytes_completed", 0.0)
+      SpeedInfo(speed, maxOf(total - done, 0.0))
+    } catch (_: Exception) {
+      SpeedInfo()
+    }
+  }
+
+  private fun formatSpeed(info: SpeedInfo): String {
+    val bps = info.bytesPerSecond
+    return when {
+      bps >= 1024 * 1024 -> String.format(Locale.US, "%.1f MB/s", bps / (1024 * 1024))
+      bps >= 1024 -> String.format(Locale.US, "%.1f KB/s", bps / 1024)
+      bps > 0 -> "${bps.toInt()} B/s"
+      else -> ""
+    }
+  }
+
+  private fun formatEta(info: SpeedInfo): String {
+    if (info.bytesPerSecond <= 0 || info.remainingBytes <= 0) return ""
+    val seconds = (info.remainingBytes / info.bytesPerSecond).toLong()
+    val h = seconds / 3600
+    val m = (seconds % 3600) / 60
+    val s = seconds % 60
+    return when {
+      h > 0 -> "${h}h ${m}m left"
+      m > 0 -> "${m}m ${s}s left"
+      else -> "${maxOf(s, 1)}s left"
+    }
   }
 
   private fun postCompleted(entry: DownloadEntry) {
     val label = entry.label.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""
-    val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+    val builder = NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_stat_download)
       .setContentTitle("Download complete")
       .setContentText("${entry.title}$label")
       .setAutoCancel(true)
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setContentIntent(contentIntent(entry))
-      .build()
-    NotificationManagerCompat.from(this).notify(notifId(entry) + COMPLETE_OFFSET, notification)
+    applyPoster(builder, entry)
+    NotificationManagerCompat.from(this).notify(
+      notifId(entry) + COMPLETE_OFFSET,
+      builder.build(),
+    )
+  }
+
+  // Adds the title poster, with the Cue badge, to a notification. The bitmap
+  // is fetched once on a background thread; until it arrives (or when the
+  // fetch fails) the notification simply has no picture.
+  private fun applyPoster(
+    builder: NotificationCompat.Builder,
+    entry: DownloadEntry,
+  ) {
+    val poster = posterBitmap(entry.poster) ?: return
+    builder.setLargeIcon(poster)
+    builder.setStyle(
+      NotificationCompat.BigPictureStyle()
+        .bigPicture(poster)
+        .bigLargeIcon(null as Bitmap?),
+    )
+  }
+
+  private fun posterBitmap(url: String): Bitmap? {
+    val clean = url.trim()
+    if (clean.isEmpty()) return null
+    synchronized(posterCache) {
+      if (posterCache.containsKey(clean)) return posterCache[clean]
+      if (posterLoading.contains(clean)) return null
+      posterLoading.add(clean)
+    }
+    val executor = posterExecutor ?: Executors.newSingleThreadExecutor().also {
+      posterExecutor = it
+    }
+    executor.execute {
+      val bitmap = try {
+        val connection = URL(clean).openConnection() as HttpURLConnection
+        connection.connectTimeout = 8000
+        connection.readTimeout = 8000
+        connection.setRequestProperty("User-Agent", "Cue/Android")
+        connection.inputStream.use { stream ->
+          BitmapFactory.decodeStream(stream)?.let { withCueBadge(it) }
+        }
+      } catch (_: Exception) {
+        null
+      }
+      synchronized(posterCache) {
+        posterCache[clean] = bitmap
+        posterLoading.remove(clean)
+      }
+    }
+    return null
+  }
+
+  // Draws a small badge with the Cue mark on the top left corner of the poster.
+  private fun withCueBadge(poster: Bitmap): Bitmap {
+    val result = poster.copy(Bitmap.Config.ARGB_8888, true)
+    val canvas = Canvas(result)
+    val badge = canvas.width * 0.22f
+    val margin = canvas.width * 0.06f
+    val cx = margin + badge / 2f
+    val cy = margin + badge / 2f
+    val circle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = Color.parseColor("#0A0A0B")
+    }
+    canvas.drawCircle(cx, cy, badge / 2f, circle)
+    val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = Color.parseColor("#A78BFA")
+      style = Paint.Style.STROKE
+      strokeWidth = badge * 0.07f
+    }
+    canvas.drawCircle(cx, cy, badge / 2f - ring.strokeWidth / 2f, ring)
+    val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = Color.parseColor("#A78BFA")
+      textSize = badge * 0.6f
+      typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+      textAlign = Paint.Align.CENTER
+    }
+    val bounds = Rect()
+    mark.getTextBounds("Q", 0, 1, bounds)
+    canvas.drawText("Q", cx, cy + bounds.height() / 2f, mark)
+    return result
   }
 
   // Open the Downloads screen focused on this entry. The route is handled by
@@ -266,6 +440,7 @@ class TorrentDownloadService : Service() {
           put("title", entry.title)
           put("label", entry.label)
           put("state", entry.state)
+          put("poster", entry.poster)
         },
       )
     }
@@ -288,6 +463,7 @@ class TorrentDownloadService : Service() {
           title = obj.optString("title", ""),
           label = obj.optString("label", ""),
           state = obj.optString("state", "downloading"),
+          poster = obj.optString("poster", ""),
         )
       }.filter { it.id.isNotBlank() && it.hash.isNotBlank() }
     } catch (_: Exception) {

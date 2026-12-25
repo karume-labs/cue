@@ -4,12 +4,16 @@ import {
   Library as LibraryIcon,
   Search as SearchIcon,
 } from "lucide-react-native";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TouchableOpacity, useWindowDimensions, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import DownloadsScreen from "@/app/(tabs)/downloads";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
+import FloatingCounter from "@/components/core/FloatingCounter";
 import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -23,6 +27,7 @@ import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
 import { selectDownloadStatesSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { tabBarSpace } from "@/lib/constants";
 import {
   applyFilters,
   DEFAULT_FILTERS,
@@ -79,6 +84,7 @@ const LibraryEmpty = () => {
 };
 
 const LibraryScreen = () => {
+  const insets = useSafeAreaInsets();
   const bookmarks = useAppStore((state) => state.bookmarks);
   // Only the download states matter here; progress and speed change every
   // second while a download runs and must not re-render this screen.
@@ -86,14 +92,19 @@ const LibraryScreen = () => {
   const activeDownloads = useAppStore((state) => {
     let count = 0;
     for (const key in state.downloads) {
-      const downloadState = state.downloads[key].state;
-      if (downloadState === "downloading" || downloadState === "paused") {
+      // Same rule as the Active tab on the Downloads screen: anything that is
+      // not complete is still an active download (queued, downloading, paused).
+      if (state.downloads[key].state !== "complete") {
         count += 1;
       }
     }
     return count;
   });
-  const params = useLocalSearchParams<{ tab?: string }>();
+  const params = useLocalSearchParams<{
+    tab?: string;
+    downloadId?: string;
+    focus?: string;
+  }>();
   const [segment, setSegment] = useState<"library" | "downloads">(
     params.tab === "downloads" ? "downloads" : "library",
   );
@@ -102,6 +113,20 @@ const LibraryScreen = () => {
   const [downloadsMounted, setDownloadsMounted] = useState(
     params.tab === "downloads",
   );
+  const [showActiveRequest, setShowActiveRequest] = useState(0);
+
+  // A download notification lands on this tab with tab=downloads. Show the
+  // Downloads view even when the tab was already open on its library side. The
+  // key includes the tap nonce, so a second notification opens the view again.
+  const downloadsRequestKey =
+    params.tab === "downloads"
+      ? `${params.downloadId ?? ""}:${params.focus ?? ""}`
+      : "";
+  useEffect(() => {
+    if (!downloadsRequestKey) return;
+    setDownloadsMounted(true);
+    setSegment("downloads");
+  }, [downloadsRequestKey]);
   const [refreshing, setRefreshing] = useState(false);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
 
@@ -127,6 +152,17 @@ const LibraryScreen = () => {
       setSegment("library");
     }
   };
+  const openActiveDownloads = () => {
+    setDownloadsMounted(true);
+    setSegment("downloads");
+    setShowActiveRequest((value) => value + 1);
+  };
+  const activeDownloadsLabel =
+    activeDownloads > 99
+      ? "More than 99 active downloads. Show active downloads"
+      : `${activeDownloads} active ${
+          activeDownloads === 1 ? "download" : "downloads"
+        }. Show active downloads`;
   return (
     <View className="flex-1 bg-background">
       <SafeAreaView
@@ -134,7 +170,7 @@ const LibraryScreen = () => {
         className="flex-1 bg-background"
         style={{ flex: 1 }}
       >
-        <View className="flex-row items-center gap-3 pt-6 px-4">
+        <View className="flex-row items-center gap-3 pt-3 px-4">
           <TouchableOpacity
             onPress={() => router.push("/search")}
             className="flex-1 flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xs px-4 h-12"
@@ -165,9 +201,6 @@ const LibraryScreen = () => {
               className="text-foreground"
               size={18}
             />
-            {segment === "library" && activeDownloads > 0 && (
-              <View className="absolute top-2 right-2 size-2 rounded-md bg-primary" />
-            )}
           </TouchableOpacity>
           {segment === "library" && (
             <FilterBottomSheetButton onFilterChange={setFilters} />
@@ -204,11 +237,19 @@ const LibraryScreen = () => {
               display: segment === "downloads" ? "flex" : "none",
             }}
           >
-            <DownloadsScreen />
+            <DownloadsScreen embedded showActiveRequest={showActiveRequest} />
           </View>
         )}
         <ScreenTip tipId="library" path="/library" />
       </SafeAreaView>
+      {segment === "library" && (
+        <FloatingCounter
+          count={activeDownloads}
+          bottom={tabBarSpace(insets.bottom)}
+          onPress={openActiveDownloads}
+          accessibilityLabel={activeDownloadsLabel}
+        />
+      )}
     </View>
   );
 };

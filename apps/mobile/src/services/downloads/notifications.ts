@@ -23,6 +23,11 @@ export const syncDownloadNotifications = async () => {
       title: download.movie.title,
       label: episodeLabel(torrent) ?? "",
       state: download.state,
+      poster:
+        download.movie.large_cover_image ||
+        download.movie.medium_cover_image ||
+        download.movie.small_cover_image ||
+        "",
     });
   }
 

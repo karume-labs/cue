@@ -1,5 +1,4 @@
 import { Directory, Paths } from "expo-file-system";
-import { Platform } from "react-native";
 import { storage } from "@/features/shared/store/storage";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
@@ -119,27 +118,11 @@ export const hideCueFromGallery = async (cuePath: string): Promise<void> => {
 
 // Creates (or reuses) a "Cue" folder at the root of external shared storage
 // (/storage/emulated/0/Cue) so it survives uninstall. On Android 11+ raw
-// writes to shared storage need "All files access", so when creation fails the
-// user is asked to grant it once and creation is retried. Falls back to
-// app-internal storage only if external storage is still unavailable.
-// `requestAccess` is false during onboarding, where the all-files step asks
-// for the permission on its own slide. A background call must never open the
-// system settings page on its own.
-export const setDefaultCueDirectory = async (
-  requestAccess = true,
-): Promise<string> => {
-  let externalPath = await TorrentDaemon.createDefaultCueDirectory();
-  if (
-    !externalPath &&
-    requestAccess &&
-    Platform.OS === "android" &&
-    !TorrentDaemon.hasAllFilesAccess()
-  ) {
-    const granted = await TorrentDaemon.requestAllFilesAccess();
-    if (granted) {
-      externalPath = await TorrentDaemon.createDefaultCueDirectory();
-    }
-  }
+// writes to shared storage need "All files access". That grant belongs to the
+// onboarding all-files step, so this only uses an existing grant and never
+// opens a settings page: without it, the fallback is app-internal storage.
+export const setDefaultCueDirectory = async (): Promise<string> => {
+  const externalPath = await TorrentDaemon.createDefaultCueDirectory();
   if (externalPath) {
     await setCueDirectory(externalPath);
     return externalPath;

@@ -28,20 +28,33 @@ const exportDownload = async (downloadId: string): Promise<ExportResult> => {
     };
   }
 
-  const permission = await MediaLibrary.requestPermissionsAsync(true);
+  // Gallery access is asked for only during onboarding. Here the saving only
+  // checks it, so a missing grant never opens a system dialog mid-use.
+  const permission = await MediaLibrary.getPermissionsAsync(true);
   if (!permission.granted) {
     return {
       ok: false,
-      message: "Photo library permission was denied.",
+      message:
+        "Photo access is off. Turn it on in Settings or in onboarding, then try again.",
     };
   }
 
   try {
     const asset = await MediaLibrary.createAssetAsync(localUri);
-    await MediaLibrary.createAlbumAsync(CUE_ALBUM_NAME, asset, false);
+    // The asset is already in the gallery, so a failed album move must not
+    // turn a successful save into an error.
+    let albumSaved = true;
+    try {
+      await MediaLibrary.createAlbumAsync(CUE_ALBUM_NAME, asset, false);
+    } catch (error) {
+      console.warn("Album save failed:", error);
+      albumSaved = false;
+    }
     return {
       ok: true,
-      message: `Saved to the "${CUE_ALBUM_NAME}" album in your photo library.`,
+      message: albumSaved
+        ? `Saved to the "${CUE_ALBUM_NAME}" album in your photo library.`
+        : "Saved to your photo library.",
     };
   } catch (error) {
     console.error("Export failed:", error);

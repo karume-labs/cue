@@ -8,6 +8,8 @@ import TorrentDaemon from "~/modules/torrent-daemon";
 export class ProgressPoller {
   private activeIntervals: Record<string, ReturnType<typeof setInterval>> = {};
 
+  constructor(private onIdle?: () => void) {}
+
   start(downloadId: string, infoHash: string, fileIndex?: number) {
     this.clear(downloadId);
 
@@ -22,6 +24,7 @@ export class ProgressPoller {
 
       if (download?.state !== "downloading") {
         this.clear(downloadId);
+        this.onIdle?.();
         return;
       }
 
@@ -74,6 +77,8 @@ export class ProgressPoller {
           localSubtitlePath,
         });
         await syncDownloadNotifications();
+        // A finished download frees the slot for the next queued one.
+        this.onIdle?.();
       } else if (progress !== download.progress || speed !== download.speed) {
         useAppStore.getState().updateDownloadState(downloadId, {
           progress: progress,

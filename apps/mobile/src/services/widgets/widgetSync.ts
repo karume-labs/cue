@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import type { WatchHistoryEntry } from "@/features/shared/store/types";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { etaSeconds, formatEta } from "@/lib/format";
 
 // Pushes a small snapshot of app state to the home screen widgets. The widgets
 // read only this snapshot, so they still show the last state when the app is
@@ -88,11 +89,16 @@ const downloadRows = (): WidgetRow[] => {
           : download.state === "queued"
             ? "Queued"
             : "Downloading";
+      const eta =
+        download.state === "downloading"
+          ? etaSeconds(download.progress, download.totalBytes, download.speed)
+          : null;
+      const etaText = eta != null ? formatEta(eta) : "";
       return {
         title: download.movie.title,
-        subtitle: `${label} · ${percent}%`,
+        subtitle: `${label} · ${percent}%${etaText ? ` · ${etaText}` : ""}`,
         progress: percent,
-        route: "cue://downloads",
+        route: "cue://library?tab=downloads",
       };
     });
 };

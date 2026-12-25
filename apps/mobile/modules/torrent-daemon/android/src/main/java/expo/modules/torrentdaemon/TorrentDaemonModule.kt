@@ -64,17 +64,19 @@ class TorrentDaemonModule : Module() {
 
     // True when the app holds "All files access" (MANAGE_EXTERNAL_STORAGE). On
     // Android 11+ (API 30) that is required to create folders directly on
-    // shared storage (e.g. /storage/emulated/0/Cue) with raw file paths.
+    // shared storage (e.g. /storage/emulated/0/Cue) with raw file paths. Older
+    // releases use the normal storage grant from the gallery step instead, so
+    // they count as allowed here.
     Function("hasAllFilesAccess") {
-      Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+      Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
         Environment.isExternalStorageManager()
     }
 
-    // Opens the system "All files access" screen for this app and resolves once
-    // the user grants access (or backs out without granting). Flipping the
-    // toggle there emits no callback, so we poll for the grant while the user is
-    // on that screen, mirroring the WRITE_SETTINGS flow.
-    AsyncFunction("requestAllFilesAccess") { promise: Promise ->
+    // Onboarding only: opens the system "All files access" screen for this app
+    // and resolves once the user grants access (or backs out without granting).
+    // Flipping the toggle there emits no callback, so we poll for the grant
+    // while the user is on that screen, mirroring the WRITE_SETTINGS flow.
+    AsyncFunction("onboardingRequestAllFilesAccess") { promise: Promise ->
       val context = appContext.reactContext
       val activity = appContext.currentActivity
       if (context == null || activity == null) {
@@ -82,7 +84,7 @@ class TorrentDaemonModule : Module() {
         return@AsyncFunction
       }
       if (
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
         Environment.isExternalStorageManager()
       ) {
         promise.resolve(true)
@@ -358,6 +360,29 @@ class TorrentDaemonModule : Module() {
       }
     }
 
+    // Release reminders: saved here, fired by AlarmManager through
+    // MediaReminderReceiver, with a poster notification that opens the title
+    // detail screen through its cue:// deep link.
+    AsyncFunction("scheduleMediaNotification") { id: String, title: String, body: String, poster: String, deepLink: String, triggerAt: Double ->
+      val context = appContext.reactContext ?: return@AsyncFunction false
+      MediaReminderScheduler.schedule(
+        context,
+        id,
+        title,
+        body,
+        poster,
+        deepLink,
+        triggerAt.toLong(),
+      )
+      true
+    }
+
+    AsyncFunction("cancelMediaNotification") { id: String ->
+      val context = appContext.reactContext ?: return@AsyncFunction null
+      MediaReminderScheduler.cancel(context, id)
+      null
+    }
+
     OnActivityResult { _, payload ->
       if (payload.requestCode == REQUEST_CODE_ALL_FILES_ACCESS) {
         stopAllFilesGrantPoller()
@@ -415,6 +440,7 @@ class TorrentDaemonModule : Module() {
           put("title", download["title"] as? String ?: "")
           put("label", download["label"] as? String ?: "")
           put("state", download["state"] as? String ?: "downloading")
+          put("poster", download["poster"] as? String ?: "")
         },
       )
     }

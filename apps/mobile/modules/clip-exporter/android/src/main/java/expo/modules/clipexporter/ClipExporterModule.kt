@@ -28,6 +28,19 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
+// MediaMuxer's MP4 writer only accepts a small set of audio codecs. Other
+// codecs (AC3, EAC3, DTS, FLAC and so on) make mux.start() throw, so those
+// tracks are left out instead of failing the whole clip save.
+private val MUXABLE_AUDIO_MIMES = setOf(
+  "audio/mp4a-latm",
+  "audio/mpeg",
+  "audio/3gpp",
+  "audio/amr-wb",
+)
+
+internal fun isMuxableAudioMime(mime: String?): Boolean =
+  mime != null && mime in MUXABLE_AUDIO_MIMES
+
 /**
  * Cuts a clip out of a video. The video is re-encoded with the Cue and Karume
  * Labs logos burned in (bottom left and bottom right) and the audio is copied
@@ -403,9 +416,15 @@ class ClipExporterModule : Module() {
         for (index in 0 until extractor.trackCount) {
           val format = extractor.getTrackFormat(index)
           val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
-          if (mime.startsWith("video/") || mime.startsWith("audio/")) {
-            extractor.selectTrack(index)
-            trackMap[index] = muxer.addTrack(format)
+          val isVideo = mime.startsWith("video/")
+          val isAudio = mime.startsWith("audio/") && isMuxableAudioMime(mime)
+          if (isVideo || isAudio) {
+            try {
+              extractor.selectTrack(index)
+              trackMap[index] = muxer.addTrack(format)
+            } catch (_: Exception) {
+              extractor.unselectTrack(index)
+            }
           }
         }
         if (trackMap.isEmpty()) throw CodedException("This video has no track to copy")

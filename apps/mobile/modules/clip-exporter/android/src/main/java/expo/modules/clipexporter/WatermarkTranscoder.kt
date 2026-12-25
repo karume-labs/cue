@@ -178,8 +178,11 @@ internal class WatermarkTranscoder(
         openExtractor(audioEx, sourceUri, headers)
         val audioIndex = findTrack(audioEx, "audio/")
         if (audioIndex >= 0) {
-          audioEx.selectTrack(audioIndex)
-          audioTrack = mux.addTrack(audioEx.getTrackFormat(audioIndex))
+          val audioFormat = audioEx.getTrackFormat(audioIndex)
+          if (isMuxableAudioMime(audioFormat.getString(MediaFormat.KEY_MIME))) {
+            audioEx.selectTrack(audioIndex)
+            audioTrack = mux.addTrack(audioFormat)
+          }
         }
       } catch (_: Exception) {
         // A clip without audio still saves.

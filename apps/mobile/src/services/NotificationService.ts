@@ -18,7 +18,9 @@ Notifications.setNotificationHandler({
   },
 });
 
-export const requestNotificationPermissions = async () => {
+// Prepares the Android channel and returns whether notifications are granted.
+// It never prompts; the grant belongs to onboarding.
+export const checkNotificationPermission = async () => {
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
       name: "default",
@@ -28,15 +30,9 @@ export const requestNotificationPermissions = async () => {
     });
   }
 
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-
-  if (existingStatus !== "granted") {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
-  }
-
-  return finalStatus === "granted";
+  // The notification grant is asked for in onboarding, never mid-use.
+  const { status } = await Notifications.getPermissionsAsync();
+  return status === "granted";
 };
 
 export const scheduleLocalNotification = async (

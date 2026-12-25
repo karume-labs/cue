@@ -38,7 +38,9 @@ export const exportClip = async (params: {
 
   let galleryUri: string | undefined;
   try {
-    const permission = await MediaLibrary.requestPermissionsAsync(false);
+    // Gallery access is asked for in onboarding. Saving only checks it here,
+    // so no system permission dialog opens in the player or in the clip list.
+    const permission = await MediaLibrary.getPermissionsAsync(true);
     if (permission.granted) {
       const asset = await MediaLibrary.createAssetAsync(`file://${path}`);
       galleryUri = asset.uri;
@@ -82,7 +84,9 @@ export const exportPhoto = async (params: {
 
   let galleryUri: string | undefined;
   try {
-    const permission = await MediaLibrary.requestPermissionsAsync(false);
+    // Gallery access is asked for in onboarding. Saving only checks it here,
+    // so no system permission dialog opens in the player or in the clip list.
+    const permission = await MediaLibrary.getPermissionsAsync(true);
     if (permission.granted) {
       const asset = await MediaLibrary.createAssetAsync(`file://${path}`);
       galleryUri = asset.uri;
@@ -101,12 +105,13 @@ export const saveFileToGallery = async (
   path: string,
 ): Promise<string | undefined> => {
   try {
-    const permission = await MediaLibrary.requestPermissionsAsync(false);
+    const permission = await MediaLibrary.getPermissionsAsync(true);
     if (!permission.granted) return undefined;
     const uri = path.startsWith("file://") ? path : `file://${path}`;
     const asset = await MediaLibrary.createAssetAsync(uri);
     return asset.uri;
-  } catch (_error) {
+  } catch (error) {
+    console.error("Gallery save failed:", error);
     return undefined;
   }
 };

@@ -44,6 +44,8 @@ export const useAppStore = create<AppState>()(
       downloads: {},
       recentSearches: [],
       playlists: [],
+      releaseReminders: {},
+      repoStarred: false,
       hiddenCues: [],
       lastCuesResetAt: 0,
       settings: {
@@ -60,7 +62,22 @@ export const useAppStore = create<AppState>()(
         watchHistoryEnabled: true,
         historyViewMode: "show",
         historyViewOverrides: {},
+        downloadMode: "batch",
+        starNudgeEnabled: true,
       },
+
+      markRepoStarred: () => set({ repoStarred: true }),
+
+      addReleaseReminder: (movie) =>
+        set((state) => ({
+          releaseReminders: { ...state.releaseReminders, [movie.id]: movie },
+        })),
+
+      removeReleaseReminder: (movieId) =>
+        set((state) => {
+          const { [movieId]: _, ...rest } = state.releaseReminders;
+          return { releaseReminders: rest };
+        }),
 
       toggleBookmark: (movie: Movie) =>
         set((state) => {
@@ -253,9 +270,10 @@ export const useAppStore = create<AppState>()(
       name: APP_STORAGE_NAME,
       storage: createJSONStorage(() => zustandStorage),
       // v7 adds the watch history tracking toggle; v8 adds the history view
-      // mode; v9 adds the per-title view choices. The merge below fills them
-      // in for older saves.
-      version: 9,
+      // mode; v9 adds the per-title view choices; v10 adds the download mode
+      // and release reminders; v11 adds the GitHub star reminder and its
+      // starred flag. The merge below fills them in for older saves.
+      version: 11,
       migrate: (persistedState, version) => {
         const state = (persistedState ?? {}) as Partial<AppState>;
         const prefs = {
@@ -285,6 +303,11 @@ export const useAppStore = create<AppState>()(
               ([, mode]) => isValidHistoryViewMode(mode),
             ),
           ),
+          downloadMode:
+            state.settings?.downloadMode === "oneAtATime"
+              ? "oneAtATime"
+              : "batch",
+          starNudgeEnabled: state.settings?.starNudgeEnabled !== false,
           cuesLevel:
             state.settings?.cuesLevel ??
             (
@@ -306,6 +329,8 @@ export const useAppStore = create<AppState>()(
             lastCuesResetAt: state.lastCuesResetAt ?? 0,
             recentSearches: state.recentSearches ?? [],
             playlists: state.playlists ?? [],
+            releaseReminders: state.releaseReminders ?? {},
+            repoStarred: state.repoStarred ?? false,
           } as AppState;
         }
         const legacy = (state.watchHistory ?? {}) as unknown as Record<
@@ -324,6 +349,8 @@ export const useAppStore = create<AppState>()(
           watchHistory,
           recentSearches: state.recentSearches ?? [],
           playlists: state.playlists ?? [],
+          releaseReminders: state.releaseReminders ?? {},
+          repoStarred: state.repoStarred ?? false,
         } as AppState;
       },
     },

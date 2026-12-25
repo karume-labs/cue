@@ -8,6 +8,8 @@ import TorrentDaemon from "~/modules/torrent-daemon";
 interface ReconcileDeps {
   ensureDaemonStarted: () => Promise<void>;
   poller: ProgressPoller;
+  /** True when "One at a time" is on: queued rows wait for the pump. */
+  oneAtATime?: () => boolean;
 }
 
 // Called when the app returns to the foreground. Downloads can finish (or keep
@@ -17,6 +19,7 @@ interface ReconcileDeps {
 export const reconcileDownloads = async ({
   ensureDaemonStarted,
   poller,
+  oneAtATime,
 }: ReconcileDeps) => {
   try {
     await ensureDaemonStarted();
@@ -34,6 +37,9 @@ export const reconcileDownloads = async ({
     if (!torrent) continue;
 
     if (download.state === "queued") {
+      // One at a time: the row keeps its place in the queue; the DownloadManager
+      // pump adds it to the daemon when the turn comes.
+      if (oneAtATime?.()) continue;
       // Re-add the magnet - anacrolix dedupes by infohash, so this is
       // idempotent if the torrent is already in the client.
       try {

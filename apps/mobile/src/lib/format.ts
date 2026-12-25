@@ -27,3 +27,27 @@ export const formatSpeed = (bytesPerSec: number): string => {
     return `${(bytesPerSec / 1024).toFixed(1)} KB/s`;
   return `${(bytesPerSec / (1024 * 1024)).toFixed(1)} MB/s`;
 };
+
+// Seconds left at the current speed, or null when the total or the speed is
+// not known yet (queued, starting, stalled).
+export const etaSeconds = (
+  progress: number,
+  totalBytes?: number,
+  speed?: number,
+): number | null => {
+  if (!totalBytes || totalBytes <= 0 || !speed || speed <= 0) return null;
+  const remaining = Math.max(totalBytes * (1 - progress), 0);
+  if (remaining <= 0) return null;
+  return remaining / speed;
+};
+
+export const formatEta = (seconds: number): string => {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "";
+  const total = Math.max(Math.round(seconds), 1);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return `${h}h ${m}m left`;
+  if (m > 0) return `${m}m ${s}s left`;
+  return `${s}s left`;
+};

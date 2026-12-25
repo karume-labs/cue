@@ -8,6 +8,8 @@ export interface DownloadNotification {
   title: string;
   label?: string;
   state: DownloadNotificationState;
+  /** Poster image URL shown on the notification, with the Cue badge. */
+  poster?: string;
 }
 
 export interface TorrentStats {
@@ -44,10 +46,11 @@ interface TorrentDaemonInterface {
    */
   hasAllFilesAccess(): boolean;
   /**
-   * Opens the system "All files access" screen and resolves once the user
-   * grants (or denies) it. Returns whether access was granted.
+   * Onboarding only: opens the system "All files access" screen and resolves
+   * once the user grants (or denies) it. Normal app code uses
+   * `hasAllFilesAccess()` instead and never opens a settings page.
    */
-  requestAllFilesAccess(): Promise<boolean>;
+  onboardingRequestAllFilesAccess(): Promise<boolean>;
   /**
    * Creates a Cue folder at the root of external shared storage
    * (/storage/emulated/0/Cue) and returns its path, or null on failure.
@@ -130,6 +133,21 @@ interface TorrentDaemonInterface {
   startDownloadNotifications(downloads: DownloadNotification[]): Promise<void>;
   updateDownloadNotifications(downloads: DownloadNotification[]): Promise<void>;
   stopDownloadNotifications(): Promise<void>;
+  /**
+   * Schedules a release reminder that fires natively with the title poster
+   * and the Cue badge. The tap opens `deepLink`. Returns false when there is
+   * no Android context.
+   */
+  scheduleMediaNotification(
+    id: string,
+    title: string,
+    body: string,
+    poster: string,
+    deepLink: string,
+    triggerAt: number,
+  ): Promise<boolean>;
+  /** Cancels a scheduled or posted release reminder by id. */
+  cancelMediaNotification(id: string): Promise<void>;
   startLanServing(fileDir: string): Promise<void>;
   stopLanServing(): Promise<void>;
   getLanStreamURL(infoHash: string): string;

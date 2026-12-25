@@ -1,20 +1,23 @@
+import { router } from "expo-router";
+import { Download, Pause, Play, Trash2 } from "lucide-react-native";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
-  CheckCircle2,
-  Clock,
-  Pause,
-  Play,
-  Save,
-  Trash2,
-} from "lucide-react-native";
-import { memo, useMemo, useState } from "react";
-import { ActivityIndicator, Image, TouchableOpacity, View } from "react-native";
+  ActivityIndicator,
+  Animated,
+  Easing,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { MediaInfo } from "@/components/core/MediaInfo";
+import { MediaProgress } from "@/components/core/MediaProgress";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { fileBaseName } from "@/features/media/services/packFiles";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import type { DownloadState } from "@/features/shared/store/types";
 import { PRIMARY } from "@/lib/colors";
-import { formatSpeed } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   episodeLabel,
@@ -33,6 +36,10 @@ interface MovieDownloadCardProps {
   highlighted?: boolean;
 }
 
+// One download row, built from the same shared pieces as every other media
+// card: MediaInfo for poster / title / meta and MediaProgress for the bar.
+// Poster and title always open the title's detail screen. A finished download
+// gets a Play button next to Download and Delete.
 const MovieDownloadCard = ({
   download,
   onPause,
@@ -45,8 +52,39 @@ const MovieDownloadCard = ({
   const { id, movie, state, progress, speed } = download;
   // Removing a download deletes its file, so it asks first.
   const [confirmRemove, setConfirmRemove] = useState(false);
+  // A soft flash of the card when a notification tap lands on it: the tint
+  // fades in and out a few times, so the row is easy to spot without a hard
+  // purple border that stays on screen.
+  const flash = useRef(new Animated.Value(0)).current;
 
-  const isDownloading = state === "downloading";
+  useEffect(() => {
+    if (!highlighted) {
+      flash.setValue(0);
+      return;
+    }
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(flash, {
+          toValue: 1,
+          duration: 280,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(flash, {
+          toValue: 0,
+          duration: 420,
+          easing: Easing.in(Easing.quad),
+          useNativeDriver: true,
+        }),
+      ]),
+      { iterations: 3 },
+    );
+    pulse.start();
+    return () => {
+      pulse.stop();
+    };
+  }, [highlighted, flash]);
+
   const isPaused = state === "paused";
   const isQueued = state === "queued";
   const isComplete = state === "complete";
@@ -67,150 +105,147 @@ const MovieDownloadCard = ({
   }, [download.torrentFileIndex, download.torrentFileName, download.movie]);
   const showLabel = !!label && download.movie.torrents?.[0]?.kind !== "movie";
 
+  const playLocal = () => {
+    router.push({
+      pathname: "/player/[type]/[id]",
+      params: {
+        type: movie.mediaType,
+        id: movie.tmdbId,
+        mode: "local",
+        downloadId: id,
+      },
+    });
+  };
+
+  const iconButtonClass =
+    "size-9 items-center justify-center rounded-md border";
+
   return (
-    <View
-      className={cn(
-        "flex-row items-center gap-4 bg-card/50 p-3 rounded-md border border-border/50 mb-3 overflow-hidden",
-        highlighted && "border-primary bg-primary/10",
+    <View className="bg-card/50 p-3 rounded-md border border-border/50 mb-3 overflow-hidden">
+      {highlighted && (
+        <Animated.View
+          pointerEvents="none"
+          className="absolute inset-0 rounded-md bg-primary"
+          style={{
+            opacity: flash.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, 0.14],
+            }),
+          }}
+        />
       )}
-    >
-      <View className="relative">
-        {movie.medium_cover_image ? (
-          <Image
-            source={{ uri: movie.medium_cover_image }}
-            className="w-16 h-24 rounded-md bg-muted"
-            resizeMode="cover"
-          />
-        ) : (
-          <View className="w-16 h-24 rounded-md bg-muted" />
-        )}
-        {isComplete && (
-          <View className="absolute inset-0 bg-background/40 items-center justify-center rounded-md">
-            <Icon as={CheckCircle2} size={24} className="text-primary" />
-          </View>
-        )}
-      </View>
 
-      <View className="flex-1 justify-center py-1">
-        <Text
-          className="text-[17px] leading-[24px] font-bold text-foreground mb-0.5"
-          numberOfLines={1}
-        >
-          {movie.title}
-        </Text>
-
-        {showLabel && (
-          <Text
-            className="text-[13px] leading-[18px] text-primary mb-1"
-            numberOfLines={1}
-          >
-            {label}
-          </Text>
-        )}
-
-        <View className="flex-row items-center gap-2 mb-2">
-          {isQueued && (
-            <View className="flex-row items-center gap-1 bg-muted px-2 py-0.5 rounded-xs">
-              <Icon as={Clock} size={10} className="text-muted-foreground" />
-              <Text className="text-[13px] leading-[18px] text-muted-foreground font-medium uppercase">
-                Queued
-              </Text>
-            </View>
-          )}
-          {isPaused && (
-            <View className="flex-row items-center gap-1 bg-chart-3/10 px-2 py-0.5 rounded-xs border border-chart-3/20">
-              <Text className="text-[13px] leading-[18px] text-chart-3 font-medium uppercase">
-                Paused
-              </Text>
-            </View>
-          )}
-          {isDownloading && (
-            <View className="flex-row items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-xs border border-primary/20">
-              <Text className="text-[13px] leading-[18px] text-primary font-medium uppercase">
-                Downloading
-              </Text>
-            </View>
-          )}
-        </View>
-
-        {(isDownloading || isPaused || isQueued) && (
-          <View>
-            <View className="flex-row justify-between items-center mb-1.5">
-              <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                {Math.round(progress * 100)}%
-              </Text>
-              {isDownloading && (
-                <Text className="text-[13px] leading-[18px] text-muted-foreground font-medium">
-                  {formatSpeed(speed)}
+      {isComplete ? (
+        <MediaInfo
+          movie={movie}
+          label={showLabel ? label : undefined}
+          trailing={
+            <>
+              <TouchableOpacity
+                onPress={playLocal}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={`Play ${movie.title} offline`}
+                className="h-9 flex-row items-center gap-1.5 rounded-md bg-primary px-3"
+              >
+                <Icon
+                  as={Play}
+                  size={15}
+                  className="text-primary-foreground fill-primary-foreground"
+                />
+                <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
+                  Play
                 </Text>
+              </TouchableOpacity>
+              {onExport && (
+                <HelpTouchable
+                  help={HELP.downloadSaveGallery}
+                  onPress={() => onExport(id)}
+                  disabled={exporting}
+                  accessibilityLabel="Save to gallery"
+                  accessibilityState={{
+                    busy: exporting,
+                    disabled: exporting,
+                  }}
+                  className={cn(
+                    iconButtonClass,
+                    "bg-primary/10 border-primary/20",
+                  )}
+                >
+                  {exporting ? (
+                    <ActivityIndicator size="small" color={PRIMARY} />
+                  ) : (
+                    <Icon as={Download} size={16} className="text-primary" />
+                  )}
+                </HelpTouchable>
               )}
-            </View>
-            <View className="h-1.5 w-full bg-muted rounded-md overflow-hidden">
-              <View
+              <HelpTouchable
+                help={HELP.downloadRemove}
+                onPress={() => setConfirmRemove(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Remove this download"
                 className={cn(
-                  "h-full rounded-md",
-                  isPaused ? "bg-muted-foreground/50" : "bg-primary",
+                  iconButtonClass,
+                  "bg-destructive/10 border-destructive/20",
                 )}
-                style={{
-                  width: `${Math.min(100, Math.max(0, progress * 100))}%`,
-                }}
-              />
-            </View>
-          </View>
-        )}
-
-        {isComplete && (
-          <Text className="text-[13px] leading-[18px] text-muted-foreground mt-1">
-            Ready for offline playback
-          </Text>
-        )}
-      </View>
-
-      <View className="flex-row items-center gap-1">
-        {isComplete && onExport && (
-          <TouchableOpacity
-            onPress={() => onExport(id)}
-            disabled={exporting}
-            accessibilityLabel="Save to gallery"
-            accessibilityState={{ busy: exporting, disabled: exporting }}
-            className="p-2.5 rounded-md bg-primary/10 border border-primary/20"
-          >
-            {exporting ? (
-              <ActivityIndicator size="small" color={PRIMARY} />
-            ) : (
-              <Icon as={Save} size={18} className="text-primary" />
-            )}
-          </TouchableOpacity>
-        )}
-        {!isComplete && (
-          <TouchableOpacity
-            onPress={() => (isPaused ? onResume?.(id) : onPause?.(id))}
-            className="p-2.5 rounded-md bg-background border border-border/50"
-          >
-            <Icon
-              as={isPaused ? Play : Pause}
-              size={18}
-              className={cn(
-                isPaused ? "text-primary fill-primary" : "text-foreground",
-              )}
-            />
-          </TouchableOpacity>
-        )}
-        <TouchableOpacity
-          onPress={() => setConfirmRemove(true)}
-          accessibilityRole="button"
-          accessibilityLabel="Remove this download"
-          className="p-2.5 rounded-md bg-destructive/10 border border-destructive/20"
-        >
-          <Icon as={Trash2} size={18} className="text-destructive" />
-        </TouchableOpacity>
-      </View>
+              >
+                <Icon as={Trash2} size={16} className="text-destructive" />
+              </HelpTouchable>
+            </>
+          }
+        />
+      ) : (
+        <MediaProgress
+          movie={movie}
+          mediaLabel={showLabel ? label : undefined}
+          progress={progress}
+          state={isQueued ? "queued" : isPaused ? "paused" : "downloading"}
+          speed={speed}
+          totalBytes={download.totalBytes}
+          actions={
+            <>
+              <HelpTouchable
+                help={HELP.downloadPauseResume(isPaused)}
+                onPress={() => (isPaused ? onResume?.(id) : onPause?.(id))}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isPaused ? "Resume download" : "Pause download"
+                }
+                className={cn(
+                  iconButtonClass,
+                  "bg-background border-border/50",
+                )}
+              >
+                <Icon
+                  as={isPaused ? Play : Pause}
+                  size={16}
+                  className={cn(
+                    isPaused ? "text-primary fill-primary" : "text-foreground",
+                  )}
+                />
+              </HelpTouchable>
+              <HelpTouchable
+                help={HELP.downloadRemove}
+                onPress={() => setConfirmRemove(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Remove this download"
+                className={cn(
+                  iconButtonClass,
+                  "bg-destructive/10 border-destructive/20",
+                )}
+              >
+                <Icon as={Trash2} size={16} className="text-destructive" />
+              </HelpTouchable>
+            </>
+          }
+        />
+      )}
 
       {confirmRemove && (
         <ConfirmSheet
           open
           title="Remove download"
-          message={`Delete the file for "${label}" from this device? This cannot be undone.`}
+          message={`Delete the file for "${label || movie.title}" from this device? This cannot be undone.`}
           actions={[
             { label: "Cancel", variant: "outline", onPress: () => {} },
             {

@@ -43,6 +43,9 @@ export type CueLevel = "off" | "light" | "standard" | "heavy";
 /** How Watch History groups what you watched. */
 export type HistoryViewMode = "show" | "season" | "episode" | "franchise";
 
+/** "batch" runs every download at once; "oneAtATime" keeps a queue. */
+export type DownloadMode = "batch" | "oneAtATime";
+
 export interface AppSettings {
   isOfflineMode: boolean;
   subtitlePrefs: SubtitlePreferences;
@@ -63,6 +66,10 @@ export interface AppSettings {
   historyViewMode: HistoryViewMode;
   /** Per-title view choices, keyed by history group key. */
   historyViewOverrides: Record<string, HistoryViewMode>;
+  /** Run all downloads at once, or one after another. */
+  downloadMode: DownloadMode;
+  /** Show the Home card that asks the user to star the GitHub repo. */
+  starNudgeEnabled: boolean;
 }
 
 export type ThemeMode = "light" | "dark";
@@ -87,8 +94,16 @@ export interface AppState {
   /** Last automatic monthly Cue reset (ms since epoch). */
   lastCuesResetAt?: number;
   playlists: Playlist[];
+  /** Unreleased titles the user asked Cue to remind about on release day. */
+  releaseReminders: Record<string, Movie>;
+  /** True once the user said they starred the repository on GitHub. */
+  repoStarred: boolean;
 
   toggleBookmark: (movie: Movie) => void;
+  addReleaseReminder: (movie: Movie) => void;
+  removeReleaseReminder: (movieId: string) => void;
+  /** Stops the GitHub star nudge for good on this phone. */
+  markRepoStarred: () => void;
   updateWatchHistory: (
     movieId: string,
     currentTime: number,

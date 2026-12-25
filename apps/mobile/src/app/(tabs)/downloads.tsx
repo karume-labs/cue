@@ -1,14 +1,21 @@
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useLocalSearchParams } from "expo-router";
+import { SlidersHorizontal } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import FloatingCounter from "@/components/core/FloatingCounter";
+import { Icon } from "@/components/ui/icon";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
+import DownloadSettingsSheet from "@/features/downloads/components/DownloadSettingsSheet";
 import MovieDownloadCard from "@/features/downloads/components/MovieDownloadCard";
 import ToggleDownloadStatus from "@/features/downloads/components/ToggleDownloadStatus";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -32,7 +39,17 @@ const removeMovie = (id: string) => {
   toast("Download removed");
 };
 
-const DownloadsScreen = () => {
+interface DownloadsScreenProps {
+  /** True when drawn inside another screen that already keeps the top inset. */
+  embedded?: boolean;
+  /** When this number changes, switch to the Active tab and scroll it to the top. */
+  showActiveRequest?: number;
+}
+
+const DownloadsScreen = ({
+  embedded = false,
+  showActiveRequest = 0,
+}: DownloadsScreenProps) => {
   const downloads = useAppStore((state) => state.downloads);
   const params = useLocalSearchParams<{
     downloadId?: string;
@@ -64,6 +81,7 @@ const DownloadsScreen = () => {
     message: string;
   } | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const settingsSheetRef = useRef<BottomSheetModal>(null);
   const activeScrollRef = useRef<ScrollView>(null);
   const completedScrollRef = useRef<ScrollView>(null);
   const itemOffsets = useRef<Record<string, number>>({});
@@ -103,13 +121,24 @@ const DownloadsScreen = () => {
     setIndex(state === "complete" ? 1 : 0);
     setHighlightedId(targetId);
     scrolledFor.current = null;
-    const timer = setTimeout(() => setHighlightedId(null), 4000);
+    // The row flashes three times (about 2.1 s); the mark clears right after.
+    const timer = setTimeout(() => setHighlightedId(null), 2300);
     return () => clearTimeout(timer);
   }, [targetId, targetExists, focus]);
 
   useEffect(() => {
     if (targetId && targetExists) scrollToTarget(targetId);
   }, [scrollToTarget, targetExists, targetId]);
+
+  // The counter FAB on the Library side opens the list on Active, even when
+  // this screen was last left on Completed.
+  useEffect(() => {
+    if (!showActiveRequest) return;
+    setIndex(0);
+    requestAnimationFrame(() => {
+      activeScrollRef.current?.scrollTo({ y: 0, animated: true });
+    });
+  }, [showActiveRequest]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -159,7 +188,7 @@ const DownloadsScreen = () => {
 
   return (
     <SafeAreaView
-      edges={["top"]}
+      edges={embedded ? [] : ["top"]}
       className="flex-1 bg-background"
       style={{ flex: 1 }}
     >
@@ -176,12 +205,12 @@ const DownloadsScreen = () => {
             <TabsList className="w-full">
               <TabsTrigger value="active" className="flex-1">
                 <Text className="text-[15px] leading-[22px] font-medium">
-                  Active ({activeDownloads.length})
+                  Active
                 </Text>
               </TabsTrigger>
               <TabsTrigger value="completed" className="flex-1">
                 <Text className="text-[15px] leading-[22px] font-medium">
-                  Completed ({completedDownloads.length})
+                  Completed
                 </Text>
               </TabsTrigger>
             </TabsList>
@@ -194,6 +223,16 @@ const DownloadsScreen = () => {
             onToggle={handleToggleAll}
           />
         )}
+        <HelpTouchable
+          help={HELP.downloadSettings}
+          onPress={() => settingsSheetRef.current?.present()}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Download settings"
+          className="size-11 items-center justify-center rounded-md border border-border bg-card"
+        >
+          <Icon as={SlidersHorizontal} size={18} className="text-foreground" />
+        </HelpTouchable>
       </View>
       {index === 0 ? (
         <View style={styles.page}>
@@ -274,6 +313,23 @@ const DownloadsScreen = () => {
           )}
         </View>
       )}
+      <FloatingCounter
+        count={activeDownloads.length}
+        bottom={contentBottomSpace}
+        onPress={() => {
+          setIndex(0);
+          requestAnimationFrame(() => {
+            activeScrollRef.current?.scrollTo({ y: 0, animated: true });
+          });
+        }}
+        accessibilityLabel={
+          activeDownloads.length > 99
+            ? "More than 99 active downloads. Show active downloads"
+            : `${activeDownloads.length} active ${
+                activeDownloads.length === 1 ? "download" : "downloads"
+              }. Show active downloads`
+        }
+      />
       <MessageSheet
         open={exportResult != null}
         title={exportResult?.title ?? ""}
@@ -282,6 +338,7 @@ const DownloadsScreen = () => {
           if (!open) setExportResult(null);
         }}
       />
+      <DownloadSettingsSheet ref={settingsSheetRef} />
     </SafeAreaView>
   );
 };

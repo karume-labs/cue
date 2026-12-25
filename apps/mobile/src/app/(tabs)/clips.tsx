@@ -38,6 +38,8 @@ import { reelEntryFromClip, saveMomentFile } from "@/features/clips/saveMoment";
 import { useEpisodeInfo } from "@/features/clips/useEpisodeInfo";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { useCredit } from "@/features/credits/gate";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { normalizeQuery } from "@/features/search/engine";
 import SearchField from "@/features/search/SearchField";
@@ -179,7 +181,7 @@ const ClipsScreen = () => {
       {/* style, not className: Uniwind does not style this component, and a
           list with flex:1 inside an auto-height box measured 0 and drew nothing. */}
       <SafeAreaView edges={["top"]} style={{ flex: 1 }}>
-        <View className="px-5 pt-4 pb-2">
+        <View className="px-5 pt-3 pb-2">
           <Text variant="title" className="text-foreground">
             Clips
           </Text>
@@ -371,11 +373,19 @@ const ClipCard: React.FC<{
           setClipPath(clip.id, clip.path, galleryUri);
           toast("Saved to your device", "success");
         } else {
-          toast("Allow photo access to save to your gallery", "error");
+          toast(
+            "Photo access is off. Turn it on in Settings or in onboarding, then try again.",
+            "error",
+          );
         }
       } else {
-        await saveMomentFile(reelEntryFromClip(clip));
-        toast("Clip saved", "success");
+        const result = await saveMomentFile(reelEntryFromClip(clip));
+        toast(
+          result.galleryUri
+            ? "Saved to your device"
+            : "Clip saved in app storage. Gallery save failed.",
+          result.galleryUri ? "success" : "error",
+        );
       }
     } catch {
       // Keep the card as it is: the range is still stored.
@@ -441,7 +451,8 @@ const ClipCard: React.FC<{
           </TouchableOpacity>
           <View className="flex-row items-center gap-1">
             {!inGallery && (hasFile || !isPhoto) && (
-              <TouchableOpacity
+              <HelpTouchable
+                help={HELP.clipSave(saving)}
                 onPress={handleSave}
                 disabled={saving}
                 accessibilityLabel={
@@ -454,7 +465,7 @@ const ClipCard: React.FC<{
                 ) : (
                   <Icon as={Download} size={14} className="text-foreground" />
                 )}
-              </TouchableOpacity>
+              </HelpTouchable>
             )}
             {inGallery && (
               <View
@@ -464,7 +475,8 @@ const ClipCard: React.FC<{
                 <Icon as={Check} size={14} className="text-primary" />
               </View>
             )}
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.clipShare}
               onPress={() => {
                 void shareClip(clip);
               }}
@@ -472,8 +484,9 @@ const ClipCard: React.FC<{
               className="size-8 items-center justify-center bg-muted rounded-xs"
             >
               <Icon as={Share2} size={14} className="text-muted-foreground" />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </HelpTouchable>
+            <HelpTouchable
+              help={HELP.clipCategory(categoryName)}
               onPress={onTag}
               accessibilityLabel={
                 categoryName ? `Category: ${categoryName}` : "Add a category"
@@ -487,14 +500,15 @@ const ClipCard: React.FC<{
                   categoryName ? "text-primary" : "text-muted-foreground"
                 }
               />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </HelpTouchable>
+            <HelpTouchable
+              help={HELP.clipDelete}
               onPress={onDelete}
               accessibilityLabel="Delete clip"
               className="size-8 items-center justify-center bg-muted rounded-xs"
             >
               <Icon as={Trash2} size={14} className="text-muted-foreground" />
-            </TouchableOpacity>
+            </HelpTouchable>
           </View>
         </View>
         {info.name ? (

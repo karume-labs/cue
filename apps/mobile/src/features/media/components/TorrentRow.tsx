@@ -3,6 +3,8 @@ import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { PRIMARY } from "@/lib/colors";
 import type { MovieTorrent } from "@/types/movie";
 
@@ -77,7 +79,8 @@ export const TorrentRow = ({
         onOpenSeason &&
         torrent.kind === "season" &&
         torrent.season != null && (
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.torrentSeason}
             onPress={() => onOpenSeason(torrent)}
             activeOpacity={0.7}
             accessibilityLabel={`View Season ${torrent.season} episodes`}
@@ -88,7 +91,7 @@ export const TorrentRow = ({
               size={18}
               className="text-muted-foreground"
             />
-          </TouchableOpacity>
+          </HelpTouchable>
         )}
     </TouchableOpacity>
   );

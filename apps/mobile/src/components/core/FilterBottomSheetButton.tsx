@@ -1,7 +1,6 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { ListFilterIcon } from "lucide-react-native";
@@ -15,10 +14,12 @@ import {
 } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Badge } from "@/components/ui/badge";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
+import { HELP } from "@/features/help/catalog";
 import {
   activeFilterCount,
   DEFAULT_FILTERS,
@@ -134,6 +135,7 @@ const FilterBottomSheetButton = ({
     <View>
       <View>
         <Button
+          help={HELP.filterCatalog}
           onPress={handleOpenPress}
           className="bg-card size-12 rounded-md border border-border items-center justify-center"
         >

@@ -1,19 +1,18 @@
-import { Check } from "lucide-react-native";
-import { ScrollView, TouchableOpacity } from "react-native";
-import { Icon } from "@/components/ui/icon";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/ui/text";
 
 interface SeasonPickerProps {
   seasons: number[];
   activeSeason: number | undefined;
-  /** Seasons with every episode watched: shown with an outline and a tick. */
+  /** Seasons with every episode watched: shown with an outer outline. */
   watchedSeasons?: number[];
   onSelect: (season: number) => void;
 }
 
-// Horizontal season chips above the episode list. A watched season keeps an
-// outline in the primary colour with a small tick, so the seasons already
-// done read at a glance.
+// Horizontal season chips above the episode list. A watched season keeps a
+// primary outline outside the chip, also when the chip is the active one, so
+// the seasons already done read at a glance. Every chip reserves the outline
+// space so adding the ring never changes a button's size.
 export const SeasonPicker = ({
   seasons,
   activeSeason,
@@ -31,35 +30,32 @@ export const SeasonPicker = ({
         const selected = season === activeSeason;
         const watched = watchedSeasons.includes(season);
         return (
-          <TouchableOpacity
+          <View
             key={season}
-            onPress={() => onSelect(season)}
-            accessibilityLabel={`Season ${season}${watched ? ", watched" : ""}`}
-            accessibilityState={{ selected }}
-            activeOpacity={0.7}
-            className={`min-h-9 flex-row items-center gap-1.5 px-4 rounded-xs border ${
-              selected
-                ? "bg-primary border-primary"
-                : watched
-                  ? "bg-transparent border-primary"
-                  : "bg-muted border-border"
+            className={`rounded-[10px] border p-0.5 ${
+              watched ? "border-primary" : "border-transparent"
             }`}
           >
-            {watched && !selected && (
-              <Icon as={Check} size={13} className="text-primary" />
-            )}
-            <Text
-              className={`text-[15px] leading-[22px] font-semibold ${
+            <TouchableOpacity
+              onPress={() => onSelect(season)}
+              accessibilityLabel={`Season ${season}${watched ? ", watched" : ""}`}
+              accessibilityState={{ selected }}
+              activeOpacity={0.7}
+              className={`min-h-9 flex-row items-center justify-center px-4 rounded-xs border ${
                 selected
-                  ? "text-primary-foreground"
-                  : watched
-                    ? "text-primary"
-                    : "text-muted-foreground"
+                  ? "bg-primary border-primary"
+                  : "bg-muted border-border"
               }`}
             >
-              {season}
-            </Text>
-          </TouchableOpacity>
+              <Text
+                className={`text-[15px] leading-[22px] font-semibold ${
+                  selected ? "text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                {season}
+              </Text>
+            </TouchableOpacity>
+          </View>
         );
       })}
     </ScrollView>

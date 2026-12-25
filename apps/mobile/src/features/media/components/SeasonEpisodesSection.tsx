@@ -301,6 +301,7 @@ export const SeasonEpisodesSection = ({
         watched={actionEpisode ? isWatched(actionEpisode) : false}
         sharePath={movie ? mediaPath(movie.mediaType, movie.tmdbId) : undefined}
         shareTitle={movie?.title}
+        shareMovie={movie ?? undefined}
         onClose={() => setActionEpisode(null)}
         onOpenSources={
           onOpenSources && actionEpisode && hasAired(actionEpisode.airDate)

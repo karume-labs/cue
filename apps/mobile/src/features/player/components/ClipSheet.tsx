@@ -1,7 +1,6 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
   BottomSheetTextInput,
 } from "@gorhom/bottom-sheet";
@@ -14,6 +13,7 @@ import {
 } from "lucide-react-native";
 import { forwardRef, useCallback, useEffect, useId, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { BORDER, PLACEHOLDER, POPOVER } from "@/lib/colors";

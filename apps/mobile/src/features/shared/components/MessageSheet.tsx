@@ -1,11 +1,11 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import type React from "react";
 import { useCallback } from "react";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useOverlayRegistration } from "@/lib/overlayGate";

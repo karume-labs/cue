@@ -1,7 +1,6 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { Check } from "lucide-react-native";
@@ -15,6 +14,7 @@ import {
   useState,
 } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useSeasonEpisodesQuery } from "@/features/discover/services/queries";
@@ -360,6 +360,7 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
           watched={actionEpisode ? isWatched(actionEpisode) : false}
           sharePath={mediaPath(movie.mediaType, movie.tmdbId)}
           shareTitle={movie.title}
+          shareMovie={movie}
           onClose={() => setActionEpisode(null)}
           onDownload={() => {
             if (!actionEpisode || downloadingEpisode != null) return;
@@ -377,6 +378,14 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
                     ? `Downloading episode ${target.episodeNumber}`
                     : "No source found for this episode",
                   started ? "success" : "error",
+                );
+              })
+              .catch((error) => {
+                toast(
+                  error instanceof Error && error.message
+                    ? error.message
+                    : "Could not start this download.",
+                  "error",
                 );
               })
               .finally(() => setDownloadingEpisode(null));

@@ -4,6 +4,8 @@ import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useSeasonEpisodesQuery } from "@/features/discover/services/queries";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { formatSize } from "@/lib/format";
 import type { PlaylistItem } from "@/types/playlist";
 
@@ -70,13 +72,14 @@ export const PlaylistEpisodeRow: React.FC<PlaylistEpisodeRowProps> = ({
           <Icon as={Play} size={18} className="text-primary" />
         </View>
         {onRemove && (
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.playlistRemoveEpisode}
             onPress={() => onRemove(item)}
             hitSlop={8}
             accessibilityLabel={`Remove ${item.episode.fileName}`}
           >
             <Icon as={X} size={16} className="text-muted-foreground/70" />
-          </TouchableOpacity>
+          </HelpTouchable>
         )}
       </View>
     </TouchableOpacity>

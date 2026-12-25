@@ -13,6 +13,7 @@ import {
   cancelSystemOrientationRestore,
   restoreSystemOrientation,
 } from "@/lib/appOrientation";
+import { closeTopSheet } from "@/lib/sheetBack";
 import { setCastingActive, stopLanServing } from "@/services/CastService";
 import { StreamService } from "@/services/StreamService";
 import type { Movie } from "@/types/movie";
@@ -244,6 +245,8 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
 
   const handleHardwareBackRef = useRef<() => boolean>(() => false);
   handleHardwareBackRef.current = () => {
+    // A sheet over the player closes first; only the next back leaves it.
+    if (closeTopSheet()) return true;
     handleBackRef.current();
     return true;
   };

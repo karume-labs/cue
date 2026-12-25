@@ -2,6 +2,8 @@ import { Clock, X } from "lucide-react-native";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 
 interface RecentSearchBadgesProps {
   searches: string[];
@@ -43,14 +45,15 @@ const RecentSearchBadges = ({
             >
               {recent}
             </Text>
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.recentRemove}
               onPress={() => onRemove(recent)}
               hitSlop={8}
               accessibilityLabel={`Remove ${recent} from search history`}
               className="size-5 items-center justify-center"
             >
               <Icon as={X} size={12} className="text-muted-foreground/70" />
-            </TouchableOpacity>
+            </HelpTouchable>
           </TouchableOpacity>
         ))}
       </ScrollView>

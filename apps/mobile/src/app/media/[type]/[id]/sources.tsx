@@ -7,6 +7,8 @@ import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useMovieDetailsQuery } from "@/features/discover/services/queries";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { BulkDownloadBar } from "@/features/media/components/BulkDownloadBar";
 import TorrentFilterButton from "@/features/media/components/TorrentFilterButton";
 import { TorrentSourceList } from "@/features/media/components/TorrentSourceList";
@@ -16,7 +18,7 @@ import { pushToPlayer } from "@/features/media/services/pickSource/routeBuilder"
 import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
 import { torrentId } from "@/features/media/utils/torrentGroups";
 import SearchField from "@/features/search/SearchField";
-import { MessageSheet } from "@/features/shared/components/MessageSheet";
+import { toast } from "@/features/shared/store/toastStore";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import type { Movie, MovieTorrent } from "@/types/movie";
@@ -58,13 +60,10 @@ const SourcesScreen = () => {
   const {
     data: movie,
     isLoading,
+    isTorrentsLoading,
     refetch,
   } = useMovieDetailsQuery(mediaType, tmdbId);
 
-  const [downloadError, setDownloadError] = useState<{
-    title: string;
-    message: string;
-  } | null>(null);
   const [startingId, setStartingId] = useState<string | null>(null);
   const startingRef = useRef<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -123,23 +122,25 @@ const SourcesScreen = () => {
   );
 
   // Start one torrent download with an immediate spinner on its row. The lock
-  // ignores a second tap until the daemon has accepted this one.
+  // ignores a second tap until the daemon has accepted this one. A toast
+  // confirms the start or reports why it failed.
   const startOneDownload = useCallback(
     (movie: Movie, torrent: MovieTorrent) => {
       if (startingRef.current || bulkBusyRef.current) return;
       const id = torrentId(torrent);
       startingRef.current = id;
       setStartingId(id);
-      setDownloadError(null);
       DownloadService.startTorrentDownload(movie, torrent)
+        .then(() => {
+          toast(`Downloading ${movie.title}`, "success");
+        })
         .catch((error) => {
-          setDownloadError({
-            title: "Download unavailable",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Could not start this download.",
-          });
+          toast(
+            error instanceof Error && error.message
+              ? error.message
+              : "Could not start this download.",
+            "error",
+          );
         })
         .finally(() => {
           if (startingRef.current === id) {
@@ -190,7 +191,6 @@ const SourcesScreen = () => {
     if (bulkBusyRef.current || startingRef.current) return;
     bulkBusyRef.current = true;
     setBulkBusy(true);
-    setDownloadError(null);
     const torrents = [...selectedTorrents];
     (async () => {
       let failed = 0;
@@ -208,14 +208,19 @@ const SourcesScreen = () => {
         bulkBusyRef.current = false;
         setBulkBusy(false);
         handleToggleSelectionMode();
+        const started = torrents.length - failed;
         if (failed > 0) {
-          setDownloadError({
-            title: "Some downloads failed",
-            message:
-              errors.length > 0
-                ? `${errors[0]}${errors.length > 1 ? ` (+${errors.length - 1} more)` : ""}`
-                : `Could not start ${failed} download${failed > 1 ? "s" : ""}.`,
-          });
+          toast(
+            errors.length > 0
+              ? `${failed} of ${torrents.length} downloads failed · ${errors[0]}`
+              : `Could not start ${failed} download${failed > 1 ? "s" : ""}.`,
+            "error",
+          );
+        } else {
+          toast(
+            `${started} download${started > 1 ? "s" : ""} started`,
+            "success",
+          );
         }
       }
     })();
@@ -233,13 +238,14 @@ const SourcesScreen = () => {
       className="bg-background"
     >
       {/* Header */}
-      <View className="flex-row items-center px-4 pt-14 pb-3 gap-3 border-b border-border/40 bg-background">
-        <TouchableOpacity
+      <View className="flex-row items-center px-4 py-3 gap-3 border-b border-border/40 bg-background">
+        <HelpTouchable
+          help={HELP.back}
           onPress={() => router.back()}
           className="size-10 bg-muted items-center justify-center rounded-md border border-border/10"
         >
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
-        </TouchableOpacity>
+        </HelpTouchable>
         <View className="flex-1">
           <Text
             className="text-foreground font-bold text-[17px] leading-[24px]"
@@ -260,6 +266,7 @@ const SourcesScreen = () => {
         </View>
         {canSelect && !isLoading && hasTorrents && (
           <TouchableOpacity
+            accessibilityLabel="Clear season or episode"
             onPress={handleToggleSelectionMode}
             activeOpacity={0.7}
             className={`min-h-9 px-4 justify-center rounded-xs border border-border/60 ${selectionMode ? "bg-primary border-primary" : "bg-muted/50"}`}
@@ -281,13 +288,14 @@ const SourcesScreen = () => {
               ? `S${target.season}E${target.episode}`
               : `Season ${target.season}`}
           </Text>
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.sourcesClearTarget}
             onPress={handleClearTarget}
             hitSlop={8}
             className="p-1"
           >
             <Icon as={X} size={16} className="text-primary" />
-          </TouchableOpacity>
+          </HelpTouchable>
         </View>
       )}
 
@@ -337,7 +345,7 @@ const SourcesScreen = () => {
         </View>
       ) : (
         <TorrentSourceList
-          isLoading={isLoading}
+          isLoading={isLoading || (isTorrentsLoading && !hasTorrents)}
           groups={groups}
           filteredGroups={filteredGroups}
           results={results}
@@ -365,15 +373,6 @@ const SourcesScreen = () => {
           onDownload={handleBulkDownload}
         />
       )}
-
-      <MessageSheet
-        open={downloadError != null}
-        title={downloadError?.title ?? ""}
-        message={downloadError?.message ?? ""}
-        onOpenChange={(open) => {
-          if (!open) setDownloadError(null);
-        }}
-      />
     </SafeAreaView>
   );
 };

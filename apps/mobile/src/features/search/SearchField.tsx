@@ -1,8 +1,10 @@
 import { SearchIcon, X as XIcon } from "lucide-react-native";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { useUniwind } from "uniwind";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { PLACEHOLDER } from "@/lib/colors";
 
 interface SearchFieldProps {
@@ -47,13 +49,14 @@ const SearchField = ({
         autoCorrect={false}
       />
       {!!value && (
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.searchClear}
           onPress={() => onChangeText("")}
           hitSlop={8}
           accessibilityLabel="Clear search"
         >
           <Icon as={XIcon} className="text-muted-foreground/70" size={16} />
-        </TouchableOpacity>
+        </HelpTouchable>
       )}
     </View>
   );

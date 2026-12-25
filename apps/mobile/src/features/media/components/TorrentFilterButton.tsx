@@ -1,7 +1,6 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { ListFilterIcon } from "lucide-react-native";
@@ -15,9 +14,12 @@ import {
 } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Badge } from "@/components/ui/badge";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import type { TorrentFilter } from "@/features/media/utils/torrentGroups";
 import { TORRENT_FILTERS } from "@/features/media/utils/torrentGroups";
 import { setOverlayOpen } from "@/lib/overlayGate";
@@ -101,14 +103,15 @@ const TorrentFilterButton = ({
   return (
     <View>
       <View>
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.filterSources}
           onPress={handleOpenPress}
           accessibilityRole="button"
           accessibilityLabel="Filter sources"
           className="bg-card size-12 rounded-md border border-border items-center justify-center"
         >
           <Icon as={ListFilterIcon} className="text-foreground" size={18} />
-        </TouchableOpacity>
+        </HelpTouchable>
         {appliedCount > 0 && (
           <View className="absolute -top-1 -right-1 bg-primary rounded-md size-4 items-center justify-center">
             <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">

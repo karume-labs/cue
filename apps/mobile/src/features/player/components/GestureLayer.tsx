@@ -84,7 +84,9 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
           brightnessGrantedRef.current =
             SettingsPermission.isWriteSettingsGranted();
         } else {
-          await Brightness.requestPermissionsAsync();
+          // Playback never asks for a permission: it only checks the grant.
+          const permission = await Brightness.getPermissionsAsync();
+          brightnessGrantedRef.current = permission.granted;
         }
         const b = await Brightness.getBrightnessAsync();
         setStartBrightnessPercent(b * 100);

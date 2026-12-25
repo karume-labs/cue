@@ -67,7 +67,7 @@ const MediaCard = ({ movie, isCue }: { movie: Movie; isCue?: boolean }) => {
         />
         {(isCue || isNewEpisode(movie)) && (
           <View className="absolute top-1.5 left-1.5 z-10 flex-row flex-wrap gap-1 max-w-[92%]">
-            {isCue && <CueBadge compact />}
+            {isCue && <CueBadge />}
             {isNewEpisode(movie) && <NewEpisodeBadge compact />}
           </View>
         )}

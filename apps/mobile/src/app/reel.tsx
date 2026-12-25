@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { episodeLabel } from "@/features/clips/groupByMedia";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import ReelSlide from "@/features/reels/ReelSlide";
 import type { ReelEntry } from "@/features/reels/types";
 import { stopReelStream } from "@/features/reels/useReelSource";
@@ -333,7 +335,8 @@ const ReelScreen = () => {
         style={{ top: insets.top + 8, gap: 10 }}
         pointerEvents="box-none"
       >
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.reelClose}
           onPress={() => {
             stopAll();
             router.back();
@@ -344,7 +347,7 @@ const ReelScreen = () => {
           className="size-10 items-center justify-center rounded-md bg-black/50"
         >
           <Icon as={ChevronLeft} size={22} className="text-white" />
-        </TouchableOpacity>
+        </HelpTouchable>
         <View className="flex-1 flex-row items-center" style={{ gap: 6 }}>
           <Text className="text-[13px] leading-[18px] font-semibold text-white">
             Clips

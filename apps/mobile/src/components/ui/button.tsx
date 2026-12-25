@@ -1,4 +1,6 @@
 import { TextClassContext } from '@/components/ui/text';
+import { useHelpPress } from '@/features/help';
+import type { HelpContent } from '@/features/help';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Platform, Pressable } from 'react-native';
@@ -94,15 +96,47 @@ const buttonTextVariants = cva(
 
 type ButtonProps = React.ComponentProps<typeof Pressable> &
   React.RefAttributes<typeof Pressable> &
-  VariantProps<typeof buttonVariants>;
+  VariantProps<typeof buttonVariants> & {
+    /** Name and description shown on long press. */
+    help?: HelpContent | null;
+  };
 
-const Button: React.FC<ButtonProps> = ({ className, variant, size, ...props }) => {
+const Button: React.FC<ButtonProps> = ({
+  className,
+  variant,
+  size,
+  help,
+  onPress,
+  onPressIn,
+  onLongPress,
+  onAccessibilityAction,
+  accessibilityActions,
+  accessibilityHint,
+  ...props
+}) => {
+  const press = useHelpPress({
+    help,
+    onPress,
+    onPressIn,
+    onLongPress,
+    onAccessibilityAction,
+    accessibilityActions,
+    accessibilityHint,
+  });
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
         className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
         role="button"
+        focusable={props.focusable ?? true}
+        accessibilityLabel={props.accessibilityLabel ?? help?.label}
         {...props}
+        onPress={press.onPress}
+        onPressIn={press.onPressIn}
+        onLongPress={press.onLongPress}
+        onAccessibilityAction={press.onAccessibilityAction}
+        accessibilityActions={press.accessibilityActions}
+        accessibilityHint={press.accessibilityHint}
       />
     </TextClassContext.Provider>
   );

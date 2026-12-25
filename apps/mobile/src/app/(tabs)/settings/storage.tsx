@@ -8,6 +8,8 @@ import {
 } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { selectCompletedDownloadsSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
@@ -63,12 +65,13 @@ const StorageScreen = () => {
       <StatusBar translucent backgroundColor="transparent" />
       <SafeAreaView edges={["top"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.back}
             onPress={() => router.back()}
             className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </TouchableOpacity>
+          </HelpTouchable>
           <Text variant="title" className="text-foreground">
             Storage
           </Text>

@@ -13,6 +13,8 @@ import {
 } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import type { Playlist } from "@/types/playlist";
@@ -25,10 +27,14 @@ const PlaylistsScreen = () => {
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
-      <View className="flex-row items-center gap-3 px-4 pt-6 pb-2">
-        <TouchableOpacity onPress={() => router.back()} hitSlop={8}>
+      <View className="flex-row items-center gap-3 px-4 pt-3 pb-2">
+        <HelpTouchable
+          help={HELP.back}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon as={ChevronLeft} size={22} className="text-foreground" />
-        </TouchableOpacity>
+        </HelpTouchable>
         <Text variant="title" className="text-foreground">
           Playlists
         </Text>
@@ -94,13 +100,14 @@ const PlaylistsScreen = () => {
                   {count} episode{count === 1 ? "" : "s"}
                 </Text>
               </View>
-              <TouchableOpacity
+              <HelpTouchable
+                help={HELP.playlistDelete}
                 onPress={() => setPendingDelete(item)}
                 hitSlop={8}
                 accessibilityLabel={`Delete ${item.name}`}
               >
                 <Icon as={Trash2} size={18} className="text-muted-foreground" />
-              </TouchableOpacity>
+              </HelpTouchable>
             </TouchableOpacity>
           );
         }}

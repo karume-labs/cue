@@ -1,12 +1,12 @@
 import Slider from "@react-native-community/slider";
 import { Cast, Square, Volume2, VolumeX } from "lucide-react-native";
 import type React from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { Icon } from "@/components/ui/icon";
-import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { PRIMARY } from "@/lib/colors";
-import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
 
 export interface CastOverlayProps {
   deviceName: string;
@@ -27,7 +27,6 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
   activeSubtitleLabel,
   onStopCast,
 }) => {
-  const { tip, showTip } = useLongPressTip();
   return (
     <View className="absolute top-24 left-4 right-4 z-20 bg-black/70 rounded-md border border-white/10 px-4 py-3">
       <View className="flex-row items-center justify-between mb-2">
@@ -40,24 +39,25 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
             Casting to {deviceName}
           </Text>
         </View>
-        <TouchableOpacity
+        <HelpTouchable
           onPress={onStopCast}
+          help={HELP.castStop}
+          accessibilityRole="button"
+          accessibilityLabel="Stop casting"
           className="flex-row items-center gap-1.5 bg-red-500/20 px-3 py-1.5 rounded-md"
         >
           <Icon as={Square} size={12} className="text-red-400 fill-red-400" />
           <Text className="text-red-400 font-bold text-[13px] leading-[18px]">
             Stop
           </Text>
-        </TouchableOpacity>
+        </HelpTouchable>
       </View>
 
       {/* Volume slider */}
       <View className="flex-row items-center gap-3">
-        <TouchableOpacity
+        <HelpTouchable
           onPress={onToggleMute}
-          onLongPress={() =>
-            showTip(muted ? "Unmute cast volume" : "Mute cast volume")
-          }
+          help={HELP.castMute(muted)}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={muted ? "Unmute cast volume" : "Mute cast volume"}
@@ -67,7 +67,7 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
             size={14}
             className={muted ? "text-red-400" : "text-white/50"}
           />
-        </TouchableOpacity>
+        </HelpTouchable>
         <Slider
           style={{ flex: 1, height: 24 }}
           minimumValue={0}
@@ -95,11 +95,6 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
           </Text>
         </View>
       )}
-      <LongPressTip
-        tip={tip}
-        className="left-0"
-        style={{ top: "100%", marginTop: 8 }}
-      />
     </View>
   );
 };

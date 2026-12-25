@@ -22,6 +22,8 @@ import {
 } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import HistoryFilterButton from "@/features/history/components/HistoryFilterButton";
 import {
   activeHistoryFilterCount,
@@ -229,13 +231,14 @@ const WatchHistoryScreen = () => {
     <View className="flex-1 bg-background">
       <SafeAreaView edges={["top"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.back}
             onPress={() => router.back()}
             accessibilityLabel="Back"
             className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </TouchableOpacity>
+          </HelpTouchable>
           <Text variant="title" className="flex-1 text-foreground">
             Watch History
           </Text>
@@ -803,7 +806,8 @@ const AggregateCard: React.FC<{
 
         <View className="items-center justify-center gap-2">
           {resumeItem && !watched && (
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.historyResume}
               onPress={onResume}
               disabled={resuming}
               activeOpacity={0.7}
@@ -821,10 +825,11 @@ const AggregateCard: React.FC<{
                   className="text-primary fill-primary"
                 />
               )}
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {!watched && (
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.historyWatched}
               onPress={onMarkWatched}
               activeOpacity={0.7}
               accessibilityRole="button"
@@ -836,9 +841,10 @@ const AggregateCard: React.FC<{
                 size={16}
                 className="text-muted-foreground"
               />
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.historyDelete}
             onPress={onDelete}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -846,7 +852,7 @@ const AggregateCard: React.FC<{
             className="size-9 rounded-md bg-muted/70 items-center justify-center"
           >
             <Icon as={Trash2} size={15} className="text-muted-foreground" />
-          </TouchableOpacity>
+          </HelpTouchable>
         </View>
       </View>
     </View>
@@ -968,7 +974,8 @@ const HistoryRow: React.FC<{
 
         <View className="items-center justify-center gap-2">
           {!item.watched && (
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.historyResume}
               onPress={onResume}
               disabled={resuming}
               activeOpacity={0.7}
@@ -990,10 +997,11 @@ const HistoryRow: React.FC<{
                   className="text-primary fill-primary"
                 />
               )}
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {!item.watched && (
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.historyWatched}
               onPress={onMarkWatched}
               activeOpacity={0.7}
               accessibilityRole="button"
@@ -1005,9 +1013,10 @@ const HistoryRow: React.FC<{
                 size={16}
                 className="text-muted-foreground"
               />
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.historyDelete}
             onPress={onDelete}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -1015,7 +1024,7 @@ const HistoryRow: React.FC<{
             className="size-9 rounded-md bg-muted/70 items-center justify-center"
           >
             <Icon as={Trash2} size={15} className="text-muted-foreground" />
-          </TouchableOpacity>
+          </HelpTouchable>
         </View>
       </View>
     </View>

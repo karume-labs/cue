@@ -1,7 +1,6 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import {
@@ -13,9 +12,11 @@ import {
 } from "lucide-react-native";
 import { forwardRef, useCallback, useEffect, useId, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
+import { HELP } from "@/features/help/catalog";
 import { BACKGROUND, BORDER, FOREGROUND, POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
@@ -162,6 +163,8 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           </Text>
           <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md">
             <Button
+              help={HELP.subtitleEarlier}
+              accessibilityLabel="Show subtitles earlier"
               onPress={() =>
                 onChangeDelay(Math.round((delay - 0.25) * 100) / 100)
               }
@@ -181,6 +184,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
               </Text>
             </View>
             <Button
+              help={HELP.subtitleLater}
               onPress={() =>
                 onChangeDelay(Math.round((delay + 0.25) * 100) / 100)
               }
@@ -198,6 +202,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
           </Text>
           <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md mb-2">
             <Button
+              help={HELP.subtitleMoveDown}
               onPress={() => onChangePosition(position - 5)}
               variant="outline"
               size="icon"
@@ -216,6 +221,7 @@ const SubtitleSheet = forwardRef<BottomSheetModal, SubtitleSheetProps>(
               </Text>
             </View>
             <Button
+              help={HELP.subtitleMoveUp}
               onPress={() => onChangePosition(position + 5)}
               variant="outline"
               size="icon"

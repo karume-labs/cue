@@ -115,11 +115,12 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
     if (!isCasting) return;
     const start = async () => {
       // Android 13 and later hide the card until the user allows
-      // notifications, and the card is the only sign the cast is running.
+      // notifications. The grant belongs to onboarding, so only check it here:
+      // no permission dialog opens while the user is casting.
       if (Platform.OS === "android" && Number(Platform.Version) >= 33) {
-        await PermissionsAndroid.request(
+        await PermissionsAndroid.check(
           PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-        ).catch(() => {});
+        ).catch(() => false);
       }
       await TorrentDaemon.startCastNotification(
         movie?.title ?? "Cue",

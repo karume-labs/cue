@@ -16,6 +16,8 @@ import { Text } from "@/components/ui/text";
 import CueBadge, { NewEpisodeBadge } from "@/features/cues/CueBadge";
 import { isNewEpisode } from "@/features/cues/newEpisode";
 import { useCueMenu } from "@/features/cues/useCueMenu";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { findLocalEpisodeDownload } from "@/features/media/services/pickSource/nextEpisode";
 import {
   playEpisode,
@@ -70,8 +72,8 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
           <View className="h-4 w-8 rounded-md bg-background/25" />
         </View>
         <View className="flex-row gap-2 mt-0.5">
-          <View className="h-7 flex-1 rounded-md bg-background/25" />
-          <View className="h-7 flex-1 rounded-md bg-background/25" />
+          <View className="h-9 flex-1 rounded-md bg-background/25" />
+          <View className="h-9 flex-1 rounded-md bg-background/25" />
         </View>
       </View>
     </View>
@@ -267,7 +269,9 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
         )}
 
         {/* Favorite - top right */}
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.movieBookmark(isBookmarked)}
+          accessibilityRole="button"
           onPress={handleToggleBookmark}
           activeOpacity={0.7}
           className={`absolute top-2.5 right-2.5 size-9 rounded-md items-center justify-center border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-black/40 border-border/20"}`}
@@ -279,7 +283,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
               isBookmarked ? "text-primary fill-primary" : "text-white"
             }
           />
-        </TouchableOpacity>
+        </HelpTouchable>
 
         {/* Content */}
         <View className="px-3 pb-3 gap-1.5">
@@ -316,66 +320,67 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
             <RatingBadge rating={movie.rating} />
           </View>
 
-          {/* Quick actions */}
+          {/* Quick actions: icon only, so narrow cards never cut a label. */}
           <View className="flex-row gap-2 mt-0.5">
             {isBusyDownloading ? (
-              <View className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-md px-1.5 py-2">
+              <View
+                accessible
+                accessibilityLabel={`Downloading ${Math.round((downloadProgress ?? 0) * 100)}%`}
+                className="h-9 flex-1 flex-row items-center justify-center bg-muted rounded-md"
+              >
                 <ActivityIndicator size="small" color={FOREGROUND} />
-                <Text className="text-foreground font-bold text-[13px] leading-[18px]">
-                  {Math.round((downloadProgress ?? 0) * 100)}%
-                </Text>
               </View>
             ) : (
-              <TouchableOpacity
+              <HelpTouchable
+                help={HELP.movieDownload(isOffline)}
                 onPress={handleDownload}
                 activeOpacity={0.8}
-                className="flex-1 flex-row items-center justify-center gap-1 bg-muted rounded-md px-1.5 py-2"
+                accessibilityRole="button"
+                accessibilityLabel={isOffline ? "Saved" : "Download"}
+                className="h-9 flex-1 items-center justify-center bg-muted rounded-md"
               >
                 <Icon
                   as={isOffline ? CheckCircle : Download}
-                  size={12}
+                  size={16}
                   className={
                     isOffline ? "text-primary fill-primary" : "text-foreground"
                   }
                 />
-                <Text
-                  numberOfLines={1}
-                  className="text-foreground font-bold text-[13px] leading-[18px] shrink"
-                >
-                  {isOffline ? "Saved" : "Download"}
-                </Text>
-              </TouchableOpacity>
+              </HelpTouchable>
             )}
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.movieWatch({
+                isResolving,
+                isOffline,
+                isResume: Boolean(
+                  (resumeTarget && movie.mediaType === "tv") || isInProgress,
+                ),
+              })}
               onPress={handleWatch}
               disabled={isResolving}
               activeOpacity={0.8}
-              className="flex-1 flex-row items-center justify-center gap-1 bg-primary rounded-md px-1.5 py-2"
+              accessibilityRole="button"
+              accessibilityLabel={
+                isResolving
+                  ? "Loading"
+                  : isOffline
+                    ? "Play"
+                    : (resumeTarget && movie.mediaType === "tv") || isInProgress
+                      ? "Resume"
+                      : "Watch"
+              }
+              className="h-9 flex-1 items-center justify-center bg-primary rounded-md"
             >
               {isResolving ? (
                 <ActivityIndicator size="small" color={FOREGROUND} />
               ) : (
                 <Icon
                   as={Play}
-                  size={12}
+                  size={16}
                   className="text-primary-foreground fill-primary-foreground"
                 />
               )}
-              <Text
-                numberOfLines={1}
-                className="text-primary-foreground font-bold text-[13px] leading-[18px] shrink"
-              >
-                {isResolving
-                  ? "Loading…"
-                  : isOffline
-                    ? "Play"
-                    : resumeTarget && movie.mediaType === "tv"
-                      ? "Resume"
-                      : isInProgress
-                        ? "Resume"
-                        : "Watch"}
-              </Text>
-            </TouchableOpacity>
+            </HelpTouchable>
           </View>
 
           {isInProgress && (

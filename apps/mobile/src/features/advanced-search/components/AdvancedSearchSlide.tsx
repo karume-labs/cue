@@ -2,19 +2,20 @@ import { Check, Sparkles, WifiOff } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { AppState, View } from "react-native";
+import { MediaProgress } from "@/components/core/MediaProgress";
 import { PageScroll } from "@/components/layout/PageScroll";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { advancedSearchDownloader } from "../model/download";
 import { formatModelSize, measureModelBytes } from "../model/manifest";
-import { requestNotificationPermission } from "../notifications";
+import { checkNotificationGrant } from "../notifications";
 import { useAdvancedSearchStore } from "../state";
 
 // The onboarding CTA starts the download. Notifications are asked for first;
 // a "no" never blocks the download.
 export const enableAdvancedSearch = async () => {
-  await requestNotificationPermission();
+  await checkNotificationGrant();
   useAdvancedSearchStore.getState().setStatus("DOWNLOADING");
   void advancedSearchDownloader.start();
 };
@@ -101,7 +102,6 @@ export const AdvancedSearchSlide = ({
     return () => subscription.remove();
   }, []);
 
-  const percent = Math.round(progress * 100);
   const sizeLabel = useMemo(() => formatModelSize(size), [size]);
 
   // Every state scrolls: the block is tall on a short screen and taller still
@@ -158,26 +158,11 @@ export const AdvancedSearchSlide = ({
           and a notification tells you when it is done.
         </Text>
 
-        <View
-          className="rounded-md bg-muted overflow-hidden"
-          style={{ height: 12 }}
-        >
-          <View
-            className="rounded-md bg-primary"
-            style={{
-              height: 12,
-              width: `${percent > 0 ? Math.max(2, percent) : 0}%`,
-            }}
-          />
-        </View>
-        <View className="flex-row items-center justify-between mt-3">
-          <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
-            {percent}%
-          </Text>
-          <Text className="text-[13px] leading-[18px] text-muted-foreground">
-            {formatModelSize(bytes)} of {formatModelSize(totalBytes || size)}
-          </Text>
-        </View>
+        <MediaProgress
+          progress={progress}
+          state="downloading"
+          detail={`${formatModelSize(bytes)} of ${formatModelSize(totalBytes || size)}`}
+        />
 
         {offline && (
           <View className="mt-6 flex-row items-center gap-2 rounded-md border border-border/60 bg-card px-4 py-3">

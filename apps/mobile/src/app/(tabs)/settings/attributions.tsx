@@ -23,6 +23,8 @@ import { Text } from "@/components/ui/text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { refreshCredits } from "@/features/credits/creditSource";
 import { useCreditsStore } from "@/features/credits/creditsStore";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { PRIMARY } from "@/lib/colors";
 import { PORTFOLIO_URL } from "@/lib/constants";
@@ -54,13 +56,14 @@ const AttributionsScreen = () => {
       <StatusBar translucent backgroundColor="transparent" />
       <SafeAreaView edges={["top"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.back}
             onPress={() => router.back()}
             accessibilityLabel="Back"
             className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </TouchableOpacity>
+          </HelpTouchable>
           <Text variant="title" className="text-foreground">
             Karume Labs
           </Text>

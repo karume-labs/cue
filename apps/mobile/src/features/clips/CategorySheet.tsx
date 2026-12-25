@@ -1,7 +1,6 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { Pencil, Plus, Trash2 } from "lucide-react-native";
@@ -12,8 +11,11 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { PLACEHOLDER } from "@/lib/colors";
 import { useOverlayRegistration } from "@/lib/overlayGate";
@@ -116,7 +118,8 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
               {editing ? "Edit categories" : "Category"}
             </Text>
             <View className="flex-row items-center gap-3">
-              <TouchableOpacity
+              <HelpTouchable
+                help={HELP.categoryEdit(editing)}
                 onPress={() => setEditing((value) => !value)}
                 accessibilityRole="button"
                 accessibilityLabel={
@@ -129,7 +132,7 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
                   size={16}
                   className="text-foreground"
                 />
-              </TouchableOpacity>
+              </HelpTouchable>
               <TouchableOpacity
                 onPress={onClose}
                 accessibilityRole="button"
@@ -201,7 +204,8 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
                 </TouchableOpacity>
               )}
               {editing && (
-                <TouchableOpacity
+                <HelpTouchable
+                  help={HELP.categoryDelete}
                   onPress={() =>
                     setPendingDelete({ id: category.id, name: category.name })
                   }
@@ -214,7 +218,7 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
                     size={16}
                     className="text-muted-foreground"
                   />
-                </TouchableOpacity>
+                </HelpTouchable>
               )}
               {!editing && selectedId === category.id && (
                 <Text className="text-primary text-[13px] leading-[18px] font-bold">

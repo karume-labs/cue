@@ -1,13 +1,13 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import { Cast, Check, Square, Tv } from "lucide-react-native";
 import { forwardRef, useCallback, useEffect, useId, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { CastContext, useDevices } from "react-native-google-cast";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { BACKGROUND, BORDER, POPOVER } from "@/lib/colors";

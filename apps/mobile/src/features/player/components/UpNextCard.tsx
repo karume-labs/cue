@@ -1,8 +1,10 @@
+import { X } from "lucide-react-native";
 import type React from "react";
 import { Image, TouchableOpacity, View } from "react-native";
-import { LongPressTip } from "@/components/ui/long-press-tip";
+import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import type { TvEpisode } from "@/types/movie";
 
 interface UpNextCardProps {
@@ -19,7 +21,6 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
   onDismiss,
   onPlay,
 }) => {
-  const { tip, showTip } = useLongPressTip();
   return (
     <View className="absolute bottom-24 right-5 z-30" style={{ width: 280 }}>
       <View className="bg-black/80 border border-white/15 rounded-md overflow-hidden">
@@ -27,18 +28,16 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
           <Text className="text-white/80 text-[13px] leading-[18px] font-semibold uppercase tracking-widest">
             Up next
           </Text>
-          <TouchableOpacity
+          <HelpTouchable
             onPress={onDismiss}
-            onLongPress={() => showTip("Close Up Next")}
+            help={HELP.upNextClose}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Close Up Next"
             className="size-7 rounded-md bg-white/10 items-center justify-center"
           >
-            <Text className="text-white text-[15px] leading-[22px] font-bold">
-              ×
-            </Text>
-          </TouchableOpacity>
+            <Icon as={X} size={14} className="text-white" />
+          </HelpTouchable>
         </View>
 
         <View className="flex-row gap-3 px-3 pb-3">
@@ -82,11 +81,6 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
           </Text>
         </TouchableOpacity>
       </View>
-      <LongPressTip
-        tip={tip}
-        className="right-0"
-        style={{ bottom: "100%", marginBottom: 8 }}
-      />
     </View>
   );
 };

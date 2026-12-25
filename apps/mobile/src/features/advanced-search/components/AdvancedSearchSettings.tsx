@@ -1,6 +1,7 @@
 import { RefreshCw, Sparkles } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, TouchableOpacity, View } from "react-native";
+import { MediaProgress } from "@/components/core/MediaProgress";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
@@ -14,10 +15,7 @@ import { advancedSearchDownloader } from "../model/download";
 import { unloadEmbedder } from "../model/embedder";
 import { formatModelSize, measureModelBytes } from "../model/manifest";
 import { deleteModelFiles, modelBytesOnDisk } from "../model/paths";
-import {
-  dismissNotices,
-  requestNotificationPermission,
-} from "../notifications";
+import { checkNotificationGrant, dismissNotices } from "../notifications";
 import { useAdvancedSearchStore } from "../state";
 
 type SheetView = "intro" | "progress" | "off" | "cancel";
@@ -81,7 +79,7 @@ export const AdvancedSearchSettings = () => {
   };
 
   const startDownload = useCallback(async () => {
-    await requestNotificationPermission();
+    await checkNotificationGrant();
     setStatus("DOWNLOADING");
     setSheet("progress");
     void advancedSearchDownloader.start();
@@ -216,21 +214,12 @@ export const AdvancedSearchSettings = () => {
                   You can close this. The download carries on, and the row above
                   keeps the count.
                 </Text>
-                <View className="mt-4 h-3 rounded-md bg-muted overflow-hidden">
-                  <View
-                    className="h-full rounded-md bg-primary"
-                    style={{ width: `${Math.max(2, percent)}%` }}
-                  />
-                </View>
-                <View className="mt-2 flex-row justify-between">
-                  <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
-                    {percent}%
-                  </Text>
-                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    {formatModelSize(bytes)} of{" "}
-                    {formatModelSize(totalBytes || size)}
-                  </Text>
-                </View>
+                <MediaProgress
+                  className="mt-4"
+                  progress={progress}
+                  state="downloading"
+                  detail={`${formatModelSize(bytes)} of ${formatModelSize(totalBytes || size)}`}
+                />
                 <View className="mt-5 flex-row gap-3">
                   <Button
                     variant="outline"

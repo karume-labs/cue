@@ -4,6 +4,8 @@ import { ScrollView, StatusBar, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 
 // A failed fetch is not a slow fetch. The skeleton would keep pulsing and
 // promise content that is never coming, so the page says what happened and
@@ -26,7 +28,8 @@ export const MediaDetailError = ({
         barStyle="light-content"
       />
 
-      <TouchableOpacity
+      <HelpTouchable
+        help={HELP.back}
         onPress={() => router.back()}
         className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
         style={{ top: insets.top + 12, zIndex: 10 }}
@@ -35,7 +38,7 @@ export const MediaDetailError = ({
         accessibilityLabel="Go back"
       >
         <Icon as={ChevronLeft} size={20} className="text-foreground" />
-      </TouchableOpacity>
+      </HelpTouchable>
 
       <ScrollView
         showsVerticalScrollIndicator={false}

@@ -1,15 +1,11 @@
 import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import {
-  Dimensions,
-  ScrollView,
-  StatusBar,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Dimensions, ScrollView, StatusBar, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { HERO_HEIGHT } from "@/features/media/components/MediaHero";
 import { EpisodeRowSkeleton } from "@/features/media/components/SeasonEpisodesSection";
 import type { MediaType } from "@/types/movie";
@@ -41,7 +37,8 @@ export const MediaDetailSkeleton = ({
         barStyle="light-content"
       />
 
-      <TouchableOpacity
+      <HelpTouchable
+        help={HELP.back}
         onPress={() => router.back()}
         className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
         style={{ top: insets.top + 12, zIndex: 10 }}
@@ -50,7 +47,7 @@ export const MediaDetailSkeleton = ({
         accessibilityLabel="Go back"
       >
         <Icon as={ChevronLeft} size={20} className="text-foreground" />
-      </TouchableOpacity>
+      </HelpTouchable>
 
       {/* Same slot as the loaded bookmark button at the top right. */}
       <View

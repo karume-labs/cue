@@ -7,12 +7,12 @@ import {
   X,
 } from "lucide-react-native";
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { Icon } from "@/components/ui/icon";
-import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { formatTime } from "@/lib/format";
-import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
 
 interface RecordingPillProps {
   /** How much has played since the recording started, in seconds. */
@@ -39,7 +39,6 @@ export const RecordingPill = ({
   onOpen,
 }: RecordingPillProps) => {
   const [expanded, setExpanded] = useState(false);
-  const { tip, showTip } = useLongPressTip();
 
   return (
     <View className="absolute right-4 bottom-32 items-end">
@@ -48,8 +47,9 @@ export const RecordingPill = ({
           className={`size-2.5 rounded-md ${paused ? "bg-muted-foreground" : "bg-destructive"}`}
         />
 
-        <TouchableOpacity
+        <HelpTouchable
           onPress={onOpen}
+          help={HELP.recordingOpen}
           accessibilityRole="button"
           accessibilityLabel={`Open the recording, ${formatTime(elapsed)} so far`}
           className="min-w-16"
@@ -60,15 +60,13 @@ export const RecordingPill = ({
           <Text className="text-[15px] leading-[20px] font-bold text-foreground tabular-nums">
             {formatTime(elapsed)}
           </Text>
-        </TouchableOpacity>
+        </HelpTouchable>
 
         {expanded && (
           <>
-            <TouchableOpacity
+            <HelpTouchable
               onPress={onTogglePause}
-              onLongPress={() =>
-                showTip(paused ? "Resume recording" : "Pause recording")
-              }
+              help={HELP.recordingPlayPause(paused)}
               accessibilityRole="button"
               accessibilityLabel={
                 paused ? "Resume the recording" : "Pause the recording"
@@ -80,35 +78,31 @@ export const RecordingPill = ({
                 size={16}
                 className="text-foreground"
               />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </HelpTouchable>
+            <HelpTouchable
               onPress={onStop}
-              onLongPress={() => showTip("Stop recording")}
+              help={HELP.recordingStop}
               accessibilityRole="button"
               accessibilityLabel="Stop the recording and open the clip"
               className="size-9 items-center justify-center rounded-md bg-primary"
             >
               <Icon as={Square} size={16} className="text-primary-foreground" />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </HelpTouchable>
+            <HelpTouchable
               onPress={onDiscard}
-              onLongPress={() => showTip("Discard recording")}
+              help={HELP.recordingDiscard}
               accessibilityRole="button"
               accessibilityLabel="Discard the recording"
               className="size-9 items-center justify-center rounded-md bg-muted"
             >
               <Icon as={X} size={16} className="text-muted-foreground" />
-            </TouchableOpacity>
+            </HelpTouchable>
           </>
         )}
 
-        <TouchableOpacity
+        <HelpTouchable
           onPress={() => setExpanded((value) => !value)}
-          onLongPress={() =>
-            showTip(
-              expanded ? "Hide recording controls" : "Show recording controls",
-            )
-          }
+          help={HELP.recordingExpand(expanded)}
           accessibilityRole="button"
           accessibilityLabel={
             expanded
@@ -122,13 +116,8 @@ export const RecordingPill = ({
             size={16}
             className="text-muted-foreground"
           />
-        </TouchableOpacity>
+        </HelpTouchable>
       </View>
-      <LongPressTip
-        tip={tip}
-        className="right-0"
-        style={{ bottom: "100%", marginBottom: 8 }}
-      />
     </View>
   );
 };

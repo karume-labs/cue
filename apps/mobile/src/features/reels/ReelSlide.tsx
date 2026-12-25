@@ -7,7 +7,6 @@ import {
   Pressable,
   Share,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,6 +14,8 @@ import Video, { type VideoRef } from "react-native-video";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { saveMomentFile } from "@/features/clips/saveMoment";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { PRIMARY } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
 import type { ReelEntry } from "./types";
@@ -262,16 +263,18 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
         style={{ bottom: bottomOffset, gap: 18 }}
       >
         {entry.shareUrl ? (
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.reelShare}
             onPress={handleShare}
             accessibilityRole="button"
             accessibilityLabel="Share this clip"
             className="size-11 items-center justify-center rounded-md bg-black/50"
           >
             <Icon as={Share2} size={20} className="text-white" />
-          </TouchableOpacity>
+          </HelpTouchable>
         ) : null}
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.reelLike(entry.liked)}
           onPress={() => onLike(entry)}
           accessibilityRole="button"
           accessibilityLabel={
@@ -286,9 +289,10 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
             className={entry.liked ? "text-primary" : "text-white"}
             fill={entry.liked ? PRIMARY : "transparent"}
           />
-        </TouchableOpacity>
+        </HelpTouchable>
         {!isPhoto && (
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.reelSave(saved)}
             onPress={handleSave}
             disabled={saving || saved}
             accessibilityRole="button"
@@ -304,17 +308,18 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
                 className="text-white"
               />
             )}
-          </TouchableOpacity>
+          </HelpTouchable>
         )}
         {!isPhoto && (
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.reelOpenPlayer}
             onPress={() => onOpenPlayer(entry)}
             accessibilityRole="button"
             accessibilityLabel="Open in the player"
             className="size-11 items-center justify-center rounded-md bg-black/50"
           >
             <Icon as={Maximize} size={20} className="text-white" />
-          </TouchableOpacity>
+          </HelpTouchable>
         )}
       </View>
     </View>

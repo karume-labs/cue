@@ -11,6 +11,8 @@ import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useCuesRow } from "@/features/cues/useCues";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { useResponsive } from "@/lib/responsive";
 
@@ -49,7 +51,8 @@ const CuesScreen = () => {
         className="flex-row items-center gap-3 px-4"
         style={{ paddingTop: insets.top + 12 }}
       >
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.back}
           onPress={() => router.back()}
           activeOpacity={0.7}
           accessibilityRole="button"
@@ -57,7 +60,7 @@ const CuesScreen = () => {
           className="size-10 items-center justify-center rounded-md bg-muted border border-border/60"
         >
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
-        </TouchableOpacity>
+        </HelpTouchable>
         <Text variant="title" className="text-foreground">
           Cues
         </Text>

@@ -1,18 +1,18 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { Check, Download, Share2, Sparkles } from "lucide-react-native";
 import { forwardRef, useCallback, useEffect, useMemo, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useBottomInset } from "@/lib/safeArea";
 import { shareMedia } from "@/lib/share";
 import { useThemeColors } from "@/lib/useThemeColors";
-import type { TvEpisode } from "@/types/movie";
+import type { Movie, TvEpisode } from "@/types/movie";
 
 interface EpisodeActionsSheetProps {
   /** The episode the sheet acts on. `null` closes the sheet. */
@@ -21,6 +21,8 @@ interface EpisodeActionsSheetProps {
   /** Path of the show page, for the Share action. */
   sharePath?: string;
   shareTitle?: string;
+  /** Show details for the link preview. */
+  shareMovie?: Movie;
   onClose: () => void;
   onOpenSources?: () => void;
   onDownload?: () => void;
@@ -40,6 +42,7 @@ export const EpisodeActionsSheet = forwardRef<
       watched,
       sharePath,
       shareTitle,
+      shareMovie,
       onClose,
       onOpenSources,
       onDownload,
@@ -93,6 +96,8 @@ export const EpisodeActionsSheet = forwardRef<
                       ? `${shareTitle} · S${episode.seasonNumber ?? ""}E${episode.episodeNumber}`
                       : "Cue",
                   path: sharePath,
+                  movie: shareMovie,
+                  overview: episode?.overview,
                 });
               }),
           }

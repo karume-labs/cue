@@ -6,9 +6,9 @@ import {
   View,
 } from "react-native";
 import { Icon } from "@/components/ui/icon";
-import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
-import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { useThemeColors } from "@/lib/useThemeColors";
 import { openCredit } from "../open";
 import { type CreditItem, isAllowedCreditUrl } from "../types";
@@ -77,7 +77,6 @@ export const CreditLine: React.FC<CreditLineProps> = ({
   className = "",
 }) => {
   const label = `From Karume Labs: ${item.name}. ${item.tagline}`;
-  const { tip, showTip } = useLongPressTip();
 
   if (onVideo) {
     return (
@@ -87,16 +86,16 @@ export const CreditLine: React.FC<CreditLineProps> = ({
         <View className="overflow-hidden rounded-md">
           <View className="flex-row items-center justify-between pl-2.5 pr-1 pt-1 pb-0">
             {onDismiss && (
-              <TouchableOpacity
+              <HelpTouchable
                 onPress={onDismiss}
-                onLongPress={() => showTip("Hide credit")}
+                help={HELP.creditDismiss}
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Hide this credit"
                 className="size-6 items-center justify-center"
               >
                 <Icon as={X} size={12} className="text-muted-foreground" />
-              </TouchableOpacity>
+              </HelpTouchable>
             )}
           </View>
           <TouchableOpacity
@@ -130,11 +129,6 @@ export const CreditLine: React.FC<CreditLineProps> = ({
             </View>
           </TouchableOpacity>
         </View>
-        <LongPressTip
-          tip={tip}
-          className="right-0"
-          style={{ top: "100%", marginTop: 8 }}
-        />
       </View>
     );
   }
@@ -177,15 +171,16 @@ export const CreditLine: React.FC<CreditLineProps> = ({
     >
       <View className="flex-row items-center justify-between pl-3 pr-2 pt-2 pb-0.5">
         {onDismiss && (
-          <TouchableOpacity
+          <HelpTouchable
             onPress={onDismiss}
+            help={HELP.creditDismiss}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Hide this credit"
             className="size-7 rounded-md bg-muted/60 items-center justify-center"
           >
             <Icon as={X} size={12} className="text-muted-foreground" />
-          </TouchableOpacity>
+          </HelpTouchable>
         )}
       </View>
       <TouchableOpacity

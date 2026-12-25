@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { Modal, View } from "react-native";
+import { MediaProgress } from "@/components/core/MediaProgress";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -8,7 +9,7 @@ import { useOverlayRegistration } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
 import { advancedSearchDownloader } from "../model/download";
 import { formatModelSize, measureModelBytes } from "../model/manifest";
-import { requestNotificationPermission } from "../notifications";
+import { checkNotificationGrant } from "../notifications";
 import { useAdvancedSearchStore } from "../state";
 
 /**
@@ -46,7 +47,7 @@ export const AdvancedSearchOffer = () => {
   }, [status, offerShownAt, offerDismissed, markOfferShown]);
 
   const enable = useCallback(async () => {
-    await requestNotificationPermission();
+    await checkNotificationGrant();
     setStatus("DOWNLOADING");
     void advancedSearchDownloader.start();
   }, [setStatus]);
@@ -55,8 +56,6 @@ export const AdvancedSearchOffer = () => {
     dismissOffer();
     setVisible(false);
   }, [dismissOffer]);
-
-  const percent = Math.round(progress * 100);
 
   return (
     <Modal
@@ -81,16 +80,12 @@ export const AdvancedSearchOffer = () => {
 
           {status === "DOWNLOADING" ? (
             <>
-              <Text className="mt-3 text-[15px] leading-[22px] text-muted-foreground">
-                Downloading · {percent}%. You can close this; the download
-                carries on.
-              </Text>
-              <View className="mt-3 h-3 rounded-md bg-muted overflow-hidden">
-                <View
-                  className="h-full rounded-md bg-primary"
-                  style={{ width: `${Math.max(2, percent)}%` }}
-                />
-              </View>
+              <MediaProgress
+                className="mt-4"
+                progress={progress}
+                state="downloading"
+                note="You can close this; the download carries on."
+              />
               <Button
                 variant="outline"
                 className="mt-5 min-h-11 rounded-md"

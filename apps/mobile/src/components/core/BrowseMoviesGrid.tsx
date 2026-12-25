@@ -95,6 +95,10 @@ const BrowseMoviesGrid = ({
   // cards collapsed and every row stacked at the top of the screen.
   const cellWidth = width / columns;
   const cellHeight = Math.round((cellWidth - 16) * 1.5);
+  // Room for the floating tab bar plus a little air below the last row. It sits
+  // in the footer, not only in the content padding, so the list always counts
+  // it in its scroll range and the last row can clear the bar.
+  const bottomSpace = tabBarSpace(safeAreaInsets.bottom) + 24;
 
   if (isLoading) {
     return (
@@ -172,9 +176,6 @@ const BrowseMoviesGrid = ({
           />
         ) : undefined
       }
-      contentContainerStyle={{
-        paddingBottom: tabBarSpace(safeAreaInsets.bottom),
-      }}
       ListHeaderComponent={
         <View>
           {Header}
@@ -184,17 +185,20 @@ const BrowseMoviesGrid = ({
         </View>
       }
       ListFooterComponent={
-        isFetchingNextPage ? (
-          <View className="flex-row flex-wrap my-2">
-            {Array.from({ length: columns }, (_, i) => i.toString()).map(
-              (id) => (
-                <View key={`skf-${id}`} style={cellStyle} className="p-2">
-                  <SkeletonCard height={cellHeight} />
-                </View>
-              ),
-            )}
-          </View>
-        ) : null
+        <View>
+          {isFetchingNextPage ? (
+            <View className="flex-row flex-wrap my-2">
+              {Array.from({ length: columns }, (_, i) => i.toString()).map(
+                (id) => (
+                  <View key={`skf-${id}`} style={cellStyle} className="p-2">
+                    <SkeletonCard height={cellHeight} />
+                  </View>
+                ),
+              )}
+            </View>
+          ) : null}
+          <View style={{ height: bottomSpace }} />
+        </View>
       }
       ListEmptyComponent={
         emptyComponent ?? (

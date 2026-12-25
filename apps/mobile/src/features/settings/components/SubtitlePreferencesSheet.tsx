@@ -1,14 +1,15 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { ChevronDown, ChevronUp, Minus, Plus } from "lucide-react-native";
 import { forwardRef, useCallback, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { HELP } from "@/features/help/catalog";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
@@ -75,6 +76,8 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
           </Text>
           <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md">
             <Button
+              help={HELP.prefsFontDown}
+              accessibilityLabel="Smaller subtitle"
               onPress={() =>
                 updateSubtitlePrefs({
                   fontSize: Math.max(12, subtitlePrefs.fontSize - 1),
@@ -98,6 +101,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
             </View>
 
             <Button
+              help={HELP.prefsFontUp}
               onPress={() =>
                 updateSubtitlePrefs({
                   fontSize: Math.min(48, subtitlePrefs.fontSize + 1),
@@ -169,6 +173,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
           </Text>
           <View className="flex-row items-center justify-between bg-muted/30 p-4 rounded-md">
             <Button
+              help={HELP.prefsMoveDown}
               onPress={() =>
                 updateSubtitlePrefs({
                   position: Math.max(2, subtitlePrefs.position - 5),
@@ -193,6 +198,7 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
             </View>
 
             <Button
+              help={HELP.prefsMoveUp}
               onPress={() =>
                 updateSubtitlePrefs({
                   position: Math.min(80, subtitlePrefs.position + 5),

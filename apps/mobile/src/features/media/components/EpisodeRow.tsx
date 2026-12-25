@@ -1,9 +1,11 @@
 import { Calendar, Check, EllipsisVertical, Play } from "lucide-react-native";
 import { memo } from "react";
-import { ActivityIndicator, Image, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, View } from "react-native";
 import { RatingBadge } from "@/components/core/RatingBadge";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { PRIMARY } from "@/lib/colors";
 import type { TvEpisode } from "@/types/movie";
 
@@ -122,7 +124,8 @@ export const EpisodeRow = memo(
 
         <View className="items-center justify-center gap-2">
           {onToggleWatched && (
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.episodeWatched(Boolean(watched))}
               onPress={onToggleWatched}
               activeOpacity={0.7}
               accessibilityRole="button"
@@ -143,10 +146,11 @@ export const EpisodeRow = memo(
                 size={17}
                 className={watched ? "text-primary" : "text-muted-foreground"}
               />
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {onMore && (
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.episodeMore}
               onPress={onMore}
               disabled={downloading}
               activeOpacity={0.7}
@@ -162,9 +166,10 @@ export const EpisodeRow = memo(
                   className="text-muted-foreground"
                 />
               )}
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.episodePlay(Boolean(notAired))}
             onPress={notAired ? undefined : onPlay}
             disabled={loading || notAired}
             activeOpacity={0.7}
@@ -182,7 +187,7 @@ export const EpisodeRow = memo(
             ) : (
               <Icon as={Play} size={18} className="text-primary fill-primary" />
             )}
-          </TouchableOpacity>
+          </HelpTouchable>
         </View>
       </View>
 

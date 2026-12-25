@@ -23,17 +23,16 @@ import {
   Animated,
   Image,
   Platform,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
-import { LongPressTip } from "@/components/ui/long-press-tip";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import type { TimelineMark } from "@/features/player/lib/timelineMarks";
 import { ORCHID, PRIMARY } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
-import { useLongPressTip } from "@/lib/hooks/useLongPressTip";
 import { thumbnailAt } from "@/services/media/thumbnails";
 
 export interface PlayerControlsProps {
@@ -118,8 +117,6 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   const [scrubbing, setScrubbing] = useState(false);
   const [scrubTime, setScrubTime] = useState(0);
   const [trackWidth, setTrackWidth] = useState(0);
-  // Label shown by a long press on an icon-only button.
-  const { tip, showTip } = useLongPressTip();
   // A still of the frame under the finger. The scrub preview asks for its
   // frame at once (no wait), and the newest request wins: an older answer that
   // comes in late is dropped. Until the frame arrives the preview box shows a
@@ -238,15 +235,15 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
         pointerEvents="box-none"
       >
         <View pointerEvents={showControls ? "auto" : "none"}>
-          <TouchableOpacity
+          <HelpTouchable
             onPress={onBack}
-            onLongPress={() => showTip("Back")}
+            help={HELP.playerBack}
             accessibilityRole="button"
             accessibilityLabel="Back"
             className={`${BUTTON_BASE} size-10`}
           >
             <Icon as={ChevronLeft} size={20} className="text-white" />
-          </TouchableOpacity>
+          </HelpTouchable>
         </View>
         <Text
           className="text-white font-bold text-[17px] leading-[22px] flex-1 text-center mx-3"
@@ -263,34 +260,34 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {showCast && (
             // The device list is the app's own sheet, so the icon is the app's
             // own too: one face for every button in this bar.
-            <TouchableOpacity
+            <HelpTouchable
               onPress={() => {
                 onOpenCast?.();
                 onControlsInteract();
               }}
-              onLongPress={() => showTip("Cast to a TV")}
+              help={HELP.playerCast}
               accessibilityRole="button"
               accessibilityLabel="Cast to a TV"
               className={`${BUTTON_BASE} size-10`}
             >
               <Icon as={Cast} size={20} className="text-white" />
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {onPip && Platform.OS === "android" && (
-            <TouchableOpacity
+            <HelpTouchable
               onPress={onPip}
-              onLongPress={() => showTip("Picture in picture")}
+              help={HELP.playerPip}
               accessibilityRole="button"
               accessibilityLabel="Picture in picture"
               className={`${BUTTON_BASE} size-10`}
             >
               <Icon as={PictureInPicture2} size={20} className="text-white" />
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {!ended && (
-            <TouchableOpacity
+            <HelpTouchable
               onPress={onCycleRate}
-              onLongPress={() => showTip("Playback speed")}
+              help={HELP.playerSpeed(rate)}
               accessibilityRole="button"
               accessibilityLabel={`Playback speed ${rate} times`}
               className={`${BUTTON_BASE} h-10 px-3 flex-row gap-1.5`}
@@ -299,23 +296,23 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               <Text className="text-white font-semibold text-[13px] leading-[18px]">
                 {rate}x
               </Text>
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {onOpenEpisodes && !ended && (
-            <TouchableOpacity
+            <HelpTouchable
               onPress={onOpenEpisodes}
-              onLongPress={() => showTip("Episodes")}
+              help={HELP.playerEpisodes}
               accessibilityRole="button"
               accessibilityLabel="Episodes"
               className={`${BUTTON_BASE} size-10`}
             >
               <Icon as={ListVideo} size={20} className="text-white" />
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {onToggleLock && (
-            <TouchableOpacity
+            <HelpTouchable
               onPress={onToggleLock}
-              onLongPress={() => showTip(locked ? "Unlock" : "Lock controls")}
+              help={HELP.playerLock(locked)}
               accessibilityRole="button"
               accessibilityLabel={
                 locked ? "Unlock taps and gestures" : "Lock taps and gestures"
@@ -345,25 +342,23 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                   }}
                 />
               )}
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {onClip && !ended && (
-            <TouchableOpacity
+            <HelpTouchable
               onPress={onClip}
-              onLongPress={() => showTip("Make a clip")}
+              help={HELP.playerClip}
               accessibilityRole="button"
               accessibilityLabel="Clip this moment"
               className={`${BUTTON_BASE} size-10`}
             >
               <Icon as={Scissors} size={18} className="text-white" />
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
           {onToggleResize && (
-            <TouchableOpacity
+            <HelpTouchable
               onPress={onToggleResize}
-              onLongPress={() =>
-                showTip(isFill ? "Fit to screen" : "Fill screen")
-              }
+              help={HELP.playerFit(isFill)}
               accessibilityRole="button"
               accessibilityLabel={
                 isFill ? "Fit video in the screen" : "Fill the screen"
@@ -375,17 +370,17 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                 size={18}
                 className="text-white"
               />
-            </TouchableOpacity>
+            </HelpTouchable>
           )}
-          <TouchableOpacity
+          <HelpTouchable
             onPress={onOpenSubtitles}
-            onLongPress={() => showTip("Subtitles")}
+            help={HELP.playerSubtitles}
             accessibilityRole="button"
             accessibilityLabel="Subtitles"
             className={`${BUTTON_BASE} size-10`}
           >
             <Icon as={Subtitles} size={20} className="text-white" />
-          </TouchableOpacity>
+          </HelpTouchable>
         </View>
       </View>
 
@@ -395,27 +390,27 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
         pointerEvents={showControls ? "box-none" : "none"}
       >
         {ended ? (
-          <TouchableOpacity
+          <HelpTouchable
             onPress={() => {
               onReplay();
               onControlsInteract();
             }}
-            onLongPress={() => showTip("Watch again")}
+            help={HELP.playerReplay}
             disabled={!showControls}
             accessibilityRole="button"
             accessibilityLabel="Watch again"
             className="size-20 rounded-md bg-black/50 items-center justify-center border border-white/20"
           >
             <Icon as={RotateCcw} size={32} className="text-white" />
-          </TouchableOpacity>
+          </HelpTouchable>
         ) : (
-          <TouchableOpacity
+          <HelpTouchable
             onPress={() => {
               onPlayPause();
               // A button press acts and keeps the controls up.
               onControlsInteract();
             }}
-            onLongPress={() => showTip(isPlaying ? "Pause" : "Play")}
+            help={HELP.playerPlayPause(isPlaying)}
             disabled={!showControls}
             accessibilityRole="button"
             accessibilityLabel={isPlaying ? "Pause" : "Play"}
@@ -427,16 +422,9 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
               className="text-white fill-white"
               style={isPlaying ? {} : { marginLeft: 6 }}
             />
-          </TouchableOpacity>
+          </HelpTouchable>
         )}
       </View>
-
-      {/* Long-press label for icon-only buttons. */}
-      <LongPressTip
-        tip={tip}
-        className="left-0 right-0"
-        style={{ bottom: insets.bottom + 148 }}
-      />
 
       {/* Bottom Bar */}
       <View
@@ -451,29 +439,29 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
           {/* Previous and next clip, when this episode has any. */}
           {marks.length > 0 && (
             <View className="flex-row items-center gap-2">
-              <TouchableOpacity
+              <HelpTouchable
                 onPress={() => jumpToMark("prev")}
-                onLongPress={() => showTip("Previous clip")}
+                help={HELP.playerPrevClip}
                 accessibilityRole="button"
                 accessibilityLabel="Previous clip"
                 className={`${BUTTON_BASE} size-8`}
               >
                 <Icon as={ChevronLeft} size={16} className="text-white" />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </HelpTouchable>
+              <HelpTouchable
                 onPress={() => jumpToMark("next")}
-                onLongPress={() => showTip("Next clip")}
+                help={HELP.playerNextClip}
                 accessibilityRole="button"
                 accessibilityLabel="Next clip"
                 className={`${BUTTON_BASE} size-8`}
               >
                 <Icon as={ChevronRight} size={16} className="text-white" />
-              </TouchableOpacity>
+              </HelpTouchable>
             </View>
           )}
-          <TouchableOpacity
+          <HelpTouchable
             onPress={() => setShowRemaining((prev) => !prev)}
-            onLongPress={() => showTip("Time left or total time")}
+            help={HELP.playerTime(showRemaining)}
             accessibilityRole="button"
             accessibilityLabel={
               showRemaining ? "Show total time" : "Show time left"
@@ -485,7 +473,7 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
                 ? `-${formatTime(Math.max(0, duration - previewTime))}`
                 : formatTime(duration)}
             </Text>
-          </TouchableOpacity>
+          </HelpTouchable>
         </View>
         <View
           className="relative"

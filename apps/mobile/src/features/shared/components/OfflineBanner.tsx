@@ -2,10 +2,12 @@ import { useNetworkState } from "expo-network";
 import { useSegments } from "expo-router";
 import { WifiOff, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 
 // A phone reports "no internet" for a moment while a network hands over, and a
 // notice that blinks is worse than none. The banner waits for the state to
@@ -76,7 +78,8 @@ const OfflineBanner = ({ onHeightChange }: OfflineBannerProps) => {
           Downloads and cached pages still work.
         </Text>
       </View>
-      <TouchableOpacity
+      <HelpTouchable
+        help={HELP.offlineDismiss}
         onPress={dismiss}
         activeOpacity={0.7}
         hitSlop={10}
@@ -85,7 +88,7 @@ const OfflineBanner = ({ onHeightChange }: OfflineBannerProps) => {
         className="size-7 items-center justify-center rounded-md"
       >
         <Icon as={X} size={16} className="text-muted-foreground" />
-      </TouchableOpacity>
+      </HelpTouchable>
     </View>
   );
 };

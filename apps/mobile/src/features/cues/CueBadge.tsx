@@ -3,14 +3,14 @@ import { View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
-// Small, honest label for a title the app picked by hand. Never presented as
-// a personal recommendation.
+// Small, honest mark for a title the app picked by hand. Never presented as
+// a personal recommendation. Same box size as the bookmark button.
 const CueBadge = ({ compact = false }: { compact?: boolean }) => (
-  <View className="flex-row items-center gap-1 rounded-xs bg-midnight/90 border border-primary/40 px-2 py-0.5 self-start">
-    <Icon as={Sparkles} size={compact ? 9 : 11} className="text-primary" />
-    <Text className="text-primary text-[13px] leading-[18px] font-semibold">
-      Cue
-    </Text>
+  <View
+    accessibilityLabel="Cue"
+    className={`${compact ? "size-6" : "size-9"} rounded-md items-center justify-center border bg-black/40 border-primary/40 self-start`}
+  >
+    <Icon as={Sparkles} size={compact ? 12 : 16} className="text-primary" />
   </View>
 );
 

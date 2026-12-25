@@ -1,7 +1,6 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import {
@@ -22,8 +21,11 @@ import {
   useState,
 } from "react";
 import { TouchableOpacity, View } from "react-native";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import {
   BACKGROUND_OPACITIES,
   SUBTITLE_COLORS,
@@ -351,25 +353,27 @@ const PhotoSheet = ({
         {/* Font size */}
         <Section label="Subtitle size">
           <View className="flex-row items-center justify-between bg-muted/30 p-3 rounded-md">
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.photoSmaller}
               onPress={() => setFontSize((value) => Math.max(12, value - 2))}
               disabled={fontSize <= 12}
               accessibilityLabel="Smaller subtitle"
               className={`size-11 rounded-md border items-center justify-center ${fontSize <= 12 ? "border-border/30 bg-muted/30" : "border-border/60 bg-card"}`}
             >
               <Icon as={Minus} size={18} className="text-foreground" />
-            </TouchableOpacity>
+            </HelpTouchable>
             <Text className="text-2xl font-bold text-foreground">
               {fontSize}px
             </Text>
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.photoBigger}
               onPress={() => setFontSize((value) => Math.min(48, value + 2))}
               disabled={fontSize >= 48}
               accessibilityLabel="Bigger subtitle"
               className={`size-11 rounded-md border items-center justify-center ${fontSize >= 48 ? "border-border/30 bg-muted/30" : "border-border/60 bg-card"}`}
             >
               <Icon as={Plus} size={18} className="text-foreground" />
-            </TouchableOpacity>
+            </HelpTouchable>
           </View>
         </Section>
 
@@ -428,14 +432,15 @@ const PhotoSheet = ({
         {/* Position */}
         <Section label="Subtitle position">
           <View className="flex-row items-center justify-between bg-muted/30 p-3 rounded-md">
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.photoMoveDown}
               onPress={() => setPosition((value) => Math.max(2, value - 5))}
               disabled={position <= 2}
               accessibilityLabel="Move subtitles down"
               className={`size-11 rounded-md border items-center justify-center ${position <= 2 ? "border-border/30 bg-muted/30" : "border-border/60 bg-card"}`}
             >
               <Icon as={ChevronDown} size={18} className="text-foreground" />
-            </TouchableOpacity>
+            </HelpTouchable>
             <View className="items-center">
               <Text className="text-2xl font-bold text-foreground">
                 {position}%
@@ -444,14 +449,15 @@ const PhotoSheet = ({
                 From the bottom
               </Text>
             </View>
-            <TouchableOpacity
+            <HelpTouchable
+              help={HELP.photoMoveUp}
               onPress={() => setPosition((value) => Math.min(80, value + 5))}
               disabled={position >= 80}
               accessibilityLabel="Move subtitles up"
               className={`size-11 rounded-md border items-center justify-center ${position >= 80 ? "border-border/30 bg-muted/30" : "border-border/60 bg-card"}`}
             >
               <Icon as={ChevronUp} size={18} className="text-foreground" />
-            </TouchableOpacity>
+            </HelpTouchable>
           </View>
         </Section>
 

@@ -16,6 +16,7 @@ import {
   isUnreleased,
   shortDateLabel,
 } from "@/features/media/utils/release";
+import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import type { Movie, TvEpisode } from "@/types/movie";
 
@@ -206,7 +207,11 @@ export const useMediaDetailActions = ({
         episode.episodeNumber,
         preferredQuality,
       );
-      if (!started) {
+      if (started) {
+        toast(`Downloading episode ${episode.episodeNumber}`, "success");
+      } else {
+        // No source was picked for the user; the sources screen asks them to
+        // choose one and confirms the pick there.
         openSources(movie, "download", {
           season: activeSeason,
           episode: episode.episodeNumber,
@@ -214,6 +219,12 @@ export const useMediaDetailActions = ({
       }
     } catch (error) {
       console.error("Failed to start episode download:", error);
+      toast(
+        error instanceof Error && error.message
+          ? error.message
+          : "Could not start this download.",
+        "error",
+      );
     } finally {
       downloadEpisodeRef.current = null;
       setLoadingDownloadEpisode(null);

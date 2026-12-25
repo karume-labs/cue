@@ -32,14 +32,37 @@ export const MediaHero = ({ movie }: MediaHeroProps) => {
           ? "Series"
           : "";
   const genres = movie.genres || [];
+  // The grid already loaded the medium poster, so it shows at once as the
+  // base layer. The larger poster draws over it when it finishes loading.
+  const previewUri =
+    movie.medium_cover_image ||
+    movie.small_cover_image ||
+    movie.large_cover_image;
+  const heroUri = movie.large_cover_image || movie.background_image;
 
   return (
     <View style={{ height: HERO_HEIGHT }}>
-      <Image
-        source={{ uri: movie.large_cover_image || movie.medium_cover_image }}
-        style={{ width, height: HERO_HEIGHT }}
-        resizeMode="cover"
-      />
+      {previewUri ? (
+        <Image
+          source={{ uri: previewUri }}
+          style={{ width, height: HERO_HEIGHT }}
+          resizeMode="cover"
+        />
+      ) : null}
+      {heroUri && heroUri !== previewUri ? (
+        <Image
+          source={{ uri: heroUri }}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width,
+            height: HERO_HEIGHT,
+          }}
+          resizeMode="cover"
+          fadeDuration={180}
+        />
+      ) : null}
 
       {/* Many TMDB backdrops carry their own title art. The veil keeps that art
           from reading as a second title without hiding the picture. */}

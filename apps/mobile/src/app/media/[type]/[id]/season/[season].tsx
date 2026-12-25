@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { ScrollView, StatusBar, TouchableOpacity, View } from "react-native";
+import { ScrollView, StatusBar, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -13,6 +13,8 @@ import {
   useMovieDetailsQuery,
   useSeasonEpisodesQuery,
 } from "@/features/discover/services/queries";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { EpisodesSearchToolbar } from "@/features/media/components/EpisodesSearchToolbar";
 import {
   type EpisodeStatusFilter,
@@ -176,12 +178,13 @@ const EpisodeSeasonScreen = () => {
       {/* Header. The title block sets its own height: the subtitle was being
           drawn under the search bar below it. */}
       <View className="flex-row items-center px-4 py-3 gap-3 border-b border-border/40 bg-background">
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.back}
           onPress={() => router.back()}
           className="size-10 bg-muted items-center justify-center rounded-md border border-border/10"
         >
           <Icon as={ChevronLeft} size={20} className="text-foreground" />
-        </TouchableOpacity>
+        </HelpTouchable>
         <View className="flex-1 justify-center">
           {movie?.title ? (
             <Text

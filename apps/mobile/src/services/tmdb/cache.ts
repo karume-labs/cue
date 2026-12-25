@@ -77,6 +77,20 @@ const fileNameFor = (cacheKey: string): string => {
 const fileFor = (cacheKey: string): File =>
   new File(cacheDir(), fileNameFor(cacheKey));
 
+// The cache key has no API key, so the key is never stored on disk.
+export const cacheKeyFor = (
+  path: string,
+  params: Record<string, string | number | undefined> = {},
+): string => {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      query.set(key, String(value));
+    }
+  }
+  return `${path}?${query.toString()}`;
+};
+
 export const readCache = (
   cacheKey: string,
 ): { data: unknown; fresh: boolean } | null => {

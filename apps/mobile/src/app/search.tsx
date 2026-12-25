@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { usePathname } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MediaRow from "@/components/core/MediaRow";
@@ -29,7 +30,15 @@ const SearchScreen = () => {
   const [searchType, setSearchType] = useState<SearchTypeFilter>("all");
   // One engine for every search bar: text, debounce, request, Cue picks, rank.
   const search = useSearchEngine();
-  const { debounced, query, setQuery } = search;
+  const { debounced, query, setQuery, clear: clearSearch } = search;
+  const pathname = usePathname();
+
+  // Picking a result opens the media or player screen. Clear the search then,
+  // so the search screen is back to its empty state when the user returns.
+  useEffect(() => {
+    if (pathname === "/search") return;
+    clearSearch();
+  }, [pathname, clearSearch]);
 
   const recentSearches = useAppStore((state) => state.recentSearches);
   const addRecentSearch = useAppStore((state) => state.addRecentSearch);

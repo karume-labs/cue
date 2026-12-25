@@ -1,28 +1,23 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useMemo } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  StatusBar,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { FlatList, StatusBar, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import MovieCard from "@/components/core/MovieCard";
+import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import {
   useMoreLikeThisQuery,
   useMovieDetailsQuery,
 } from "@/features/discover/services/queries";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { useResponsive } from "@/lib/responsive";
 import type { MediaType, Movie } from "@/types/movie";
 
 const GAP = 12;
 const PADDING = 16;
-const COLUMNS = 3;
 
 // All titles similar to one film or show, one scrollable page: the full list
 // behind the "See more" card on the media detail screen.
@@ -32,6 +27,7 @@ const MoreLikeThisScreen = () => {
     (Array.isArray(type) ? type[0] : type) === "tv" ? "tv" : "movie";
   const tmdbId = Number(Array.isArray(id) ? id[0] : id);
   const { width } = useWindowDimensions();
+  const { columns } = useResponsive();
   const { data: movie } = useMovieDetailsQuery(mediaType, tmdbId);
   const genres = useMemo(() => movie?.genres ?? [], [movie?.genres]);
   const query = useMoreLikeThisQuery(mediaType, tmdbId, genres);
@@ -46,7 +42,12 @@ const MoreLikeThisScreen = () => {
     [query.data],
   );
   const cardWidth = Math.floor(
-    (width - PADDING * 2 - GAP * (COLUMNS - 1)) / COLUMNS,
+    (width - PADDING * 2 - GAP * (columns - 1)) / columns,
+  );
+  const cardHeight = Math.round(cardWidth * 1.5);
+  const skeletonIds = Array.from(
+    { length: columns * 3 },
+    (_, index) => `similar-skeleton-${index}`,
   );
 
   const loadMore = () => {
@@ -60,13 +61,14 @@ const MoreLikeThisScreen = () => {
       <StatusBar translucent backgroundColor="transparent" />
       <SafeAreaView edges={["top"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.back}
             onPress={() => router.back()}
             accessibilityLabel="Back"
             className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </TouchableOpacity>
+          </HelpTouchable>
           <Text variant="title" className="text-foreground flex-1">
             More Like This
           </Text>
@@ -76,7 +78,8 @@ const MoreLikeThisScreen = () => {
       <FlatList
         data={items as Movie[]}
         keyExtractor={(item) => item.id}
-        numColumns={COLUMNS}
+        numColumns={columns}
+        key={`similar-grid-${columns}`}
         columnWrapperStyle={{ gap: GAP, paddingHorizontal: PADDING }}
         contentContainerStyle={{
           gap: GAP,
@@ -88,8 +91,15 @@ const MoreLikeThisScreen = () => {
         onEndReachedThreshold={0.5}
         ListEmptyComponent={
           query.isLoading ? (
-            <View className="items-center py-16">
-              <ActivityIndicator />
+            <View
+              className="flex-row flex-wrap"
+              style={{ gap: GAP, paddingHorizontal: PADDING }}
+            >
+              {skeletonIds.map((id) => (
+                <View key={id} style={{ width: cardWidth }}>
+                  <SkeletonCard height={cardHeight} />
+                </View>
+              ))}
             </View>
           ) : (
             <View className="items-center px-8 py-16">
@@ -101,8 +111,15 @@ const MoreLikeThisScreen = () => {
         }
         ListFooterComponent={
           query.isFetchingNextPage ? (
-            <View className="items-center py-6">
-              <ActivityIndicator />
+            <View
+              className="flex-row"
+              style={{ gap: GAP, paddingHorizontal: PADDING }}
+            >
+              {skeletonIds.slice(0, columns).map((id) => (
+                <View key={`footer-${id}`}>
+                  <SkeletonCard height={cardHeight} />
+                </View>
+              ))}
             </View>
           ) : null
         }

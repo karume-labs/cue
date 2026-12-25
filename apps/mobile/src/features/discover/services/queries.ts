@@ -1,10 +1,18 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+import { useAppStore } from "@/features/shared/store/useAppStore";
 import {
   discoverByGenres,
   discoverMovies,
   discoverTv,
   fetchMediaDetail,
   fetchSeasonEpisodes,
+  readCachedSeasonEpisodes,
   recommendationsFor,
   searchMulti,
   similarFor,
@@ -59,22 +67,81 @@ export const fetchDiscoverPage = async (
   };
 };
 
-export const fetchMediaDetailWithTorrents = async (
+// Looks for a title the app already holds, so a detail screen can draw at
+// once while the full record and the torrent search finish.
+const findMovieInValue = (
+  value: unknown,
   mediaType: MediaType,
-  id: number,
-): Promise<Movie> => {
-  const movie = await fetchMediaDetail(mediaType, id);
-  // The search is bounded inside `searchTorrents`: every provider gets 5 s and
-  // EZTV 6 s, so it always ends. A slow index therefore still ends with its
-  // sources instead of being cut off, which used to leave the picker empty on
-  // titles whose search took longer than the old 12 s cap.
+  tmdbId: number,
+  depth = 0,
+): Movie | undefined => {
+  if (!value || typeof value !== "object" || depth > 5) return undefined;
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      const hit = findMovieInValue(entry, mediaType, tmdbId, depth + 1);
+      if (hit) return hit;
+    }
+    return undefined;
+  }
+  const record = value as Record<string, unknown>;
+  if (
+    record.mediaType === mediaType &&
+    record.tmdbId === tmdbId &&
+    typeof record.title === "string" &&
+    typeof record.id === "string"
+  ) {
+    return record as unknown as Movie;
+  }
+  for (const child of Object.values(record)) {
+    const hit = findMovieInValue(child, mediaType, tmdbId, depth + 1);
+    if (hit) return hit;
+  }
+  return undefined;
+};
+
+export const findSeenMovie = (
+  queryClient: QueryClient,
+  mediaType: MediaType,
+  tmdbId: number,
+): Movie | undefined => {
+  // Lists, search results and recommendations already hold the poster,
+  // title, year, rating, genres and summary of every card on screen.
+  for (const query of queryClient.getQueryCache().getAll()) {
+    const key = query.queryKey;
+    if (
+      key[0] === "discover" &&
+      key[1] === "detail" &&
+      key[2] === mediaType &&
+      key[3] === tmdbId
+    ) {
+      continue;
+    }
+    const hit = findMovieInValue(query.state.data, mediaType, tmdbId);
+    if (hit) return hit;
+  }
+  // Library, downloads and watch history have the title in the saved store.
+  const store = useAppStore.getState();
+  const fromSaved: unknown[] = [
+    store.bookmarks,
+    Object.values(store.watchHistory).map((entry) => entry.movie),
+    Object.values(store.downloads).map((download) => download.movie),
+  ];
+  for (const source of fromSaved) {
+    const hit = findMovieInValue(source, mediaType, tmdbId);
+    if (hit) return hit;
+  }
+  return undefined;
+};
+
+// Torrent search hits several external indexes and can take seconds. It runs
+// after the detail record is already on screen, so the page never waits on it.
+export const fetchMovieTorrents = async (movie: Movie) => {
   const _started = Date.now();
   try {
-    const torrents = await searchTorrents(movie);
-    return { ...movie, torrents };
+    return await searchTorrents(movie);
   } catch (error) {
     console.error("Failed to fetch torrents:", error);
-    return movie;
+    return [];
   }
 };
 
@@ -138,14 +205,45 @@ export const useMovieDetailsQuery = (
   id: number,
   options?: { enabled?: boolean },
 ) => {
-  return useQuery({
+  const queryClient = useQueryClient();
+  const enabled = options?.enabled ?? Boolean(mediaType && id);
+  const detailQuery = useQuery({
     queryKey: discoverKeys.detail(mediaType, id),
-    queryFn: () => fetchMediaDetailWithTorrents(mediaType, id),
-    // Torrent search hits several external indexes; cache results briefly so
-    // the torrent picker, episode screen and player reuse them.
+    queryFn: () => fetchMediaDetail(mediaType, id),
+    // The title already on the grid draws the page at once; the full record
+    // replaces it as soon as the TMDB answer (or its disk copy) arrives.
+    // `initialDataUpdatedAt: 0` keeps it stale, so the real fetch still runs.
+    initialData: () => findSeenMovie(queryClient, mediaType, id),
+    initialDataUpdatedAt: 0,
     staleTime: 5 * 60_000,
-    enabled: options?.enabled ?? Boolean(mediaType && id),
+    enabled,
   });
+  const detail = detailQuery.data;
+  const torrentsQuery = useQuery({
+    queryKey: [...discoverKeys.detail(mediaType, id), "torrents"] as const,
+    queryFn: () => fetchMovieTorrents(detail as Movie),
+    // It starts only after the detail record exists, and never holds back
+    // the screen: the picker, episode screen and player reuse the result.
+    staleTime: 5 * 60_000,
+    enabled: enabled && Boolean(detail),
+  });
+  const data = useMemo(() => {
+    if (!detail) return undefined;
+    return { ...detail, torrents: torrentsQuery.data ?? detail.torrents ?? [] };
+  }, [detail, torrentsQuery.data]);
+  const refetch = useCallback(async () => {
+    const [result] = await Promise.all([
+      detailQuery.refetch(),
+      torrentsQuery.refetch(),
+    ]);
+    return result;
+  }, [detailQuery.refetch, torrentsQuery.refetch]);
+  return {
+    ...detailQuery,
+    data,
+    refetch,
+    isTorrentsLoading: enabled && Boolean(detail) && torrentsQuery.isLoading,
+  };
 };
 
 // Episode titles + metadata for a single TV season (TMDB).
@@ -157,6 +255,11 @@ export const useSeasonEpisodesQuery = (
   return useQuery({
     queryKey: [...discoverKeys.details(), "season", tmdbId, season] as const,
     queryFn: () => fetchSeasonEpisodes(tmdbId, season as number),
+    // A season already saved by TMDB draws at once instead of showing the
+    // skeleton until the disk read and the key load finish.
+    initialData: () =>
+      tmdbId && season ? readCachedSeasonEpisodes(tmdbId, season) : undefined,
+    initialDataUpdatedAt: 0,
     staleTime: 5 * 60_000,
     enabled: (options?.enabled ?? true) && Boolean(tmdbId && season),
   });

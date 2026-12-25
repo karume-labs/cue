@@ -1,7 +1,7 @@
 import { getCues } from "@/features/cues/cueData";
 import { TMDB_API_BASE_URL } from "@/lib/constants";
 import { loadTmdbKey } from "@/services/TmdbKeyStore";
-import { readCache, writeCache } from "@/services/tmdb/cache";
+import { cacheKeyFor, readCache, writeCache } from "@/services/tmdb/cache";
 import { cueCacheKey, writeCue } from "@/services/tmdb/cueCache";
 
 // Calls that are already in flight, so a refresh is not started twice.
@@ -49,14 +49,7 @@ export const tmdbFetch = async <T>(
     throw new Error("TMDB API key is missing. Enter it in Settings.");
   }
 
-  // The cache key has no API key, so the key is never stored on disk.
-  const cacheKeyParams = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== "") {
-      cacheKeyParams.set(key, String(value));
-    }
-  }
-  const cacheKey = `${path}?${cacheKeyParams.toString()}`;
+  const cacheKey = cacheKeyFor(path, params);
 
   const cached = readCache(cacheKey);
   if (cached) {

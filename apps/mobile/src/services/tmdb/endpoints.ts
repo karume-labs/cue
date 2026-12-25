@@ -1,4 +1,5 @@
 import { TMDB_IMAGE_BASE_URL } from "@/lib/constants";
+import { cacheKeyFor, readCache } from "@/services/tmdb/cache";
 import { tmdbFetch } from "@/services/tmdb/client";
 import { GENRE_IDS } from "@/services/tmdb/genres";
 import { detailToMovie, toMovie } from "@/services/tmdb/mappers";
@@ -145,16 +146,11 @@ export const fetchImdbId = async (
   }
 };
 
-// Fetches a TV season's episodes with their titles, air dates, ratings and
-// synopses. Only valid for TV series.
-export const fetchSeasonEpisodes = async (
-  tmdbId: number,
+const toEpisodes = (
+  data: TMDBSeasonDetail,
   seasonNumber: number,
-): Promise<TvEpisode[]> => {
-  const data = await tmdbFetch<TMDBSeasonDetail>(
-    `/tv/${tmdbId}/season/${seasonNumber}`,
-  );
-  return (data.episodes ?? []).map((episode) => ({
+): TvEpisode[] =>
+  (data.episodes ?? []).map((episode) => ({
     id: episode.id,
     name: episode.name || `Episode ${episode.episode_number ?? ""}`,
     episodeNumber: episode.episode_number ?? 0,
@@ -167,4 +163,30 @@ export const fetchSeasonEpisodes = async (
       ? `${TMDB_IMAGE_BASE_URL}/w300${episode.still_path}`
       : "",
   }));
+
+// Reads the TMDB disk copy of a season at once, without waiting for the key
+// load or the network, so a season already fetched for this title draws its
+// episodes on the first frame.
+export const readCachedSeasonEpisodes = (
+  tmdbId: number,
+  seasonNumber: number,
+): TvEpisode[] | undefined => {
+  if (!tmdbId || !seasonNumber) return undefined;
+  const cached = readCache(cacheKeyFor(`/tv/${tmdbId}/season/${seasonNumber}`));
+  if (!cached) return undefined;
+  const data = cached.data as TMDBSeasonDetail | null;
+  if (!data || !Array.isArray(data.episodes)) return undefined;
+  return toEpisodes(data, seasonNumber);
+};
+
+// Fetches a TV season's episodes with their titles, air dates, ratings and
+// synopses. Only valid for TV series.
+export const fetchSeasonEpisodes = async (
+  tmdbId: number,
+  seasonNumber: number,
+): Promise<TvEpisode[]> => {
+  const data = await tmdbFetch<TMDBSeasonDetail>(
+    `/tv/${tmdbId}/season/${seasonNumber}`,
+  );
+  return toEpisodes(data, seasonNumber);
 };

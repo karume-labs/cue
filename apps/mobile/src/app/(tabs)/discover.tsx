@@ -1,6 +1,6 @@
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { History as HistoryIcon } from "lucide-react-native";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
@@ -18,10 +18,13 @@ import {
 import { CuesSection } from "@/features/cues/components/CuesSection";
 import { useCueRow } from "@/features/cues/useCues";
 import ContinueWatchingCarousel from "@/features/discover/components/ContinueWatchingCarousel";
+import StarRepoNudge from "@/features/discover/components/StarRepoNudge";
 import {
   useDiscoverMoviesInfiniteQuery,
   useTrendingQuery,
 } from "@/features/discover/services/queries";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { AVAILABLE_TAGS } from "@/features/onboarding/components/TagSelectionSlide";
 import { exactFirst, rankTitles } from "@/features/search/engine";
@@ -45,8 +48,17 @@ const DiscoverScreen = () => {
   // The same engine as the search screen, without the Cues work the grid
   // already does: the field only needs the text and the settled query.
   const search = useSearchEngine({ withCues: false, withNetwork: false });
-  const { query, setQuery } = search;
+  const { query, setQuery, clear: clearSearch } = search;
   const debouncedQuery = search.debounced;
+  const pathname = usePathname();
+
+  // Picking a result opens a media or player screen. Clear the search state
+  // then, so the user comes back to an empty search bar and the full home
+  // list instead of the old query and results.
+  useEffect(() => {
+    if (pathname === "/discover") return;
+    clearSearch();
+  }, [pathname, clearSearch]);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
 
   // Default the genre to the user's first onboarding interest, but let the
@@ -142,10 +154,11 @@ const DiscoverScreen = () => {
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
-      <View className="flex-row items-center gap-3 pt-6 px-4">
+      <View className="flex-row items-center gap-3 pt-3 px-4">
         <CueLogo size={32} />
         <SearchField value={query} onChangeText={setQuery} />
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.discoverHistory}
           onPress={() => router.push("/history")}
           activeOpacity={0.7}
           accessibilityRole="button"
@@ -153,7 +166,7 @@ const DiscoverScreen = () => {
           className="bg-card size-12 rounded-md border border-border items-center justify-center"
         >
           <Icon as={HistoryIcon} className="text-foreground" size={18} />
-        </TouchableOpacity>
+        </HelpTouchable>
         <FilterBottomSheetButton onFilterChange={setFilters} />
       </View>
 
@@ -214,6 +227,7 @@ const DiscoverScreen = () => {
         cueIds={gridBlend.cues}
         Header={
           <>
+            {!debouncedQuery && <StarRepoNudge />}
             <ContinueWatchingCarousel />
             {!debouncedQuery && <CuesSection />}
             {!debouncedQuery && (

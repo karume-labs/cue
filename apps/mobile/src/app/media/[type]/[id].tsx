@@ -1,13 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { Bookmark, ChevronLeft, Share2 } from "lucide-react-native";
 import { useRef, useState } from "react";
-import {
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { RefreshControl, ScrollView, StatusBar, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MediaRow from "@/components/core/MediaRow";
 import { Icon } from "@/components/ui/icon";
@@ -16,6 +10,8 @@ import {
   useMovieDetailsQuery,
   useRecommendationsQuery,
 } from "@/features/discover/services/queries";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { ContinueWatchingProgress } from "@/features/media/components/ContinueWatchingProgress";
 import { EpisodesSection } from "@/features/media/components/EpisodesSection";
 import { MediaDetailError } from "@/features/media/components/MediaDetailError";
@@ -26,6 +22,10 @@ import { StoredDownloadsCard } from "@/features/media/components/StoredDownloads
 import { SynopsisSection } from "@/features/media/components/SynopsisSection";
 import { useMediaDetailActions } from "@/features/media/hooks/useMediaDetailActions";
 import { useMediaSeasons } from "@/features/media/hooks/useMediaSeasons";
+import {
+  cancelReleaseReminder,
+  scheduleReleaseReminder,
+} from "@/features/reminders/releaseReminders";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { downloadsForMedia } from "@/features/shared/store/selectors";
 import { toast } from "@/features/shared/store/toastStore";
@@ -52,7 +52,6 @@ const MediaDetailScreen = () => {
   const {
     data: movie,
     isLoading,
-    isError,
     refetch,
     isRefetching,
   } = useMovieDetailsQuery(mediaType, tmdbId);
@@ -68,6 +67,11 @@ const MediaDetailScreen = () => {
   const downloads = useAppStore((state) => state.downloads);
   const watchHistory = useAppStore((state) => state.watchHistory);
   const toggleBookmark = useAppStore((state) => state.toggleBookmark);
+  const releaseReminders = useAppStore((state) => state.releaseReminders);
+  const addReleaseReminder = useAppStore((state) => state.addReleaseReminder);
+  const removeReleaseReminder = useAppStore(
+    (state) => state.removeReleaseReminder,
+  );
   const preferredQuality = useAppStore(
     (state) => state.settings.preferredQuality ?? "720p",
   );
@@ -123,7 +127,7 @@ const MediaDetailScreen = () => {
   // A failed fetch must not leave the skeleton pulsing: it would promise a page
   // that is never coming. The error screen keeps the back button and the retry.
   if (isLoading) return <MediaDetailSkeleton mediaType={mediaType} />;
-  if (isError || !movie) {
+  if (!movie) {
     return (
       <MediaDetailError
         isRetrying={isRefetching}
@@ -135,6 +139,23 @@ const MediaDetailScreen = () => {
   }
 
   const isBookmarked = bookmarks.some((b) => b.id === movie.id);
+  const reminderSet = Boolean(releaseReminders?.[movie.id]);
+
+  const handleToggleReminder = async () => {
+    if (reminderSet) {
+      await cancelReleaseReminder(movie.id);
+      removeReleaseReminder(movie.id);
+      toast("Reminder removed", "info");
+      return;
+    }
+    const result = await scheduleReleaseReminder(movie);
+    if (result.ok) {
+      addReleaseReminder(movie);
+      toast(result.message, "success");
+    } else {
+      toast(result.message, "error");
+    }
+  };
   const mediaDownloads = downloadsForMedia(downloads, movie.id);
   const activeDownload = mediaDownloads.find(
     (download) =>
@@ -177,25 +198,28 @@ const MediaDetailScreen = () => {
         barStyle="light-content"
       />
 
-      <TouchableOpacity
+      <HelpTouchable
+        help={HELP.back}
         onPress={() => router.back()}
         className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
         style={{ top: insets.top + 12, zIndex: 10 }}
         hitSlop={8}
       >
         <Icon as={ChevronLeft} size={20} className="text-foreground" />
-      </TouchableOpacity>
+      </HelpTouchable>
 
       <View
         className="absolute right-4 flex-row gap-2"
         style={{ top: insets.top + 12, zIndex: 10 }}
       >
-        <TouchableOpacity
+        <HelpTouchable
+          help={HELP.detailShare}
           onPress={() =>
             void shareMedia({
               title: movie.title,
               path: mediaPath(movie.mediaType, movie.tmdbId),
               note: movie.year ? `${movie.year}` : undefined,
+              movie,
             })
           }
           className="size-10 items-center justify-center rounded-md border bg-background/40 border-border/10"
@@ -203,8 +227,9 @@ const MediaDetailScreen = () => {
           accessibilityLabel={`Share ${movie.title}`}
         >
           <Icon as={Share2} size={20} className="text-foreground" />
-        </TouchableOpacity>
-        <TouchableOpacity
+        </HelpTouchable>
+        <HelpTouchable
+          help={HELP.detailBookmark(isBookmarked)}
           onPress={handleToggleBookmark}
           className={`size-10 items-center justify-center rounded-md border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-background/40 border-border/10"}`}
           hitSlop={8}
@@ -219,7 +244,7 @@ const MediaDetailScreen = () => {
               isBookmarked ? "text-primary fill-primary" : "text-foreground"
             }
           />
-        </TouchableOpacity>
+        </HelpTouchable>
       </View>
 
       <ScrollView
@@ -245,6 +270,8 @@ const MediaDetailScreen = () => {
               playDisabled={primaryPlayDisabled}
               onPrimaryPlay={handlePrimaryPlay}
               onDownloadPress={handleDownloadPress}
+              reminderSet={reminderSet}
+              onToggleReminder={() => void handleToggleReminder()}
             />
           </View>
 

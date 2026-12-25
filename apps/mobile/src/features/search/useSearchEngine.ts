@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Keyboard } from "react-native";
 import {
   useAdvancedSearch,
@@ -142,10 +142,10 @@ export const useSearchEngine = ({
     Keyboard.dismiss();
   };
 
-  const clear = () => {
+  const clear = useCallback(() => {
     setQuery("");
     setDebounced("");
-  };
+  }, []);
 
   return {
     query,

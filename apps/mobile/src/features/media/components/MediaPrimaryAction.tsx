@@ -1,6 +1,14 @@
 import { router } from "expo-router";
-import { CalendarClock, Download, Pause, Play } from "lucide-react-native";
+import {
+  Bell,
+  BellRing,
+  CalendarClock,
+  Download,
+  Pause,
+  Play,
+} from "lucide-react-native";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
+import { MediaProgress } from "@/components/core/MediaProgress";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
@@ -23,24 +31,20 @@ interface MediaPrimaryActionProps {
   playDisabled?: boolean;
   onPrimaryPlay: () => void;
   onDownloadPress: () => void;
+  /** True when a release reminder is set for this unreleased title. */
+  reminderSet?: boolean;
+  onToggleReminder?: () => void;
 }
 
 const ActiveDownloadView = ({ download }: { download: DownloadState }) => (
   <View className="flex-1">
-    <View className="flex-row justify-between mb-2">
-      <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
-        {download.state === "queued" ? "Queued..." : "Downloading..."}
-      </Text>
-      <Text className="text-[13px] leading-[18px] text-muted-foreground">
-        {(download.speed / 1000000).toFixed(1)} MB/s
-      </Text>
-    </View>
-    <View className="h-1 w-full bg-muted rounded-md overflow-hidden mb-3">
-      <View
-        className="h-full bg-primary rounded-md"
-        style={{ width: `${download.progress * 100}%` }}
-      />
-    </View>
+    <MediaProgress
+      className="mb-3"
+      progress={download.progress}
+      state={download.state === "queued" ? "queued" : "downloading"}
+      speed={download.speed}
+      totalBytes={download.totalBytes}
+    />
     <TouchableOpacity
       onPress={() => DownloadService.pauseDownload(download.id)}
       className="h-12 flex-row items-center justify-center gap-2 bg-muted rounded-md"
@@ -53,20 +57,12 @@ const ActiveDownloadView = ({ download }: { download: DownloadState }) => (
 
 const PausedDownloadView = ({ download }: { download: DownloadState }) => (
   <View className="flex-1">
-    <View className="flex-row justify-between mb-2">
-      <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
-        Paused
-      </Text>
-      <Text className="text-[13px] leading-[18px] text-muted-foreground">
-        {(download.progress * 100).toFixed(0)}%
-      </Text>
-    </View>
-    <View className="h-1 w-full bg-muted rounded-md overflow-hidden mb-3">
-      <View
-        className="h-full bg-muted-foreground/50 rounded-md"
-        style={{ width: `${download.progress * 100}%` }}
-      />
-    </View>
+    <MediaProgress
+      className="mb-3"
+      progress={download.progress}
+      state="paused"
+      totalBytes={download.totalBytes}
+    />
     <TouchableOpacity
       onPress={() => DownloadService.resumeDownload(download.id)}
       className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-md"
@@ -95,16 +91,56 @@ export const MediaPrimaryAction = ({
   playDisabled,
   onPrimaryPlay,
   onDownloadPress,
+  reminderSet = false,
+  onToggleReminder,
 }: MediaPrimaryActionProps) => {
   // A title that is not out yet has nothing to play or download: the seat is
-  // taken by the release date instead of a button that cannot work.
+  // taken by the release date and a reminder button that notifies on release
+  // day, instead of a button that cannot work.
   if (isUnreleased(movie)) {
     return (
-      <View className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-md border border-border/60 bg-muted/40 px-4">
-        <Icon as={CalendarClock} size={20} className="text-muted-foreground" />
-        <Text className="text-muted-foreground text-[15px] leading-[22px] font-semibold">
-          {releaseLabel(movie)}
-        </Text>
+      <View className="flex-1 gap-3">
+        <View className="h-12 flex-row items-center justify-center gap-2 rounded-md border border-border/60 bg-muted/40 px-4">
+          <Icon
+            as={CalendarClock}
+            size={20}
+            className="text-muted-foreground"
+          />
+          <Text
+            numberOfLines={1}
+            className="text-muted-foreground text-[15px] leading-[22px] font-semibold"
+          >
+            {releaseLabel(movie)}
+          </Text>
+        </View>
+        {onToggleReminder && (
+          <TouchableOpacity
+            onPress={onToggleReminder}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={
+              reminderSet ? "Remove release reminder" : "Remind me on release"
+            }
+            className={`h-12 flex-row items-center justify-center gap-2 rounded-md border ${
+              reminderSet
+                ? "border-primary/40 bg-primary/10"
+                : "border-border/60 bg-muted"
+            }`}
+          >
+            <Icon
+              as={reminderSet ? BellRing : Bell}
+              size={18}
+              className={reminderSet ? "text-primary" : "text-foreground"}
+            />
+            <Text
+              className={`text-[15px] leading-[22px] font-bold ${
+                reminderSet ? "text-primary" : "text-foreground"
+              }`}
+            >
+              {reminderSet ? "Reminder set" : "Remind me"}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   }

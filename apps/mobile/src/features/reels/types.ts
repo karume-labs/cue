@@ -27,6 +27,8 @@ export interface ReelEntry {
   hash?: string;
   downloadId?: string;
   fileIndex?: number;
+  /** A link that plays this clip in Cue, for the share button. */
+  shareUrl?: string;
   /** Where the expand button sends the user. */
   mediaType?: "movie" | "tv";
   tmdbId?: number;

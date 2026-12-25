@@ -36,8 +36,9 @@ const PERMISSION_CONTENT: Record<
     hint: "Read the two notes above, then tap the button. Android opens this app's settings page. Turn the switch on there, then come back to Cue.",
   },
   mediaLibrary: {
-    why: "Export saves clips to a Cue album in your photo library, so you can share them from your phone.",
-    without: "Without it, clips can't be exported to your photo library.",
+    why: "Cue saves clips, photos and screenshots to a Cue album in your photo library, so you can share them from your phone or find them in Gallery.",
+    without:
+      "Without it, clips and photos stay in app storage and can't be saved to your gallery.",
     grantedLabel: "Photo library access granted",
     actionLabel: "Allow photo access",
     hint: "Read the two notes above, then tap the button. Android shows one dialog and you tap Allow.",

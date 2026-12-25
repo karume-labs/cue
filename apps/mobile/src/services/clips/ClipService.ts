@@ -91,3 +91,22 @@ export const exportPhoto = async (params: {
 
   return { path, galleryUri };
 };
+
+/**
+ * Copies a file that Cue already made (a photo or a cut clip) to the phone
+ * gallery. Returns the gallery asset URI, or undefined when the permission is
+ * denied or the copy fails.
+ */
+export const saveFileToGallery = async (
+  path: string,
+): Promise<string | undefined> => {
+  try {
+    const permission = await MediaLibrary.requestPermissionsAsync(false);
+    if (!permission.granted) return undefined;
+    const uri = path.startsWith("file://") ? path : `file://${path}`;
+    const asset = await MediaLibrary.createAssetAsync(uri);
+    return asset.uri;
+  } catch (_error) {
+    return undefined;
+  }
+};

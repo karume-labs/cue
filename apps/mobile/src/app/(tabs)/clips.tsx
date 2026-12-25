@@ -6,6 +6,7 @@ import {
   Heart,
   Image as ImageIcon,
   Scissors,
+  Share2,
   Tag,
   Trash2,
 } from "lucide-react-native";
@@ -30,6 +31,7 @@ import {
 import CategorySheet from "@/features/clips/CategorySheet";
 import ClipsFilterButton, {
   type ClipKindFilter,
+  type ClipOriginFilter,
 } from "@/features/clips/components/ClipsFilterButton";
 import { episodeLabel, groupByMedia } from "@/features/clips/groupByMedia";
 import { reelEntryFromClip, saveMomentFile } from "@/features/clips/saveMoment";
@@ -40,9 +42,12 @@ import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import { normalizeQuery } from "@/features/search/engine";
 import SearchField from "@/features/search/SearchField";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
+import { toast } from "@/features/shared/store/toastStore";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
+import { shareClip } from "@/lib/share";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
+import { saveFileToGallery } from "@/services/clips/ClipService";
 import { useCategoriesStore } from "@/stores/categoriesStore";
 import { type Clip, useClipsStore } from "@/stores/clipsStore";
 
@@ -68,6 +73,8 @@ const ClipsScreen = () => {
   const [likedOnly, setLikedOnly] = useState(false);
   // Videos only, photos only, or both.
   const [filterKind, setFilterKind] = useState<ClipKindFilter>("all");
+  // Clips the user made, or clips added from a shared link.
+  const [filterOrigin, setFilterOrigin] = useState<ClipOriginFilter>("all");
   // A delete waits for a second tap: the moment is gone for good.
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
@@ -95,6 +102,8 @@ const ClipsScreen = () => {
         if (likedOnly && !item.liked) return false;
         if (filterKind === "photo" && item.kind !== "photo") return false;
         if (filterKind === "video" && item.kind === "photo") return false;
+        if (filterOrigin === "shared" && item.origin !== "shared") return false;
+        if (filterOrigin === "mine" && item.origin === "shared") return false;
         if (!searchText) return true;
         const text = [
           item.title,
@@ -107,6 +116,7 @@ const ClipsScreen = () => {
       clips,
       filterCategory,
       filterKind,
+      filterOrigin,
       likedOnly,
       searchText,
       categoryNameById,
@@ -159,6 +169,7 @@ const ClipsScreen = () => {
         category: filterCategory ?? undefined,
         liked: likedOnly ? "1" : undefined,
         kind: filterKind !== "all" ? filterKind : undefined,
+        origin: filterOrigin !== "all" ? filterOrigin : undefined,
       },
     });
   };
@@ -184,11 +195,13 @@ const ClipsScreen = () => {
             likedOnly={likedOnly}
             categoryId={filterCategory}
             kind={filterKind}
+            origin={filterOrigin}
             categories={categories}
             onChange={(next) => {
               setLikedOnly(next.likedOnly);
               setFilterCategory(next.categoryId);
               setFilterKind(next.kind);
+              setFilterOrigin(next.origin);
             }}
           />
         </View>
@@ -200,11 +213,17 @@ const ClipsScreen = () => {
                 Nothing here matches "{query.trim()}".
               </Text>
             </View>
-          ) : likedOnly || filterKind !== "all" ? (
+          ) : likedOnly || filterKind !== "all" || filterOrigin !== "all" ? (
             <View className="px-5 py-10 items-center">
               <Icon
                 as={
-                  likedOnly ? Heart : filterKind === "photo" ? ImageIcon : Film
+                  likedOnly
+                    ? Heart
+                    : filterOrigin === "shared"
+                      ? Share2
+                      : filterKind === "photo"
+                        ? ImageIcon
+                        : Film
                 }
                 size={22}
                 className="text-muted-foreground"
@@ -214,7 +233,11 @@ const ClipsScreen = () => {
                   ? "No photos yet. Open the clip sheet in the player and tap Save photo."
                   : filterKind === "video"
                     ? "No video clips yet."
-                    : "Nothing liked yet. Double tap a moment in the reel to like it."}
+                    : filterOrigin === "shared"
+                      ? "No shared clips yet. Open a shared clip link and tap Add to my clips."
+                      : filterOrigin === "mine"
+                        ? "No clips of your own yet."
+                        : "Nothing liked yet. Double tap a moment in the reel to like it."}
               </Text>
             </View>
           ) : (
@@ -331,16 +354,32 @@ const ClipCard: React.FC<{
   );
   const label = episodeLabel(clip.season, clip.episode);
   const isPhoto = clip.kind === "photo";
+  const setClipPath = useClipsStore((store) => store.setPath);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(Boolean(clip.path));
+  // The gallery copy is what makes a clip or photo live on the device, so the
+  // save button stays until the gallery has it.
+  const inGallery = Boolean(clip.galleryUri);
+  const hasFile = Boolean(clip.path);
   const handleSave = async () => {
-    if (saving || saved) return;
+    if (saving || inGallery) return;
+    if (!hasFile && isPhoto) return;
     setSaving(true);
     try {
-      await saveMomentFile(reelEntryFromClip(clip));
-      setSaved(true);
+      if (hasFile) {
+        const galleryUri = await saveFileToGallery(clip.path);
+        if (galleryUri) {
+          setClipPath(clip.id, clip.path, galleryUri);
+          toast("Saved to your device", "success");
+        } else {
+          toast("Allow photo access to save to your gallery", "error");
+        }
+      } else {
+        await saveMomentFile(reelEntryFromClip(clip));
+        toast("Clip saved", "success");
+      }
     } catch {
       // Keep the card as it is: the range is still stored.
+      toast("Could not save to your device", "error");
     } finally {
       setSaving(false);
     }
@@ -401,12 +440,12 @@ const ClipCard: React.FC<{
             </Text>
           </TouchableOpacity>
           <View className="flex-row items-center gap-1">
-            {!saved && !isPhoto && (
+            {!inGallery && (hasFile || !isPhoto) && (
               <TouchableOpacity
                 onPress={handleSave}
                 disabled={saving}
                 accessibilityLabel={
-                  saving ? "Saving the clip" : "Save the clip"
+                  saving ? "Saving to your device" : "Save to device"
                 }
                 className="size-8 items-center justify-center bg-muted rounded-xs"
               >
@@ -417,7 +456,7 @@ const ClipCard: React.FC<{
                 )}
               </TouchableOpacity>
             )}
-            {saved && (
+            {inGallery && (
               <View
                 accessibilityLabel={isPhoto ? "Photo saved" : "Clip saved"}
                 className="size-8 items-center justify-center bg-muted rounded-xs"
@@ -425,6 +464,15 @@ const ClipCard: React.FC<{
                 <Icon as={Check} size={14} className="text-primary" />
               </View>
             )}
+            <TouchableOpacity
+              onPress={() => {
+                void shareClip(clip);
+              }}
+              accessibilityLabel="Share clip"
+              className="size-8 items-center justify-center bg-muted rounded-xs"
+            >
+              <Icon as={Share2} size={14} className="text-muted-foreground" />
+            </TouchableOpacity>
             <TouchableOpacity
               onPress={onTag}
               accessibilityLabel={
@@ -463,6 +511,7 @@ const ClipCard: React.FC<{
           </Text>
         ) : null}
         <Text className="text-muted-foreground text-[13px] leading-[18px] mt-1">
+          {clip.origin === "shared" ? "From a shared link · " : ""}
           {status}
           {categoryName ? ` · ${categoryName}` : ""} ·{" "}
           {new Date(clip.createdAt).toLocaleDateString()}

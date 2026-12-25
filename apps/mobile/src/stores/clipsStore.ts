@@ -38,6 +38,8 @@ export interface Clip {
   exported?: boolean;
   /** "photo" for a saved frame; older clips have no kind and are videos. */
   kind?: "video" | "photo";
+  /** "shared" for a clip added from someone else's link. Missing means mine. */
+  origin?: "mine" | "shared";
   galleryUri?: string;
   /** A still picked from inside the clip, for the card. */
   frameUri?: string;

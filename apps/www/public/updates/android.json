@@ -1,36 +1,36 @@
 {
   "app": "cue",
   "version": "1.0.10",
-  "versionCode": 15,
+  "versionCode": 16,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-25T00:29:20.899Z",
+  "releasedAt": "2026-12-25T01:04:01.509Z",
   "notes": [
-    "Save a photo from the player with the Cue and Karume Labs logos",
-    "Edit photo subtitles: size, colour, background, position and pick lines around the frame",
-    "Clip and reel filters for Videos and Photos; photos appear in the reel",
-    "Long player titles end with an ellipsis",
-    "Subtitles now show on the first play for more titles"
+    "Saved clips and photos show https://cue.karume.one in the middle, and the Karume Labs logo sits straight on the picture with no tile behind it.",
+    "Share a clip with a link that carries the clip data, opens the reel on that clip and shows Add to my clips.",
+    "Filter Clips by source: All, Mine or From shared.",
+    "Save clips and photos to your device from the Clips list.",
+    "Onboarding asks for photo library access to save clips and photos, and Advanced search now comes after the Notifications step."
   ],
   "apks": {
     "arm64-v8a": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-arm64-v8a-release.apk",
-      "size": 103938706,
-      "sha256": "ba6b4e0c223f836c687c247d7a6c6647e103c2178148cbf510e6849e292e9bc5"
+      "size": 103941806,
+      "sha256": "52c0116737b6d775eb5e6fca49cc65b0089443d5ceadba826c65e072d8585940"
     },
     "armeabi-v7a": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-armeabi-v7a-release.apk",
-      "size": 41760050,
-      "sha256": "c415fe2f5619b0ae50c5c19022b19ee4710c9da57746d4559cf27f276382484f"
+      "size": 41763150,
+      "sha256": "5e815161aa8f33f868325eb3adbea1a8501ed2dca6ff30c228d05f69e82dc64a"
     },
     "x86_64": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-x86_64-release.apk",
-      "size": 94651569,
-      "sha256": "b16e73cf41513f4d205d5bcb4e2d97232109948033aa38f125000208e231a285"
+      "size": 94654669,
+      "sha256": "7add091f96ca2ad0dbef87ccd16395ab8b14e64f374af6abed4e19516806c976"
     },
     "universal": {
       "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-universal-release.apk",
-      "size": 223338740,
-      "sha256": "dab54889788e3bd22d1fe0d64d610f160d345ab171c93c84707259933e0d52f6"
+      "size": 223341840,
+      "sha256": "f559d78c0d171d00943123a11d51ee4199ca626c9bfe8b26e8a4111cded449b3"
     }
   }
 }

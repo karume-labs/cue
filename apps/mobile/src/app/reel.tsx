@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ChevronLeft, Heart } from "lucide-react-native";
+import { Check, ChevronLeft, Heart, Plus } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Dimensions,
@@ -18,7 +18,9 @@ import ReelSlide from "@/features/reels/ReelSlide";
 import type { ReelEntry } from "@/features/reels/types";
 import { stopReelStream } from "@/features/reels/useReelSource";
 import { normalizeQuery } from "@/features/search/engine";
+import { toast } from "@/features/shared/store/toastStore";
 import { formatTime } from "@/lib/format";
+import { clipShareUrl, decodeSharedClip } from "@/lib/share";
 import { useCategoriesStore } from "@/stores/categoriesStore";
 import { type Clip, useClipsStore } from "@/stores/clipsStore";
 
@@ -32,6 +34,8 @@ const ReelScreen = () => {
     category?: string;
     liked?: string;
     kind?: string;
+    origin?: string;
+    shared?: string;
   }>();
   const query = typeof params.q === "string" ? params.q : "";
   const categoryFilter =
@@ -41,12 +45,29 @@ const ReelScreen = () => {
   const likedOnly = params.liked === "1";
   const kindFilter =
     params.kind === "photo" || params.kind === "video" ? params.kind : null;
+  const originFilter =
+    params.origin === "shared" || params.origin === "mine"
+      ? params.origin
+      : null;
   const startId = typeof params.start === "string" ? params.start : undefined;
+  // A clip shared by link carries its own data. It opens first in the reel,
+  // and can be kept in the user's own clips.
+  const sharedRaw =
+    typeof params.shared === "string"
+      ? params.shared
+      : Array.isArray(params.shared)
+        ? params.shared[0]
+        : undefined;
+  const sharedData = useMemo(
+    () => (sharedRaw ? decodeSharedClip(sharedRaw) : null),
+    [sharedRaw],
+  );
 
   const { height } = Dimensions.get("window");
   const insets = useSafeAreaInsets();
   const clips = useClipsStore((store) => store.clips);
   const setClipLiked = useClipsStore((store) => store.setLiked);
+  const addClip = useClipsStore((store) => store.addClip);
   const categories = useCategoriesStore((store) => store.categories);
 
   const categoryNameById = useMemo(
@@ -81,6 +102,7 @@ const ReelScreen = () => {
       start: item.path ? 0 : item.startSeconds,
       end: item.path ? undefined : item.endSeconds,
       liked: Boolean(item.liked),
+      shareUrl: clipShareUrl(item),
       poster: item.frameUri,
       path: item.path || undefined,
       galleryUri: item.galleryUri,
@@ -95,17 +117,48 @@ const ReelScreen = () => {
       episode: item.episode,
     });
 
-    return clips
+    const list = clips
       .filter((item) => {
         if (categoryFilter && item.categoryId !== categoryFilter) return false;
         if (likedOnly && !item.liked) return false;
         if (kindFilter === "photo" && item.kind !== "photo") return false;
         if (kindFilter === "video" && item.kind === "photo") return false;
+        if (originFilter === "shared" && item.origin !== "shared") return false;
+        if (originFilter === "mine" && item.origin === "shared") return false;
         return matches(
           [item.title, item.note ?? "", name(item.categoryId) ?? ""].join(" "),
         );
       })
       .map(toEntry);
+
+    if (sharedData) {
+      const sharedEntry: ReelEntry = {
+        id: "shared-clip",
+        title: sharedData.title,
+        note: sharedData.note,
+        label: [
+          episodeLabel(sharedData.season, sharedData.episode),
+          `${formatTime(sharedData.start)} → ${formatTime(sharedData.end)}`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        start: sharedData.start,
+        end: sharedData.end,
+        liked: false,
+        kind: "video",
+        mode: sharedData.mode,
+        magnet: sharedData.magnet,
+        hash: sharedData.hash,
+        downloadId: sharedData.downloadId,
+        fileIndex: sharedData.fileIndex,
+        mediaType: sharedData.mediaType,
+        tmdbId: sharedData.tmdbId,
+        season: sharedData.season,
+        episode: sharedData.episode,
+      };
+      list.unshift(sharedEntry);
+    }
+    return list;
   });
 
   // The like shown on each page comes from the store, so the heart is right
@@ -131,6 +184,33 @@ const ReelScreen = () => {
   );
   const [index, setIndex] = useState(initialIndex);
   const [paused, setPaused] = useState(false);
+  const [sharedAdded, setSharedAdded] = useState(false);
+
+  const handleAddShared = useCallback(() => {
+    if (!sharedData || sharedAdded) return;
+    addClip({
+      mediaId: `${sharedData.mediaType ?? "movie"}:${sharedData.tmdbId ?? 0}`,
+      mediaType: sharedData.mediaType,
+      tmdbId: sharedData.tmdbId,
+      title: sharedData.title,
+      season: sharedData.season,
+      episode: sharedData.episode,
+      startSeconds: sharedData.start,
+      endSeconds: sharedData.end,
+      path: "",
+      exported: false,
+      kind: "video",
+      note: sharedData.note,
+      mode: sharedData.mode,
+      magnet: sharedData.magnet,
+      hash: sharedData.hash,
+      downloadId: sharedData.downloadId,
+      fileIndex: sharedData.fileIndex,
+      origin: "shared",
+    });
+    setSharedAdded(true);
+    toast("Added to your clips", "success");
+  }, [addClip, sharedAdded, sharedData]);
   const startedHashes = useRef(new Set<string>());
 
   const trackHash = useCallback((entry: ReelEntry) => {
@@ -290,6 +370,40 @@ const ReelScreen = () => {
           {pages.length > 0 ? `${index + 1} / ${pages.length}` : "0 / 0"}
         </Text>
       </View>
+
+      {sharedData && current?.id === "shared-clip" && (
+        <View
+          className="absolute left-0 right-0 items-center px-4"
+          style={{ top: insets.top + 60 }}
+          pointerEvents="box-none"
+        >
+          <TouchableOpacity
+            onPress={handleAddShared}
+            disabled={sharedAdded}
+            accessibilityRole="button"
+            accessibilityLabel={
+              sharedAdded ? "Added to your clips" : "Add to my clips"
+            }
+            className={`flex-row items-center rounded-md px-4 h-10 ${
+              sharedAdded ? "bg-black/60" : "bg-primary"
+            }`}
+            style={{ gap: 6 }}
+          >
+            <Icon
+              as={sharedAdded ? Check : Plus}
+              size={16}
+              className={sharedAdded ? "text-white" : "text-primary-foreground"}
+            />
+            <Text
+              className={`text-[13px] leading-[18px] font-semibold ${
+                sharedAdded ? "text-white" : "text-primary-foreground"
+              }`}
+            >
+              {sharedAdded ? "Added to your clips" : "Add to my clips"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {pages.length === 0 && (
         <View className="absolute inset-0 items-center justify-center px-8">

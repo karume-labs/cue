@@ -34,13 +34,49 @@ import { DOWNLOAD_URL } from "@/lib/constants";
 <script>
   const params = new URLSearchParams(window.location.search);
   const raw = params.get("to") ?? "";
+  const sharedClip = params.get("clip") ?? "";
   const path = raw.startsWith("/") ? raw : `/${raw}`;
   const title = document.getElementById("open-title");
   const detail = document.getElementById("open-detail");
   const button = document.getElementById("open-button") as HTMLAnchorElement | null;
 
-  // Only same-site paths are forwarded to the app.
-  if (!raw || raw.startsWith("//") || raw.includes("://")) {
+  let sharedValid = false;
+  if (sharedClip) {
+    try {
+      const data = JSON.parse(sharedClip);
+      sharedValid =
+        data && data.v === 1 && typeof data.title === "string" &&
+        typeof data.start === "number" && typeof data.end === "number";
+    } catch {
+      sharedValid = false;
+    }
+  }
+
+  // Only same-site paths, or a valid shared clip, are forwarded to the app.
+  if (sharedClip && sharedValid) {
+    if (title) title.textContent = "Opening the shared clip…";
+    if (detail) detail.textContent = "The clip opens in the Cue reel.";
+    const deepLink = `cue://reel?shared=${encodeURIComponent(sharedClip)}`;
+    if (button) button.href = deepLink;
+    window.setTimeout(() => {
+      window.location.href = deepLink;
+    }, 150);
+    window.setTimeout(() => {
+      if (title) title.textContent = "Cue did not open.";
+      if (detail) {
+        detail.textContent =
+          "Cue may not be installed on this phone. Install it, then tap Open in Cue again.";
+      }
+    }, 2500);
+  } else if (!raw && !sharedClip) {
+    if (title) title.textContent = "This link is not valid.";
+    if (detail) detail.textContent = "Ask for a new link from the Cue app.";
+    if (button) button.style.display = "none";
+  } else if (sharedClip && !sharedValid) {
+    if (title) title.textContent = "This clip link is not valid.";
+    if (detail) detail.textContent = "Ask for a new link from the Cue app.";
+    if (button) button.style.display = "none";
+  } else if (raw.startsWith("//") || raw.includes("://")) {
     if (title) title.textContent = "This link is not valid.";
     if (detail) detail.textContent = "Ask for a new link from the Cue app.";
     if (button) button.style.display = "none";

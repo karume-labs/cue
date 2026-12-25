@@ -22,16 +22,19 @@ import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 export type ClipKindFilter = "all" | "video" | "photo";
+export type ClipOriginFilter = "all" | "mine" | "shared";
 
 interface ClipsFilterButtonProps {
   likedOnly: boolean;
   categoryId: string | null;
   kind: ClipKindFilter;
+  origin: ClipOriginFilter;
   categories: { id: string; name: string }[];
   onChange: (next: {
     likedOnly: boolean;
     categoryId: string | null;
     kind: ClipKindFilter;
+    origin: ClipOriginFilter;
   }) => void;
 }
 
@@ -39,6 +42,7 @@ interface Draft {
   likedOnly: boolean;
   categoryId: string | null;
   kind: ClipKindFilter;
+  origin: ClipOriginFilter;
 }
 
 // Filter icon for the Clips search bar: likes and categories in one
@@ -47,6 +51,7 @@ const ClipsFilterButton = ({
   likedOnly,
   categoryId,
   kind,
+  origin,
   categories,
   onChange,
 }: ClipsFilterButtonProps) => {
@@ -57,19 +62,28 @@ const ClipsFilterButton = ({
   useEffect(() => () => setOverlayOpen(overlayId, false), [overlayId]);
 
   const snapPoints = useMemo(() => ["55%"], []);
-  const [draft, setDraft] = useState<Draft>({ likedOnly, categoryId, kind });
+  const [draft, setDraft] = useState<Draft>({
+    likedOnly,
+    categoryId,
+    kind,
+    origin,
+  });
 
   const appliedCount =
-    (likedOnly ? 1 : 0) + (categoryId ? 1 : 0) + (kind !== "all" ? 1 : 0);
+    (likedOnly ? 1 : 0) +
+    (categoryId ? 1 : 0) +
+    (kind !== "all" ? 1 : 0) +
+    (origin !== "all" ? 1 : 0);
   const draftCount =
     (draft.likedOnly ? 1 : 0) +
     (draft.categoryId ? 1 : 0) +
-    (draft.kind !== "all" ? 1 : 0);
+    (draft.kind !== "all" ? 1 : 0) +
+    (draft.origin !== "all" ? 1 : 0);
 
   const handleOpenPress = useCallback(() => {
-    setDraft({ likedOnly, categoryId, kind });
+    setDraft({ likedOnly, categoryId, kind, origin });
     bottomSheetRef.current?.present();
-  }, [likedOnly, categoryId, kind]);
+  }, [likedOnly, categoryId, kind, origin]);
 
   const handleApply = useCallback(() => {
     onChange(draft);
@@ -77,8 +91,18 @@ const ClipsFilterButton = ({
   }, [draft, onChange]);
 
   const handleReset = useCallback(() => {
-    setDraft({ likedOnly: false, categoryId: null, kind: "all" });
-    onChange({ likedOnly: false, categoryId: null, kind: "all" });
+    setDraft({
+      likedOnly: false,
+      categoryId: null,
+      kind: "all",
+      origin: "all",
+    });
+    onChange({
+      likedOnly: false,
+      categoryId: null,
+      kind: "all",
+      origin: "all",
+    });
   }, [onChange]);
 
   const renderBackdrop = useCallback(
@@ -158,6 +182,30 @@ const ClipsFilterButton = ({
                 label="Photos"
                 selected={draft.kind === "photo"}
                 onPress={() => setDraft((prev) => ({ ...prev, kind: "photo" }))}
+              />
+            </View>
+          </Section>
+
+          <Section label="Source">
+            <View className="flex-row flex-wrap gap-2">
+              <Chip
+                label="All"
+                selected={draft.origin === "all"}
+                onPress={() => setDraft((prev) => ({ ...prev, origin: "all" }))}
+              />
+              <Chip
+                label="Mine"
+                selected={draft.origin === "mine"}
+                onPress={() =>
+                  setDraft((prev) => ({ ...prev, origin: "mine" }))
+                }
+              />
+              <Chip
+                label="From shared"
+                selected={draft.origin === "shared"}
+                onPress={() =>
+                  setDraft((prev) => ({ ...prev, origin: "shared" }))
+                }
               />
             </View>
           </Section>

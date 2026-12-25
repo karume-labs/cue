@@ -59,12 +59,14 @@ import { useOnboardingStore } from "@/stores/onboardingStore";
 import SettingsPermission from "~/modules/settings-permission";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
-// Hello, the key, advanced search, then every permission the app uses later
-// (notifications, files access, brightness, app installs). Each permission has
-// its own step and asks only when its button is tapped.
+// Hello, the key, notifications, saving to the gallery, advanced search, then
+// the other permissions the app uses later (files access, brightness, app
+// installs). Each permission has its own step and asks only when its button is
+// tapped.
 type SlideType =
   | "welcome"
   | "tmdbKey"
+  | "gallery"
   | "advancedSearch"
   | "storage"
   | "notifications"
@@ -83,7 +85,7 @@ interface OnboardingSlide {
 
 // Index of the advanced search slide. A user who already answered that step
 // starts right after it.
-const ADVANCED_SLIDE_INDEX = 2;
+const ADVANCED_SLIDE_INDEX = 4;
 
 const BASE_SLIDES: OnboardingSlide[] = [
   {
@@ -102,14 +104,6 @@ const BASE_SLIDES: OnboardingSlide[] = [
     icon: Settings,
   },
   {
-    id: "advancedSearch",
-    title: "Search that understands you.",
-    description:
-      "Advanced search finds a title from a description, not only from its name. It runs on this phone, so it works offline.",
-    type: "advancedSearch",
-    icon: Sparkles,
-  },
-  {
     id: "notifications",
     title: "Stay in the loop.",
     description:
@@ -117,6 +111,23 @@ const BASE_SLIDES: OnboardingSlide[] = [
     type: "notifications",
     icon: Bell,
     permission: "notifications",
+  },
+  {
+    id: "gallery",
+    title: "Save clips and photos to your gallery.",
+    description:
+      "Allow Cue to save clips, photos and screenshots to a Cue album in your photo library, so you can share them from your phone.",
+    type: "gallery",
+    icon: HardDriveDownload,
+    permission: "mediaLibrary",
+  },
+  {
+    id: "advancedSearch",
+    title: "Search that understands you.",
+    description:
+      "Advanced search finds a title from a description, not only from its name. It runs on this phone, so it works offline.",
+    type: "advancedSearch",
+    icon: Sparkles,
   },
   {
     id: "allFiles",
@@ -587,7 +598,7 @@ const OnboardingScreen: React.FC = () => {
                     <Text className="text-[13px] leading-[18px] text-muted-foreground">
                       {galleryAllowed
                         ? "Allowed. Clips go to a Cue album."
-                        : "Asked when you save your first clip."}
+                        : "Not allowed. You can allow it later when you save a clip."}
                     </Text>
                   </View>
                 </PageScroll>

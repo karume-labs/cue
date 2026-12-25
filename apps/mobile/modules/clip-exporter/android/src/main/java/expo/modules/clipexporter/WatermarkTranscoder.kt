@@ -7,6 +7,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
+import android.graphics.Typeface
 import android.graphics.RectF
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
@@ -76,13 +79,16 @@ internal class WatermarkTranscoder(
   private var oesTexId = 0
   private var cueTexId = 0
   private var karumeTexId = 0
+  private var siteTexId = 0
 
   private var outW = 0
   private var outH = 0
   private var cueRect = FloatArray(4)
   private var karumeRect = FloatArray(4)
+  private var siteRect = FloatArray(4)
   private var cueBitmap: Bitmap? = null
   private var karumeBitmap: Bitmap? = null
+  private var siteBitmap: Bitmap? = null
 
   private val stMatrix = FloatArray(16)
   private val quadPositions: FloatBuffer = floatBuffer(
@@ -391,13 +397,16 @@ internal class WatermarkTranscoder(
   private fun loadWatermarks(rotation: Int) {
     val cue = decodeAsset("watermark_cue.png")
     val karume = decodeAsset("watermark_karume.png")
-    val tile = composeKarumeTile(karume)
+    // The Karume Labs mark sits straight on the picture in the primary tint,
+    // with no tile behind it.
+    val tintedKarume = tintBitmap(karume, Color.parseColor("#A78BFA"))
     karume.recycle()
+    val site = renderSiteText()
     // Stored frames are rotated by the player, so the logo must be turned
     // the other way to look upright in the played video.
     val turn = ((360 - rotation) % 360)
     cueBitmap = rotateBitmap(cue, turn)
-    karumeBitmap = rotateBitmap(tile, turn)
+    karumeBitmap = rotateBitmap(tintedKarume, turn, recycleSource = true)
 
     val h = outH.toFloat() * 0.085f
     val margin = outH.toFloat() * 0.045f
@@ -413,6 +422,23 @@ internal class WatermarkTranscoder(
       270 -> floatArrayOf(margin, bottom, h, h)
       else -> floatArrayOf(outW - margin - h, bottom, h, h)
     }
+
+    // The site address sits in the middle of the picture. Its width follows
+    // the edge the viewer sees as width, and the bitmap is turned the same
+    // way as the logos so the words stay upright on screen.
+    val displayW = if (rotation == 90 || rotation == 270) outH.toFloat() else outW.toFloat()
+    val aspect = site.height.toFloat() / site.width.toFloat()
+    val shownW = displayW * 0.55f
+    val shownH = shownW * aspect
+    val rectW = if (rotation == 90 || rotation == 270) shownH else shownW
+    val rectH = if (rotation == 90 || rotation == 270) shownW else shownH
+    siteBitmap = rotateBitmap(site, turn, recycleSource = true)
+    siteRect = floatArrayOf(
+      (outW.toFloat() - rectW) / 2f,
+      (outH.toFloat() - rectH) / 2f,
+      rectW,
+      rectH,
+    )
   }
 
   private fun decodeAsset(name: String): Bitmap {
@@ -422,33 +448,44 @@ internal class WatermarkTranscoder(
     }
   }
 
-  // The Karume Labs mark is dark pixel art, so it sits on a light rounded
-  // tile where it stays clear on any picture.
-  private fun composeKarumeTile(logo: Bitmap): Bitmap {
-    val size = 256
-    val tile = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(tile)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = Color.parseColor("#EDE9FE")
-    val corner = size * 0.28f
-    canvas.drawRoundRect(
-      RectF(0f, 0f, size.toFloat(), size.toFloat()),
-      corner,
-      corner,
-      paint,
+  private fun tintBitmap(source: Bitmap, color: Int): Bitmap {
+    val tinted = Bitmap.createBitmap(
+      source.width,
+      source.height,
+      Bitmap.Config.ARGB_8888,
     )
-    val pad = size * 0.15f
-    val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    canvas.drawBitmap(
-      logo,
-      null,
-      RectF(pad, pad, size - pad, size - pad),
-      logoPaint,
-    )
-    return tile
+    val canvas = Canvas(tinted)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    paint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
+    canvas.drawBitmap(source, 0f, 0f, paint)
+    return tinted
   }
 
-  private fun rotateBitmap(source: Bitmap, degrees: Int): Bitmap {
+  private fun renderSiteText(): Bitmap {
+    val text = "https://cue.karume.one"
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      textSize = 64f
+      color = Color.argb(205, 255, 255, 255)
+      textAlign = Paint.Align.CENTER
+      typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+      setShadowLayer(8f, 0f, 3f, Color.argb(190, 0, 0, 0))
+    }
+    val bounds = android.graphics.Rect()
+    paint.getTextBounds(text, 0, text.length, bounds)
+    val pad = 16
+    val width = bounds.width() + pad * 2
+    val height = bounds.height() + pad * 2
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.drawText(text, width / 2f, pad - bounds.top.toFloat(), paint)
+    return bitmap
+  }
+
+  private fun rotateBitmap(
+    source: Bitmap,
+    degrees: Int,
+    recycleSource: Boolean = true,
+  ): Bitmap {
     if (degrees % 360 == 0) return source
     val matrix = Matrix()
     matrix.postRotate(degrees.toFloat())
@@ -461,7 +498,7 @@ internal class WatermarkTranscoder(
       matrix,
       true,
     )
-    if (turned !== source) source.recycle()
+    if (turned !== source && recycleSource) source.recycle()
     return turned
   }
 
@@ -539,6 +576,7 @@ internal class WatermarkTranscoder(
 
     cueTexId = createBitmapTexture(cueBitmap ?: throw CodedException("No Cue logo"))
     karumeTexId = createBitmapTexture(karumeBitmap ?: throw CodedException("No Karume logo"))
+    siteTexId = createBitmapTexture(siteBitmap ?: throw CodedException("No site mark"))
   }
 
   private fun createTexture(target: Int): Int {
@@ -634,6 +672,7 @@ internal class WatermarkTranscoder(
 
     drawWatermark(cueTexId, cueRect)
     drawWatermark(karumeTexId, karumeRect)
+    drawWatermark(siteTexId, siteRect)
 
     GLES20.glDisable(GLES20.GL_BLEND)
     GLES20.glUseProgram(0)
@@ -740,6 +779,10 @@ internal class WatermarkTranscoder(
     }
     try {
       karumeBitmap?.recycle()
+    } catch (_: Exception) {
+    }
+    try {
+      siteBitmap?.recycle()
     } catch (_: Exception) {
     }
   }

@@ -1,10 +1,11 @@
-import { Check, Download, Heart, Maximize } from "lucide-react-native";
+import { Check, Download, Heart, Maximize, Share2 } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
   Image,
   Pressable,
+  Share,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -75,6 +76,14 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
       setSaving(false);
     }
   }, [entry, saving, saved]);
+
+  const handleShare = useCallback(() => {
+    if (!entry.shareUrl) return;
+    const message = [entry.title, entry.note?.trim(), entry.shareUrl]
+      .filter(Boolean)
+      .join("\n");
+    Share.share({ title: entry.title, message }).catch(() => {});
+  }, [entry]);
 
   const rangeStart = entry.start;
   const rangeEnd = entry.end;
@@ -252,6 +261,16 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
         className="absolute right-3 items-center"
         style={{ bottom: bottomOffset, gap: 18 }}
       >
+        {entry.shareUrl ? (
+          <TouchableOpacity
+            onPress={handleShare}
+            accessibilityRole="button"
+            accessibilityLabel="Share this clip"
+            className="size-11 items-center justify-center rounded-md bg-black/50"
+          >
+            <Icon as={Share2} size={20} className="text-white" />
+          </TouchableOpacity>
+        ) : null}
         <TouchableOpacity
           onPress={() => onLike(entry)}
           accessibilityRole="button"

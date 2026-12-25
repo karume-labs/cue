@@ -5,7 +5,10 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -192,6 +195,7 @@ class ClipExporterModule : Module() {
         try {
           val canvas = Canvas(frame)
           drawPhotoWatermarks(context, canvas, frame.width, frame.height)
+          drawPhotoSiteText(canvas, frame.width, frame.height)
           val lines = mutableListOf<String>()
           val array = options.optJSONArray("lines")
           if (array != null) {
@@ -272,42 +276,35 @@ class ClipExporterModule : Module() {
     try {
       context.assets.open("watermark_karume.png").use { stream ->
         val logo = BitmapFactory.decodeStream(stream) ?: return@use
-        val tile = composeKarumeTile(logo)
-        logo.recycle()
+        // Drawn straight on the picture in the primary tint, with no tile.
+        val tinted = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+          colorFilter = PorterDuffColorFilter(
+            Color.parseColor("#A78BFA"),
+            PorterDuff.Mode.SRC_IN,
+          )
+        }
         canvas.drawBitmap(
-          tile,
+          logo,
           null,
           RectF(width - margin - size, bottom, width - margin, bottom + size),
-          logoPaint,
+          tinted,
         )
-        tile.recycle()
+        logo.recycle()
       }
     } catch (_: Exception) {
     }
   }
 
-  private fun composeKarumeTile(logo: Bitmap): Bitmap {
-    val side = 256
-    val tile = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(tile)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = Color.parseColor("#EDE9FE")
-    val corner = side * 0.28f
-    canvas.drawRoundRect(
-      RectF(0f, 0f, side.toFloat(), side.toFloat()),
-      corner,
-      corner,
-      paint,
-    )
-    val pad = side * 0.15f
-    val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    canvas.drawBitmap(
-      logo,
-      null,
-      RectF(pad, pad, side - pad, side - pad),
-      logoPaint,
-    )
-    return tile
+  private fun drawPhotoSiteText(canvas: Canvas, width: Int, height: Int) {
+    val text = "https://cue.karume.one"
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      textSize = minOf(width, height) * 0.06f
+      color = Color.argb(205, 255, 255, 255)
+      textAlign = Paint.Align.CENTER
+      typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+      setShadowLayer(textSize * 0.14f, 0f, textSize * 0.05f, Color.argb(190, 0, 0, 0))
+    }
+    canvas.drawText(text, width / 2f, height / 2f + paint.textSize * 0.35f, paint)
   }
 
   private fun drawPhotoSubtitles(

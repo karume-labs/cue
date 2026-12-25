@@ -19,12 +19,16 @@ const tagUrl = (version: string) => `${REPO_URL}/releases/tag/v${version}`;
 export const RELEASES: Release[] = [
   {
     version: "1.0.10",
-    date: "2026-12-24",
-    title: "Clips with the Cue mark, better autoplay and a new start screen",
+    date: "2026-12-25",
+    title: "Share clips by link, save from Clips and a clearer watermark",
     summary:
-      "Saved clips now carry the Cue and Karume Labs logos. Autoplay starts the next episode at once, and the player learns pinch and more.",
+      "Share a clip with a link that opens the reel on that clip, save clips and photos to your device from the Clips list, and see the Cue site in the middle of clips and photos.",
     highlights: [
-      "Saved clips carry the Cue logo on the left and the Karume Labs logo on the right.",
+      "Saved clips carry the Cue logo on the left, the Karume Labs logo on the right and https://cue.karume.one in the middle. The Karume Labs logo now sits straight on the picture with no tile behind it.",
+      "Share a clip with a link. The link carries the clip data, opens the reel on that clip, and shows an Add to my clips button.",
+      "Filter Clips by source: All, Mine or From shared, and see which clips came from a shared link.",
+      "Save clips and photos to your device from the Clips list, even when they are already stored in the app.",
+      "Onboarding asks for photo library access to save clips and photos, and Advanced search now comes after the Notifications step.",
       "The next episode shows up 5 seconds before the end and starts by itself, with the controls out of the way.",
       "Pinch the video to switch between fit and fill. Save a clip from the player, the Clips list or the Clips reel.",
       "More Like This has a See more card that opens the full list of similar titles.",

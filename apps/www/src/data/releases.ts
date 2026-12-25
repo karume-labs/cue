@@ -18,6 +18,31 @@ const tagUrl = (version: string) => `${REPO_URL}/releases/tag/v${version}`;
  */
 export const RELEASES: Release[] = [
   {
+    version: "1.0.11",
+    date: "2026-12-25",
+    title: "Help on every button, smarter downloads and instant details",
+    summary:
+      "Long press any icon button for its name and help, download one title at a time, get release reminders, and open titles, episodes and shared links faster.",
+    highlights: [
+      "Long press any icon button to see its name, then tap the label to read what it does. Screen readers get a What does this do? action on every wrapped button.",
+      "Download settings: pick All at once or One at a time. Queued downloads wait their turn and start the next one by themselves.",
+      "Download notifications show the poster with the Cue badge, live speed and time left, and open that download when tapped.",
+      "Set a reminder for a title that is not out yet. It fires at 9:00 on release day with the poster, even after a restart.",
+      "Titles open at once from the card already on screen, and episodes and season lists load from the TMDB disk cache with no spinner.",
+      "Download cards share one clean layout. Finished downloads have Play, Download and Delete buttons, and Save works on newer Android versions.",
+      "Clips still save when the Cue album cannot be used, and the Clips list tells you when a file stays in app storage.",
+      "More Like This shows loading skeletons instead of spinners.",
+      "Shared title links show a real preview card with the title, poster, rating and summary on the site, and cue:// links open the right screen directly.",
+      "Continue Watching has its own full screen with every show in progress, and the Discover search bar clears when you open a title.",
+      "A new Home card and guide show how to star Cue on GitHub. Tap I starred it to hide the card for good, or turn it off in Settings.",
+      "A full-screen update block only opens at app start, so an update never takes you off a screen you are using.",
+      "Update downloads show speed and time left on the About page, and the download screen has a counter button for active downloads.",
+      "The floating active download counter on the Library tab opens the Downloads list, and a download notification tap flashes the matching row.",
+      "Normal app code can no longer open Android permission pages by mistake; permission prompts stay in onboarding.",
+    ],
+    githubUrl: tagUrl("1.0.11"),
+  },
+  {
     version: "1.0.10",
     date: "2026-12-25",
     title: "Share clips by link, save from Clips and a clearer watermark",

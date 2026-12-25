@@ -2,7 +2,7 @@
   "expo": {
     "name": "Cue",
     "slug": "cue",
-    "version": "1.0.10",
+    "version": "1.0.11",
     "orientation": "portrait",
     "icon": "./public/core/icon.png",
     "scheme": "cue",
@@ -18,10 +18,11 @@
         "foregroundImage": "public/core/adaptive-icon.png"
       },
       "package": "com.karume_labs.cue",
-      "versionCode": 17,
+      "versionCode": 18,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES",
-        "android.permission.CHANGE_WIFI_MULTICAST_STATE"
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.POST_PROMOTED_NOTIFICATIONS"
       ]
     },
     "plugins": [
@@ -30,6 +31,7 @@
       "./plugins/with-gradle-jvm-args.ts",
       "./plugins/with-release-optimizations.ts",
       "./plugins/with-abi-splits.ts",
+      "./plugins/with-asset-statements.ts",
       "expo-router",
       "expo-asset",
       "expo-background-task",

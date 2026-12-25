@@ -11,7 +11,6 @@ import {
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 
 import { PortalHost } from "@rn-primitives/portal";
-import * as ExpoLinking from "expo-linking";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -32,7 +31,7 @@ import {
 } from "expo-router";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Linking, View } from "react-native";
+import { AppState, BackHandler, Linking, View } from "react-native";
 import {
   SafeAreaInsetsContext,
   useSafeAreaInsets,
@@ -56,14 +55,19 @@ import { BUNDLED_CREDITS } from "@/features/credits/types";
 import CueMenuSheet from "@/features/cues/CueMenuSheet";
 import { applySavedCues, refreshCues } from "@/features/cues/cueSource";
 import { runMonthlyCuesResetIfDue } from "@/features/cues/monthlyReset";
+import { HelpProvider } from "@/features/help";
+import { resyncReleaseReminders } from "@/features/reminders/releaseReminders";
 import OfflineBanner from "@/features/shared/components/OfflineBanner";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import ForceUpdateGate from "@/features/updates/ForceUpdateGate";
+import { closeLaunchGate, useUpdatesStore } from "@/features/updates/store";
 import UpdateGate from "@/features/updates/UpdateGate";
 import {
   cancelSystemOrientationRestore,
   restoreSystemOrientation,
 } from "@/lib/appOrientation";
+import { deepLinkRoute } from "@/lib/deepLinks";
+import { closeTopSheet } from "@/lib/sheetBack";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
   registerBackgroundTasks,
@@ -110,25 +114,9 @@ const queryClient = new QueryClient({
 const savedTheme = useAppStore.getState().settings?.theme ?? "dark";
 Uniwind.setTheme(savedTheme);
 
-// cue://downloads?downloadId=<id> (also cue:///downloads?...): a download
-// notification opens the Downloads route with the entry it belongs to.
-const downloadDeepLink = (url: string) => {
-  const { hostname, path, queryParams } = ExpoLinking.parse(url);
-  const route = [hostname, path]
-    .filter(Boolean)
-    .join("/")
-    .replace(/^\/+|\/+$/g, "");
-  if (route !== "downloads") return null;
-  const rawId = queryParams?.downloadId;
-  const downloadId = Array.isArray(rawId) ? rawId[0] : rawId;
-  const params: Record<string, string> = {};
-  if (typeof downloadId === "string" && downloadId.length > 0) {
-    params.downloadId = downloadId;
-  }
-  // A fresh value per tap so the same item highlights again.
-  params.focus = String(Date.now());
-  return { pathname: "/(tabs)/downloads", params };
-};
+// cue://downloads?downloadId=<id> opens the Downloads view inside the Library
+// tab, and cue://media/<type>/<id> opens a title detail screen (download and
+// release reminder notifications, widgets, and share links).
 
 // Route-only work lives in its own component. RootLayout used to subscribe to
 // useSegments itself, so every navigation re-rendered every provider and the
@@ -157,38 +145,26 @@ const RouteGuard: React.FC = () => {
     if (leftPlayer) restoreSystemOrientation();
   }, [inPlayer]);
 
-  // The app opens cue://downloads?downloadId=<id> from a download notification.
-  // Expo Router's own linking does not pick up the scheme while the app is
-  // already running, so the URL is routed here for both cold and warm starts.
+  // Expo Router itself routes the cue:// links (see +native-intent.tsx), so
+  // this only waits for a cold-start link before redirecting the root path to
+  // the Discover tab.
   const [initialLink, setInitialLink] = useState<
     "pending" | "handled" | "none"
   >("pending");
   useEffect(() => {
     let alive = true;
-    const open = (url: string | null | undefined) => {
-      if (!url) return false;
-      const route = downloadDeepLink(url);
-      if (!route) return false;
-      router.push(route as never);
-      return true;
-    };
     Linking.getInitialURL()
       .then((url) => {
         if (!alive) return;
-        const handled = open(url);
-        setInitialLink(handled ? "handled" : "none");
+        setInitialLink(url && deepLinkRoute(url) ? "handled" : "none");
       })
       .catch(() => {
         if (alive) setInitialLink("none");
       });
-    const subscription = Linking.addEventListener("url", ({ url }) => {
-      open(url);
-    });
     return () => {
       alive = false;
-      subscription.remove();
     };
-  }, [router]);
+  }, []);
 
   // The root route is the onboarding screen. A finished user who cold-starts
   // there would stay on an empty stack (the guard hides that screen), which is
@@ -210,6 +186,15 @@ const RouteGuard: React.FC = () => {
 
 const RootLayout: React.FC = () => {
   const router = useRouter();
+  // An open bottom sheet takes the hardware back press: it closes the top
+  // sheet and the screen stays where it is. With no sheet open the press falls
+  // through to normal navigation.
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () =>
+      closeTopSheet(),
+    );
+    return () => subscription.remove();
+  }, []);
   // Keep the home screen widgets in step with saved titles, progress and
   // downloads, including when the app returns to the foreground.
   useEffect(() => {
@@ -242,7 +227,18 @@ const RootLayout: React.FC = () => {
       .catch(() => {})
       .finally(() => setSplashHandedOff(true));
   }, []);
-  const handleSplashDone = useCallback(() => setSplashDone(true), []);
+  const handleSplashDone = useCallback(() => {
+    // A hard block found after this point waits for the next app start, so the
+    // user is never pulled out of a screen they are already using.
+    closeLaunchGate();
+    setSplashDone(true);
+  }, []);
+  // The splash waits for the startup update check. If that check finds a hard
+  // block, the screens stay unmounted and the gate shows as the splash goes.
+  const startupCheckDone = useUpdatesStore((state) => state.startupCheckDone);
+  const launchBlocked = useUpdatesStore((state) => state.launchBlocked);
+  const hardBlocked = useUpdatesStore((state) => state.hardBlocked);
+  const pendingLaunchBlock = launchBlocked && hardBlocked;
   const theme = useAppStore((state) => state.settings.theme ?? "dark");
 
   const creditsEnabled = useAppStore(
@@ -296,7 +292,11 @@ const RootLayout: React.FC = () => {
   }, []);
   const bootReady = fontsLoaded || Boolean(fontError) || bootTimedOut;
 
-  useEffect(() => {}, []);
+  // Saved release reminders move to the native poster scheduler on Android, so
+  // every reminder shows the title poster with the Cue badge when it fires.
+  useEffect(() => {
+    void resyncReleaseReminders(useAppStore.getState().releaseReminders ?? {});
+  }, []);
 
   // Theme choice: the same value drives the CSS variables and the native chrome.
   // setTheme also calls Appearance.setColorScheme, which makes Android redraw the
@@ -465,6 +465,10 @@ const RootLayout: React.FC = () => {
         />
         <Stack.Screen name="history" options={{ headerShown: false }} />
         <Stack.Screen
+          name="continue-watching"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
           name="media/[type]/[id]"
           options={{
             headerShown: false,
@@ -478,6 +482,12 @@ const RootLayout: React.FC = () => {
         />
         <Stack.Screen
           name="media/[type]/[id]/sources"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="similar/[type]/[id]"
           options={{
             headerShown: false,
           }}
@@ -520,49 +530,54 @@ const RootLayout: React.FC = () => {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <RouteGuard />
-      <QueryClientProvider client={queryClient}>
-        <SettingsProvider>
-          <StatusBar style={theme === "light" ? "dark" : "light"} />
-          <BottomSheetModalProvider>
-            <ThemeProvider value={navTheme}>
-              {/* Screens mount only once Inter is registered. Mounting them
+      <HelpProvider>
+        <RouteGuard />
+        <QueryClientProvider client={queryClient}>
+          <SettingsProvider>
+            <StatusBar style={theme === "light" ? "dark" : "light"} />
+            <BottomSheetModalProvider>
+              <ThemeProvider value={navTheme}>
+                {/* Screens mount only once Inter is registered. Mounting them
                   before that measured every string in the fallback font and
                   painted it in Inter: headings lost their tops and chip labels
                   lost their last letters. The splash still covers this wait. */}
-              {/* The offline bar lives above the screens rather than over them,
+                {/* The offline bar lives above the screens rather than over them,
                   so it pushes them down instead of covering a header. */}
-              <View style={{ flex: 1 }}>
-                <OfflineBanner onHeightChange={setOfflineHeight} />
-                {bootReady ? (
-                  <SafeAreaInsetsContext.Provider value={screenInsets}>
-                    {screens}
-                  </SafeAreaInsetsContext.Provider>
-                ) : null}
-              </View>
-              {/* The Cue long-press sheet sits above every screen, so a card
+                <View style={{ flex: 1 }}>
+                  <OfflineBanner onHeightChange={setOfflineHeight} />
+                  {bootReady && !pendingLaunchBlock ? (
+                    <SafeAreaInsetsContext.Provider value={screenInsets}>
+                      {screens}
+                    </SafeAreaInsetsContext.Provider>
+                  ) : null}
+                </View>
+                {/* The Cue long-press sheet sits above every screen, so a card
                   in any list opens the same sheet. */}
-              <CueMenuSheet />
-              {/* The update check runs after the first screen, and its sheet
+                <CueMenuSheet />
+                {/* The update check runs after the first screen, and its sheet
                   sits above every route so an update is offered wherever the
                   user is. It needs the sheet provider above it. */}
-              {bootReady ? <UpdateGate splashDone={splashDone} /> : null}
-              {/* A build that is more than 3 releases behind is fully blocked
+                {bootReady ? <UpdateGate splashDone={splashDone} /> : null}
+                {/* A build that is more than 3 releases behind is fully blocked
                   by this screen until the new APK is installed. */}
-              {bootReady ? <ForceUpdateGate splashDone={splashDone} /> : null}
-            </ThemeProvider>
-          </BottomSheetModalProvider>
-          <PortalHost />
-        </SettingsProvider>
-      </QueryClientProvider>
-      <ToastHost />
-      {!splashDone && (
-        <BrandSplash
-          ready={splashHandedOff && bootReady && cuesReady}
-          onShown={handleSplashShown}
-          onDone={handleSplashDone}
-        />
-      )}
+                {bootReady ? <ForceUpdateGate splashDone={splashDone} /> : null}
+              </ThemeProvider>
+            </BottomSheetModalProvider>
+            <PortalHost />
+          </SettingsProvider>
+        </QueryClientProvider>
+        <ToastHost />
+        {!splashDone && (
+          <BrandSplash
+            ready={
+              splashHandedOff && bootReady && cuesReady && startupCheckDone
+            }
+            skipFade={pendingLaunchBlock}
+            onShown={handleSplashShown}
+            onDone={handleSplashDone}
+          />
+        )}
+      </HelpProvider>
     </GestureHandlerRootView>
   );
 };

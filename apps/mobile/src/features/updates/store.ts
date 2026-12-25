@@ -51,13 +51,27 @@ interface UpdatesState {
   apkKey: ApkKey | null;
   remoteSize: number;
   progress: number;
+  /** Measured download speed in bytes per second; 0 when unknown. */
+  speed: number;
   error: string | null;
   /** The app must be updated before it is used again. */
   required: boolean;
   /** The installed build is more than 3 releases behind: block the whole UI. */
   hardBlocked: boolean;
+  /**
+   * The hard block was known before the app left the splash screen. Only then
+   * does the full-screen gate open; a block found later is saved for the next
+   * app start, so a running session is never interrupted.
+   */
+  launchBlocked: boolean;
   /** The manifest saved for a hard block, so the block survives offline. */
   hardBlockManifest: UpdateManifest | null;
+  /**
+   * The startup update check finished (or was not needed). The splash screen
+   * waits for this, so a hard block found on first launch is known before the
+   * home screen shows.
+   */
+  startupCheckDone: boolean;
   /** The dialog is open. Set false by "Later" or "Skip this version". */
   visible: boolean;
   downloadedPath: string | null;
@@ -75,6 +89,14 @@ const initialHardBlock = (): UpdateManifest | null => {
   return null;
 };
 
+// True while the app is still on its launch splash. It closes on the first
+// frame after the splash, so a late update answer never opens the gate mid-use.
+let launchGateOpen = true;
+export const closeLaunchGate = (): void => {
+  launchGateOpen = false;
+};
+export const isLaunchGateOpen = (): boolean => launchGateOpen;
+
 const initialBlockManifest = initialHardBlock();
 const initialPick = initialBlockManifest
   ? apkForDevice(initialBlockManifest)
@@ -86,10 +108,13 @@ const INITIAL: UpdatesState = {
   apkKey: initialPick?.key ?? null,
   remoteSize: initialPick?.apk.size ?? 0,
   progress: 0,
+  speed: 0,
   error: null,
   required: initialBlockManifest != null,
   hardBlocked: initialBlockManifest != null,
+  launchBlocked: initialBlockManifest != null,
   hardBlockManifest: initialBlockManifest,
+  startupCheckDone: false,
   visible: false,
   downloadedPath: null,
 };
@@ -141,5 +166,6 @@ export const isSnoozed = (): boolean => Date.now() < readSaved().snoozedUntil;
 
 export const resetUpdates = (): void => {
   writeSaved({ ...DEFAULTS });
+  launchGateOpen = true;
   useUpdatesStore.setState({ ...INITIAL });
 };

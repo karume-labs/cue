@@ -1,15 +1,15 @@
 import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { Download, RefreshCw } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, TouchableOpacity, View } from "react-native";
+import { MediaProgress } from "@/components/core/MediaProgress";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { openInstallSettings } from "@/features/updates/installer";
 import { currentVersion } from "@/features/updates/manifest";
 import {
   cancelDownload,
@@ -26,7 +26,6 @@ import {
   snooze,
   useUpdatesStore,
 } from "@/features/updates/store";
-import { APP_PACKAGE } from "@/lib/constants";
 import { useOverlayRegistration } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
@@ -49,6 +48,7 @@ const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
   const phase = useUpdatesStore((s) => s.phase);
   const manifest = useUpdatesStore((s) => s.manifest);
   const progress = useUpdatesStore((s) => s.progress);
+  const speed = useUpdatesStore((s) => s.speed);
   const error = useUpdatesStore((s) => s.error);
   const required = useUpdatesStore((s) => s.required);
   const hardBlocked = useUpdatesStore((s) => s.hardBlocked);
@@ -57,20 +57,20 @@ const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
   const [permissionNeeded, setPermissionNeeded] = useState(false);
   const snapPoints = useMemo(() => ["58%"], []);
 
-  // Ask while the branded splash is still showing. A hard block is then known
-  // before the first screen is usable, and a normal sheet waits for splashDone.
+  // Ask right away while the branded splash is still showing. A hard block is
+  // then known before the first screen is usable, and a normal sheet waits for
+  // splashDone. The splash holds until this check finishes.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      void checkForUpdates();
-    }, 800);
-    return () => clearTimeout(timer);
+    void checkForUpdates();
   }, []);
 
   // Coming back to the app is a natural moment to look again, but the store
   // keeps it to one check every few hours.
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") void checkForUpdates();
+      // A check on return to the app stays quiet: it never opens a sheet over
+      // a screen the user is already using.
+      if (state === "active") void checkForUpdates(false, false);
     });
     return () => subscription.remove();
   }, []);
@@ -232,18 +232,13 @@ const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
                 {sizeLine}
               </Text>
               {phase === "downloading" ? (
-                <View className="gap-2">
-                  <View className="h-2 overflow-hidden rounded-md bg-muted">
-                    <View
-                      className="h-full rounded-md bg-primary"
-                      style={{ width: `${Math.round(progress * 100)}%` }}
-                    />
-                  </View>
-                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    {Math.round(progress * 100)}% downloaded · keeps going if
-                    you close this sheet
-                  </Text>
-                </View>
+                <MediaProgress
+                  progress={progress}
+                  state="downloading"
+                  speed={speed}
+                  totalBytes={remoteSize}
+                  note="Keeps going if you close this sheet"
+                />
               ) : null}
               {error ? (
                 <Text className="text-[14px] leading-[20px] text-destructive">
@@ -251,17 +246,11 @@ const UpdateGate: React.FC<UpdateGateProps> = ({ splashDone }) => {
                 </Text>
               ) : null}
               {permissionNeeded ? (
-                <View className="gap-2 rounded-md bg-muted/50 p-3">
+                <View className="rounded-md bg-muted/50 p-3">
                   <Text className="text-[14px] leading-[20px] text-foreground">
-                    Android needs your permission before Cue can install the
-                    update.
+                    App installs are off. Turn them on in Settings or in
+                    onboarding, then tap Install again.
                   </Text>
-                  <TouchableOpacity
-                    onPress={() => void openInstallSettings(APP_PACKAGE)}
-                    className={`self-start ${filledClass}`}
-                  >
-                    <Text className={filledLabelClass}>Allow installs</Text>
-                  </TouchableOpacity>
                 </View>
               ) : null}
             </View>

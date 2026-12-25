@@ -71,7 +71,7 @@ class SettingsPermissionModule : Module() {
     // we poll for the grant and pull the app back to the foreground the moment
     // it happens. The OnActivityResult path remains as a fallback for when the
     // user backs out without toggling.
-    AsyncFunction("requestWriteSettings") { promise: Promise ->
+    AsyncFunction("onboardingRequestWriteSettings") { promise: Promise ->
       val context = appContext.reactContext
       val activity = appContext.currentActivity
       if (context == null || activity == null) {
@@ -98,7 +98,7 @@ class SettingsPermissionModule : Module() {
 
     // Opens the system "install unknown apps" page for this app. The same
     // pattern as write settings: poll for the grant, then come back to Cue.
-    AsyncFunction("requestInstallApps") { promise: Promise ->
+    AsyncFunction("onboardingRequestInstallApps") { promise: Promise ->
       val context = appContext.reactContext
       val activity = appContext.currentActivity
       if (context == null || activity == null) {

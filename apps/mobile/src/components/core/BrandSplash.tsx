@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PRIMARY } from "@/lib/colors";
 
 // The native splash draws the same image at expo-splash-screen's default
 // imageWidth of 100 dp, which shows the reel at 152 px on this 416 dpi phone.
@@ -19,6 +18,8 @@ const KARUME_LOGO = require("@/../assets/credits/karume.png");
 interface BrandSplashProps {
   /** The app is ready, so the overlay can fade straight into the first screen. */
   ready: boolean;
+  /** Go straight to the screen behind with no fade, e.g. an update block. */
+  skipFade?: boolean;
   /** Called once the overlay is on screen so the native splash can hide. */
   onShown: () => void;
   onDone: () => void;
@@ -29,6 +30,7 @@ interface BrandSplashProps {
 // the maker line on the WhatsApp start screen.
 export const BrandSplash: React.FC<BrandSplashProps> = ({
   ready,
+  skipFade = false,
   onShown,
   onDone,
 }) => {
@@ -52,6 +54,12 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
 
   useEffect(() => {
     if (!ready || !shown || !minShown) return;
+    // A launch update block takes over with no fade: the splash goes away in
+    // the same commit that opens the block, so the home screen never shows.
+    if (skipFade) {
+      onDone();
+      return;
+    }
     const fade = Animated.timing(opacity, {
       toValue: 0,
       duration: FADE_MS,
@@ -61,7 +69,7 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
       if (finished) onDone();
     });
     return () => fade.stop();
-  }, [ready, shown, minShown, opacity, onDone]);
+  }, [ready, shown, minShown, skipFade, opacity, onDone]);
 
   const handleLayout = () => {
     if (shownRef.current) return;
@@ -101,11 +109,11 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
         }}
       >
         <View className="flex-row items-center gap-2">
-          {/* The Karume Labs mark in the same purple as the other icons, no
-              backing tile, so it sits clean on the black splash. */}
+          {/* The actual Karume Labs mark in its own colours, straight on the
+              black splash with no tile or white background behind it. */}
           <Image
             source={KARUME_LOGO}
-            style={{ width: 28, height: 28, tintColor: PRIMARY }}
+            style={{ width: 30, height: 30 }}
             resizeMode="contain"
           />
           <Text className="text-[13px] leading-[18px] font-semibold tracking-[0.3px] text-white">

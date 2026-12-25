@@ -1,3 +1,4 @@
+import { formatEta } from "@/lib/format";
 import {
   clearResumeRecord,
   clearUpdateFiles,
@@ -5,6 +6,7 @@ import {
   updateFilePath,
 } from "./downloader";
 import { runInstaller } from "./installer";
+import { nextLaunchBlocked } from "./launchBlock";
 import {
   apkForDevice,
   currentVersion,
@@ -20,6 +22,7 @@ import {
 } from "./progressNotification";
 import {
   forgetHardBlock,
+  isLaunchGateOpen,
   isSnoozed,
   markChecked,
   rememberHardBlock,
@@ -58,11 +61,35 @@ const messageOf = (error: unknown): string =>
  * Reads the update file. At startup this is quiet: a failure leaves the app
  * alone. From Settings (`force`) the reason is shown.
  */
-export const checkForUpdates = async (force = false): Promise<void> => {
-  if (!force && !shouldCheckNow()) return;
+export const checkForUpdates = async (
+  force = false,
+  allowPrompt = true,
+): Promise<void> => {
+  // Releases the splash hold, whatever the result of the check.
+  const finishStartupCheck = () => {
+    if (!useUpdatesStore.getState().startupCheckDone) {
+      setUpdatesState({ startupCheckDone: true });
+    }
+  };
+  if (!force && !shouldCheckNow()) {
+    finishStartupCheck();
+    return;
+  }
   const { phase } = useUpdatesStore.getState();
-  if (phase === "downloading" || phase === "ready") return;
+  if (phase === "downloading" || phase === "ready") {
+    finishStartupCheck();
+    return;
+  }
+  // Classify the check before it starts: the startup check is the one that runs
+  // before `startupCheckDone`. A later check must never open the gate.
+  const startupCheck = !useUpdatesStore.getState().startupCheckDone;
   setUpdatesState({ phase: "checking", error: null });
+  let finished = false;
+  const markDone = () => {
+    if (finished) return;
+    finished = true;
+    finishStartupCheck();
+  };
   try {
     const manifest = await fetchUpdateManifest();
     markChecked();
@@ -79,9 +106,11 @@ export const checkForUpdates = async (force = false): Promise<void> => {
         error: null,
         required: false,
         hardBlocked: false,
+        launchBlocked: false,
         hardBlockManifest: null,
         visible: force,
       });
+      markDone();
       return;
     }
     const pick = apkForDevice(manifest);
@@ -101,22 +130,35 @@ export const checkForUpdates = async (force = false): Promise<void> => {
       apkKey: pick.key,
       remoteSize: pick.apk.size,
       progress: 0,
+      speed: 0,
       error: null,
       required,
       hardBlocked,
+      // A block found by the startup check opens the gate as soon as the
+      // splash ends. A block found by a later check waits for the next start
+      // (it is saved as hardBlockManifest).
+      launchBlocked: nextLaunchBlocked({
+        hardBlocked,
+        wasLaunchBlocked: useUpdatesStore.getState().launchBlocked,
+        startupCheck,
+        gateOpen: isLaunchGateOpen(),
+      }),
       hardBlockManifest: hardBlocked ? manifest : null,
       downloadedPath: null,
-      // A hard block is drawn by the full-screen gate, never by the sheet.
-      visible: !hardBlocked && (!quiet || force),
+      // A hard block is drawn by the full-screen gate, never by the sheet. A
+      // quiet foreground check never opens the sheet over the running app.
+      visible: allowPrompt && !hardBlocked && (!quiet || force),
     });
+    markDone();
   } catch (error) {
     // Keep a saved hard block active: being offline must not unlock the app.
     const current = useUpdatesStore.getState();
     setUpdatesState({
       phase: "error",
       error: messageOf(error),
-      visible: force && !current.hardBlocked,
+      visible: allowPrompt && force && !current.hardBlocked,
     });
+    markDone();
   }
 };
 
@@ -129,24 +171,48 @@ export const startDownload = (): Promise<void> => {
     if (!apk) return;
     const path = updateFilePath(manifest.versionCode, apkKey);
     cancelToken = { cancelled: false };
-    setUpdatesState({ phase: "downloading", error: null });
+    setUpdatesState({
+      phase: "downloading",
+      error: null,
+      progress: 0,
+      speed: 0,
+    });
     let lastNotice = 0;
+    let lastWritten = 0;
+    let lastSample = Date.now();
+    let speed = 0;
     try {
       const uri = await downloadApk(
         apk.url,
         path,
         (fraction, written, total) => {
           const clamped = Math.min(1, Math.max(0, fraction));
-          setUpdatesState({ progress: clamped });
+          const now = Date.now();
+          const dt = (now - lastSample) / 1000;
+          // Speed is smoothed over the last samples so the ETA does not jump.
+          if (dt >= 0.25) {
+            const delta = written - lastWritten;
+            if (delta > 0) {
+              const instant = delta / dt;
+              speed = speed > 0 ? speed * 0.6 + instant * 0.4 : instant;
+            } else if (dt > 3) {
+              speed = 0;
+            }
+            lastWritten = written;
+            lastSample = now;
+          }
+          setUpdatesState({ progress: clamped, speed });
           // Status bar progress while Cue is in the background, at most four
           // updates a second.
-          const now = Date.now();
           if (now - lastNotice > 250) {
             lastNotice = now;
+            const totalBytes = total || apk.size;
+            const eta = speed > 0 ? (totalBytes * (1 - clamped)) / speed : 0;
+            const etaText = eta > 0 ? formatEta(eta) : "";
             void updateDownloadNotice(
               clamped * 100,
               manifest.version,
-              `${formatSize(written)} of ${formatSize(total || apk.size)}`,
+              `${formatSize(written)} of ${formatSize(totalBytes)}${etaText ? ` · ${etaText}` : ""}`,
             );
           }
         },
@@ -160,6 +226,7 @@ export const startDownload = (): Promise<void> => {
         phase: "ready",
         downloadedPath: uri,
         progress: 1,
+        speed: 0,
         visible: true,
       });
     } catch (error) {
@@ -167,6 +234,7 @@ export const startDownload = (): Promise<void> => {
       setUpdatesState({
         phase: "available",
         error: messageOf(error),
+        speed: 0,
       });
     } finally {
       cancelToken = null;
@@ -181,7 +249,7 @@ export const cancelDownload = (): void => {
   if (cancelToken) cancelToken.cancelled = true;
   void clearUpdateDownloadNotice();
   void clearResumeRecord();
-  setUpdatesState({ phase: "available", progress: 0 });
+  setUpdatesState({ phase: "available", progress: 0, speed: 0 });
 };
 
 /** Opens the Android installer on the file. */
@@ -201,7 +269,12 @@ export const installUpdate = async (onPermissionNeeded: () => void) => {
 
 /** Removes the downloaded file once the dialog is closed for good. */
 export const discardDownload = async (): Promise<void> => {
-  setUpdatesState({ downloadedPath: null, progress: 0, phase: "idle" });
+  setUpdatesState({
+    downloadedPath: null,
+    progress: 0,
+    speed: 0,
+    phase: "idle",
+  });
   await clearUpdateFiles();
 };
 

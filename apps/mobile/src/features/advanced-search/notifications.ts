@@ -17,6 +17,9 @@ let channelsReady = false;
 let permission: boolean | null = null;
 let lastPosted = { percent: -1, at: 0 };
 
+// Notifications are allowed in onboarding. In the app the permission is only
+// checked, never asked for: no system dialog opens during normal use.
+
 const MIN_PERCENT_STEP = 1;
 const MIN_INTERVAL_MS = 1000;
 
@@ -43,20 +46,16 @@ export const ensureChannels = async (): Promise<void> => {
 };
 
 /**
- * Asks once. A refusal is remembered for the session and never blocks the
- * download: the screens show the same progress.
+ * Checks the notification grant once. It never asks: the permission belongs to
+ * onboarding, and a missing grant never blocks the download because the
+ * screens show the same progress.
  */
-export const requestNotificationPermission = async (): Promise<boolean> => {
+export const checkNotificationGrant = async (): Promise<boolean> => {
   if (permission !== null) return permission;
   try {
     await ensureChannels();
     const current = await Notifications.getPermissionsAsync();
-    if (current.granted) {
-      permission = true;
-      return true;
-    }
-    const asked = await Notifications.requestPermissionsAsync();
-    permission = asked.granted;
+    permission = current.granted;
   } catch (error) {
     console.warn("[advanced-search] permission check failed", error);
     permission = false;

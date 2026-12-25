@@ -48,6 +48,7 @@ import {
   type TmdbKeySlideHandle,
 } from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
+import { requestOnboardingPermission } from "@/features/onboarding/permissions";
 import { useResponsive } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
@@ -229,8 +230,8 @@ const OnboardingScreen: React.FC = () => {
   const [lockedHint, setLockedHint] = useState(false);
   const [keyValid, setKeyValid] = useState(false);
   const [checkingKey, setCheckingKey] = useState(false);
-  // Saving to the gallery is offered here, but a "no" never blocks the way
-  // forward: save asks again at the moment the user saves a clip.
+  // A "no" on the gallery step never blocks the way forward. Saving later
+  // only checks the grant and points to Settings or onboarding.
   const [galleryAllowed, setGalleryAllowed] = useState(false);
   const [permissions, setPermissions] = useState<PermissionState>({
     notifications: false,
@@ -297,6 +298,14 @@ const OnboardingScreen: React.FC = () => {
     );
   };
 
+  const permissionGranted = (type: PermissionSlideType): boolean => {
+    if (type === "notifications") return permissions.notifications;
+    if (type === "writeSettings") return permissions.writeSettings;
+    if (type === "allFiles") return permissions.allFiles;
+    if (type === "installApps") return permissions.installApps;
+    return galleryAllowed;
+  };
+
   // Only finished steps let the pager move, so every step is done through the
   // one CTA that owns its action.
   const isSlideReady = (slide: OnboardingSlide): boolean => {
@@ -345,7 +354,7 @@ const OnboardingScreen: React.FC = () => {
     // has its own slide.
     if (!folderPath && !getCueDirectoryPath()) {
       try {
-        const defaultPath = await setDefaultCueDirectory(false);
+        const defaultPath = await setDefaultCueDirectory();
         updateFolderPath(defaultPath);
       } catch (error) {
         console.error("Failed to create default Cue directory:", error);
@@ -359,24 +368,7 @@ const OnboardingScreen: React.FC = () => {
   // the slide shows the granted state at once.
   const requestPermission = useCallback(
     async (type: PermissionSlideType): Promise<boolean> => {
-      try {
-        if (type === "notifications") {
-          await Notifications.requestPermissionsAsync().catch(() => null);
-        } else if (type === "writeSettings") {
-          await SettingsPermission.requestWriteSettings().catch(() => false);
-        } else if (type === "allFiles") {
-          await TorrentDaemon.requestAllFilesAccess().catch(() => false);
-        } else if (type === "installApps") {
-          await SettingsPermission.requestInstallApps?.().catch(() => false);
-        } else if (type === "mediaLibrary") {
-          const media = await MediaLibrary.requestPermissionsAsync(true).catch(
-            () => null,
-          );
-          return media?.granted === true;
-        }
-      } finally {
-        // The state is refreshed below; the caller reads its own result.
-      }
+      await requestOnboardingPermission(type);
       const next = await refreshPermissions();
       if (type === "notifications") return next.notifications;
       if (type === "writeSettings") return next.writeSettings;
@@ -386,14 +378,6 @@ const OnboardingScreen: React.FC = () => {
     },
     [refreshPermissions],
   );
-
-  const permissionGranted = (type: PermissionSlideType): boolean => {
-    if (type === "notifications") return permissions.notifications;
-    if (type === "writeSettings") return permissions.writeSettings;
-    if (type === "allFiles") return permissions.allFiles;
-    if (type === "installApps") return permissions.installApps;
-    return galleryAllowed;
-  };
 
   // The single onboarding CTA. It does the step's own action and then moves
   // to the next step, so no step can be skipped with a second button.
@@ -435,7 +419,7 @@ const OnboardingScreen: React.FC = () => {
         if (picked) {
           updateFolderPath(picked);
         } else {
-          const defaultPath = await setDefaultCueDirectory(false);
+          const defaultPath = await setDefaultCueDirectory();
           updateFolderPath(defaultPath);
         }
       }

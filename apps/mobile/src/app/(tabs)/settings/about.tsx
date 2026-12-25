@@ -18,6 +18,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { MediaProgress } from "@/components/core/MediaProgress";
 import {
   GithubIcon,
   LinkedinIcon,
@@ -26,6 +27,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { HelpTouchable } from "@/features/help";
+import { HELP } from "@/features/help/catalog";
 import { currentVersion } from "@/features/updates/manifest";
 import {
   cancelDownload,
@@ -56,20 +59,21 @@ const AboutScreen = () => {
   const manifest = useUpdatesStore((state) => state.manifest);
   const remoteSize = useUpdatesStore((state) => state.remoteSize);
   const progress = useUpdatesStore((state) => state.progress);
+  const speed = useUpdatesStore((state) => state.speed);
   const updateError = useUpdatesStore((state) => state.error);
-  const percent = Math.round(progress * 100);
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar translucent backgroundColor="transparent" />
       <SafeAreaView edges={["top"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <TouchableOpacity
+          <HelpTouchable
+            help={HELP.back}
             onPress={() => router.back()}
             className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </TouchableOpacity>
+          </HelpTouchable>
           <Text variant="title" className="text-foreground">
             About
           </Text>
@@ -195,7 +199,7 @@ const AboutScreen = () => {
                   {phase === "available" && manifest
                     ? `Version ${manifest.version} is ready`
                     : phase === "downloading"
-                      ? `Downloading update · ${percent}%`
+                      ? "Downloading update"
                       : phase === "ready"
                         ? "Update downloaded"
                         : "Check for updates"}
@@ -219,12 +223,13 @@ const AboutScreen = () => {
 
           {phase === "downloading" && (
             <View className="px-5 pb-4">
-              <View className="h-2 overflow-hidden rounded-md bg-muted">
-                <View
-                  className="h-full rounded-md bg-primary"
-                  style={{ width: `${Math.max(2, percent)}%` }}
-                />
-              </View>
+              <MediaProgress
+                className="mb-3"
+                progress={progress}
+                state="downloading"
+                speed={speed}
+                totalBytes={remoteSize}
+              />
               <TouchableOpacity
                 onPress={cancelDownload}
                 className="self-start pt-3"

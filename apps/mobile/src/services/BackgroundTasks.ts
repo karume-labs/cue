@@ -40,7 +40,7 @@ TaskManager.defineTask(BACKGROUND_MOVIE_UPDATER, async () => {
     // The update check also runs while the app is closed. When a newer build is
     // there, the update sheet opens the next time the app is in front.
     try {
-      await checkForUpdates();
+      await checkForUpdates(false, false);
     } catch (error) {
       console.error("Background update check failed:", error);
     }

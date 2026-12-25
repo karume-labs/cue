@@ -1,6 +1,7 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 import {
+  BookOpen,
   ChevronRight,
   Gauge,
   History as HistoryIcon,
@@ -10,11 +11,12 @@ import {
   Plane,
   RotateCcw,
   Sparkles,
+  Star,
   Subtitles,
   Sun,
 } from "lucide-react-native";
 import { useRef } from "react";
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { Linking, ScrollView, TouchableOpacity, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -32,7 +34,7 @@ import SubtitlePreferencesSheet from "@/features/settings/components/SubtitlePre
 import TmdbKeySettings from "@/features/settings/components/TmdbKeySettings";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { tabBarSpace } from "@/lib/constants";
+import { STAR_GUIDE_URL, tabBarSpace } from "@/lib/constants";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
 import { markThemeTap } from "@/lib/themeTiming";
@@ -75,6 +77,7 @@ const SettingsScreen = () => {
     (state) => Object.keys(state.watchHistory).length,
   );
   const watchHistoryEnabled = settings.watchHistoryEnabled !== false;
+  const repoStarred = useAppStore((state) => state.repoStarred);
 
   const openSubtitlePrefs = () => {
     subtitleSheetRef.current?.present();
@@ -336,6 +339,66 @@ const SettingsScreen = () => {
                 as={RotateCcw}
                 size={18}
                 className="text-muted-foreground/60"
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View className="mt-8 px-5">
+          <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
+            Support Cue
+          </Text>
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
+            <View className="flex-row items-center justify-between p-5">
+              <View className="flex-row items-center gap-4 flex-1 pr-3">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+                  <Icon as={Star} className="text-primary" size={20} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                    Star Cue reminder
+                  </Text>
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                    {repoStarred
+                      ? "You starred Cue. Thank you for supporting the project."
+                      : "Shows a card on Home until you star the GitHub repo. Stars help others find Cue."}
+                  </Text>
+                </View>
+              </View>
+              <Switch
+                checked={settings.starNudgeEnabled !== false}
+                onCheckedChange={(value) =>
+                  updateSettings({ starNudgeEnabled: value })
+                }
+                accessibilityLabel="Star Cue reminder"
+              />
+            </View>
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL(STAR_GUIDE_URL).catch(() => {});
+              }}
+              activeOpacity={0.7}
+              accessibilityRole="link"
+              accessibilityLabel="How to star Cue"
+              className="flex-row items-center justify-between p-5 border-t border-border/10"
+            >
+              <View className="flex-row items-center gap-4 flex-1 pr-3">
+                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+                  <Icon as={BookOpen} className="text-primary" size={20} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                    How to star Cue
+                  </Text>
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                    Guide with screenshots and a video
+                  </Text>
+                </View>
+              </View>
+              <Icon
+                as={ChevronRight}
+                className="text-muted-foreground/50"
+                size={18}
               />
             </TouchableOpacity>
           </View>

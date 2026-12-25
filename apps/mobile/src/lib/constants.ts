@@ -55,5 +55,9 @@ export const FLOATING_BUTTON_STACK_OFFSET =
 
 export const PORTFOLIO_URL = "https://karume.one";
 export const GITHUB_URL = "https://github.com/karume-labs";
+// The Cue repository. Stars help other people find the app.
+export const REPO_URL = "https://github.com/karume-labs/cue";
+// Guide on the site: how to star the repo, with screenshots and a video.
+export const STAR_GUIDE_URL = "https://cue.karume.one/blog/how-to-star-cue";
 export const LINKEDIN_URL = "https://linkedin.com/in/daniel-karume";
 export const TWITTER_URL = "https://twitter.com/karume_lab";

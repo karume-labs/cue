@@ -8,13 +8,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { MediaProgress } from "@/components/core/MediaProgress";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { APP_PACKAGE } from "@/lib/constants";
 import { useOverlayRegistration } from "@/lib/overlayGate";
 import { useThemeColors } from "@/lib/useThemeColors";
 import { StreamService } from "@/services/StreamService";
-import { openInstallSettings } from "./installer";
 import { currentVersion, versionsBehind } from "./manifest";
 import {
   cancelDownload,
@@ -30,21 +29,34 @@ interface ForceUpdateGateProps {
   splashDone: boolean;
 }
 
+interface GateAction {
+  label: string;
+  primary?: boolean;
+  icon?: typeof Download;
+  onPress: () => void;
+}
+
 // Full-screen block for builds that are more than 3 releases behind. The
 // screen can not be dismissed: there is no Later, no Skip and no back action.
 // The block survives an offline restart, and the download/install lifecycle
-// stays on this screen until the new APK is installed.
+// stays on this screen until the new APK is installed. The message reads from
+// the top and the buttons stay pinned to the bottom, with the main action on
+// the right and both buttons the same size.
 const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
   const colors = useThemeColors();
   const hardBlocked = useUpdatesStore((s) => s.hardBlocked);
+  // Latched at launch: a hard block found later waits for the next app start,
+  // so the user is never taken off a screen they are already using.
+  const launchBlocked = useUpdatesStore((s) => s.launchBlocked);
   const manifest = useUpdatesStore((s) => s.manifest);
   const phase = useUpdatesStore((s) => s.phase);
   const progress = useUpdatesStore((s) => s.progress);
+  const speed = useUpdatesStore((s) => s.speed);
   const error = useUpdatesStore((s) => s.error);
   const remoteSize = useUpdatesStore((s) => s.remoteSize);
   const apkKey = useUpdatesStore((s) => s.apkKey);
   const [permissionNeeded, setPermissionNeeded] = useState(false);
-  const show = hardBlocked && splashDone;
+  const show = launchBlocked && hardBlocked && splashDone;
 
   // Hardware back must not leave the block or reveal the app under it.
   useEffect(() => {
@@ -76,18 +88,89 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
       : null;
   const canInstall = Boolean(apkKey && manifest);
 
-  const buttonClass =
-    "min-h-11 items-center justify-center rounded-md px-4 py-2.5";
-  const outlineButton = `${buttonClass} border border-border`;
-  const filledButton = `${buttonClass} bg-primary flex-row gap-2`;
-  const labelClass = "text-[15px] leading-[22px] font-semibold text-foreground";
-  const filledLabelClass =
-    "text-[15px] leading-[22px] font-semibold text-primary-foreground";
+  // The main action always sits on the right; any second action sits on the
+  // left and takes the same width.
+  const secondary: GateAction | null =
+    phase === "available" && canInstall
+      ? {
+          label: "Check for updates",
+          onPress: () => void checkForUpdates(true),
+        }
+      : phase === "downloading"
+        ? { label: "Cancel download", onPress: cancelDownload }
+        : null;
+
+  const primary: GateAction | null =
+    phase === "available" && canInstall
+      ? {
+          label: error ? "Try download again" : "Update now",
+          primary: true,
+          icon: Download,
+          onPress: () => void startDownload(),
+        }
+      : phase === "available" && !canInstall
+        ? {
+            label: "Check again",
+            primary: true,
+            onPress: () => void checkForUpdates(true),
+          }
+        : phase === "downloading"
+          ? null
+          : phase === "ready"
+            ? {
+                label: "Install update",
+                primary: true,
+                onPress: () =>
+                  void installUpdate(() => setPermissionNeeded(true)),
+              }
+            : phase === "checking"
+              ? {
+                  label: "Check again",
+                  primary: true,
+                  onPress: () => void checkForUpdates(true),
+                }
+              : {
+                  label: error ? "Try again" : "Check for updates",
+                  primary: true,
+                  icon: RefreshCw,
+                  onPress: () => void checkForUpdates(true),
+                };
+
+  const renderAction = (action: GateAction) => (
+    <TouchableOpacity
+      key={action.label}
+      onPress={action.onPress}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      className={`min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-md px-4 py-3 ${
+        action.primary ? "bg-primary" : "border border-border bg-card"
+      }`}
+    >
+      {action.icon ? (
+        <Icon
+          as={action.icon}
+          size={16}
+          className={
+            action.primary ? "text-primary-foreground" : "text-foreground"
+          }
+        />
+      ) : null}
+      <Text
+        className={`text-[15px] leading-[22px] font-semibold ${
+          action.primary ? "text-primary-foreground" : "text-foreground"
+        }`}
+      >
+        {action.label}
+      </Text>
+    </TouchableOpacity>
+  );
 
   return (
     <Modal
       visible={show}
-      animationType="fade"
+      // No fade: the home screen behind must never show for a frame before the
+      // gate covers it.
+      animationType="none"
       statusBarTranslucent
       onRequestClose={() => {}}
     >
@@ -96,15 +179,15 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
         style={{ flex: 1, backgroundColor: colors.background }}
       >
         <ScrollView
+          style={{ flex: 1 }}
           contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: "center",
             paddingHorizontal: 24,
-            paddingVertical: 32,
+            paddingTop: 28,
+            paddingBottom: 24,
           }}
           showsVerticalScrollIndicator={false}
         >
-          <View className="mb-4 flex-row items-center gap-3">
+          <View className="mb-6 flex-row items-center gap-3">
             <View className="size-12 items-center justify-center rounded-md bg-primary/15">
               <Icon as={ShieldAlert} size={24} className="text-primary" />
             </View>
@@ -123,7 +206,7 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
               ? `You are on build ${current.versionCode}. It is ${behind} updates behind the newest build (${manifest.versionCode}).`
               : "This version of Cue is too old to use. Connect to the internet and update to continue."}
           </Text>
-          <Text className="mb-4 text-[14px] leading-[20px] text-muted-foreground">
+          <Text className="mb-6 text-[14px] leading-[20px] text-muted-foreground">
             Your library, downloads, watch history, and settings stay safe.
             After the update, Cue opens with everything in place.
           </Text>
@@ -138,7 +221,7 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
           ) : null}
 
           {manifest && phase !== "idle" && phase !== "checking" ? (
-            <View className="gap-3 mb-4">
+            <View className="gap-3 mb-6">
               {manifest.notes?.length ? (
                 <View className="gap-1">
                   {manifest.notes.map((note) => (
@@ -160,18 +243,14 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
           ) : null}
 
           {phase === "downloading" ? (
-            <View className="gap-2 mb-4">
-              <View className="h-2 overflow-hidden rounded-md bg-muted">
-                <View
-                  className="h-full rounded-md bg-primary"
-                  style={{ width: `${Math.round(progress * 100)}%` }}
-                />
-              </View>
-              <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                {Math.round(progress * 100)}% downloaded · keep Cue open until
-                the download finishes
-              </Text>
-            </View>
+            <MediaProgress
+              className="mb-6"
+              progress={progress}
+              state="downloading"
+              speed={speed}
+              totalBytes={remoteSize}
+              note="Keep Cue open until the download finishes"
+            />
           ) : null}
 
           {error ? (
@@ -181,100 +260,22 @@ const ForceUpdateGate: React.FC<ForceUpdateGateProps> = ({ splashDone }) => {
           ) : null}
 
           {permissionNeeded ? (
-            <View className="gap-2 rounded-md bg-muted/50 p-3 mb-4">
+            <View className="rounded-md border border-border/60 bg-muted/50 p-3 mb-4">
               <Text className="text-[14px] leading-[20px] text-foreground">
-                Android needs your permission before Cue can install the update.
+                App installs are off. Turn them on in Settings or in onboarding,
+                then tap Install update again.
               </Text>
-              <TouchableOpacity
-                onPress={() => void openInstallSettings(APP_PACKAGE)}
-                className={`self-start ${filledButton}`}
-              >
-                <Text className={filledLabelClass}>Allow installs</Text>
-              </TouchableOpacity>
             </View>
           ) : null}
-
-          <View className="mt-2 flex-row flex-wrap items-center gap-3">
-            {phase === "available" && canInstall ? (
-              <TouchableOpacity
-                onPress={() => void startDownload()}
-                className={filledButton}
-              >
-                <Icon
-                  as={Download}
-                  size={16}
-                  className="text-primary-foreground"
-                />
-                <Text className={filledLabelClass}>
-                  {error ? "Try download again" : "Update now"}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-
-            {phase === "downloading" ? (
-              <TouchableOpacity
-                onPress={cancelDownload}
-                className={outlineButton}
-              >
-                <Text className={labelClass}>Cancel download</Text>
-              </TouchableOpacity>
-            ) : null}
-
-            {phase === "ready" ? (
-              <TouchableOpacity
-                onPress={() =>
-                  void installUpdate(() => setPermissionNeeded(true))
-                }
-                className={filledButton}
-              >
-                <Text className={filledLabelClass}>Install update</Text>
-              </TouchableOpacity>
-            ) : null}
-
-            {phase === "checking" ? (
-              <TouchableOpacity
-                onPress={() => void checkForUpdates(true)}
-                className={outlineButton}
-              >
-                <Text className={labelClass}>Check again</Text>
-              </TouchableOpacity>
-            ) : null}
-
-            {phase === "available" && !canInstall ? (
-              <TouchableOpacity
-                onPress={() => void checkForUpdates(true)}
-                className={filledButton}
-              >
-                <Text className={filledLabelClass}>Check again</Text>
-              </TouchableOpacity>
-            ) : null}
-
-            {phase === "error" || phase === "idle" ? (
-              <TouchableOpacity
-                onPress={() => void checkForUpdates(true)}
-                className={filledButton}
-              >
-                <Icon
-                  as={RefreshCw}
-                  size={16}
-                  className="text-primary-foreground"
-                />
-                <Text className={filledLabelClass}>
-                  {error ? "Try again" : "Check for updates"}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-
-            {phase === "available" ? (
-              <TouchableOpacity
-                onPress={() => void checkForUpdates(true)}
-                className={outlineButton}
-              >
-                <Text className={labelClass}>Check for updates</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
         </ScrollView>
+
+        {/* Pinned action bar: equal-width buttons, main action on the right. */}
+        {(secondary || primary) && (
+          <View className="flex-row gap-3 border-t border-border/40 px-6 pb-4 pt-3">
+            {secondary ? renderAction(secondary) : null}
+            {primary ? renderAction(primary) : null}
+          </View>
+        )}
       </SafeAreaView>
     </Modal>
   );

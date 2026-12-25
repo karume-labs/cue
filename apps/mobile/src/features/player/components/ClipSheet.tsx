@@ -5,7 +5,13 @@ import {
   BottomSheetScrollView,
   BottomSheetTextInput,
 } from "@gorhom/bottom-sheet";
-import { ChevronDown, Play, RotateCcw, Scissors } from "lucide-react-native";
+import {
+  Camera,
+  ChevronDown,
+  Play,
+  RotateCcw,
+  Scissors,
+} from "lucide-react-native";
 import { forwardRef, useCallback, useEffect, useId, useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
@@ -35,6 +41,8 @@ interface ClipSheetProps {
   onExport: () => void;
   /** Keeps the moment and its note, without cutting a file out of the video. */
   onSave: () => void;
+  /** Opens the photo editor at the current moment. */
+  onMakePhoto?: () => void;
   /** Hides the sheet and lets the recording run in the player. */
   onMinimise: () => void;
   /** Leaves the editor and throws the marked range away. */
@@ -67,6 +75,7 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
       onPreview,
       onExport,
       onSave,
+      onMakePhoto,
       onMinimise,
       onCancel,
       onClose,
@@ -273,6 +282,28 @@ const ClipSheet = forwardRef<BottomSheetModal, ClipSheetProps>(
               Keep moment
             </Text>
           </TouchableOpacity>
+
+          {onMakePhoto && (
+            <TouchableOpacity
+              onPress={onMakePhoto}
+              disabled={exporting}
+              accessibilityLabel="Save a photo of this moment"
+              className={`h-11 rounded-md flex-row items-center justify-center gap-2 mt-2 border ${exporting ? "bg-muted/40 border-border/30" : "bg-muted border-border/60"}`}
+            >
+              <Icon
+                as={Camera}
+                size={15}
+                className={
+                  exporting ? "text-muted-foreground/60" : "text-foreground"
+                }
+              />
+              <Text
+                className={`text-[15px] leading-[22px] font-semibold ${exporting ? "text-muted-foreground/60" : "text-foreground"}`}
+              >
+                Save photo · {formatTime(currentTime)}
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <BottomSheetTextInput
             value={note}

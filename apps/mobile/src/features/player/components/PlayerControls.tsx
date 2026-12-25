@@ -250,7 +250,8 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
         </View>
         <Text
           className="text-white font-bold text-[17px] leading-[22px] flex-1 text-center mx-3"
-          numberOfLines={2}
+          numberOfLines={1}
+          ellipsizeMode="tail"
           pointerEvents="none"
         >
           {title}

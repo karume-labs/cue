@@ -17,7 +17,9 @@ export interface ReelEntry {
   liked: boolean;
   /** A still from inside the range, shown while the video loads. */
   poster?: string;
-  /** How to reach the file: a cut clip, or the film the moment came from. */
+  /** "photo" shows a still image page instead of a video. */
+  kind?: "video" | "photo";
+  /** How to reach the file: a cut clip, a photo, or the film the moment came from. */
   path?: string;
   galleryUri?: string;
   mode?: string;

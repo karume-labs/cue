@@ -36,6 +36,8 @@ export interface Clip {
   path: string;
   /** Set when a video file was asked for: an empty path then means it failed. */
   exported?: boolean;
+  /** "photo" for a saved frame; older clips have no kind and are videos. */
+  kind?: "video" | "photo";
   galleryUri?: string;
   /** A still picked from inside the clip, for the card. */
   frameUri?: string;

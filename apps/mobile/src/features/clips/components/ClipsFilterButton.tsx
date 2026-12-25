@@ -21,16 +21,24 @@ import { setOverlayOpen } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 
+export type ClipKindFilter = "all" | "video" | "photo";
+
 interface ClipsFilterButtonProps {
   likedOnly: boolean;
   categoryId: string | null;
+  kind: ClipKindFilter;
   categories: { id: string; name: string }[];
-  onChange: (next: { likedOnly: boolean; categoryId: string | null }) => void;
+  onChange: (next: {
+    likedOnly: boolean;
+    categoryId: string | null;
+    kind: ClipKindFilter;
+  }) => void;
 }
 
 interface Draft {
   likedOnly: boolean;
   categoryId: string | null;
+  kind: ClipKindFilter;
 }
 
 // Filter icon for the Clips search bar: likes and categories in one
@@ -38,6 +46,7 @@ interface Draft {
 const ClipsFilterButton = ({
   likedOnly,
   categoryId,
+  kind,
   categories,
   onChange,
 }: ClipsFilterButtonProps) => {
@@ -48,15 +57,19 @@ const ClipsFilterButton = ({
   useEffect(() => () => setOverlayOpen(overlayId, false), [overlayId]);
 
   const snapPoints = useMemo(() => ["55%"], []);
-  const [draft, setDraft] = useState<Draft>({ likedOnly, categoryId });
+  const [draft, setDraft] = useState<Draft>({ likedOnly, categoryId, kind });
 
-  const appliedCount = (likedOnly ? 1 : 0) + (categoryId ? 1 : 0);
-  const draftCount = (draft.likedOnly ? 1 : 0) + (draft.categoryId ? 1 : 0);
+  const appliedCount =
+    (likedOnly ? 1 : 0) + (categoryId ? 1 : 0) + (kind !== "all" ? 1 : 0);
+  const draftCount =
+    (draft.likedOnly ? 1 : 0) +
+    (draft.categoryId ? 1 : 0) +
+    (draft.kind !== "all" ? 1 : 0);
 
   const handleOpenPress = useCallback(() => {
-    setDraft({ likedOnly, categoryId });
+    setDraft({ likedOnly, categoryId, kind });
     bottomSheetRef.current?.present();
-  }, [likedOnly, categoryId]);
+  }, [likedOnly, categoryId, kind]);
 
   const handleApply = useCallback(() => {
     onChange(draft);
@@ -64,8 +77,8 @@ const ClipsFilterButton = ({
   }, [draft, onChange]);
 
   const handleReset = useCallback(() => {
-    setDraft({ likedOnly: false, categoryId: null });
-    onChange({ likedOnly: false, categoryId: null });
+    setDraft({ likedOnly: false, categoryId: null, kind: "all" });
+    onChange({ likedOnly: false, categoryId: null, kind: "all" });
   }, [onChange]);
 
   const renderBackdrop = useCallback(
@@ -128,6 +141,26 @@ const ClipsFilterButton = ({
               </Text>
             </TouchableOpacity>
           </View>
+
+          <Section label="Type">
+            <View className="flex-row flex-wrap gap-2">
+              <Chip
+                label="All"
+                selected={draft.kind === "all"}
+                onPress={() => setDraft((prev) => ({ ...prev, kind: "all" }))}
+              />
+              <Chip
+                label="Videos"
+                selected={draft.kind === "video"}
+                onPress={() => setDraft((prev) => ({ ...prev, kind: "video" }))}
+              />
+              <Chip
+                label="Photos"
+                selected={draft.kind === "photo"}
+                onPress={() => setDraft((prev) => ({ ...prev, kind: "photo" }))}
+              />
+            </View>
+          </Section>
 
           <Section label="Show">
             <View className="flex-row flex-wrap gap-2">

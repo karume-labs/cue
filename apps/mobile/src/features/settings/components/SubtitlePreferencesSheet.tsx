@@ -13,7 +13,7 @@ import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useBottomInset } from "@/lib/safeArea";
 import { useThemeColors } from "@/lib/useThemeColors";
 
-const SUBTITLE_COLORS = [
+export const SUBTITLE_COLORS = [
   { name: "White", hex: "#FFFFFF" },
   { name: "Yellow", hex: "#FFEB3B" },
   { name: "Cyan", hex: "#00BCD4" },
@@ -21,7 +21,7 @@ const SUBTITLE_COLORS = [
   { name: "Red", hex: "#F44336" },
 ];
 
-const BACKGROUND_OPACITIES = [
+export const BACKGROUND_OPACITIES = [
   { label: "None", value: 0 },
   { label: "50%", value: 0.5 },
   { label: "75%", value: 0.75 },

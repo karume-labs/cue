@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   type SelectedTrack,
   SelectedTrackType,
@@ -61,6 +61,9 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
     useState<string>("off");
   const [autoSubtitle, setAutoSubtitle] = useState<AutoSubtitle | null>(null);
   const [subtitleStatus, setSubtitleStatus] = useState<SubtitleStatus>("idle");
+  // True once the user picks a track by hand; after that the automatic
+  // choices must not take the choice away.
+  const userPickedRef = useRef(false);
   // The downloaded sidecar wins; otherwise use the auto-fetched file.
   const activeSubtitleUri = externalSubtitleUri ?? autoSubtitle?.uri;
 
@@ -96,8 +99,20 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
     embeddedTracks,
   ]);
 
-  // Load an external subtitle file next to a downloaded video and default to
-  // it when one exists (embedded-first otherwise).
+  // A new title or episode starts again: the old cues and track do not carry
+  // over, and the automatic choices are allowed to run once more.
+  const titleKey = `${imdbId ?? ""}:${tmdbId ?? ""}:${mediaType ?? ""}:${season ?? ""}:${episode ?? ""}`;
+  useEffect(() => {
+    if (!titleKey) return;
+    userPickedRef.current = false;
+    setSelectedSubtitleTrack("off");
+    setAutoSubtitle(null);
+    setSubtitleCues([]);
+  }, [titleKey]);
+
+  // Load the external subtitle file and use it as the default track unless
+  // the user chose something else by hand. This runs on the first play too,
+  // so a freshly fetched subtitle shows without leaving and coming back.
   useEffect(() => {
     let cancelled = false;
     if (!activeSubtitleUri) {
@@ -107,10 +122,8 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
     loadSubtitleCues(activeSubtitleUri).then((cues) => {
       if (cancelled) return;
       setSubtitleCues(cues);
-      if (cues.length > 0) {
-        setSelectedSubtitleTrack((prev) =>
-          prev === "off" ? "external" : prev,
-        );
+      if (cues.length > 0 && !userPickedRef.current) {
+        setSelectedSubtitleTrack("external");
       }
     });
     return () => {
@@ -164,6 +177,7 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
   // selected yet (or user is still on "off").
   useEffect(() => {
     if (embeddedTracks.length === 0) return;
+    if (subtitleCues.length > 0 || userPickedRef.current) return;
     if (selectedSubtitleTrack !== "off" && selectedSubtitleTrack !== "") return;
     const englishIndex = embeddedTracks.findIndex((t) => {
       const lang = (t.language ?? "").toLowerCase();
@@ -172,9 +186,10 @@ export const useSubtitleSession = (options: SubtitleSessionOptions) => {
     if (englishIndex >= 0) {
       setSelectedSubtitleTrack(`embedded:${englishIndex}`);
     }
-  }, [embeddedTracks, selectedSubtitleTrack]);
+  }, [embeddedTracks, selectedSubtitleTrack, subtitleCues.length]);
 
   const handleSelectSubtitleTrack = (id: string) => {
+    userPickedRef.current = true;
     setSelectedSubtitleTrack(id);
     if (ended) return;
     setIsPlaying(true);

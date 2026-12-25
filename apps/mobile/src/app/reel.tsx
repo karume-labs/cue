@@ -31,6 +31,7 @@ const ReelScreen = () => {
     q?: string;
     category?: string;
     liked?: string;
+    kind?: string;
   }>();
   const query = typeof params.q === "string" ? params.q : "";
   const categoryFilter =
@@ -38,6 +39,8 @@ const ReelScreen = () => {
       ? params.category
       : null;
   const likedOnly = params.liked === "1";
+  const kindFilter =
+    params.kind === "photo" || params.kind === "video" ? params.kind : null;
   const startId = typeof params.start === "string" ? params.start : undefined;
 
   const { height } = Dimensions.get("window");
@@ -66,10 +69,13 @@ const ReelScreen = () => {
       categoryName: name(item.categoryId),
       label: [
         episodeLabel(item.season, item.episode),
-        `${formatTime(item.startSeconds)} → ${formatTime(item.endSeconds)}`,
+        item.kind === "photo"
+          ? `${formatTime(item.startSeconds)} · Photo`
+          : `${formatTime(item.startSeconds)} → ${formatTime(item.endSeconds)}`,
       ]
         .filter(Boolean)
         .join(" · "),
+      kind: item.kind,
       // A cut clip already holds only its own seconds; a moment without a file
       // of its own plays the marked range out of the original instead.
       start: item.path ? 0 : item.startSeconds,
@@ -93,6 +99,8 @@ const ReelScreen = () => {
       .filter((item) => {
         if (categoryFilter && item.categoryId !== categoryFilter) return false;
         if (likedOnly && !item.liked) return false;
+        if (kindFilter === "photo" && item.kind !== "photo") return false;
+        if (kindFilter === "video" && item.kind === "photo") return false;
         return matches(
           [item.title, item.note ?? "", name(item.categoryId) ?? ""].join(" "),
         );

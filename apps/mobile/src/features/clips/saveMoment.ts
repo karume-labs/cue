@@ -16,6 +16,7 @@ export const reelEntryFromClip = (clip: Clip): ReelEntry => ({
   end: clip.path ? undefined : clip.endSeconds,
   liked: Boolean(clip.liked),
   poster: clip.frameUri,
+  kind: clip.kind,
   path: clip.path || undefined,
   galleryUri: clip.galleryUri,
   mode: clip.mode,

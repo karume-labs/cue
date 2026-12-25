@@ -18,6 +18,7 @@ import EpisodesSheet from "@/features/player/components/EpisodesSheet";
 import GestureHud from "@/features/player/components/GestureHud";
 import GestureLayer from "@/features/player/components/GestureLayer";
 import { PausedCredit } from "@/features/player/components/PausedCredit";
+import PhotoSheet from "@/features/player/components/PhotoSheet";
 import PlayerControls from "@/features/player/components/PlayerControls";
 import PlayerSpinnerOverlay from "@/features/player/components/PlayerSpinnerOverlay";
 import PlayerUnavailable from "@/features/player/components/PlayerUnavailable";
@@ -55,7 +56,11 @@ import {
   castSetSubtitles,
   castSetVolume,
 } from "@/services/CastService";
-import { exportClip } from "@/services/clips/ClipService";
+import {
+  exportClip,
+  exportPhoto,
+  type PhotoSubtitleOptions,
+} from "@/services/clips/ClipService";
 import { pickFrame } from "@/services/media/framePicker";
 import { useClipsStore } from "@/stores/clipsStore";
 import TorrentDaemon from "~/modules/torrent-daemon";
@@ -246,6 +251,11 @@ const PlayerDetailScreen = () => {
   // Preview of the marked range: the player jumps to the start, plays to the
   // end, then pauses by itself so the user can judge the cut before saving.
   const [clipPreviewing, setClipPreviewing] = useState(false);
+  // The photo editor: mounts only while it is open, so each photo starts with
+  // the player's current subtitle style and the line at its own frame.
+  const [photoFrameTime, setPhotoFrameTime] = useState<number | null>(null);
+  const [photoExporting, setPhotoExporting] = useState(false);
+  const [photoMessage, setPhotoMessage] = useState<string | null>(null);
   const clipPreviewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stopClipPreview = useCallback(() => {
     if (clipPreviewTimer.current) clearTimeout(clipPreviewTimer.current);
@@ -833,6 +843,18 @@ const PlayerDetailScreen = () => {
             setClipExporting(false);
           }
         }}
+        onMakePhoto={() => {
+          stopClipPreview();
+          state.setIsPlaying(false);
+          setPhotoMessage(null);
+          setPhotoFrameTime(state.currentTime);
+          // The photo needs no range: drop the clip marks so closing the
+          // sheet does not leave a recording pill behind.
+          setClipStart(null);
+          setClipEnd(null);
+          setClipMinimised(false);
+          clipSheetRef.current?.dismiss();
+        }}
         onMinimise={() => clipSheetRef.current?.dismiss()}
         onCancel={() => {
           stopClipPreview();
@@ -858,6 +880,72 @@ const PlayerDetailScreen = () => {
           clipSheetRef.current?.dismiss();
         }}
       />
+
+      {photoFrameTime != null && (
+        <PhotoSheet
+          frameTime={photoFrameTime}
+          cues={subs.subtitleCues}
+          initialFontSize={subs.subtitlePrefs.fontSize}
+          initialColor={subs.subtitlePrefs.color}
+          initialPosition={subs.subtitlePrefs.position}
+          initialBackgroundOpacity={subs.subtitlePrefs.backgroundOpacity}
+          exporting={photoExporting}
+          message={photoMessage}
+          onClose={() => {
+            if (photoExporting) return;
+            setPhotoFrameTime(null);
+            setPhotoMessage(null);
+          }}
+          onSave={async (options: PhotoSubtitleOptions) => {
+            if (!state.videoSource || photoFrameTime == null || photoExporting)
+              return;
+            setPhotoExporting(true);
+            setPhotoMessage("Saving the photo…");
+            const at = photoFrameTime;
+            const entry = addClip({
+              mediaId: route.mediaId,
+              mediaType: route.mediaType,
+              tmdbId: route.tmdbId,
+              title: media.movie?.title ?? title,
+              season: route.activeSeason,
+              episode: route.activeEpisodeNum,
+              startSeconds: at,
+              endSeconds: at,
+              path: "",
+              exported: true,
+              kind: "photo",
+              note: clipNote.trim() || undefined,
+              mode: route.mode,
+              magnet: route.magnet,
+              hash: route.hash,
+              downloadId: route.downloadId,
+              fileIndex: route.activeFileIndex,
+            });
+            try {
+              const result = await exportPhoto({
+                sourceUri: state.videoSource,
+                timeSeconds: at,
+                title: media.movie?.title ?? title,
+                options,
+              });
+              setClipPath(entry.id, result.path, result.galleryUri);
+              setClipFrame(entry.id, `file://${result.path}`, at);
+              setPhotoFrameTime(null);
+              setPhotoMessage(null);
+              playerNote.showNotice(
+                result.galleryUri
+                  ? "Photo saved to your gallery."
+                  : "Photo saved. Gallery save failed.",
+              );
+            } catch (error) {
+              console.error("Photo export failed:", error);
+              setPhotoMessage("The photo could not be saved. Try again.");
+            } finally {
+              setPhotoExporting(false);
+            }
+          }}
+        />
+      )}
 
       {subs.selectedSubtitleTrack === "external" && (
         <SubtitleOverlay

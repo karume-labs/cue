@@ -150,6 +150,8 @@ const normalizeImdbId = (value?: string): string | undefined => {
  * Looks for a subtitle in the preferred language and returns the local file
  * URI. Returns null when every provider has nothing (or has no IMDb id).
  */
+const inFlight = new Map<string, Promise<AutoSubtitle | null>>();
+
 export const autoFetchSubtitle = async (params: {
   imdbId?: string;
   tmdbId?: number;
@@ -171,6 +173,13 @@ export const autoFetchSubtitle = async (params: {
   const name = baseName(imdbId, type, season, episode);
   const cached = readCached(name, language);
   if (cached) return cached;
+
+  // Two screens or two renders can ask for the same subtitle at once (the
+  // title loads while the first lookup is still running). They share one
+  // download, so neither deletes the file the other is writing.
+  const key = `${name}:${language}`;
+  const running = inFlight.get(key);
+  if (running) return running;
 
   const idPath =
     type === "movie"
@@ -208,15 +217,22 @@ export const autoFetchSubtitle = async (params: {
     return null;
   };
 
-  try {
-    return await tryOnce();
-  } catch {
-    // One retry covers a short network drop at the start of playback.
+  let job: Promise<AutoSubtitle | null>;
+  job = (async (): Promise<AutoSubtitle | null> => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
       return await tryOnce();
     } catch {
-      return null;
+      // One retry covers a short network drop at the start of playback.
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        return await tryOnce();
+      } catch {
+        return null;
+      }
     }
-  }
+  })().finally(() => {
+    if (inFlight.get(key) === job) inFlight.delete(key);
+  });
+  inFlight.set(key, job);
+  return job;
 };

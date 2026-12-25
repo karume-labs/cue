@@ -4,6 +4,7 @@ import {
   Download,
   Film,
   Heart,
+  Image as ImageIcon,
   Scissors,
   Tag,
   Trash2,
@@ -27,7 +28,9 @@ import {
   useAdvancedSearch,
 } from "@/features/advanced-search/useAdvancedSearch";
 import CategorySheet from "@/features/clips/CategorySheet";
-import ClipsFilterButton from "@/features/clips/components/ClipsFilterButton";
+import ClipsFilterButton, {
+  type ClipKindFilter,
+} from "@/features/clips/components/ClipsFilterButton";
 import { episodeLabel, groupByMedia } from "@/features/clips/groupByMedia";
 import { reelEntryFromClip, saveMomentFile } from "@/features/clips/saveMoment";
 import { useEpisodeInfo } from "@/features/clips/useEpisodeInfo";
@@ -63,6 +66,8 @@ const ClipsScreen = () => {
   // Only the moments the user liked, which is how a small set of favourites
   // is kept without a second list.
   const [likedOnly, setLikedOnly] = useState(false);
+  // Videos only, photos only, or both.
+  const [filterKind, setFilterKind] = useState<ClipKindFilter>("all");
   // A delete waits for a second tap: the moment is gone for good.
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
@@ -88,6 +93,8 @@ const ClipsScreen = () => {
       clips.filter((item) => {
         if (filterCategory && item.categoryId !== filterCategory) return false;
         if (likedOnly && !item.liked) return false;
+        if (filterKind === "photo" && item.kind !== "photo") return false;
+        if (filterKind === "video" && item.kind === "photo") return false;
         if (!searchText) return true;
         const text = [
           item.title,
@@ -96,7 +103,14 @@ const ClipsScreen = () => {
         ].join(" ");
         return normalizeQuery(text).includes(searchText);
       }),
-    [clips, filterCategory, likedOnly, searchText, categoryNameById],
+    [
+      clips,
+      filterCategory,
+      filterKind,
+      likedOnly,
+      searchText,
+      categoryNameById,
+    ],
   );
 
   // Notes are their own corpus: a note is a sentence the user wrote, so it is
@@ -144,6 +158,7 @@ const ClipsScreen = () => {
         q: query.trim() || undefined,
         category: filterCategory ?? undefined,
         liked: likedOnly ? "1" : undefined,
+        kind: filterKind !== "all" ? filterKind : undefined,
       },
     });
   };
@@ -168,10 +183,12 @@ const ClipsScreen = () => {
           <ClipsFilterButton
             likedOnly={likedOnly}
             categoryId={filterCategory}
+            kind={filterKind}
             categories={categories}
             onChange={(next) => {
               setLikedOnly(next.likedOnly);
               setFilterCategory(next.categoryId);
+              setFilterKind(next.kind);
             }}
           />
         </View>
@@ -183,11 +200,21 @@ const ClipsScreen = () => {
                 Nothing here matches "{query.trim()}".
               </Text>
             </View>
-          ) : likedOnly ? (
+          ) : likedOnly || filterKind !== "all" ? (
             <View className="px-5 py-10 items-center">
-              <Icon as={Heart} size={22} className="text-muted-foreground" />
+              <Icon
+                as={
+                  likedOnly ? Heart : filterKind === "photo" ? ImageIcon : Film
+                }
+                size={22}
+                className="text-muted-foreground"
+              />
               <Text className="mt-3 text-muted-foreground text-[15px] leading-[22px] text-center">
-                Nothing liked yet. Double tap a moment in the reel to like it.
+                {filterKind === "photo"
+                  ? "No photos yet. Open the clip sheet in the player and tap Save photo."
+                  : filterKind === "video"
+                    ? "No video clips yet."
+                    : "Nothing liked yet. Double tap a moment in the reel to like it."}
               </Text>
             </View>
           ) : (
@@ -303,6 +330,7 @@ const ClipCard: React.FC<{
     clip.episode,
   );
   const label = episodeLabel(clip.season, clip.episode);
+  const isPhoto = clip.kind === "photo";
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(Boolean(clip.path));
   const handleSave = async () => {
@@ -321,22 +349,38 @@ const ClipCard: React.FC<{
   // failed after the moment was already saved.
   const status = clip.path
     ? clip.galleryUri
-      ? "Saved to gallery"
-      : "Saved in app storage"
+      ? isPhoto
+        ? "Photo saved to gallery"
+        : "Saved to gallery"
+      : isPhoto
+        ? "Photo saved in app storage"
+        : "Saved in app storage"
     : clip.exported
-      ? "Cut failed, moment kept"
-      : "Moment saved, no video";
+      ? isPhoto
+        ? "Photo save failed, moment kept"
+        : "Cut failed, moment kept"
+      : isPhoto
+        ? "Photo moment"
+        : "Moment saved, no video";
   return (
     <View className="bg-card border border-border/50 rounded-md p-3 flex-row gap-3">
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={onOpen}
-        accessibilityLabel={`Play clip ${clip.title}`}
+        accessibilityLabel={
+          isPhoto ? `Open photo ${clip.title}` : `Play clip ${clip.title}`
+        }
       >
         <MomentThumb
-          frameUri={clip.frameUri}
+          frameUri={
+            isPhoto && clip.path
+              ? clip.path.startsWith("file://")
+                ? clip.path
+                : `file://${clip.path}`
+              : clip.frameUri
+          }
           stillUrl={info.stillUrl}
-          icon={Film}
+          icon={isPhoto ? ImageIcon : Film}
         />
       </TouchableOpacity>
       <View className="flex-1">
@@ -345,15 +389,19 @@ const ClipCard: React.FC<{
             className="flex-1"
             activeOpacity={0.7}
             onPress={onOpen}
-            accessibilityLabel={`Play clip ${clip.title}`}
+            accessibilityLabel={
+              isPhoto ? `Open photo ${clip.title}` : `Play clip ${clip.title}`
+            }
           >
             <Text className="text-primary text-[13px] leading-[18px] font-semibold">
               {label ? `${label} · ` : ""}
-              {formatTime(clip.startSeconds)} → {formatTime(clip.endSeconds)}
+              {isPhoto
+                ? `${formatTime(clip.startSeconds)} · Photo`
+                : `${formatTime(clip.startSeconds)} → ${formatTime(clip.endSeconds)}`}
             </Text>
           </TouchableOpacity>
           <View className="flex-row items-center gap-1">
-            {!saved && (
+            {!saved && !isPhoto && (
               <TouchableOpacity
                 onPress={handleSave}
                 disabled={saving}
@@ -371,7 +419,7 @@ const ClipCard: React.FC<{
             )}
             {saved && (
               <View
-                accessibilityLabel="Clip saved"
+                accessibilityLabel={isPhoto ? "Photo saved" : "Clip saved"}
                 className="size-8 items-center justify-center bg-muted rounded-xs"
               >
                 <Icon as={Check} size={14} className="text-primary" />
@@ -436,7 +484,8 @@ const EmptyState: React.FC<{ credit: ReturnType<typeof useCredit> }> = ({
     </Text>
     <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
       In the player, tap the scissors to mark a moment. Save it with a short
-      note, or export it as a short video. Clips save to your gallery.
+      note, export it as a short video, or save a photo with subtitles. Clips
+      save to your gallery.
     </Text>
     {credit.item && (
       <View className="mt-6 w-full max-w-[420px]">

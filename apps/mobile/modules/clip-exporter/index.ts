@@ -8,6 +8,14 @@ interface ClipExporterInterface {
     outputName: string,
     headers?: Record<string, string>,
   ): Promise<string>;
+  /** Saves one frame as a photo with logos and chosen subtitle lines drawn on it. */
+  exportPhoto(
+    sourceUri: string,
+    timeMs: number,
+    outputName: string,
+    optionsJson?: string,
+    headers?: Record<string, string>,
+  ): Promise<string>;
   isAvailable(): boolean;
   /** One clear still from a range: the uri, the moment it was taken and its score. */
   pickFrame(

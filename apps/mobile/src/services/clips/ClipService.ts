@@ -47,3 +47,47 @@ export const exportClip = async (params: {
 
   return { path, galleryUri };
 };
+
+export interface PhotoSubtitleOptions {
+  /** The subtitle lines to draw, top to bottom. */
+  lines: string[];
+  /** Same scale as the player's subtitle size setting (12-48). */
+  fontSize: number;
+  /** Hex colour like "#FFFFFF". */
+  color: string;
+  /** 0 to 1; 0 draws no box behind the line. */
+  backgroundOpacity: number;
+  /** Percent of the picture height, from the bottom edge. */
+  position: number;
+}
+
+// Saves one frame as a photo with the Cue and Karume Labs logos and the chosen
+// subtitle lines drawn in. The photo goes to the app's files folder and to the
+// gallery when the permission allows it.
+export const exportPhoto = async (params: {
+  sourceUri: string;
+  timeSeconds: number;
+  title: string;
+  options: PhotoSubtitleOptions;
+  headers?: Record<string, string>;
+}): Promise<ExportedClip> => {
+  const { sourceUri, timeSeconds, title, options, headers } = params;
+  const path = await ClipExporter.exportPhoto(
+    sourceUri,
+    Math.round(timeSeconds * 1000),
+    `${fileNameFor(title, timeSeconds)}-photo`,
+    JSON.stringify(options),
+    headers,
+  );
+
+  let galleryUri: string | undefined;
+  try {
+    const permission = await MediaLibrary.requestPermissionsAsync(false);
+    if (permission.granted) {
+      const asset = await MediaLibrary.createAssetAsync(`file://${path}`);
+      galleryUri = asset.uri;
+    }
+  } catch (_error) {}
+
+  return { path, galleryUri };
+};

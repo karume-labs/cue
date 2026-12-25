@@ -46,7 +46,16 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
   const insets = useSafeAreaInsets();
   const bottomOffset = insets.bottom + 16;
   const videoRef = useRef<VideoRef>(null);
-  const { uri, error, loading } = useReelSource(active ? entry : null);
+  const isPhoto = entry.kind === "photo";
+  const photoUri =
+    isPhoto && entry.path
+      ? entry.path.startsWith("file://")
+        ? entry.path
+        : `file://${entry.path}`
+      : undefined;
+  const { uri, error, loading } = useReelSource(
+    active && !isPhoto ? entry : null,
+  );
   const [position, setPosition] = useState(entry.start);
   const [duration, setDuration] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -107,6 +116,7 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
       showHeart();
       return;
     }
+    if (isPhoto) return;
     lastTapAt.current = now;
     setTimeout(() => {
       if (lastTapAt.current === now) onTogglePaused();
@@ -121,14 +131,18 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
         accessibilityLabel="Tap to play or pause, double tap to like"
         className="flex-1 items-center justify-center"
       >
-        {entry.poster && (!uri || loading) && (
+        {(photoUri ?? entry.poster) && (isPhoto || !uri || loading) && (
           <Image
-            source={{ uri: entry.poster }}
+            source={{
+              uri: (isPhoto
+                ? (photoUri ?? entry.poster)
+                : entry.poster) as string,
+            }}
             resizeMode="contain"
             style={StyleSheet.absoluteFill}
           />
         )}
-        {uri && (
+        {!isPhoto && uri && (
           <Video
             ref={videoRef}
             source={{ uri }}
@@ -153,7 +167,7 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
           />
         )}
 
-        {error && (
+        {error && !isPhoto && (
           <View className="px-8">
             <Text className="text-center text-[15px] leading-[22px] text-white/80">
               {error}
@@ -217,17 +231,21 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
             </View>
           )}
           <Text className="text-[12px] leading-[16px] font-semibold text-white/80">
-            {formatTime(elapsed)} / {formatTime(total)}
+            {isPhoto
+              ? "Photo"
+              : `${formatTime(elapsed)} / ${formatTime(total)}`}
           </Text>
         </View>
-        <View className="mt-2 h-[3px] rounded-md bg-white/25 overflow-hidden">
-          <View
-            className="h-full rounded-md bg-primary"
-            style={{
-              width: `${total > 0 ? Math.min(100, (elapsed / total) * 100) : 0}%`,
-            }}
-          />
-        </View>
+        {!isPhoto && (
+          <View className="mt-2 h-[3px] rounded-md bg-white/25 overflow-hidden">
+            <View
+              className="h-full rounded-md bg-primary"
+              style={{
+                width: `${total > 0 ? Math.min(100, (elapsed / total) * 100) : 0}%`,
+              }}
+            />
+          </View>
+        )}
       </View>
 
       <View
@@ -250,31 +268,35 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
             fill={entry.liked ? PRIMARY : "transparent"}
           />
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={handleSave}
-          disabled={saving || saved}
-          accessibilityRole="button"
-          accessibilityLabel={saved ? "Clip saved" : "Save the clip"}
-          className="size-11 items-center justify-center rounded-md bg-black/50"
-        >
-          {saving ? (
-            <ActivityIndicator size="small" color="#fff" />
-          ) : (
-            <Icon
-              as={saved ? Check : Download}
-              size={20}
-              className="text-white"
-            />
-          )}
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => onOpenPlayer(entry)}
-          accessibilityRole="button"
-          accessibilityLabel="Open in the player"
-          className="size-11 items-center justify-center rounded-md bg-black/50"
-        >
-          <Icon as={Maximize} size={20} className="text-white" />
-        </TouchableOpacity>
+        {!isPhoto && (
+          <TouchableOpacity
+            onPress={handleSave}
+            disabled={saving || saved}
+            accessibilityRole="button"
+            accessibilityLabel={saved ? "Clip saved" : "Save the clip"}
+            className="size-11 items-center justify-center rounded-md bg-black/50"
+          >
+            {saving ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Icon
+                as={saved ? Check : Download}
+                size={20}
+                className="text-white"
+              />
+            )}
+          </TouchableOpacity>
+        )}
+        {!isPhoto && (
+          <TouchableOpacity
+            onPress={() => onOpenPlayer(entry)}
+            accessibilityRole="button"
+            accessibilityLabel="Open in the player"
+            className="size-11 items-center justify-center rounded-md bg-black/50"
+          >
+            <Icon as={Maximize} size={20} className="text-white" />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

@@ -1,14 +1,23 @@
 package expo.modules.clipexporter
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.media.MediaMuxer
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -147,6 +156,68 @@ class ClipExporterModule : Module() {
       }
     }
 
+    /**
+     * Saves one frame as a photo with the Cue and Karume Labs logos burned in
+     * and the chosen subtitle lines drawn on top. `optionsJson` carries the
+     * lines, the font size, the colour, the background opacity and how high
+     * the block sits from the bottom of the picture.
+     */
+    AsyncFunction("exportPhoto") { sourceUri: String, timeMs: Double, outputName: String, optionsJson: String?, headers: Map<String, String>? ->
+      val context = appContext.reactContext ?: throw CodedException("No Android context")
+      val dir = File(context.filesDir, "photos").apply { mkdirs() }
+      val safeName = outputName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+      val output = File(dir, "$safeName.jpg")
+      val options = try {
+        if (optionsJson.isNullOrBlank()) JSONObject() else JSONObject(optionsJson)
+      } catch (_: Exception) {
+        JSONObject()
+      }
+      val retriever = MediaMetadataRetriever()
+      try {
+        if (sourceUri.startsWith("http")) {
+          retriever.setDataSource(sourceUri, headers ?: emptyMap())
+        } else {
+          retriever.setDataSource(sourceUri.removePrefix("file://"))
+        }
+        val at = max(0.0, timeMs)
+        val raw = retriever.getFrameAtTime(
+          (at * 1000).toLong(),
+          MediaMetadataRetriever.OPTION_CLOSEST,
+        ) ?: retriever.getFrameAtTime(
+          (at * 1000).toLong(),
+          MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+        ) ?: throw CodedException("No frame at this moment")
+        val frame = raw.copy(Bitmap.Config.ARGB_8888, true)
+        if (frame !== raw) raw.recycle()
+        try {
+          val canvas = Canvas(frame)
+          drawPhotoWatermarks(context, canvas, frame.width, frame.height)
+          val lines = mutableListOf<String>()
+          val array = options.optJSONArray("lines")
+          if (array != null) {
+            for (i in 0 until array.length()) {
+              val line = array.optString(i, "").trim()
+              if (line.isNotEmpty()) lines.add(line)
+            }
+          }
+          if (lines.isNotEmpty()) {
+            drawPhotoSubtitles(canvas, frame.width, frame.height, lines, options)
+          }
+          FileOutputStream(output).use { stream ->
+            frame.compress(Bitmap.CompressFormat.JPEG, 92, stream)
+          }
+        } finally {
+          frame.recycle()
+        }
+        output.absolutePath
+      } finally {
+        try {
+          retriever.release()
+        } catch (_: Exception) {
+        }
+      }
+    }
+
     AsyncFunction("export") { sourceUri: String, startMs: Double, endMs: Double, outputName: String, headers: Map<String, String>? ->
       val context = appContext.reactContext ?: throw CodedException("No Android context")
       val dir = File(context.filesDir, "clips").apply { mkdirs() }
@@ -172,6 +243,144 @@ class ClipExporterModule : Module() {
       }
       output.absolutePath
     }
+  }
+
+
+  private fun drawPhotoWatermarks(
+    context: android.content.Context,
+    canvas: Canvas,
+    width: Int,
+    height: Int,
+  ) {
+    val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    val size = height.toFloat() * 0.085f
+    val margin = height.toFloat() * 0.045f
+    val bottom = height.toFloat() - margin - size
+    try {
+      context.assets.open("watermark_cue.png").use { stream ->
+        val cue = BitmapFactory.decodeStream(stream) ?: return@use
+        canvas.drawBitmap(
+          cue,
+          null,
+          RectF(margin, bottom, margin + size, bottom + size),
+          logoPaint,
+        )
+        cue.recycle()
+      }
+    } catch (_: Exception) {
+    }
+    try {
+      context.assets.open("watermark_karume.png").use { stream ->
+        val logo = BitmapFactory.decodeStream(stream) ?: return@use
+        val tile = composeKarumeTile(logo)
+        logo.recycle()
+        canvas.drawBitmap(
+          tile,
+          null,
+          RectF(width - margin - size, bottom, width - margin, bottom + size),
+          logoPaint,
+        )
+        tile.recycle()
+      }
+    } catch (_: Exception) {
+    }
+  }
+
+  private fun composeKarumeTile(logo: Bitmap): Bitmap {
+    val side = 256
+    val tile = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(tile)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.color = Color.parseColor("#EDE9FE")
+    val corner = side * 0.28f
+    canvas.drawRoundRect(
+      RectF(0f, 0f, side.toFloat(), side.toFloat()),
+      corner,
+      corner,
+      paint,
+    )
+    val pad = side * 0.15f
+    val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    canvas.drawBitmap(
+      logo,
+      null,
+      RectF(pad, pad, side - pad, side - pad),
+      logoPaint,
+    )
+    return tile
+  }
+
+  private fun drawPhotoSubtitles(
+    canvas: Canvas,
+    width: Int,
+    height: Int,
+    lines: List<String>,
+    options: JSONObject,
+  ) {
+    val fontSize: Float = options.optDouble("fontSize", 24.0).let {
+      if (it.isNaN() || it <= 0.0) 24.0 else it
+    }.toFloat()
+    val colorHex = options.optString("color", "#FFFFFF")
+    val backgroundOpacity: Float = options
+      .optDouble("backgroundOpacity", 0.6)
+      .let { if (it.isNaN()) 0.6 else it }
+      .toFloat()
+      .coerceIn(0f, 1f)
+    val position: Float = options
+      .optDouble("position", 10.0)
+      .let { if (it.isNaN()) 10.0 else it }
+      .toFloat()
+      .coerceIn(2f, 80f)
+
+    val textPx = (height.toFloat() * 0.055f * (fontSize / 24f)).coerceAtLeast(12f)
+    val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+      textSize = textPx
+      color = try {
+        Color.parseColor(colorHex)
+      } catch (_: Exception) {
+        Color.WHITE
+      }
+      textAlign = Paint.Align.CENTER
+      typeface = android.graphics.Typeface.create(
+        android.graphics.Typeface.DEFAULT,
+        android.graphics.Typeface.NORMAL,
+      )
+      setShadowLayer(textPx * 0.12f, 0f, textPx * 0.06f, Color.argb(220, 0, 0, 0))
+    }
+    val maxWidth = (width * 0.86f).toInt().coerceAtLeast(1)
+    val text = lines.joinToString("\n")
+    val layout = StaticLayout.Builder
+      .obtain(text, 0, text.length, textPaint, maxWidth)
+      .setAlignment(Layout.Alignment.ALIGN_CENTER)
+      .setIncludePad(false)
+      .build()
+    val padX = textPx * 0.45f
+    val padY = textPx * 0.25f
+    val blockW = layout.width.coerceAtLeast(maxWidth).toFloat() + padX * 2
+    val blockH = layout.height.toFloat() + padY * 2
+    val bottom = height - height * (position / 100f)
+    val top = (bottom - blockH).coerceAtLeast(height * 0.02f)
+    val left = (width - blockW) / 2f
+    if (backgroundOpacity > 0.001f) {
+      val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+      bgPaint.color = Color.argb(
+        (backgroundOpacity * 255).toInt().coerceIn(0, 255),
+        0,
+        0,
+        0,
+      )
+      val radius = textPx * 0.3f
+      canvas.drawRoundRect(
+        RectF(left, top, left + blockW, top + blockH),
+        radius,
+        radius,
+        bgPaint,
+      )
+    }
+    canvas.save()
+    canvas.translate((width - layout.width) / 2f, top + padY)
+    layout.draw(canvas)
+    canvas.restore()
   }
 
   private fun remux(

@@ -72,6 +72,11 @@ interface ClipsState {
   setPath: (id: string, path: string, galleryUri?: string) => void;
   setCategory: (id: string, categoryId?: string) => void;
   setLiked: (id: string, liked: boolean) => void;
+  /** Changes the marked range or note without cutting a new file. */
+  updateClip: (
+    id: string,
+    patch: Partial<Pick<Clip, "startSeconds" | "endSeconds" | "note">>,
+  ) => void;
 }
 
 export const useClipsStore = create<ClipsState>()(
@@ -107,6 +112,12 @@ export const useClipsStore = create<ClipsState>()(
         set((state) => ({
           clips: state.clips.map((clip) =>
             clip.id === id ? { ...clip, categoryId } : clip,
+          ),
+        })),
+      updateClip: (id, patch) =>
+        set((state) => ({
+          clips: state.clips.map((clip) =>
+            clip.id === id ? { ...clip, ...patch } : clip,
           ),
         })),
       setLiked: (id, liked) =>

@@ -5,6 +5,7 @@ import {
   Film,
   Heart,
   Image as ImageIcon,
+  Pencil,
   Scissors,
   Share2,
   Tag,
@@ -29,6 +30,7 @@ import {
   useAdvancedSearch,
 } from "@/features/advanced-search/useAdvancedSearch";
 import CategorySheet from "@/features/clips/CategorySheet";
+import ClipEditSheet from "@/features/clips/ClipEditSheet";
 import ClipsFilterButton, {
   type ClipKindFilter,
   type ClipOriginFilter,
@@ -45,6 +47,7 @@ import { normalizeQuery } from "@/features/search/engine";
 import SearchField from "@/features/search/SearchField";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { toast } from "@/features/shared/store/toastStore";
+import { PRIMARY } from "@/lib/colors";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
 import { shareClip } from "@/lib/share";
@@ -82,6 +85,7 @@ const ClipsScreen = () => {
     id: string;
     label: string;
   } | null>(null);
+  const [editingClip, setEditingClip] = useState<Clip | null>(null);
   const searchText = normalizeQuery(query);
   const [categoryTarget, setCategoryTarget] = useState<{
     id: string;
@@ -274,6 +278,7 @@ const ClipsScreen = () => {
                       })
                     }
                     onOpen={() => openReel(clip.id)}
+                    onEdit={() => setEditingClip(clip)}
                     onDelete={() =>
                       setPendingDelete({ id: clip.id, label: clip.title })
                     }
@@ -318,6 +323,8 @@ const ClipsScreen = () => {
         }}
         onClose={() => setCategoryTarget(null)}
       />
+
+      <ClipEditSheet clip={editingClip} onClose={() => setEditingClip(null)} />
     </View>
   );
 };
@@ -345,9 +352,10 @@ const ClipCard: React.FC<{
   clip: Clip;
   categoryName?: string;
   onOpen: () => void;
+  onEdit: () => void;
   onTag: () => void;
   onDelete: () => void;
-}> = ({ clip, categoryName, onOpen, onTag, onDelete }) => {
+}> = ({ clip, categoryName, onOpen, onEdit, onTag, onDelete }) => {
   const info = useEpisodeInfo(
     clip.mediaType,
     clip.tmdbId,
@@ -412,56 +420,48 @@ const ClipCard: React.FC<{
         ? "Photo moment"
         : "Moment saved, no video";
   return (
-    <View className="bg-card border border-border/50 rounded-md p-3 flex-row gap-3">
-      <TouchableOpacity
-        activeOpacity={0.7}
-        onPress={onOpen}
-        accessibilityLabel={
-          isPhoto ? `Open photo ${clip.title}` : `Play clip ${clip.title}`
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={onOpen}
+      accessibilityRole="button"
+      accessibilityLabel={
+        isPhoto ? `Open photo ${clip.title}` : `Play clip ${clip.title}`
+      }
+      className="bg-card border border-border/50 rounded-md p-3 flex-row gap-3"
+    >
+      <MomentThumb
+        frameUri={
+          isPhoto && clip.path
+            ? clip.path.startsWith("file://")
+              ? clip.path
+              : `file://${clip.path}`
+            : clip.frameUri
         }
-      >
-        <MomentThumb
-          frameUri={
-            isPhoto && clip.path
-              ? clip.path.startsWith("file://")
-                ? clip.path
-                : `file://${clip.path}`
-              : clip.frameUri
-          }
-          stillUrl={info.stillUrl}
-          icon={isPhoto ? ImageIcon : Film}
-        />
-      </TouchableOpacity>
+        stillUrl={info.stillUrl}
+        icon={isPhoto ? ImageIcon : Film}
+      />
       <View className="flex-1">
         <View className="flex-row items-start justify-between">
-          <TouchableOpacity
-            className="flex-1"
-            activeOpacity={0.7}
-            onPress={onOpen}
-            accessibilityLabel={
-              isPhoto ? `Open photo ${clip.title}` : `Play clip ${clip.title}`
-            }
-          >
+          <View className="flex-1">
             <Text className="text-primary text-[13px] leading-[18px] font-semibold">
               {label ? `${label} · ` : ""}
               {isPhoto
                 ? `${formatTime(clip.startSeconds)} · Photo`
                 : `${formatTime(clip.startSeconds)} → ${formatTime(clip.endSeconds)}`}
             </Text>
-          </TouchableOpacity>
+          </View>
           <View className="flex-row items-center gap-1">
             {!inGallery && (hasFile || !isPhoto) && (
               <HelpTouchable
-                help={HELP.clipSave(saving)}
+                help={HELP.clipSave}
                 onPress={handleSave}
                 disabled={saving}
-                accessibilityLabel={
-                  saving ? "Saving to your device" : "Save to device"
-                }
+                accessibilityLabel="Save to device"
+                accessibilityState={{ busy: saving, disabled: saving }}
                 className="size-8 items-center justify-center bg-muted rounded-xs"
               >
                 {saving ? (
-                  <ActivityIndicator size="small" />
+                  <ActivityIndicator size="small" color={PRIMARY} />
                 ) : (
                   <Icon as={Download} size={14} className="text-foreground" />
                 )}
@@ -475,6 +475,14 @@ const ClipCard: React.FC<{
                 <Icon as={Check} size={14} className="text-primary" />
               </View>
             )}
+            <HelpTouchable
+              help={HELP.clipEdit}
+              onPress={onEdit}
+              accessibilityLabel="Edit clip"
+              className="size-8 items-center justify-center bg-muted rounded-xs"
+            >
+              <Icon as={Pencil} size={14} className="text-muted-foreground" />
+            </HelpTouchable>
             <HelpTouchable
               help={HELP.clipShare}
               onPress={() => {
@@ -531,7 +539,7 @@ const ClipCard: React.FC<{
           {new Date(clip.createdAt).toLocaleDateString()}
         </Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

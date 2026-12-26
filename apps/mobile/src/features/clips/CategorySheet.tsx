@@ -3,7 +3,7 @@ import {
   type BottomSheetBackdropProps,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
-import { Pencil, Plus, Trash2 } from "lucide-react-native";
+import { Pencil, Plus, Trash2, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import {
   TextInput,
@@ -137,11 +137,9 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
                 onPress={onClose}
                 accessibilityRole="button"
                 accessibilityLabel="Close"
-                className="px-3 py-1.5 rounded-xs border border-border"
+                className="size-9 items-center justify-center rounded-xs bg-muted"
               >
-                <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
-                  Close
-                </Text>
+                <Icon as={X} size={16} className="text-foreground" />
               </TouchableOpacity>
             </View>
           </View>
@@ -188,6 +186,8 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
                     )
                   }
                   accessibilityLabel={`Rename ${category.name}`}
+                  selectionColor={colors.primary}
+                  cursorColor={colors.primary}
                   className="flex-1 h-10 rounded-xs bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
                   placeholderTextColor={PLACEHOLDER}
                 />
@@ -242,6 +242,8 @@ const CategorySheet: React.FC<CategorySheetProps> = ({
               placeholder="New category name"
               placeholderTextColor={PLACEHOLDER}
               accessibilityLabel="New category name"
+              selectionColor={colors.primary}
+              cursorColor={colors.primary}
               className="flex-1 h-11 rounded-xs bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
             />
             <TouchableOpacity

@@ -1,4 +1,5 @@
 import * as MediaLibrary from "expo-media-library";
+import { Platform } from "react-native";
 import ClipExporter from "~/modules/clip-exporter";
 
 // Cuts a clip from the video that is playing and saves it to the gallery.
@@ -20,6 +21,31 @@ const fileNameFor = (title: string, startSeconds: number): string => {
   return `${clean || "clip"}-${stamp}`;
 };
 
+// Android 13+ lets an app add its own media to the shared gallery without a
+// runtime permission. Older Android and iOS need the write grant first.
+const needsWriteGrant = (): boolean =>
+  Platform.OS !== "android" || Number(Platform.Version) < 33;
+
+// Checks the gallery grant, and asks for it when the save needs it. This is
+// the only normal-app place allowed to prompt for gallery access: the user
+// just asked to save a clip or photo, so that is the right moment.
+const ensureGalleryAccess = async (): Promise<boolean> => {
+  if (!needsWriteGrant()) return true;
+  const current = await MediaLibrary.getPermissionsAsync(true);
+  if (current.granted) return true;
+  if (!current.canAskAgain) return false;
+  const requested = await MediaLibrary.requestPermissionsAsync(true);
+  return requested.granted;
+};
+
+const copyToGallery = async (path: string): Promise<string | undefined> => {
+  const allowed = await ensureGalleryAccess();
+  if (!allowed) return undefined;
+  const uri = path.startsWith("file://") ? path : `file://${path}`;
+  const asset = await MediaLibrary.createAssetAsync(uri);
+  return asset.uri;
+};
+
 export const exportClip = async (params: {
   sourceUri: string;
   startSeconds: number;
@@ -38,14 +64,10 @@ export const exportClip = async (params: {
 
   let galleryUri: string | undefined;
   try {
-    // Gallery access is asked for in onboarding. Saving only checks it here,
-    // so no system permission dialog opens in the player or in the clip list.
-    const permission = await MediaLibrary.getPermissionsAsync(true);
-    if (permission.granted) {
-      const asset = await MediaLibrary.createAssetAsync(`file://${path}`);
-      galleryUri = asset.uri;
-    }
-  } catch (_error) {}
+    galleryUri = await copyToGallery(path);
+  } catch (error) {
+    console.warn("Gallery save failed:", error);
+  }
 
   return { path, galleryUri };
 };
@@ -65,7 +87,7 @@ export interface PhotoSubtitleOptions {
 
 // Saves one frame as a photo with the Cue and Karume Labs logos and the chosen
 // subtitle lines drawn in. The photo goes to the app's files folder and to the
-// gallery when the permission allows it.
+// gallery when access is granted.
 export const exportPhoto = async (params: {
   sourceUri: string;
   timeSeconds: number;
@@ -84,32 +106,24 @@ export const exportPhoto = async (params: {
 
   let galleryUri: string | undefined;
   try {
-    // Gallery access is asked for in onboarding. Saving only checks it here,
-    // so no system permission dialog opens in the player or in the clip list.
-    const permission = await MediaLibrary.getPermissionsAsync(true);
-    if (permission.granted) {
-      const asset = await MediaLibrary.createAssetAsync(`file://${path}`);
-      galleryUri = asset.uri;
-    }
-  } catch (_error) {}
+    galleryUri = await copyToGallery(path);
+  } catch (error) {
+    console.warn("Gallery save failed:", error);
+  }
 
   return { path, galleryUri };
 };
 
 /**
  * Copies a file that Cue already made (a photo or a cut clip) to the phone
- * gallery. Returns the gallery asset URI, or undefined when the permission is
- * denied or the copy fails.
+ * gallery. Returns the gallery asset URI, or undefined when access is denied
+ * or the copy fails.
  */
 export const saveFileToGallery = async (
   path: string,
 ): Promise<string | undefined> => {
   try {
-    const permission = await MediaLibrary.getPermissionsAsync(true);
-    if (!permission.granted) return undefined;
-    const uri = path.startsWith("file://") ? path : `file://${path}`;
-    const asset = await MediaLibrary.createAssetAsync(uri);
-    return asset.uri;
+    return await copyToGallery(path);
   } catch (error) {
     console.error("Gallery save failed:", error);
     return undefined;

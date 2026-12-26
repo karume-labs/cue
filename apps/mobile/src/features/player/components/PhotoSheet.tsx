@@ -22,6 +22,7 @@ import {
 } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { HelpTouchable } from "@/features/help";
@@ -169,6 +170,8 @@ const PhotoSheet = ({
       backgroundStyle={{ backgroundColor: POPOVER }}
       handleIndicatorStyle={{ backgroundColor: BORDER }}
       enablePanDownToClose
+      keyboardBehavior="interactive"
+      android_keyboardInputMode="adjustResize"
       onDismiss={onClose}
       onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
     >
@@ -190,12 +193,11 @@ const PhotoSheet = ({
             onPress={() => {
               sheetRef.current?.dismiss();
             }}
-            accessibilityLabel="Cancel the photo"
-            className="px-2 py-1"
+            accessibilityRole="button"
+            accessibilityLabel="Close the photo editor"
+            className="size-9 items-center justify-center rounded-xs bg-muted"
           >
-            <Text className="text-muted-foreground text-[15px] leading-[22px]">
-              Cancel
-            </Text>
+            <Icon as={X} size={16} className="text-foreground" />
           </TouchableOpacity>
         </View>
         <Text className="text-[13px] leading-[18px] text-muted-foreground mb-4">
@@ -495,7 +497,7 @@ const PhotoSheet = ({
           </Text>
         )}
 
-        <TouchableOpacity
+        <Button
           onPress={() =>
             onSave({
               lines: selectedLines,
@@ -505,16 +507,15 @@ const PhotoSheet = ({
               position,
             })
           }
+          loading={exporting}
           disabled={exporting}
           accessibilityLabel="Save the photo"
-          className={`h-12 rounded-md items-center justify-center ${exporting ? "bg-muted/40" : "bg-primary"}`}
+          className="min-h-12 rounded-md"
         >
-          <Text
-            className={`text-[16px] leading-[22px] font-bold ${exporting ? "text-muted-foreground/60" : "text-primary-foreground"}`}
-          >
-            {exporting ? "Saving…" : "Save photo"}
+          <Text className="text-[16px] leading-[22px] font-bold">
+            Save photo
           </Text>
-        </TouchableOpacity>
+        </Button>
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

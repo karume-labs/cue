@@ -143,13 +143,14 @@ export const HELP = {
     "Hides this card about the developer's other projects for now. It can come back after the hidden period ends. Turn all credit cards off in Settings, About, Karume Labs, Credits at rest.",
   ),
   // Clips list
-  clipSave: (saving: boolean) =>
-    help(
-      saving ? "Saving to your device" : "Save to device",
-      saving
-        ? "Cue is copying this clip into your device gallery. This button spins until the copy finishes."
-        : "Copies this clip or photo into your device gallery so other apps can open it. Once the file is in your gallery, a tick replaces this button.",
-    ),
+  clipSave: help(
+    "Save to device",
+    "Copies this clip or photo into your device gallery so other apps can open it. While the copy runs, a spinner replaces the button icon. Once the file is in your gallery, a tick replaces this button.",
+  ),
+  clipEdit: help(
+    "Edit clip",
+    "Opens the clip editor. Change the start and end time with the step buttons, or change the note, then press Save changes. A saved video file is not cut again; the new times apply when the moment plays from its source.",
+  ),
   clipShare: help(
     "Share clip",
     "Opens the system share sheet for this clip. The message carries its title, note and a Cue web link that plays the clip in a browser.",

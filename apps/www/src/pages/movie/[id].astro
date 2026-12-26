@@ -1,0 +1,24 @@
+---
+import OpenLinkPage from "@/components/OpenLinkPage.astro";
+import { movieShareRoute, shareAssetUrl } from "@/lib/sharePreview";
+import { fetchMediaMeta } from "@/lib/tmdbMeta";
+
+// Rendered per request so the link preview carries the real TMDB title,
+// poster, summary and card for a shared movie.
+export const prerender = false;
+
+const route = movieShareRoute(Astro.params.id);
+const meta =
+  route.valid && route.tmdbId ? await fetchMediaMeta("movie", route.tmdbId) : null;
+const image = meta ? shareAssetUrl(route.imagePath) : undefined;
+const canonical = shareAssetUrl(route.canonicalPath);
+---
+
+<OpenLinkPage
+  meta={meta}
+  deepLink={route.deepLink}
+  valid={route.valid}
+  fallbackTitle={route.fallbackTitle}
+  image={image}
+  canonical={canonical}
+/>

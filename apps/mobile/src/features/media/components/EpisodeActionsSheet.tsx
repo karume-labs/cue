@@ -10,7 +10,7 @@ import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useBottomInset } from "@/lib/safeArea";
-import { shareMedia } from "@/lib/share";
+import { mediaPath, shareMedia } from "@/lib/share";
 import { useThemeColors } from "@/lib/useThemeColors";
 import type { Movie, TvEpisode } from "@/types/movie";
 
@@ -18,8 +18,6 @@ interface EpisodeActionsSheetProps {
   /** The episode the sheet acts on. `null` closes the sheet. */
   episode: TvEpisode | null;
   watched: boolean;
-  /** Path of the show page, for the Share action. */
-  sharePath?: string;
   shareTitle?: string;
   /** Show details for the link preview. */
   shareMovie?: Movie;
@@ -40,7 +38,6 @@ export const EpisodeActionsSheet = forwardRef<
     {
       episode,
       watched,
-      sharePath,
       shareTitle,
       shareMovie,
       onClose,
@@ -83,7 +80,7 @@ export const EpisodeActionsSheet = forwardRef<
     };
 
     const actions = [
-      sharePath
+      shareMovie && episode
         ? {
             key: "share",
             label: "Share this episode",
@@ -95,9 +92,12 @@ export const EpisodeActionsSheet = forwardRef<
                     shareTitle && episode
                       ? `${shareTitle} · S${episode.seasonNumber ?? ""}E${episode.episodeNumber}`
                       : "Cue",
-                  path: sharePath,
-                  movie: shareMovie,
-                  overview: episode?.overview,
+                  path: mediaPath(
+                    shareMovie.mediaType,
+                    shareMovie.tmdbId,
+                    episode.seasonNumber,
+                    episode.episodeNumber,
+                  ),
                 });
               }),
           }

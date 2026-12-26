@@ -9,7 +9,6 @@ import { watchKeyFor } from "@/features/media/services/pickSource/nextEpisode";
 import { hasAired } from "@/features/media/utils/release";
 import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { mediaPath } from "@/lib/share";
 import type { Movie, TvEpisode } from "@/types/movie";
 
 const PAGE_SIZE = 50;
@@ -299,7 +298,6 @@ export const SeasonEpisodesSection = ({
         ref={actionsSheetRef}
         episode={actionEpisode}
         watched={actionEpisode ? isWatched(actionEpisode) : false}
-        sharePath={movie ? mediaPath(movie.mediaType, movie.tmdbId) : undefined}
         shareTitle={movie?.title}
         shareMovie={movie ?? undefined}
         onClose={() => setActionEpisode(null)}

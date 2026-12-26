@@ -1,0 +1,32 @@
+---
+import OpenLinkPage from "@/components/OpenLinkPage.astro";
+import { episodeShareRoute, shareAssetUrl } from "@/lib/sharePreview";
+import { fetchMediaMeta } from "@/lib/tmdbMeta";
+
+// Short episode links look like /tv/1396/s1e2. The preview uses the show's
+// TMDB art and details, with the episode summary and rating when available.
+export const prerender = false;
+
+const route = episodeShareRoute(Astro.params.id, Astro.params.episode);
+const meta =
+  route.valid &&
+  route.tmdbId &&
+  route.season != null &&
+  route.episode != null
+    ? await fetchMediaMeta("tv", route.tmdbId, {
+        season: route.season,
+        episode: route.episode,
+      })
+    : null;
+const image = meta ? shareAssetUrl(route.imagePath) : undefined;
+const canonical = shareAssetUrl(route.canonicalPath);
+---
+
+<OpenLinkPage
+  meta={meta}
+  deepLink={route.deepLink}
+  valid={route.valid}
+  fallbackTitle={route.fallbackTitle}
+  image={image}
+  canonical={canonical}
+/>

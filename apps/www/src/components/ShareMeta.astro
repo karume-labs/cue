@@ -12,8 +12,8 @@
  * the preview out, which is the difference between a card that appears with
  * the text and one that pops in after it.
  */
-import { SITE_NAME } from "@/lib/constants";
-import { LOCALE, OG_IMAGE_ALT, TWITTER_HANDLE } from "@/lib/seo";
+import { SITE_URL } from "@/lib/constants";
+import { buildShareTags } from "@/lib/sharePreview";
 
 interface Props {
   title: string;
@@ -32,34 +32,23 @@ const {
   imageAlt,
   ogType = "website",
 } = Astro.props;
-const custom = Boolean(image);
-const ogImage = image
-  ? new URL(image, Astro.site)
-  : new URL("og.png", Astro.site);
-const twitterImage = image
-  ? ogImage
-  : new URL("twitter.png", Astro.site);
-const alt = imageAlt ?? OG_IMAGE_ALT;
+const tags = buildShareTags({
+  title,
+  description,
+  canonical,
+  image,
+  imageAlt,
+  ogType,
+  site: Astro.site ?? SITE_URL,
+});
 ---
 
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:type" content={ogType} />
-<meta property="og:url" content={canonical} />
-<meta property="og:site_name" content={SITE_NAME} />
-<meta property="og:locale" content={LOCALE} />
-<meta property="og:image" content={ogImage} />
-<meta property="og:image:type" content="image/png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={alt} />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={title} />
-<meta name="twitter:description" content={description} />
-<meta name="twitter:site" content={TWITTER_HANDLE} />
-<meta name="twitter:creator" content={TWITTER_HANDLE} />
-<meta name="twitter:image" content={twitterImage} />
-<meta name="twitter:image:type" content="image/png" />
-<meta name="twitter:image:width" content="1200" />
-<meta name="twitter:image:height" content={custom ? "630" : "600"} />
-<meta name="twitter:image:alt" content={alt} />
+{
+  tags.map((tag) =>
+    tag.property ? (
+      <meta property={tag.property} content={tag.content} />
+    ) : (
+      <meta name={tag.name} content={tag.content} />
+    ),
+  )
+}

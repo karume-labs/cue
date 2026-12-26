@@ -30,6 +30,7 @@ import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { downloadsForMedia } from "@/features/shared/store/selectors";
 import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { PRIMARY } from "@/lib/colors";
 import {
   CONTINUE_WATCHING_MAX_PERCENT,
   CONTINUE_WATCHING_MIN_PERCENT,
@@ -219,7 +220,6 @@ const MediaDetailScreen = () => {
               title: movie.title,
               path: mediaPath(movie.mediaType, movie.tmdbId),
               note: movie.year ? `${movie.year}` : undefined,
-              movie,
             })
           }
           className="size-10 items-center justify-center rounded-md border bg-background/40 border-border/10"
@@ -251,7 +251,12 @@ const MediaDetailScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom }}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            colors={[PRIMARY]}
+            tintColor={PRIMARY}
+          />
         }
       >
         <MediaHero movie={movie} />

@@ -1,66 +1,133 @@
 import { describe, expect, mock, test } from "bun:test";
-import type { Movie } from "@/types/movie";
+import type { Clip } from "@/stores/clipsStore";
 
 mock.module("react-native", () => ({
   Platform: { OS: "android" },
   Share: { share: async () => ({ action: "sharedAction" }) },
 }));
 
-const { shareMetaFor, storyUrlFor } = await import("../share");
+const { clipShareUrl, decodeSharedClip, mediaPath, shareUrlFor } = await import(
+  "../share"
+);
+const { decodeClipToken } = await import("../shareClipToken");
 
-const movie: Movie = {
-  id: "movie:550",
+const clip: Clip = {
+  id: "clip-1",
+  mediaId: "movie:550",
   mediaType: "movie",
   tmdbId: 550,
   title: "Fight Club",
-  title_english: "Fight Club",
-  year: 1999,
-  rating: 8.4,
-  runtime: 139,
-  genres: ["Drama", "Thriller"],
-  summary: "An insomniac office worker and a soap maker form a fight club.",
-  description_full: "",
-  language: "en",
-  small_cover_image: "https://image.tmdb.org/t/p/w185/poster.jpg",
-  medium_cover_image: "https://image.tmdb.org/t/p/w342/poster.jpg",
-  large_cover_image: "https://image.tmdb.org/t/p/w500/poster.jpg",
-  background_image: "https://image.tmdb.org/t/p/original/backdrop.jpg",
-  torrents: [],
+  season: undefined,
+  episode: undefined,
+  startSeconds: 120.25,
+  endSeconds: 138.5,
+  path: "",
+  exported: false,
+  kind: "video",
+  createdAt: "2026-12-26T00:00:00.000Z",
+  note: "The first rule",
+  mode: "stream",
+  hash: "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  fileIndex: 2,
 };
 
-describe("shared movie links", () => {
-  test("carry the details the link preview needs", () => {
-    const meta = shareMetaFor(movie, movie.title);
-    expect(meta).toEqual({
-      n: "Fight Club",
-      k: "movie",
-      y: 1999,
-      r: 8.4,
-      d: 139,
-      g: "Drama, Thriller",
-      o: "An insomniac office worker and a soap maker form a fight club.",
-      p: "/poster.jpg",
-      b: "/backdrop.jpg",
+describe("short shared links", () => {
+  test("movie, show and episode paths are short and readable", () => {
+    expect(mediaPath("movie", 550)).toBe("/movie/550");
+    expect(mediaPath("tv", 1396)).toBe("/tv/1396");
+    expect(mediaPath("tv", 1396, 1, 2)).toBe("/tv/1396/s1e2");
+    expect(shareUrlFor("/movie/550")).toBe("https://cue.karume.one/movie/550");
+  });
+
+  test("a clip shares a short token path without the magnet", () => {
+    const link = clipShareUrl(clip);
+    expect(link.startsWith("https://cue.karume.one/clip/")).toBe(true);
+    expect(link.length).toBeLessThan(180);
+    expect(link).not.toContain("magnet");
+    expect(link).not.toContain("?");
+
+    const token = link.split("/clip/")[1];
+    expect(decodeClipToken(token)).toEqual({
+      title: "Fight Club",
+      note: "The first rule",
+      start: 120.25,
+      end: 138.5,
+      mode: "stream",
+      hash: clip.hash,
+      fileIndex: 2,
+      mediaType: "movie",
+      tmdbId: 550,
     });
-    const url = new URL(storyUrlFor("/media/movie/550", meta));
-    expect(url.origin + url.pathname).toBe("https://cue.karume.one/open");
-    expect(url.searchParams.get("to")).toBe("/media/movie/550");
-    expect(JSON.parse(url.searchParams.get("m") ?? "{}")).toEqual(meta);
+
+    const decoded = decodeSharedClip(token);
+    expect(decoded?.title).toBe("Fight Club");
+    expect(decoded?.start).toBe(120.25);
+    expect(decoded?.end).toBe(138.5);
+    expect(decoded?.hash).toBe(clip.hash);
+    expect(decoded?.magnet).toContain("magnet:?xt=urn:btih:");
+    expect(decoded?.magnet).toContain(clip.hash);
   });
 
-  test("an episode link previews the episode summary", () => {
-    const meta = shareMetaFor(
-      movie,
-      "Fight Club · S1E2",
-      "The second episode.",
-    );
-    expect(meta.n).toBe("Fight Club · S1E2");
-    expect(meta.o).toBe("The second episode.");
+  test("an episode clip keeps its show ids and range", () => {
+    const token = clipShareUrl({
+      ...clip,
+      mediaType: "tv",
+      tmdbId: 1396,
+      title: "Breaking Bad",
+      season: 1,
+      episode: 2,
+      mode: "local",
+      hash: undefined,
+      fileIndex: undefined,
+      downloadId: "tv:1396:abc",
+      note: undefined,
+    }).split("/clip/")[1];
+    expect(decodeClipToken(token)).toMatchObject({
+      title: "Breaking Bad",
+      mediaType: "tv",
+      tmdbId: 1396,
+      season: 1,
+      episode: 2,
+      mode: "local",
+      downloadId: "tv:1396:abc",
+      start: 120.25,
+      end: 138.5,
+    });
   });
 
-  test("a link without details stays the plain open link", () => {
-    expect(storyUrlFor("/media/movie/550")).toBe(
-      "https://cue.karume.one/open?to=%2Fmedia%2Fmovie%2F550",
+  test("a photo clip shares a two second moment", () => {
+    const token = clipShareUrl({
+      ...clip,
+      kind: "photo",
+      startSeconds: 42,
+      endSeconds: 42,
+    }).split("/clip/")[1];
+    expect(decodeClipToken(token)).toMatchObject({ start: 42, end: 44 });
+  });
+
+  test("older JSON clip links still decode", () => {
+    const legacy = encodeURIComponent(
+      JSON.stringify({
+        v: 1,
+        title: "Old clip",
+        note: "From an older link",
+        start: 10,
+        end: 20,
+        mode: "stream",
+        hash: clip.hash,
+        magnet: "magnet:?xt=urn:btih:legacy",
+        mediaType: "movie",
+        tmdbId: 550,
+      }),
     );
+    const decoded = decodeSharedClip(legacy);
+    expect(decoded?.title).toBe("Old clip");
+    expect(decoded?.note).toBe("From an older link");
+    expect(decoded?.magnet).toBe("magnet:?xt=urn:btih:legacy");
+  });
+
+  test("a broken token is rejected", () => {
+    expect(decodeSharedClip("not-a-clip")).toBeNull();
+    expect(decodeClipToken("")).toBeNull();
   });
 });

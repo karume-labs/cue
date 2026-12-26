@@ -1,89 +1,43 @@
 import { Share } from "react-native";
+import { magnetFromHash } from "@/services/torrents/magnet";
 import type { Clip } from "@/stores/clipsStore";
-import type { Movie } from "@/types/movie";
+import {
+  type ClipTokenPayload,
+  decodeClipToken,
+  encodeClipToken,
+} from "./shareClipToken";
 
-// Shared links use the Cue site's /open page, which hands the link straight to
-// the app (cue://media/...) and shows a download button when Cue is not
-// installed. A link stays readable and clickable in any chat app.
-const OPEN_PAGE = "https://cue.karume.one/open?to=";
+// Shared links use short, readable paths on the Cue site. The site turns the
+// path into a link preview from TMDB metadata, then hands the link to the app
+// with the cue:// scheme.
+export const SHARE_ORIGIN = "https://cue.karume.one";
+const CLIP_PAGE = `${SHARE_ORIGIN}/clip/`;
 
-// The link preview (title, synopsis, poster card) has to exist before anyone
-// taps the link, and the site is static for robots. So the app packs the few
-// fields the preview needs into the link itself. Short keys keep it small.
-interface ShareMeta {
-  n: string;
-  k: "movie" | "tv";
-  y?: number;
-  r?: number;
-  d?: number;
-  g?: string;
-  o?: string;
-  p?: string;
-  b?: string;
-}
-
-const clampText = (value: string, max: number): string =>
-  value.replace(/\s+/g, " ").trim().slice(0, max);
-
-const tmdbPath = (
-  url: string | undefined,
-  size: string,
-): string | undefined => {
-  if (!url) return undefined;
-  const match = new RegExp(
-    `image\\.tmdb\\.org/t/p/${size}(/[A-Za-z0-9_.-]+)$`,
-  ).exec(url);
-  return match?.[1];
+export const mediaPath = (
+  type: "movie" | "tv",
+  id: number | string,
+  season?: number,
+  episode?: number,
+): string => {
+  const kind = type === "tv" ? "tv" : "movie";
+  const base = `/${kind}/${id}`;
+  if (kind !== "tv" || season == null || episode == null) return base;
+  return `${base}/s${season}e${episode}`;
 };
 
-export const shareMetaFor = (
-  movie: Movie,
-  title: string,
-  overview?: string,
-): ShareMeta => {
-  const rating = movie.rating > 0 ? Math.round(movie.rating * 10) / 10 : 0;
-  const genres = movie.genres?.filter(Boolean).join(", ") ?? "";
-  const summary = clampText(overview || movie.summary || "", 600);
-  const meta: ShareMeta = {
-    n: clampText(title, 120),
-    k: movie.mediaType,
-  };
-  if (movie.year > 0) meta.y = movie.year;
-  if (rating > 0) meta.r = rating;
-  if (movie.runtime > 0) meta.d = movie.runtime;
-  if (genres) meta.g = clampText(genres, 80);
-  if (summary) meta.o = summary;
-  const poster = tmdbPath(
-    movie.large_cover_image || movie.medium_cover_image,
-    "(?:w500|w342|w780|original)",
-  );
-  if (poster) meta.p = poster;
-  const backdrop = tmdbPath(movie.background_image, "(?:w780|w1280|original)");
-  if (backdrop) meta.b = backdrop;
-  return meta;
+export const shareUrlFor = (path: string): string => {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return `${SHARE_ORIGIN}${clean}`;
 };
-
-export const storyUrlFor = (path: string, meta?: ShareMeta): string => {
-  const base = `${OPEN_PAGE}${encodeURIComponent(path)}`;
-  if (!meta) return base;
-  return `${base}&m=${encodeURIComponent(JSON.stringify(meta))}`;
-};
-
-export const mediaPath = (type: "movie" | "tv", id: number | string): string =>
-  `/media/${type}/${id}`;
 
 /** Opens the system share sheet with a title and a link that opens the app. */
 export const shareMedia = async (options: {
   title: string;
   path: string;
   note?: string;
-  movie?: Movie;
-  /** Episode text, so an episode link previews its own summary. */
-  overview?: string;
 }): Promise<void> => {
-  const { title, path, note, movie, overview } = options;
-  const meta = movie ? shareMetaFor(movie, title, overview) : undefined;
-  const lines = [title, note, storyUrlFor(path, meta)].filter(Boolean);
+  const { title, path, note } = options;
+  const lines = [title, note, shareUrlFor(path)].filter(Boolean);
   try {
     await Share.share({
       title,
@@ -94,9 +48,9 @@ export const shareMedia = async (options: {
   }
 };
 
-// A shared clip carries its own data in the link: the title, the note, the
-// moment, its media and the source to play it from. The /open page hands the
-// data to the app, which opens the reel on that clip.
+// A shared clip carries only what the app needs to play the moment. The title,
+// poster and summary on the link preview come from TMDB on the site; the source
+// magnet is rebuilt from the info hash, so it is not repeated in the link.
 export interface SharedClipPayload {
   v: 1;
   title: string;
@@ -116,20 +70,24 @@ export interface SharedClipPayload {
   episode?: number;
 }
 
-const CLIP_OPEN_PAGE = "https://cue.karume.one/open?clip=";
+const safeDecodeURIComponent = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
 
-export const sharedClipPayload = (clip: Clip): SharedClipPayload => {
+const clipTokenPayload = (clip: Clip): ClipTokenPayload => {
   const start = Math.max(0, clip.startSeconds);
   const isPhoto = clip.kind === "photo";
+  const end = isPhoto ? start + 2 : Math.max(start + 1, clip.endSeconds);
   return {
-    v: 1,
     title: clip.title,
     note: clip.note?.trim() || undefined,
     start,
-    end: isPhoto ? start + 2 : Math.max(start + 1, clip.endSeconds),
-    kind: "video",
+    end,
     mode: clip.mode,
-    magnet: clip.magnet,
     hash: clip.hash,
     downloadId: clip.downloadId,
     fileIndex: clip.fileIndex,
@@ -141,13 +99,49 @@ export const sharedClipPayload = (clip: Clip): SharedClipPayload => {
 };
 
 export const clipShareUrl = (clip: Clip): string =>
-  `${CLIP_OPEN_PAGE}${encodeURIComponent(JSON.stringify(sharedClipPayload(clip)))}`;
+  `${CLIP_PAGE}${encodeClipToken(clipTokenPayload(clip))}`;
+
+const sharedPayloadFromToken = (token: ClipTokenPayload): SharedClipPayload => {
+  const start = Math.max(0, token.start);
+  const end = Math.max(start + 1, token.end);
+  const payload: SharedClipPayload = {
+    v: 1,
+    title: token.title || "Shared clip",
+    note: token.note?.trim() || undefined,
+    start,
+    end,
+    kind: "video",
+    mode: token.mode,
+    hash: token.hash,
+    downloadId: token.downloadId,
+    fileIndex: token.fileIndex,
+    mediaType: token.mediaType,
+    tmdbId: token.tmdbId,
+    season: token.season,
+    episode: token.episode,
+  };
+  if (token.mode === "stream" && token.hash) {
+    payload.magnet = magnetFromHash(token.hash, payload.title);
+  }
+  return payload;
+};
 
 export const decodeSharedClip = (value: string): SharedClipPayload | null => {
   if (!value) return null;
+  const trimmed = value.trim();
+
+  // New links carry the compact token. Older links carry encoded JSON; keep
+  // reading those so clips already in chats still open.
+  const token =
+    decodeClipToken(trimmed) ??
+    (trimmed.includes("%")
+      ? decodeClipToken(safeDecodeURIComponent(trimmed))
+      : null);
+  if (token) return sharedPayloadFromToken(token);
+
   try {
-    let raw = value;
-    if (!raw.trimStart().startsWith("{")) raw = decodeURIComponent(raw);
+    let raw = trimmed;
+    if (!raw.trimStart().startsWith("{")) raw = safeDecodeURIComponent(raw);
     const data = JSON.parse(raw) as Partial<SharedClipPayload>;
     if (
       data?.v !== 1 ||

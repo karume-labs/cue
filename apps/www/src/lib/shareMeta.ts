@@ -1,7 +1,7 @@
 /**
- * Movie details carried by a shared link, so the link preview (Open Graph and
- * X cards) shows the real title, poster and summary on a site that has no
- * server-side database. The app packs the fields into the `m` query parameter.
+ * Movie details for a link preview (Open Graph and X cards). New short links
+ * read these from TMDB on the server when the link is opened. parseShareMeta
+ * still reads the `m` query parameter used by older share links and cards.
  */
 export interface ShareMeta {
   n: string;
@@ -93,12 +93,13 @@ export const metaFacts = (meta: ShareMeta): string => {
 export const metaTitle = (meta: ShareMeta): string =>
   meta.y ? `${meta.n} (${meta.y})` : meta.n;
 
-export const metaDescription = (meta: ShareMeta): string => {
+export const metaDescription = (meta: ShareMeta, lead?: string): string => {
   const facts = metaFacts(meta);
   const genres = meta.g ? meta.g : "";
   const line = [facts, genres].filter(Boolean).join(" · ");
   const summary = meta.o ? `${meta.o}` : "";
-  const body = [summary, line].filter(Boolean).join(" — ");
+  const intro = lead?.trim() ?? "";
+  const body = [intro, summary, line].filter(Boolean).join(" — ");
   const tail = "Open in Cue to watch.";
   const sep = " — ";
   const room = 300 - tail.length - sep.length;

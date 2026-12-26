@@ -1,9 +1,9 @@
 import { Download } from "lucide-react-native";
-import { ActivityIndicator, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useBottomInset } from "@/lib/safeArea";
-import { useThemeColors } from "@/lib/useThemeColors";
 
 interface BulkDownloadBarProps {
   count: number;
@@ -23,7 +23,6 @@ export const BulkDownloadBar = ({
 }: BulkDownloadBarProps) => {
   // The Download button clears the phone's navigation bar.
   const bottom = useBottomInset(16);
-  const colors = useThemeColors();
 
   return (
     <View
@@ -47,21 +46,17 @@ export const BulkDownloadBar = ({
           </TouchableOpacity>
         </View>
       </View>
-      <TouchableOpacity
+      <Button
         onPress={onDownload}
-        disabled={busy}
-        activeOpacity={0.8}
-        className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-md"
+        loading={busy}
+        accessibilityLabel={`Download ${count} selected`}
+        className="h-12 rounded-md"
       >
-        {busy ? (
-          <ActivityIndicator size="small" color={colors.primaryForeground} />
-        ) : (
-          <Icon as={Download} size={18} className="text-primary-foreground" />
-        )}
-        <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
-          {busy ? "Starting…" : `Download (${count})`}
+        <Icon as={Download} size={18} className="text-primary-foreground" />
+        <Text className="font-bold text-[15px] leading-[22px]">
+          Download ({count})
         </Text>
-      </TouchableOpacity>
+      </Button>
     </View>
   );
 };

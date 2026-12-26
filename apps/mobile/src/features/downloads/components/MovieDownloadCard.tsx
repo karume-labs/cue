@@ -6,7 +6,6 @@ import {
   Animated,
   Easing,
   TouchableOpacity,
-  View,
 } from "react-native";
 import { MediaInfo } from "@/components/core/MediaInfo";
 import { MediaProgress } from "@/components/core/MediaProgress";
@@ -119,9 +118,24 @@ const MovieDownloadCard = ({
 
   const iconButtonClass =
     "size-9 items-center justify-center rounded-md border";
+  const canToggle = isComplete || isPaused || state === "downloading";
+  const handleCardPress = () => {
+    if (isComplete) {
+      playLocal();
+      return;
+    }
+    if (isPaused) onResume?.(id);
+    else if (state === "downloading") onPause?.(id);
+  };
 
   return (
-    <View className="bg-card/50 p-3 rounded-md border border-border/50 mb-3 overflow-hidden">
+    <TouchableOpacity
+      activeOpacity={0.9}
+      accessible={false}
+      onPress={canToggle ? handleCardPress : undefined}
+      disabled={!canToggle}
+      className="bg-card/50 p-3 rounded-md border border-border/50 mb-3 overflow-hidden"
+    >
       {highlighted && (
         <Animated.View
           pointerEvents="none"
@@ -259,7 +273,7 @@ const MovieDownloadCard = ({
           }}
         />
       )}
-    </View>
+    </TouchableOpacity>
   );
 };
 

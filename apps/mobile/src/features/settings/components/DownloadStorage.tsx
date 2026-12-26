@@ -129,11 +129,12 @@ const DownloadStorage = () => {
       <Button
         variant="outline"
         className="border-border/50"
+        loading={busy}
         disabled={busy}
         onPress={handleChooseFolder}
       >
         <Text className="text-[15px] leading-[22px] font-medium text-foreground">
-          {busy ? "Opening folder picker…" : "Choose Cue folder"}
+          Choose Cue folder
         </Text>
       </Button>
 
@@ -157,15 +158,15 @@ const DownloadStorage = () => {
         message="Move your already-downloaded movies into the new Cue folder so they also survive uninstalls."
         actions={[
           {
+            label: "Move",
+            onPress: () => void runMove(moveDialog.path, moveDialog.uri),
+          },
+          {
             label: "Keep them where they are",
-            variant: "destructive",
+            variant: "outline",
             onPress: () => {
               void applyCue(moveDialog.path, moveDialog.uri);
             },
-          },
-          {
-            label: "Move",
-            onPress: () => void runMove(moveDialog.path, moveDialog.uri),
           },
         ]}
         onOpenChange={(open) => setMoveDialog((prev) => ({ ...prev, open }))}

@@ -34,7 +34,6 @@ import { useAppStore } from "@/features/shared/store/useAppStore";
 import { BORDER, POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
-import { mediaPath } from "@/lib/share";
 import type { Movie, TvEpisode } from "@/types/movie";
 
 interface EpisodesSheetProps {
@@ -358,7 +357,6 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
           ref={actionsSheetRef}
           episode={actionEpisode}
           watched={actionEpisode ? isWatched(actionEpisode) : false}
-          sharePath={mediaPath(movie.mediaType, movie.tmdbId)}
           shareTitle={movie.title}
           shareMovie={movie}
           onClose={() => setActionEpisode(null)}

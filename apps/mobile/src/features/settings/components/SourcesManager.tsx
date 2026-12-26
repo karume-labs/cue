@@ -14,6 +14,7 @@ import {
   Plus,
   Server,
   Trash2,
+  X,
 } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -28,7 +29,7 @@ import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
-import { BORDER, PLACEHOLDER, POPOVER } from "@/lib/colors";
+import { BORDER, PLACEHOLDER, POPOVER, PRIMARY } from "@/lib/colors";
 import { useBottomInset } from "@/lib/safeArea";
 import { useControlledSheet } from "@/lib/useControlledSheet";
 import {
@@ -323,12 +324,22 @@ const SourcesManager = () => {
               disabled={busy === source.id}
               accessibilityRole="button"
               accessibilityLabel={`Check ${source.name}`}
-              className="min-h-8 px-3 rounded-md bg-muted border border-border/60 flex-row items-center gap-1.5"
+              accessibilityState={{
+                busy: busy === source.id,
+                disabled: busy === source.id,
+              }}
+              className="min-h-8 min-w-12 px-3 rounded-md bg-muted border border-border/60 flex-row items-center justify-center gap-1.5"
             >
-              <Icon as={Check} size={13} className="text-foreground" />
-              <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
-                {busy === source.id ? "Checking…" : "Check"}
-              </Text>
+              {busy === source.id ? (
+                <ActivityIndicator size="small" color={PRIMARY} />
+              ) : (
+                <>
+                  <Icon as={Check} size={13} className="text-foreground" />
+                  <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+                    Check
+                  </Text>
+                </>
+              )}
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => openEdit(source.id)}
@@ -375,17 +386,15 @@ const SourcesManager = () => {
                 onPress={() => setBrowse(null)}
                 accessibilityRole="button"
                 accessibilityLabel="Close the file list"
-                className="px-3 py-1.5 rounded-xs border border-border"
+                className="size-9 items-center justify-center rounded-xs bg-muted"
               >
-                <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
-                  Close
-                </Text>
+                <Icon as={X} size={16} className="text-foreground" />
               </TouchableOpacity>
             </View>
 
             {browse?.loading ? (
               <View className="items-center py-8">
-                <ActivityIndicator />
+                <ActivityIndicator color={PRIMARY} />
                 <Text className="text-muted-foreground text-[13px] leading-[18px] mt-3">
                   Reading the folder…
                 </Text>
@@ -480,6 +489,8 @@ const SourcesManager = () => {
                 placeholder="Name"
                 placeholderTextColor={PLACEHOLDER}
                 accessibilityLabel="Source name"
+                selectionColor={PRIMARY}
+                cursorColor={PRIMARY}
                 className="h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
               />
 
@@ -505,6 +516,8 @@ const SourcesManager = () => {
                     onChangeText={(uri) => setDraft({ ...draft, uri })}
                     placeholder="https://media.example.com"
                     placeholderTextColor={PLACEHOLDER}
+                    selectionColor={PRIMARY}
+                    cursorColor={PRIMARY}
                     autoCapitalize="none"
                     autoCorrect={false}
                     keyboardType="url"
@@ -518,6 +531,8 @@ const SourcesManager = () => {
                     }
                     placeholder="User name (optional)"
                     placeholderTextColor={PLACEHOLDER}
+                    selectionColor={PRIMARY}
+                    cursorColor={PRIMARY}
                     autoCapitalize="none"
                     autoCorrect={false}
                     accessibilityLabel="Server user name"
@@ -530,6 +545,8 @@ const SourcesManager = () => {
                     }
                     placeholder="Password (optional)"
                     placeholderTextColor={PLACEHOLDER}
+                    selectionColor={PRIMARY}
+                    cursorColor={PRIMARY}
                     secureTextEntry
                     autoCapitalize="none"
                     autoCorrect={false}

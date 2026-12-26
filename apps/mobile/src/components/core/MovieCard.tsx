@@ -29,11 +29,12 @@ import {
 } from "@/features/media/services/pickSource/routeBuilder";
 import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { BACKGROUND, FOREGROUND } from "@/lib/colors";
+import { BACKGROUND, PRIMARY } from "@/lib/colors";
 import {
   CONTINUE_WATCHING_MAX_PERCENT,
   CONTINUE_WATCHING_MIN_PERCENT,
 } from "@/lib/constants";
+import { useThemeColors } from "@/lib/useThemeColors";
 import type { Movie } from "@/types/movie";
 
 interface ResumeTarget {
@@ -81,6 +82,7 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
 };
 
 const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
+  const colors = useThemeColors();
   const openPickMenu = useCueMenu();
   // One narrow selector per slice: a download progress tick now re-renders
   // only the card for that download, not every card in every row. The strings
@@ -328,7 +330,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
                 accessibilityLabel={`Downloading ${Math.round((downloadProgress ?? 0) * 100)}%`}
                 className="h-9 flex-1 flex-row items-center justify-center bg-muted rounded-md"
               >
-                <ActivityIndicator size="small" color={FOREGROUND} />
+                <ActivityIndicator size="small" color={PRIMARY} />
               </View>
             ) : (
               <HelpTouchable
@@ -372,7 +374,10 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
               className="h-9 flex-1 items-center justify-center bg-primary rounded-md"
             >
               {isResolving ? (
-                <ActivityIndicator size="small" color={FOREGROUND} />
+                <ActivityIndicator
+                  size="small"
+                  color={colors.primaryForeground}
+                />
               ) : (
                 <Icon
                   as={Play}

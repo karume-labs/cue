@@ -1,9 +1,10 @@
 import { TextClassContext } from '@/components/ui/text';
 import { useHelpPress } from '@/features/help';
 import type { HelpContent } from '@/features/help';
+import { useThemeColors } from '@/lib/useThemeColors';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Platform, Pressable } from 'react-native';
+import { ActivityIndicator, Platform, Pressable } from 'react-native';
 
 // NOTE: group-* is not supported yet by Uniwind
 
@@ -99,6 +100,8 @@ type ButtonProps = React.ComponentProps<typeof Pressable> &
   VariantProps<typeof buttonVariants> & {
     /** Name and description shown on long press. */
     help?: HelpContent | null;
+    /** Shows a spinner in place of the children and blocks presses. */
+    loading?: boolean;
   };
 
 const Button: React.FC<ButtonProps> = ({
@@ -106,6 +109,10 @@ const Button: React.FC<ButtonProps> = ({
   variant,
   size,
   help,
+  loading = false,
+  disabled,
+  children,
+  accessibilityState,
   onPress,
   onPressIn,
   onLongPress,
@@ -114,6 +121,7 @@ const Button: React.FC<ButtonProps> = ({
   accessibilityHint,
   ...props
 }) => {
+  const colors = useThemeColors();
   const press = useHelpPress({
     help,
     onPress,
@@ -123,21 +131,40 @@ const Button: React.FC<ButtonProps> = ({
     accessibilityActions,
     accessibilityHint,
   });
+  const isDisabled = Boolean(disabled || loading);
+  const spinnerColor =
+    variant === 'default'
+      ? colors.primaryForeground
+      : variant === 'destructive'
+        ? '#FFFFFF'
+        : colors.primary;
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
-        className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
+        className={cn(isDisabled && 'opacity-50', buttonVariants({ variant, size }), className)}
         role="button"
         focusable={props.focusable ?? true}
         accessibilityLabel={props.accessibilityLabel ?? help?.label}
+        accessibilityState={{
+          ...accessibilityState,
+          busy: loading ? true : accessibilityState?.busy,
+          disabled: isDisabled ? true : accessibilityState?.disabled,
+        }}
         {...props}
-        onPress={press.onPress}
+        disabled={isDisabled}
+        onPress={loading ? undefined : press.onPress}
         onPressIn={press.onPressIn}
         onLongPress={press.onLongPress}
         onAccessibilityAction={press.onAccessibilityAction}
         accessibilityActions={press.accessibilityActions}
         accessibilityHint={press.accessibilityHint}
-      />
+      >
+        {loading ? (
+          <ActivityIndicator size="small" color={spinnerColor} />
+        ) : (
+          children
+        )}
+      </Pressable>
     </TextClassContext.Provider>
   );
 }

@@ -1,4 +1,5 @@
 import { usePathname } from "expo-router";
+import { X } from "lucide-react-native";
 import {
   createContext,
   type ReactNode,
@@ -19,7 +20,9 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle } from "react-native-svg";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import OutlineProgress from "@/components/ui/outline-progress";
 import { Text } from "@/components/ui/text";
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from "@/lib/constants";
 import { useOverlayRegistration } from "@/lib/overlayGate";
@@ -29,10 +32,8 @@ import type { HelpContent } from "./types";
 /** How long a long-press label stays on screen. */
 export const HELP_TIP_MS = 5000;
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const RING_SIZE = 20;
-const RING_RADIUS = 7;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+// Matches the rounded-md pill below, so the outline follows its own edge.
+const TIP_RADIUS = 14;
 
 interface HelpTip {
   content: HelpContent;
@@ -78,7 +79,7 @@ export const HelpProvider = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
 
   const clearTimer = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
@@ -166,7 +167,7 @@ export const HelpProvider = ({ children }: { children: ReactNode }) => {
 
   const dialogScrollMax = Math.max(
     120,
-    Math.min(420, height - insets.top - insets.bottom - 160),
+    Math.min(420, height - insets.top - insets.bottom - 220),
   );
 
   return (
@@ -187,48 +188,46 @@ export const HelpProvider = ({ children }: { children: ReactNode }) => {
             elevation: 40,
           }}
         >
-          <TouchableOpacity
+          <View
             key={tip.key}
-            onPress={openTipDialog}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel={`${tip.content.label}. Open help`}
-            accessibilityHint="Opens a description of what this button does"
-            accessibilityLiveRegion="polite"
-            focusable
-            delayLongPress={HELP_TIP_MS}
-            className="max-w-[560px] flex-row items-center gap-2.5 rounded-md border border-primary/40 bg-card px-4 py-2"
+            style={{ maxWidth: Math.min(560, width - 40) }}
+            className="flex-row items-center rounded-md bg-card pl-4 pr-2 py-1.5"
           >
-            <Text className="flex-shrink text-foreground text-[14px] leading-[20px] font-semibold">
-              {tip.content.label}
-            </Text>
-            <Svg width={RING_SIZE} height={RING_SIZE} viewBox="0 0 20 20">
-              <Circle
-                cx="10"
-                cy="10"
-                r={RING_RADIUS}
-                stroke={colors.border}
-                strokeWidth={2}
-                fill="none"
-                opacity={0.45}
-              />
-              <AnimatedCircle
-                cx="10"
-                cy="10"
-                r={RING_RADIUS}
-                stroke={colors.primary}
-                strokeWidth={2}
-                fill="none"
-                strokeLinecap="round"
-                strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
-                strokeDashoffset={progress.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [RING_CIRCUMFERENCE, 0],
-                })}
-                transform="rotate(-90 10 10)"
-              />
-            </Svg>
-          </TouchableOpacity>
+            <OutlineProgress
+              progress={progress}
+              radius={TIP_RADIUS}
+              color={colors.primary}
+              trackColor={colors.primary}
+              trackOpacity={0.35}
+              strokeWidth={1.5}
+            />
+            <TouchableOpacity
+              onPress={openTipDialog}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={`${tip.content.label}. Open help`}
+              accessibilityHint="Opens a description of what this button does"
+              accessibilityLiveRegion="polite"
+              focusable
+              delayLongPress={HELP_TIP_MS}
+              className="min-w-0 flex-1 py-0.5 pr-1"
+            >
+              <Text className="flex-shrink text-foreground text-[14px] leading-[20px] font-semibold">
+                {tip.content.label}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={clearTip}
+              activeOpacity={0.7}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss label"
+              focusable
+              className="shrink-0 items-center justify-center rounded-full p-1.5"
+            >
+              <Icon as={X} size={14} className="text-muted-foreground" />
+            </TouchableOpacity>
+          </View>
         </View>
       ) : null}
 
@@ -266,11 +265,9 @@ export const HelpProvider = ({ children }: { children: ReactNode }) => {
                 accessibilityRole="button"
                 accessibilityLabel="Close help"
                 focusable
-                className="min-h-10 items-center justify-center rounded-md border border-border/60 bg-muted px-3"
+                className="size-9 items-center justify-center rounded-md border border-border/60 bg-muted"
               >
-                <Text className="text-foreground font-semibold text-[14px] leading-[20px]">
-                  Close
-                </Text>
+                <Icon as={X} size={16} className="text-foreground" />
               </TouchableOpacity>
             </View>
             <ScrollView
@@ -289,6 +286,11 @@ export const HelpProvider = ({ children }: { children: ReactNode }) => {
                 open this help.
               </Text>
             </ScrollView>
+            <View className="border-t border-border/60 px-5 py-4">
+              <Button onPress={closeDialog}>
+                <Text>Understood</Text>
+              </Button>
+            </View>
           </View>
         </View>
       </Modal>

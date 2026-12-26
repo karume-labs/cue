@@ -40,7 +40,14 @@ export const StoredDownloadsCard = ({
             key={download.id}
             className="flex-row items-center justify-between mb-3 last:mb-0"
           >
-            <View className="flex-row items-center gap-3 flex-1">
+            <TouchableOpacity
+              onPress={() => onExport(download.id)}
+              disabled={exportingId === download.id}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Save ${label} to device`}
+              className="flex-row items-center gap-3 flex-1"
+            >
               <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                 <Icon as={Download} size={16} className="text-primary" />
               </View>
@@ -57,25 +64,29 @@ export const StoredDownloadsCard = ({
                     : "No subtitles"}
                 </Text>
               </View>
-            </View>
+            </TouchableOpacity>
             <View className="flex-row items-center gap-2">
               <TouchableOpacity
                 onPress={() => onExport(download.id)}
                 disabled={exportingId === download.id}
+                accessibilityRole="button"
+                accessibilityLabel="Save to device"
                 accessibilityState={{
                   busy: exportingId === download.id,
                   disabled: exportingId === download.id,
                 }}
-                className="flex-row items-center gap-1.5 bg-primary/10 px-3 py-2 rounded-md"
+                className="min-w-12 flex-row items-center justify-center gap-1.5 bg-primary/10 px-3 py-2 rounded-md"
               >
                 {exportingId === download.id ? (
                   <ActivityIndicator size="small" color={PRIMARY} />
                 ) : (
-                  <Icon as={Download} size={14} className="text-primary" />
+                  <>
+                    <Icon as={Download} size={14} className="text-primary" />
+                    <Text className="text-primary text-[13px] leading-[18px] font-bold">
+                      Save
+                    </Text>
+                  </>
                 )}
-                <Text className="text-primary text-[13px] leading-[18px] font-bold">
-                  {exportingId === download.id ? "Saving…" : "Save"}
-                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setPendingRemove({ id: download.id, label })}

@@ -1,9 +1,11 @@
 import { router } from "expo-router";
 import {
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Globe,
   RefreshCw,
+  Star,
 } from "lucide-react-native";
 import { useState } from "react";
 import {
@@ -26,9 +28,11 @@ import {
 } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
+import { useAppStore } from "@/features/shared/store/useAppStore";
 import { currentVersion } from "@/features/updates/manifest";
 import {
   cancelDownload,
@@ -43,6 +47,7 @@ import {
   GITHUB_URL,
   LINKEDIN_URL,
   PORTFOLIO_URL,
+  STAR_GUIDE_URL,
   TMDB_ATTRIBUTION_URL,
   TWITTER_URL,
 } from "@/lib/constants";
@@ -55,6 +60,9 @@ const AboutScreen = () => {
   const colors = useThemeColors();
   const { version, versionCode } = currentVersion();
   const [checking, setChecking] = useState(false);
+  const settings = useAppStore((state) => state.settings);
+  const updateSettings = useAppStore((state) => state.updateSettings);
+  const repoStarred = useAppStore((state) => state.repoStarred);
   const phase = useUpdatesStore((state) => state.phase);
   const manifest = useUpdatesStore((state) => state.manifest);
   const remoteSize = useUpdatesStore((state) => state.remoteSize);
@@ -115,6 +123,64 @@ const AboutScreen = () => {
             movies and TV shows, stream or download them via torrents, and watch
             with subtitles. It also supports Chromecast.
           </Text>
+        </View>
+
+        <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">
+          Support Cue
+        </Text>
+        <View className="bg-card border border-border/50 rounded-md overflow-hidden mb-6">
+          <View className="flex-row items-center justify-between p-5">
+            <View className="flex-row items-center gap-4 flex-1 pr-3">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+                <Icon as={Star} className="text-primary" size={20} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                  Star Cue reminder
+                </Text>
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                  {repoStarred
+                    ? "You starred Cue. Thank you for supporting the project."
+                    : "Shows a card on Home until you star the GitHub repo. Stars help others find Cue."}
+                </Text>
+              </View>
+            </View>
+            <Switch
+              checked={settings.starNudgeEnabled !== false}
+              onCheckedChange={(value) =>
+                updateSettings({ starNudgeEnabled: value })
+              }
+              accessibilityLabel="Star Cue reminder"
+            />
+          </View>
+          <TouchableOpacity
+            onPress={() => {
+              Linking.openURL(STAR_GUIDE_URL).catch(() => {});
+            }}
+            activeOpacity={0.7}
+            accessibilityRole="link"
+            accessibilityLabel="How to star Cue"
+            className="flex-row items-center justify-between p-5 border-t border-border/10"
+          >
+            <View className="flex-row items-center gap-4 flex-1 pr-3">
+              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
+                <Icon as={BookOpen} className="text-primary" size={20} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
+                  How to star Cue
+                </Text>
+                <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                  Guide with screenshots and a video
+                </Text>
+              </View>
+            </View>
+            <Icon
+              as={ChevronRight}
+              className="text-muted-foreground/50"
+              size={18}
+            />
+          </TouchableOpacity>
         </View>
 
         <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-4 uppercase tracking-wider">

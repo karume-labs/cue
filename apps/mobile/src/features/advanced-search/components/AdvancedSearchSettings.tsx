@@ -1,11 +1,18 @@
 import { RefreshCw, Sparkles } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  Modal,
+  Pressable,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { MediaProgress } from "@/components/core/MediaProgress";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
+import { PRIMARY } from "@/lib/colors";
 import { useOverlayRegistration } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
 import { deleteCatalog } from "../index/catalog";
@@ -143,17 +150,26 @@ export const AdvancedSearchSettings = () => {
       {status === "READY" && (
         <TouchableOpacity
           onPress={() => {
+            if (indexing) return;
             setIndexing(true);
             void rebuildIndex().finally(() => setIndexing(false));
           }}
+          disabled={indexing}
           accessibilityRole="button"
           accessibilityLabel="Rebuild the index"
-          className="mt-3 self-start flex-row items-center gap-2 rounded-md border border-border px-3 py-2"
+          accessibilityState={{ busy: indexing, disabled: indexing }}
+          className="mt-3 min-h-9 min-w-12 self-start flex-row items-center justify-center gap-2 rounded-md border border-border px-3 py-2"
         >
-          <Icon as={RefreshCw} size={13} className="text-foreground" />
-          <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
-            {indexing ? "Rebuilding…" : "Rebuild index"}
-          </Text>
+          {indexing ? (
+            <ActivityIndicator size="small" color={PRIMARY} />
+          ) : (
+            <>
+              <Icon as={RefreshCw} size={13} className="text-foreground" />
+              <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
+                Rebuild index
+              </Text>
+            </>
+          )}
         </TouchableOpacity>
       )}
 

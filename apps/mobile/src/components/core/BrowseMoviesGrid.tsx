@@ -18,6 +18,7 @@ import {
   selectCompletedDownloadsSignature,
 } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { PRIMARY } from "@/lib/colors";
 import { tabBarSpace } from "@/lib/constants";
 import { columnsFor } from "@/lib/responsive";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
@@ -173,6 +174,8 @@ const BrowseMoviesGrid = ({
           <RefreshControl
             refreshing={refreshing ?? false}
             onRefresh={onRefresh}
+            colors={[PRIMARY]}
+            tintColor={PRIMARY}
           />
         ) : undefined
       }

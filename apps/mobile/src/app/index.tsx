@@ -451,18 +451,14 @@ const OnboardingScreen: React.FC = () => {
           ? permissionHint(currentSlide.permission)
           : "Finish this step first, then press the button again.";
 
-  const advancedPercent = Math.round(
-    useAdvancedSearchStore((state) => state.progress) * 100,
-  );
   let ctaLabel =
     currentIndex === slides.length - 1 ? "Let's go golfing" : "Next";
   if (currentSlide?.type === "welcome") {
     ctaLabel = "Get started";
   } else if (currentSlide?.type === "tmdbKey") {
-    ctaLabel = checkingKey ? "Checking…" : keyValid ? "Continue" : "Check key";
+    ctaLabel = keyValid ? "Continue" : "Check key";
   } else if (currentSlide?.type === "advancedSearch") {
-    if (advancedBlocking) ctaLabel = `Downloading ${advancedPercent}%`;
-    else if (advancedStatus === "DOWNLOAD_FAILED") ctaLabel = "Retry";
+    if (advancedStatus === "DOWNLOAD_FAILED") ctaLabel = "Retry";
     else if (advancedAnswered) ctaLabel = "Continue";
     else ctaLabel = "Download";
   } else if (
@@ -646,6 +642,7 @@ const OnboardingScreen: React.FC = () => {
 
         <Button
           className="w-full min-h-12 py-3 rounded-md"
+          loading={ctaDisabled}
           disabled={ctaDisabled}
           onPress={handleNext}
         >

@@ -31,6 +31,8 @@ interface ConfirmSheetProps {
 /**
  * A confirmation in a bottom sheet: a title, a message, and the choices
  * stacked vertically so the last one always clears the phone's bottom bar.
+ * The primary action (anything that is not an outline) always sits on top;
+ * outline actions like Cancel follow it.
  */
 export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
   open,
@@ -44,6 +46,9 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
   const { sheetRef, handleDismiss } = useControlledSheet(open);
   // A tip waits while this sheet is up: two layers never stack.
   useOverlayRegistration(open);
+  const orderedActions = [...actions].sort(
+    (a, b) => Number(a.variant === "outline") - Number(b.variant === "outline"),
+  );
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -85,7 +90,7 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
           {message}
         </Text>
         <View className="mt-6 gap-2">
-          {actions.map((action) => (
+          {orderedActions.map((action) => (
             <Button
               key={action.label}
               variant={action.variant ?? "default"}

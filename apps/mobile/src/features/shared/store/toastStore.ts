@@ -10,6 +10,7 @@ interface ToastState {
   id: number;
   message: string | null;
   kind: ToastKind;
+  durationMs: number;
   show: (message: string, kind?: ToastKind, durationMs?: number) => void;
   hide: () => void;
 }
@@ -20,10 +21,11 @@ export const useToastStore = create<ToastState>((set) => ({
   id: 0,
   message: null,
   kind: "info",
+  durationMs: 2200,
   show: (message, kind = "info", durationMs = 2200) => {
     if (hideTimer) clearTimeout(hideTimer);
     const id = Date.now();
-    set({ id, message, kind });
+    set({ id, message, kind, durationMs });
     hideTimer = setTimeout(() => {
       hideTimer = null;
       set({ message: null });

@@ -31,7 +31,7 @@ const ToggleDownloadStatus = ({
       accessibilityLabel={label}
       accessibilityState={{ busy, disabled: busy }}
       className={cn(
-        "min-h-10 flex-row items-center gap-1.5 rounded-md border px-3",
+        "min-h-10 min-w-12 flex-row items-center justify-center gap-1.5 rounded-md border px-3",
         isAllPaused ? "bg-primary border-primary" : "bg-card border-border",
         busy && "opacity-70",
       )}
@@ -39,27 +39,29 @@ const ToggleDownloadStatus = ({
       {busy ? (
         <ActivityIndicator
           size="small"
-          color={isAllPaused ? colors.primaryForeground : colors.foreground}
+          color={isAllPaused ? colors.primaryForeground : colors.primary}
         />
       ) : (
-        <Icon
-          as={isAllPaused ? Play : Pause}
-          size={15}
-          className={
-            isAllPaused
-              ? "text-primary-foreground fill-primary-foreground"
-              : "text-foreground"
-          }
-        />
+        <>
+          <Icon
+            as={isAllPaused ? Play : Pause}
+            size={15}
+            className={
+              isAllPaused
+                ? "text-primary-foreground fill-primary-foreground"
+                : "text-foreground"
+            }
+          />
+          <Text
+            className={cn(
+              "text-[13px] leading-[18px] font-semibold",
+              isAllPaused ? "text-primary-foreground" : "text-foreground",
+            )}
+          >
+            {label}
+          </Text>
+        </>
       )}
-      <Text
-        className={cn(
-          "text-[13px] leading-[18px] font-semibold",
-          isAllPaused ? "text-primary-foreground" : "text-foreground",
-        )}
-      >
-        {label}
-      </Text>
     </TouchableOpacity>
   );
 };

@@ -300,7 +300,7 @@ const ReelSlide: React.FC<ReelSlideProps> = ({
             className="size-11 items-center justify-center rounded-md bg-black/50"
           >
             {saving ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={PRIMARY} />
             ) : (
               <Icon
                 as={saved ? Check : Download}

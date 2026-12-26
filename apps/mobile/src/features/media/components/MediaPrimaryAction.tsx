@@ -13,8 +13,9 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
 import type { DownloadState } from "@/features/shared/store/types";
-import { FOREGROUND } from "@/lib/colors";
+import { PRIMARY } from "@/lib/colors";
 import { CONTINUE_WATCHING_MIN_PERCENT } from "@/lib/constants";
+import { useThemeColors } from "@/lib/useThemeColors";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import type { Movie } from "@/types/movie";
 
@@ -94,6 +95,7 @@ export const MediaPrimaryAction = ({
   reminderSet = false,
   onToggleReminder,
 }: MediaPrimaryActionProps) => {
+  const colors = useThemeColors();
   // A title that is not out yet has nothing to play or download: the seat is
   // taken by the release date and a reminder button that notifies on release
   // day, instead of a button that cannot work.
@@ -166,16 +168,22 @@ export const MediaPrimaryAction = ({
           })
         }
       >
-        <Icon
-          as={Play}
-          size={20}
-          className="text-primary-foreground fill-primary-foreground"
-        />
-        <Text className="text-primary-foreground font-bold text-[17px] leading-[24px]">
-          {progress > CONTINUE_WATCHING_MIN_PERCENT
-            ? "Continue Watching"
-            : "Play"}
-        </Text>
+        {isPlayLoading ? (
+          <ActivityIndicator size="small" color={colors.primaryForeground} />
+        ) : (
+          <>
+            <Icon
+              as={Play}
+              size={20}
+              className="text-primary-foreground fill-primary-foreground"
+            />
+            <Text className="text-primary-foreground font-bold text-[17px] leading-[24px]">
+              {progress > CONTINUE_WATCHING_MIN_PERCENT
+                ? "Continue Watching"
+                : "Play"}
+            </Text>
+          </>
+        )}
       </TouchableOpacity>
     );
   }
@@ -185,40 +193,56 @@ export const MediaPrimaryAction = ({
       <TouchableOpacity
         onPress={onDownloadPress}
         disabled={isPlayLoading || isDownloadLoading}
+        accessibilityRole="button"
+        accessibilityLabel="Download"
+        accessibilityState={{
+          busy: Boolean(isDownloadLoading),
+          disabled: Boolean(isPlayLoading || isDownloadLoading),
+        }}
         className="h-12 flex-1 flex-row items-center justify-center gap-2 bg-muted rounded-md"
       >
         {isDownloadLoading ? (
-          <ActivityIndicator size="small" color={FOREGROUND} />
+          <ActivityIndicator size="small" color={PRIMARY} />
         ) : (
-          <Icon as={Download} size={20} className="text-foreground" />
+          <>
+            <Icon as={Download} size={20} className="text-foreground" />
+            <Text className="text-foreground font-bold text-[17px] leading-[24px]">
+              Download
+            </Text>
+          </>
         )}
-        <Text className="text-foreground font-bold text-[17px] leading-[24px]">
-          Download
-        </Text>
       </TouchableOpacity>
       <TouchableOpacity
         onPress={playDisabled ? undefined : onPrimaryPlay}
         disabled={isPlayLoading || isDownloadLoading || playDisabled}
+        accessibilityRole="button"
+        accessibilityLabel={playLabel ?? "Watch Now"}
+        accessibilityState={{
+          busy: Boolean(isPlayLoading),
+          disabled: Boolean(isPlayLoading || isDownloadLoading || playDisabled),
+        }}
         className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-md ${playDisabled ? "bg-muted" : "bg-primary"}`}
       >
         {isPlayLoading ? (
-          <ActivityIndicator size="small" color={FOREGROUND} />
+          <ActivityIndicator size="small" color={colors.primaryForeground} />
         ) : (
-          <Icon
-            as={playDisabled ? CalendarClock : Play}
-            size={20}
-            className={
-              playDisabled
-                ? "text-muted-foreground"
-                : "text-primary-foreground fill-primary-foreground"
-            }
-          />
+          <>
+            <Icon
+              as={playDisabled ? CalendarClock : Play}
+              size={20}
+              className={
+                playDisabled
+                  ? "text-muted-foreground"
+                  : "text-primary-foreground fill-primary-foreground"
+              }
+            />
+            <Text
+              className={`font-bold text-[17px] leading-[24px] ${playDisabled ? "text-muted-foreground" : "text-primary-foreground"}`}
+            >
+              {playLabel ?? "Watch Now"}
+            </Text>
+          </>
         )}
-        <Text
-          className={`font-bold text-[17px] leading-[24px] ${playDisabled ? "text-muted-foreground" : "text-primary-foreground"}`}
-        >
-          {playLabel ?? "Watch Now"}
-        </Text>
       </TouchableOpacity>
     </View>
   );

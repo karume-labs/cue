@@ -104,6 +104,7 @@ const BackupManager = () => {
           <Button
             variant="outline"
             className="border-border/50"
+            loading={busy === "folder"}
             disabled={busy !== null}
             onPress={() => run("folder")}
           >
@@ -118,21 +119,23 @@ const BackupManager = () => {
         <Button
           variant="outline"
           className="flex-1 border-border/50"
+          loading={busy === "export"}
           disabled={busy !== null}
           onPress={() => run("export")}
         >
           <Text className="text-[15px] leading-[22px] font-medium text-foreground">
-            {busy === "export" ? "Exporting…" : "Back up now"}
+            Back up now
           </Text>
         </Button>
         <Button
           variant="outline"
           className="flex-1 border-border/50"
+          loading={busy === "import"}
           disabled={busy !== null}
           onPress={() => run("import")}
         >
           <Text className="text-[15px] leading-[22px] font-medium text-foreground">
-            {busy === "import" ? "Restoring…" : "Restore backup"}
+            Restore backup
           </Text>
         </Button>
       </View>

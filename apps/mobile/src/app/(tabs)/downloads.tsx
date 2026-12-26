@@ -19,6 +19,7 @@ import { HELP } from "@/features/help/catalog";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { toast } from "@/features/shared/store/toastStore";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { PRIMARY } from "@/lib/colors";
 import { tabBarSpace } from "@/lib/constants";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { ExportService } from "@/services/ExportService";
@@ -244,6 +245,8 @@ const DownloadsScreen = ({
                 <RefreshControl
                   refreshing={refreshing}
                   onRefresh={handleRefresh}
+                  colors={[PRIMARY]}
+                  tintColor={PRIMARY}
                 />
               }
             >
@@ -282,6 +285,8 @@ const DownloadsScreen = ({
                 <RefreshControl
                   refreshing={refreshing}
                   onRefresh={handleRefresh}
+                  colors={[PRIMARY]}
+                  tintColor={PRIMARY}
                 />
               }
             >

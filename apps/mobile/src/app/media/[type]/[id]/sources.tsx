@@ -173,17 +173,29 @@ const SourcesScreen = () => {
       if (selectedMode === "stream") {
         const magnet =
           torrent.magnet ?? magnetFromHash(torrent.hash, movie.title);
+        // Keep the episode number on the player route so watch history and
+        // the catch-up of earlier episodes know which episode is playing.
+        const season =
+          movie.mediaType === "tv"
+            ? (torrent.season ?? target.season)
+            : undefined;
+        const episode =
+          movie.mediaType === "tv"
+            ? (torrent.episode ?? target.episode)
+            : undefined;
         pushToPlayer(movie, {
           mode: "stream",
           magnet,
           hash: torrent.hash,
+          season,
+          episode,
         });
         return;
       }
 
       startOneDownload(movie, torrent);
     },
-    [movie, handleOpenSeason, startOneDownload],
+    [movie, handleOpenSeason, startOneDownload, target.season, target.episode],
   );
 
   const handleBulkDownload = useCallback(() => {

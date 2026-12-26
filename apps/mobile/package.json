@@ -21,7 +21,7 @@
     "clean": "biome check --write",
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
-    "test": "bun test src/features/advanced-search"
+    "test": "bun test --isolate src"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

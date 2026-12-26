@@ -116,6 +116,13 @@ export interface AppState {
     movie: Movie | undefined,
     durationSeconds: number,
   ) => void;
+  /** Marks earlier episodes watched in one update, without copying the movie
+      into every entry; the show-level slot keeps one copy for lookups. */
+  markEpisodesWatched: (
+    mediaId: string,
+    movie: Movie | undefined,
+    entries: { key: string; durationSeconds: number }[],
+  ) => void;
   /** Deletes one history entry (an episode also clears its show-level slot). */
   removeWatchHistoryEntry: (key: string) => void;
   /** Deletes every watch history entry. */

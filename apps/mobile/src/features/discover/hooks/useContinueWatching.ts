@@ -24,7 +24,7 @@ export interface ContinueWatchingItem {
 const parseEpisodeKey = (
   key: string,
 ): { mediaId: string; season: number; episode: number } | null => {
-  const match = key.match(/^(.+):s(\d{1,2})e(\d{1,2})$/);
+  const match = key.match(/^(.+):s(\d+)e(\d+)$/);
   if (!match) return null;
   const season = Number(match[2]);
   const episode = Number(match[3]);

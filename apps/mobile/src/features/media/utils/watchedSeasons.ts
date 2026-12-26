@@ -18,7 +18,7 @@ export const watchedSeasonsFor = ({
   const counts = new Map<number, { total: number; done: number }>();
   for (const [key, entry] of Object.entries(watchHistory)) {
     if (!key.startsWith(`${mediaId}:s`)) continue;
-    const match = key.match(/s(\d{2})e(\d{2})$/);
+    const match = key.match(/s(\d+)e(\d+)$/);
     if (!match) continue;
     const season = Number(match[1]);
     if (!seasons.includes(season)) continue;

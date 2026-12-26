@@ -1,14 +1,18 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { X } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { CastContext } from "react-native-google-cast";
 import Video from "react-native-video";
+import { Icon } from "@/components/ui/icon";
+import OutlineProgress from "@/components/ui/outline-progress";
 import { Text } from "@/components/ui/text";
 import { setPlaybackActive } from "@/features/credits/activity";
 import {
   clearBadSource,
   markBadSource,
 } from "@/features/media/services/pickSource/badSources";
+import { markPreviousEpisodesWatched } from "@/features/media/services/pickSource/markPreviousWatched";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
 import CastBackdrop from "@/features/player/components/CastBackdrop";
 import CastDeviceSheet from "@/features/player/components/CastDeviceSheet";
@@ -23,7 +27,6 @@ import PlayerControls from "@/features/player/components/PlayerControls";
 import PlayerSpinnerOverlay from "@/features/player/components/PlayerSpinnerOverlay";
 import PlayerUnavailable from "@/features/player/components/PlayerUnavailable";
 import RecordingPill from "@/features/player/components/RecordingPill";
-import SeekPill from "@/features/player/components/SeekPill";
 import SubtitleOverlay from "@/features/player/components/SubtitleOverlay";
 import SubtitleSheet from "@/features/player/components/SubtitleSheet";
 import UpNextCard from "@/features/player/components/UpNextCard";
@@ -50,6 +53,7 @@ import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { formatTime } from "@/lib/format";
 import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
+import { useThemeColors } from "@/lib/useThemeColors";
 import {
   castSeek,
   castSetMuted,
@@ -67,6 +71,7 @@ import TorrentDaemon from "~/modules/torrent-daemon";
 
 const PlayerDetailScreen = () => {
   const route = usePlayerRoute();
+  const colors = useThemeColors();
   const media = usePlayerMedia({
     mediaType: route.mediaType,
     tmdbId: route.tmdbId,
@@ -193,6 +198,35 @@ const PlayerDetailScreen = () => {
     castClient: cast.castClient,
     state,
   });
+  // The episode actually playing: route params, a switch target, or the label
+  // parsed from a downloaded file's name (stored in watchKey).
+  const playedEpisode = useMemo(() => {
+    if (route.activeSeason != null && route.activeEpisodeNum != null) {
+      return { season: route.activeSeason, episode: route.activeEpisodeNum };
+    }
+    const match = route.watchKey.match(/:s(\d+)e(\d+)$/);
+    if (!match) return undefined;
+    return { season: Number(match[1]), episode: Number(match[2]) };
+  }, [route.activeSeason, route.activeEpisodeNum, route.watchKey]);
+
+  // Starting an episode mid-show catches up earlier seasons and episodes.
+  const markPreviousEpisodes = useCallback(() => {
+    if (route.mediaType !== "tv" || route.isDirect) return;
+    if (!media.movie || !playedEpisode) return;
+    void markPreviousEpisodesWatched({
+      movie: media.movie,
+      season: playedEpisode.season,
+      episode: playedEpisode.episode,
+      currentSeasonEpisodes: media.seasonEpisodes,
+    });
+  }, [
+    route.mediaType,
+    route.isDirect,
+    media.movie,
+    media.seasonEpisodes,
+    playedEpisode,
+  ]);
+
   const upNext = useUpNext({
     mediaType: route.mediaType,
     movie: media.movie,
@@ -219,6 +253,7 @@ const PlayerDetailScreen = () => {
     interactControls: controls.interactControls,
     setUpNextDismissed: upNext.setUpNextDismissed,
     setEmbeddedTracks: subs.setEmbeddedTracks,
+    onPlaybackStarted: markPreviousEpisodes,
   });
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const castSheetRef = useRef<BottomSheetModal>(null);
@@ -492,13 +527,6 @@ const PlayerDetailScreen = () => {
         </View>
       )}
 
-      <SeekPill
-        anim={seeks.seekPillAnim}
-        delta={seeks.seekDelta}
-        direction={seeks.seekDirection}
-        hint={seeks.seekHint}
-      />
-
       <GestureHud
         side={hud.side}
         percent={hud.percent}
@@ -509,12 +537,44 @@ const PlayerDetailScreen = () => {
 
       {playerNote.notice && (
         <View
-          pointerEvents="none"
+          pointerEvents="box-none"
           className="absolute bottom-32 left-6 right-6 items-center"
+          style={{ zIndex: 50, elevation: 50 }}
         >
-          <Text className="rounded-md bg-black/75 px-4 py-2 text-center text-[13px] leading-[18px] text-white">
-            {playerNote.notice.text}
-          </Text>
+          <View
+            pointerEvents="box-none"
+            style={{ maxWidth: "100%" }}
+            className="flex-row items-center gap-2 rounded-md bg-black/75 px-4 py-2.5"
+          >
+            <OutlineProgress
+              progress={playerNote.progress}
+              radius={14}
+              color={
+                playerNote.notice.tone === "success"
+                  ? colors.primary
+                  : "#FFFFFF"
+              }
+              trackColor="#FFFFFF"
+              trackOpacity={0.25}
+              strokeWidth={1.5}
+            />
+            <View pointerEvents="none" className="min-w-0 flex-shrink">
+              <Text className="flex-shrink text-center text-[13px] leading-[18px] text-white">
+                {playerNote.notice.text}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={playerNote.clearNotice}
+              activeOpacity={0.7}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss message"
+              focusable
+              className="shrink-0 items-center justify-center rounded-full p-1"
+            >
+              <Icon as={X} size={14} className="text-white/75" />
+            </TouchableOpacity>
+          </View>
         </View>
       )}
 
@@ -637,6 +697,11 @@ const PlayerDetailScreen = () => {
         onOpenCast={() => castSheetRef.current?.present()}
         thumbnailSource={state.videoSource}
         onControlsInteract={controls.interactControls}
+        seekTarget={seeks.seekTarget}
+        seekDelta={seeks.seekDelta}
+        seekDirection={seeks.seekDirection}
+        seekPillAnim={seeks.seekPillAnim}
+        seekPillProgress={seeks.seekPillProgress}
       />
 
       {/* The app's own device list, so casting looks like the rest of Cue. */}
@@ -1050,13 +1115,13 @@ const PlayerDetailScreen = () => {
         message={`You left off at ${state.resumeTimeLabel}.`}
         actions={[
           {
+            label: "Resume",
+            onPress: () => state.setResumeMode("resume"),
+          },
+          {
             label: "Start over",
             variant: "outline",
             onPress: () => state.setResumeMode("restart"),
-          },
-          {
-            label: "Resume",
-            onPress: () => state.setResumeMode("resume"),
           },
         ]}
         onOpenChange={state.setShowResumeDialog}

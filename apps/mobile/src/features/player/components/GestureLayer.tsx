@@ -76,6 +76,9 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
   // a pinch; only an actual zoom is, and the swipe and hold gestures give way
   // to it then instead of counting fingers.
   const pinchActiveRef = useRef(false);
+  // Set only when this contact really entered a long press, so lifts from
+  // normal taps and pinches never call the hold-to-seek end handler.
+  const longPressActiveRef = useRef(false);
 
   useEffect(() => {
     (async () => {
@@ -229,12 +232,17 @@ const GestureLayer: React.FC<GestureLayerProps> = ({
       // A resting second finger must not refuse a one-finger rewind, but a
       // pinch that has already begun must not seek while it zooms.
       if (pinchActiveRef.current) return;
+      longPressActiveRef.current = true;
       onLongPressStart(e.x < width / 2 ? "backward" : "forward");
     })
     .onEnd(() => {
+      if (!longPressActiveRef.current) return;
+      longPressActiveRef.current = false;
       onLongPressEnd();
     })
     .onFinalize(() => {
+      if (!longPressActiveRef.current) return;
+      longPressActiveRef.current = false;
       onLongPressEnd();
     })
     .runOnJS(true);

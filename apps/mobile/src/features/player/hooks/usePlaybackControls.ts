@@ -26,6 +26,8 @@ interface PlaybackControlsOptions {
   interactControls: () => void;
   setUpNextDismissed: (dismissed: boolean) => void;
   setEmbeddedTracks: (tracks: TextTrack[]) => void;
+  /** Called once the video has loaded and playback can start. */
+  onPlaybackStarted?: () => void;
 }
 
 // Video event handlers + play/pause/replay/rate logic. Progress is persisted
@@ -40,6 +42,7 @@ export const usePlaybackControls = ({
   interactControls,
   setUpNextDismissed,
   setEmbeddedTracks,
+  onPlaybackStarted,
 }: PlaybackControlsOptions) => {
   const {
     videoRef,
@@ -80,7 +83,9 @@ export const usePlaybackControls = ({
         message:
           "The video track could not be decoded. Try a different torrent or quality.",
       });
+      return;
     }
+    onPlaybackStarted?.();
   };
 
   const handleBuffer = (data: OnBufferData) => {

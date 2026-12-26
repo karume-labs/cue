@@ -126,7 +126,7 @@ const pad2 = (value: number): string => String(value).padStart(2, "0");
 const parseEpisodeKey = (
   key: string,
 ): { mediaId: string; season: number; episode: number } | null => {
-  const match = key.match(/^(.+):s(\d{1,2})e(\d{1,2})$/);
+  const match = key.match(/^(.+):s(\d+)e(\d+)$/);
   if (!match) return null;
   const season = Number(match[2]);
   const episode = Number(match[3]);
@@ -149,9 +149,14 @@ export const buildHistoryItems = (
   fallbackMovies: Record<string, Movie> = {},
 ): HistoryItem[] => {
   const episodeMedia = new Set<string>();
-  for (const key of Object.keys(watchHistory)) {
+  const movieByMedia = new Map<string, Movie>();
+  for (const [key, entry] of Object.entries(watchHistory)) {
     const parsed = parseEpisodeKey(key);
     if (parsed) episodeMedia.add(parsed.mediaId);
+    if (entry.movie) {
+      const mediaKey = parsed?.mediaId ?? key;
+      if (!movieByMedia.has(mediaKey)) movieByMedia.set(mediaKey, entry.movie);
+    }
   }
 
   const items: HistoryItem[] = [];
@@ -159,7 +164,10 @@ export const buildHistoryItems = (
     const parsed = parseEpisodeKey(key);
     const mediaKey = parsed?.mediaId ?? key;
     if (!parsed && episodeMedia.has(mediaKey)) continue;
-    const movie = entry.movie ?? fallbackMovies[mediaKey];
+    // Auto-marked episodes keep no movie of their own; the show's one stored
+    // copy (or a library/download copy) supplies it for display.
+    const movie =
+      entry.movie ?? movieByMedia.get(mediaKey) ?? fallbackMovies[mediaKey];
     if (!movie) continue;
     const durationSeconds = runtimeMinutes(movie) * 60;
     const rawProgress =

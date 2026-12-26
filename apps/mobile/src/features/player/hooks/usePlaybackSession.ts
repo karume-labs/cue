@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import * as ScreenOrientation from "expo-screen-orientation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, BackHandler, Platform, StatusBar } from "react-native";
 import type {
@@ -10,7 +9,7 @@ import { usePlaybackControls } from "@/features/player/hooks/usePlaybackControls
 import { usePlaybackResume } from "@/features/player/hooks/usePlaybackResume";
 import { usePlaybackSource } from "@/features/player/hooks/usePlaybackSource";
 import {
-  cancelSystemOrientationRestore,
+  lockPlayerOrientation,
   restoreSystemOrientation,
 } from "@/lib/appOrientation";
 import { closeTopSheet } from "@/lib/sheetBack";
@@ -34,6 +33,8 @@ interface PlaybackSessionOptions {
   interactControls: () => void;
   setUpNextDismissed: (dismissed: boolean) => void;
   setEmbeddedTracks: (tracks: TextTrack[]) => void;
+  /** Called once the video has loaded and playback can start. */
+  onPlaybackStarted?: () => void;
 }
 
 // The playback engine orchestrator: resolves the source, drives the video
@@ -50,6 +51,7 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     interactControls,
     setUpNextDismissed,
     setEmbeddedTracks,
+    onPlaybackStarted,
   } = options;
 
   const { isCasting, castClient, castStreamPosition, wasCastingRef } = cast;
@@ -76,6 +78,7 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
     interactControls,
     setUpNextDismissed,
     setEmbeddedTracks,
+    onPlaybackStarted,
   });
 
   // Turns immersive mode on or off. Kept separate from the orientation work so
@@ -102,6 +105,11 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
 
   // A second tap during the short exit delay must not pop twice.
   const exitingRef = useRef(false);
+  // True only while this player screen is mounted and not leaving.
+  const mountedRef = useRef(true);
+  // Set while the Android PiP window is up: the player stays alive, but the
+  // app window uses the normal portrait layout until PiP returns.
+  const pipActiveRef = useRef(false);
 
   const handleBack = useCallback(() => {
     if (exitingRef.current) return;
@@ -179,8 +187,16 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
   const handlePiPStatusChanged = useCallback(
     (data: OnPictureInPictureStatusChangedData) => {
       if (data.isActive) {
+        pipActiveRef.current = true;
+        // PiP floats over other apps: the window underneath goes back to its
+        // normal portrait layout while the video keeps playing.
+        restoreSystemOrientation();
         setShowControls(false);
         return;
+      }
+      pipActiveRef.current = false;
+      if (mountedRef.current && !exitingRef.current) {
+        if (AppState.currentState === "active") lockPlayerOrientation();
       }
       // Back from PiP: keep playing and show the controls. Stopping the stream
       // here forced a full restart of the episode, which is what D3 forbids.
@@ -202,37 +218,44 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
   // the body again (landscape), which left the app locked in landscape after
   // some exits.
   useEffect(() => {
-    // An exit restore from the last player may still have a delayed retry.
-    // Cancel it first so it cannot fire later and unlock this new player.
-    cancelSystemOrientationRestore();
-    ScreenOrientation.lockAsync(
-      ScreenOrientation.OrientationLock.LANDSCAPE,
-    ).catch((error) => {
-      console.warn("[orientation] landscape lock failed", error);
-    });
+    mountedRef.current = true;
+    pipActiveRef.current = false;
+    // Remember the screen's portrait lock, then turn the window to landscape.
+    lockPlayerOrientation();
     setImmersive(true);
 
     return () => {
+      mountedRef.current = false;
+      pipActiveRef.current = false;
       saveProgressRef.current(currentTimeRef.current);
-      // Also covers an unmount that did not go through handleBack. Portrait, not
-      // "follow the sensor": a second rotation after the player closes is what
-      // made the page jump.
+      // Also covers an unmount that did not go through handleBack. Restores
+      // the portrait lock the app had before this player, not a free rotation.
       restoreWindow();
       stopLanServing().catch(() => {});
     };
   }, [restoreWindow, setImmersive, currentTimeRef]);
 
-  // The bars come back after the notification shade or a PiP round trip, so
-  // immersive mode is re-applied every time the app returns to the foreground.
-  // Leaving the app writes the position now, so a later swipe-away or kill
-  // keeps the right place in Continue Watching.
+  // The bars and landscape lock come back after the notification shade, a
+  // home-button trip or a PiP round trip. Leaving the app puts the task window
+  // back to portrait (so recents and other screens are not stuck in landscape)
+  // and writes the position now, so a later swipe-away keeps the right place.
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
         setImmersive(true);
+        if (
+          mountedRef.current &&
+          !exitingRef.current &&
+          !pipActiveRef.current
+        ) {
+          lockPlayerOrientation();
+        }
         return;
       }
       saveProgressRef.current(currentTimeRef.current);
+      if (mountedRef.current && !exitingRef.current) {
+        restoreSystemOrientation();
+      }
     });
 
     return () => {

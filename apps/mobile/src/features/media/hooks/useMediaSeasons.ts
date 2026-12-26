@@ -64,7 +64,7 @@ export const useMediaSeasons = ({
     let latest = seasons.length > 0 ? seasons[0] : undefined;
     for (const key of Object.keys(watchHistory)) {
       if (!key.startsWith(`${mediaId}:s`)) continue;
-      const match = key.match(/s(\d{2})e\d{2}$/);
+      const match = key.match(/s(\d+)e\d+$/);
       if (!match) continue;
       const seasonNum = Number(match[1]);
       if (seasonNum > (latest ?? 0) && seasons.includes(seasonNum)) {

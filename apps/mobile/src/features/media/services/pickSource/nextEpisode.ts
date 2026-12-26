@@ -40,7 +40,7 @@ export const nextEpisodeToPlay = (
   }[] = [];
   for (const key of Object.keys(watchHistory)) {
     if (!key.startsWith(`${mediaId}:s`)) continue;
-    const match = key.match(/s(\d{2})e(\d{2})$/);
+    const match = key.match(/s(\d+)e(\d+)$/);
     if (!match) continue;
     const entry = watchHistory[key];
     watched.push({

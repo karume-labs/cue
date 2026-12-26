@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated } from "react-native";
+import { Animated, Easing } from "react-native";
 import type { RemoteMediaClient } from "react-native-google-cast";
-import { formatTime } from "@/lib/format";
 import { castSeek } from "@/services/CastService";
 import type { PlaybackState } from "./usePlaybackState";
 
@@ -22,14 +21,15 @@ const HOLD_SEEK_INTERVAL_MS = 200;
 const HOLD_READOUT_MS = 3000;
 const TAP_READOUT_MS = 2000;
 // Two double taps this close to each other in the same direction add up.
-const DOUBLE_TAP_CHAIN_MS = 1500;
+const DOUBLE_TAP_CHAIN_MS = TAP_READOUT_MS;
 const DOUBLE_TAP_STEP = 10;
 
 export type SeekDirection = "forward" | "backward";
 
 // 10s double-tap seeks and hold-to-seek fast-forwards/rewinds, plus the
-// YouTube-style pill that shows the live seek delta. The pill stays for a few
-// seconds after the gesture, and rapid double taps add to each other.
+// YouTube-style badge that shows the live seek delta. The badge stays for a
+// few seconds after the gesture, its outline empties as it counts down, and
+// rapid double taps add to each other.
 export const useSeekGestures = (options: SeekGesturesOptions) => {
   const { duration, isCasting, castClient, state } = options;
   const { videoRef, currentTimeRef, setCurrentTime } = state;
@@ -37,19 +37,21 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
   const [pillVisible, setPillVisible] = useState(false);
   const [seekDelta, setSeekDelta] = useState(0);
   const [seekDirection, setSeekDirection] = useState<SeekDirection>("forward");
-  const [seekHint, setSeekHint] = useState<string | undefined>(undefined);
+  const [seekTarget, setSeekTarget] = useState<number | null>(null);
   const longPressIntervalRef = useRef<
     ReturnType<typeof setInterval> | undefined
   >(undefined);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+  const holdingRef = useRef(false);
   const tapChainRef = useRef<{
     at: number;
     delta: number;
     direction: SeekDirection;
   }>({ at: 0, delta: 0, direction: "forward" });
   const seekPillAnim = useRef(new Animated.Value(0)).current;
+  const seekPillProgress = useRef(new Animated.Value(1)).current;
   // Kept in a ref so the timer callbacks always see the newest duration.
   const durationRef = useRef(duration);
   durationRef.current = duration;
@@ -67,15 +69,39 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
     [isCasting, castClient, videoRef, currentTimeRef, setCurrentTime],
   );
 
-  const holdPill = useCallback((holdMs: number) => {
-    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    setPillVisible(true);
-    hideTimerRef.current = setTimeout(() => {
-      hideTimerRef.current = undefined;
-      setPillVisible(false);
-      tapChainRef.current = { at: 0, delta: 0, direction: "forward" };
-    }, holdMs);
-  }, []);
+  const startCountdown = useCallback(
+    (holdMs: number) => {
+      seekPillProgress.stopAnimation();
+      seekPillProgress.setValue(1);
+      Animated.timing(seekPillProgress, {
+        toValue: 0,
+        duration: holdMs,
+        easing: Easing.linear,
+        useNativeDriver: false,
+      }).start();
+    },
+    [seekPillProgress],
+  );
+
+  const holdPill = useCallback(
+    (holdMs: number, countdown: boolean) => {
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+      setPillVisible(true);
+      if (countdown) {
+        startCountdown(holdMs);
+      } else {
+        seekPillProgress.stopAnimation();
+        seekPillProgress.setValue(1);
+      }
+      hideTimerRef.current = setTimeout(() => {
+        hideTimerRef.current = undefined;
+        setPillVisible(false);
+        setSeekTarget(null);
+        tapChainRef.current = { at: 0, delta: 0, direction: "forward" };
+      }, holdMs);
+    },
+    [seekPillProgress, startCountdown],
+  );
 
   const seekByDoubleTap = useCallback(
     (direction: SeekDirection) => {
@@ -97,8 +123,8 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
       tapChainRef.current = { at: now, delta, direction };
       setSeekDirection(direction);
       setSeekDelta(delta);
-      setSeekHint(`Now ${formatTime(target)}`);
-      holdPill(TAP_READOUT_MS);
+      setSeekTarget(target);
+      holdPill(TAP_READOUT_MS, true);
     },
     [applySeek, currentTimeRef, holdPill],
   );
@@ -116,12 +142,14 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
       if (longPressIntervalRef.current) {
         clearInterval(longPressIntervalRef.current);
       }
+      holdingRef.current = true;
       tapChainRef.current = { at: 0, delta: 0, direction };
       setSeekDirection(direction);
       setSeekDelta(0);
       const step = direction === "forward" ? HOLD_SEEK_STEP : -HOLD_SEEK_STEP;
       let seekTime = currentTimeRef.current;
       let total = 0;
+      setSeekTarget(seekTime);
       const tick = () => {
         seekTime = Math.min(
           Math.max(seekTime + step, 0),
@@ -130,24 +158,28 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
         applySeek(seekTime);
         total += step;
         setSeekDelta(total);
-        setSeekHint(`Now ${formatTime(seekTime)}`);
+        setSeekTarget(seekTime);
+        // Keep the badge up and its outline full while the finger stays down.
+        holdPill(HOLD_READOUT_MS, false);
       };
       // Apply the first step immediately for instant feedback.
       tick();
-      holdPill(HOLD_READOUT_MS);
       longPressIntervalRef.current = setInterval(tick, HOLD_SEEK_INTERVAL_MS);
     },
     [applySeek, currentTimeRef, holdPill],
   );
 
   const handleLongPressEnd = useCallback(() => {
+    if (!holdingRef.current) return;
+    holdingRef.current = false;
     if (longPressIntervalRef.current) {
       clearInterval(longPressIntervalRef.current);
       longPressIntervalRef.current = undefined;
     }
     // Keep the readout for a moment after the finger lifts, so the amount
-    // seeked is readable instead of vanishing at once.
-    holdPill(HOLD_READOUT_MS);
+    // seeked is readable instead of vanishing at once. Its outline counts
+    // down over that time.
+    holdPill(HOLD_READOUT_MS, true);
   }, [holdPill]);
 
   // Animate the pill in and out.
@@ -161,19 +193,22 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
 
   useEffect(
     () => () => {
+      holdingRef.current = false;
       if (longPressIntervalRef.current) {
         clearInterval(longPressIntervalRef.current);
       }
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+      seekPillProgress.stopAnimation();
     },
-    [],
+    [seekPillProgress],
   );
 
   return {
     seekPillAnim,
+    seekPillProgress,
     seekDelta,
     seekDirection,
-    seekHint,
+    seekTarget,
     seekForward,
     seekBackward,
     handleLongPressStart,

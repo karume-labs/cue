@@ -30,10 +30,12 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
+import type { SeekDirection } from "@/features/player/hooks/useSeekGestures";
 import type { TimelineMark } from "@/features/player/lib/timelineMarks";
 import { ORCHID, PRIMARY } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
 import { thumbnailAt } from "@/services/media/thumbnails";
+import SeekPill from "./SeekPill";
 
 export interface PlayerControlsProps {
   title: string;
@@ -69,11 +71,19 @@ export interface PlayerControlsProps {
   /** The video being played, so a scrub can show a still from it. */
   thumbnailSource?: string | null;
   onControlsInteract: () => void;
+  /** Target time of the current double-tap or hold seek, for the badge. */
+  seekTarget?: number | null;
+  seekDelta?: number;
+  seekDirection?: SeekDirection;
+  seekPillAnim?: Animated.Value;
+  seekPillProgress?: Animated.Value;
 }
 
 // Preview chip that follows the finger on the seek bar. Compact, with a border
 // and a shadow so it reads over any video.
 const PREVIEW_WIDTH = 120;
+// Fixed slot width for the compact seek badge above the timeline.
+const SEEK_BADGE_WIDTH = 92;
 // A scrub near a clip slides onto it: how close, in pixels.
 const SNAP_PX = 18;
 
@@ -109,6 +119,11 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
   onToggleLock,
   thumbnailSource,
   onControlsInteract,
+  seekTarget,
+  seekDelta = 0,
+  seekDirection = "forward",
+  seekPillAnim,
+  seekPillProgress,
 }) => {
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const insets = useSafeAreaInsets();
@@ -177,6 +192,20 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
       Math.max(0, trackWidth - previewWidth),
     ),
   );
+  // The seek badge rides on the timeline directly above its target time,
+  // clamped inside the track so it never leaves the screen at the ends.
+  const seekBadgeLeft =
+    seekTarget != null && trackWidth > 0
+      ? Math.max(
+          0,
+          Math.min(
+            trackWidth - SEEK_BADGE_WIDTH,
+            trackInset +
+              (Math.min(Math.max(seekTarget, 0), span) / span) * trackLength -
+              SEEK_BADGE_WIDTH / 2,
+          ),
+        )
+      : 0;
 
   // Closest mark start to a time, in seconds, or null when nothing is close.
   const snapTarget = (time: number): number | null => {
@@ -638,6 +667,30 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({
             maximumTrackTintColor="transparent"
             thumbTintColor={PRIMARY}
           />
+
+          {/* Seek badge: compact delta with an outline countdown, placed on
+              the timeline at the target time. */}
+          {seekTarget != null && seekPillAnim && seekPillProgress && (
+            <View
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                bottom: 46,
+                left: seekBadgeLeft,
+                width: SEEK_BADGE_WIDTH,
+                alignItems: "center",
+                zIndex: 30,
+                elevation: 30,
+              }}
+            >
+              <SeekPill
+                anim={seekPillAnim}
+                progress={seekPillProgress}
+                delta={seekDelta}
+                direction={seekDirection}
+              />
+            </View>
+          )}
         </View>
       </View>
     </Animated.View>

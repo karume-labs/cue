@@ -105,7 +105,9 @@ Double-tap one of the three thirds of the picture:
 - **Right third:** go forward 10 seconds.
 
 The double-tap does not need the controls to be visible. It also works while
-the controls are showing, as long as you tap the picture and not a button.
+the controls are showing, as long as you tap the picture and not a button. A
+compact badge showing the jump appears on the seek bar at the new time, and
+more double-taps in the same direction add to the total while the badge is up.
 
 ### Hold: keep seeking
 
@@ -114,14 +116,15 @@ Press and hold a half of the picture to keep moving through the video:
 - **Hold the left half:** keep rewinding.
 - **Hold the right half:** keep forwarding.
 
-The video jumps 5 seconds at a time while you hold. A pill at the top shows how
-far the hold has moved, with two arrowheads for the direction. Release your
-finger to stop.
+The video jumps 5 seconds at a time while you hold. A compact badge on the seek
+bar at the target time shows how far the hold has moved, with two arrowheads
+for the direction. Release your finger to stop; the badge stays for a moment
+while its outline empties as a countdown.
 
 <Shot
   src={holdSeek}
   alt="The player with the controls hidden and a pill at the top reading 10s with two forward arrowheads."
-  caption="The hold-to-seek pill. Each step is 5 seconds, and the pill adds up the total jump while you hold."
+  caption="The hold-to-seek readout. Each step is 5 seconds, and the total jump adds up while you hold."
 />
 
 The initial press moves one step at once, then the jumps repeat quickly for as

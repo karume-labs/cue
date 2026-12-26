@@ -38,8 +38,9 @@ import java.nio.FloatBuffer
  * Re-encodes a clip with two logos burned into the picture: the Cue mark in
  * the bottom left and the Karume Labs mark in the bottom right. The video is
  * decoded to an OpenGL texture, drawn to the encoder surface with the logo
- * textures on top, and the audio track is copied as it is. Works for local
- * files and for the local HTTP stream the torrent daemon serves.
+ * textures on top. The audio track is copied as it is when MP4 accepts it,
+ * and re-encoded to AAC otherwise. Works for local files and for the local
+ * HTTP stream the torrent daemon serves.
  */
 internal class WatermarkTranscoder(
   private val context: Context,
@@ -66,6 +67,8 @@ internal class WatermarkTranscoder(
   private var muxer: MediaMuxer? = null
   private var videoTrack = -1
   private var audioExtractor: MediaExtractor? = null
+  private val audioState = AacTranscodeState()
+  private var audioThread: Thread? = null
 
   private var oesProgram = 0
   private var texProgram = 0
@@ -167,11 +170,12 @@ internal class WatermarkTranscoder(
       decoder = dec
       dec.configure(videoFormat, decoderSurface, null, 0)
 
-      // Audio: the track is copied as it is, next to the new video track.
+      // Audio: copy when MP4 accepts the codec, otherwise re-encode to AAC.
       val mux = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
       muxer = mux
       if (rotation != 0) mux.setOrientationHint(rotation)
       var audioTrack = -1
+      var audioTranscoder: Thread? = null
       val audioEx = MediaExtractor()
       audioExtractor = audioEx
       try {
@@ -179,24 +183,44 @@ internal class WatermarkTranscoder(
         val audioIndex = findTrack(audioEx, "audio/")
         if (audioIndex >= 0) {
           val audioFormat = audioEx.getTrackFormat(audioIndex)
-          if (isMuxableAudioMime(audioFormat.getString(MediaFormat.KEY_MIME))) {
+          val audioMime = audioFormat.getString(MediaFormat.KEY_MIME)
+          if (isMuxableAudioMime(audioMime)) {
             audioEx.selectTrack(audioIndex)
             audioTrack = mux.addTrack(audioFormat)
+            audioState.audioTrack = audioTrack
+            audioState.audioTrackReady = true
+          } else if (audioMime != null) {
+            audioEx.selectTrack(audioIndex)
+            audioState.audioTrackReady = false
+            audioTranscoder = Thread {
+              transcodeAudioToAac(
+                extractor = audioEx,
+                sourceFormat = audioFormat,
+                sourceMime = audioMime,
+                startUs = startUs,
+                endUs = endUs,
+                muxer = mux,
+                lock = muxerLock,
+                state = audioState,
+              )
+            }
           }
         }
       } catch (_: Exception) {
         // A clip without audio still saves.
+        audioState.audioTrackReady = true
       }
 
       enc.start()
       dec.start()
       extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
 
-      val audioThread = if (audioTrack >= 0) {
+      val audioWorker = if (audioTrack >= 0) {
         Thread { copyAudio(audioEx, audioTrack) }.also { it.start() }
       } else {
-        null
+        audioTranscoder?.also { it.start() }
       }
+      audioThread = audioWorker
 
       var failure: Exception? = null
       try {
@@ -204,7 +228,16 @@ internal class WatermarkTranscoder(
       } catch (error: Exception) {
         failure = error
       }
-      audioThread?.join(15_000)
+      if (failure != null) {
+        cancelAudio()
+        audioWorker?.join(2_000)
+      } else {
+        audioWorker?.join(30_000)
+        if (audioWorker?.isAlive == true) {
+          cancelAudio()
+          audioWorker?.join(2_000)
+        }
+      }
       if (failure != null) throw failure
       synchronized(muxerLock) {
         if (videoTrack >= 0) {
@@ -229,7 +262,6 @@ internal class WatermarkTranscoder(
     var decoderDone = false
     var encoderDone = false
     var encoderEosSent = false
-    var muxerStarted = false
     var framesRendered = 0
     var lastProgressAt = System.currentTimeMillis()
 
@@ -307,10 +339,13 @@ internal class WatermarkTranscoder(
         if (encIdx == MediaCodec.INFO_TRY_AGAIN_LATER) break
         if (encIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
           synchronized(muxerLock) {
-            if (!muxerStarted) {
+            if (!audioState.muxerStarted) {
               videoTrack = mux.addTrack(enc.outputFormat)
+              if (!audioState.audioTrackReady) {
+                waitForAudioTrackLocked()
+              }
               mux.start()
-              muxerStarted = true
+              audioState.muxerStarted = true
               muxerLock.notifyAll()
             }
           }
@@ -322,7 +357,7 @@ internal class WatermarkTranscoder(
             outBuffer != null &&
             encInfo.size != 0 &&
             encInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 &&
-            muxerStarted
+            audioState.muxerStarted
           ) {
             outBuffer.position(encInfo.offset)
             outBuffer.limit(encInfo.offset + encInfo.size)
@@ -347,7 +382,7 @@ internal class WatermarkTranscoder(
         }
       }
     }
-    if (!muxerStarted || framesRendered == 0) {
+    if (!audioState.muxerStarted || framesRendered == 0) {
       throw CodedException("No frame in this clip could be drawn")
     }
   }
@@ -372,7 +407,11 @@ internal class WatermarkTranscoder(
             // Wait until the encoder has added the video track and started
             // the muxer, so no audio is dropped or written too early.
             var waited = 0
-            while (videoTrack < 0 && waited < 60_000) {
+            while (
+              !audioState.muxerStarted &&
+              !audioState.cancelled &&
+              waited < 60_000
+            ) {
               try {
                 muxerLock.wait(100)
               } catch (_: InterruptedException) {
@@ -380,7 +419,7 @@ internal class WatermarkTranscoder(
               }
               waited += 100
             }
-            if (videoTrack >= 0) {
+            if (audioState.muxerStarted && !audioState.cancelled) {
               try {
                 mux.writeSampleData(track, buffer, info)
               } catch (_: Exception) {
@@ -728,7 +767,34 @@ internal class WatermarkTranscoder(
 
   // --- Cleanup -----------------------------------------------------------
 
+  private fun cancelAudio() {
+    synchronized(muxerLock) {
+      audioState.cancelled = true
+      muxerLock.notifyAll()
+    }
+  }
+
+  // Called with muxerLock held. The lock is released by wait(), so the audio
+  // thread can add its AAC track and wake the video thread.
+  private fun waitForAudioTrackLocked() {
+    val deadline = System.currentTimeMillis() + AUDIO_TRACK_WAIT_MS
+    while (!audioState.audioTrackReady && !audioState.cancelled) {
+      val remaining = deadline - System.currentTimeMillis()
+      if (remaining <= 0) break
+      try {
+        muxerLock.wait(minOf(100L, remaining))
+      } catch (_: InterruptedException) {
+        break
+      }
+    }
+  }
+
   private fun release(extractor: MediaExtractor) {
+    cancelAudio()
+    try {
+      audioThread?.join(2_000)
+    } catch (_: InterruptedException) {
+    }
     try {
       decoder?.stop()
     } catch (_: Exception) {

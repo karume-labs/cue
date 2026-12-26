@@ -29,8 +29,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 // MediaMuxer's MP4 writer only accepts a small set of audio codecs. Other
-// codecs (AC3, EAC3, DTS, FLAC and so on) make mux.start() throw, so those
-// tracks are left out instead of failing the whole clip save.
+// codecs (AC3, EAC3, DTS, FLAC and so on) cannot be copied; those tracks are
+// re-encoded to AAC instead of leaving the clip silent.
 private val MUXABLE_AUDIO_MIMES = setOf(
   "audio/mp4a-latm",
   "audio/mpeg",
@@ -43,10 +43,12 @@ internal fun isMuxableAudioMime(mime: String?): Boolean =
 
 /**
  * Cuts a clip out of a video. The video is re-encoded with the Cue and Karume
- * Labs logos burned in (bottom left and bottom right) and the audio is copied
- * as it is. When the device cannot re-encode the file, the cut falls back to a
- * plain stream copy without logos, so the clip still saves. Works for local
- * files and for the local HTTP stream the torrent daemon serves. (G1)
+ * Labs logos burned in (bottom left and bottom right). The audio is copied as
+ * it is when MP4 accepts it, and re-encoded to AAC otherwise. When the device
+ * cannot re-encode the picture, the cut falls back to a plain stream copy
+ * without logos, with the same AAC audio fallback, so the clip still saves.
+ * Works for local files and for the local HTTP stream the torrent daemon
+ * serves. (G1)
  */
 class ClipExporterModule : Module() {
   override fun definition() = ModuleDefinition {
@@ -401,8 +403,14 @@ class ClipExporterModule : Module() {
     headers: Map<String, String>?,
   ) {
     if (endMs <= startMs) throw CodedException("The end mark must come after the start mark")
+    val startUs = startMs * 1000
+    val endUs = endMs * 1000
 
     val extractor = MediaExtractor()
+    var audioExtractor: MediaExtractor? = null
+    var audioThread: Thread? = null
+    val muxerLock = Object()
+    val audioState = AacTranscodeState()
     try {
       if (sourceUri.startsWith("http")) {
         extractor.setDataSource(sourceUri, headers ?: emptyMap<String, String>())
@@ -411,13 +419,37 @@ class ClipExporterModule : Module() {
       }
 
       val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-      val trackMap = mutableMapOf<Int, Int>()
       try {
+        val trackMap = mutableMapOf<Int, Int>()
+        var firstAudioIndex = -1
+        var firstAudioMime: String? = null
+        for (index in 0 until extractor.trackCount) {
+          val mime = extractor.getTrackFormat(index).getString(MediaFormat.KEY_MIME)
+            ?: continue
+          if (mime.startsWith("audio/") && firstAudioIndex < 0) {
+            firstAudioIndex = index
+            firstAudioMime = mime
+          }
+        }
+        val unsupportedAudioMime = if (
+          firstAudioIndex >= 0 && !isMuxableAudioMime(firstAudioMime)
+        ) {
+          firstAudioMime
+        } else {
+          null
+        }
+        val transcodeFirstAudio = unsupportedAudioMime != null
+
         for (index in 0 until extractor.trackCount) {
           val format = extractor.getTrackFormat(index)
           val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
           val isVideo = mime.startsWith("video/")
-          val isAudio = mime.startsWith("audio/") && isMuxableAudioMime(mime)
+          // A primary audio track that MP4 cannot copy is re-encoded to AAC
+          // below instead of leaving the clip silent.
+          val isAudio =
+            mime.startsWith("audio/") &&
+              !transcodeFirstAudio &&
+              isMuxableAudioMime(mime)
           if (isVideo || isAudio) {
             try {
               extractor.selectTrack(index)
@@ -427,40 +459,155 @@ class ClipExporterModule : Module() {
             }
           }
         }
-        if (trackMap.isEmpty()) throw CodedException("This video has no track to copy")
-
-        muxer.start()
-        val buffer = ByteBuffer.allocateDirect(2 * 1024 * 1024)
-        val info = MediaCodec.BufferInfo()
-        extractor.seekTo(startMs * 1000, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-        val endUs = endMs * 1000
-        var baseUs = -1L
-
-        while (true) {
-          val size = extractor.readSampleData(buffer, 0)
-          if (size < 0) break
-          val timeUs = extractor.sampleTime
-          if (timeUs > endUs) break
-          if (baseUs < 0) baseUs = timeUs
-          val muxIndex = trackMap[extractor.sampleTrackIndex]
-          if (muxIndex != null) {
-            info.offset = 0
-            info.size = size
-            info.presentationTimeUs = timeUs - baseUs
-            info.flags = extractor.sampleFlags
-            muxer.writeSampleData(muxIndex, buffer, info)
-          }
-          extractor.advance()
+        if (trackMap.isEmpty() && !transcodeFirstAudio) {
+          throw CodedException("This video has no track to copy")
         }
-        muxer.stop()
+
+        // Read the first sample so the copied video and AAC audio share one
+        // clock even when the video starts at an earlier sync key frame.
+        extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        val buffer = ByteBuffer.allocateDirect(2 * 1024 * 1024)
+        val firstSize = extractor.readSampleData(buffer, 0)
+        val firstTimeUs = extractor.sampleTime
+        val firstTrackIndex = extractor.sampleTrackIndex
+        val firstFlags = extractor.sampleFlags
+        val clipStartUs =
+          if (firstSize >= 0 && firstTimeUs >= 0) firstTimeUs else startUs
+
+        if (unsupportedAudioMime != null) {
+          val audioEx = MediaExtractor()
+          audioExtractor = audioEx
+          try {
+            if (sourceUri.startsWith("http")) {
+              audioEx.setDataSource(sourceUri, headers ?: emptyMap<String, String>())
+            } else {
+              audioEx.setDataSource(sourceUri.removePrefix("file://"))
+            }
+            audioEx.selectTrack(firstAudioIndex)
+            val audioFormat = audioEx.getTrackFormat(firstAudioIndex)
+            audioState.audioTrackReady = false
+            audioThread = Thread {
+              transcodeAudioToAac(
+                extractor = audioEx,
+                sourceFormat = audioFormat,
+                sourceMime = unsupportedAudioMime,
+                startUs = clipStartUs,
+                endUs = endUs,
+                muxer = muxer,
+                lock = muxerLock,
+                state = audioState,
+              )
+            }.also { it.start() }
+          } catch (_: Exception) {
+            // No AAC audio is possible: copy the video and save what we can.
+            audioState.audioTrackReady = true
+          }
+        }
+
+        synchronized(muxerLock) {
+          if (!audioState.audioTrackReady) {
+            val deadline = System.currentTimeMillis() + AUDIO_TRACK_WAIT_MS
+            while (!audioState.audioTrackReady && !audioState.cancelled) {
+              val remaining = deadline - System.currentTimeMillis()
+              if (remaining <= 0) break
+              try {
+                muxerLock.wait(minOf(100L, remaining))
+              } catch (_: InterruptedException) {
+                break
+              }
+            }
+          }
+          if (trackMap.isEmpty() && audioState.audioTrack < 0) {
+            throw CodedException("This video has no track to copy")
+          }
+          muxer.start()
+          audioState.muxerStarted = true
+          muxerLock.notifyAll()
+        }
+
+        val info = MediaCodec.BufferInfo()
+        var failure: Exception? = null
+        try {
+          if (firstSize >= 0) {
+            if (firstTimeUs <= endUs) {
+              val muxIndex = trackMap[firstTrackIndex]
+              if (muxIndex != null) {
+                info.offset = 0
+                info.size = firstSize
+                info.presentationTimeUs = (firstTimeUs - clipStartUs).coerceAtLeast(0L)
+                info.flags = firstFlags
+                synchronized(muxerLock) {
+                  muxer.writeSampleData(muxIndex, buffer, info)
+                }
+              }
+            }
+            extractor.advance()
+          }
+          while (firstTimeUs <= endUs) {
+            val size = extractor.readSampleData(buffer, 0)
+            if (size < 0) break
+            val timeUs = extractor.sampleTime
+            if (timeUs > endUs) break
+            val muxIndex = trackMap[extractor.sampleTrackIndex]
+            if (muxIndex != null) {
+              info.offset = 0
+              info.size = size
+              info.presentationTimeUs = (timeUs - clipStartUs).coerceAtLeast(0L)
+              info.flags = extractor.sampleFlags
+              synchronized(muxerLock) {
+                muxer.writeSampleData(muxIndex, buffer, info)
+              }
+            }
+            extractor.advance()
+          }
+        } catch (error: Exception) {
+          failure = error
+        }
+
+        if (failure != null || audioState.cancelled) {
+          synchronized(muxerLock) {
+            audioState.cancelled = true
+            muxerLock.notifyAll()
+          }
+          audioThread?.join(2_000)
+        } else {
+          audioThread?.join(30_000)
+          if (audioThread?.isAlive == true) {
+            synchronized(muxerLock) {
+              audioState.cancelled = true
+              muxerLock.notifyAll()
+            }
+            audioThread?.join(2_000)
+          }
+        }
+        if (failure != null) throw failure
+
+        synchronized(muxerLock) {
+          muxer.stop()
+        }
       } finally {
+        synchronized(muxerLock) {
+          audioState.cancelled = true
+          muxerLock.notifyAll()
+        }
+        try {
+          audioThread?.join(2_000)
+        } catch (_: InterruptedException) {
+        }
         try {
           muxer.release()
         } catch (_: Exception) {
         }
       }
     } finally {
-      extractor.release()
+      try {
+        audioExtractor?.release()
+      } catch (_: Exception) {
+      }
+      try {
+        extractor.release()
+      } catch (_: Exception) {
+      }
     }
   }
 

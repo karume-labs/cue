@@ -35,6 +35,26 @@ export const RELEASES: Release[] = [
     githubUrl: tagUrl("1.0.13"),
   },
   {
+    version: "1.0.12",
+    date: "2026-12-26",
+    title: "Sound in clips, clip editing and short share links",
+    summary:
+      "Clips keep sound with AAC encoding and FFmpeg fallback, saved clips can be edited from the Clips tab, shared links use short paths with TMDB preview cards, and earlier episodes are marked watched when you start mid-show.",
+    highlights: [
+      "Clips keep sound for AC3, EAC3, DTS, TrueHD and FLAC audio by converting it to AAC, with an FFmpeg fallback when the phone decoder fails.",
+      "Edit a saved clip from the Clips tab: change its start and end time or its note without cutting the file again.",
+      "Share movies, shows, episodes and clips with short links. Shared pages on the site show a preview card with TMDB details and an Open in Cue button, and clip links open the clip in Cue.",
+      "Starting an episode mid-show marks the earlier episodes as watched in Watch History.",
+      "The player seek bar shows a compact jump badge for double-tap and hold gestures, with a countdown outline while it stays on screen.",
+      "Toasts and help tips show a countdown outline and a close button, and the help sheet has an Understood button at the bottom.",
+      "Buttons that do work show a spinner in place of their label and report a busy state to screen readers.",
+      "Tap a downloading or paused download card to pause or resume it, and tap a finished card to play it.",
+      "The star reminder and its guide moved to Settings, About, Support Cue.",
+      "Episode rows play with a tap anywhere on the row, and pull-to-refresh matches the Cue primary colour on Downloads and Browse.",
+    ],
+    githubUrl: tagUrl("1.0.12"),
+  },
+  {
     version: "1.0.11",
     date: "2026-12-25",
     title: "Help on every button, smarter downloads and instant details",

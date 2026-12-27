@@ -1,5 +1,4 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { useMemo } from "react";
 import {
@@ -17,6 +16,7 @@ import CueBadge, { NewEpisodeBadge } from "@/features/cues/CueBadge";
 import { isNewEpisode } from "@/features/cues/newEpisode";
 import { useCueMenu } from "@/features/cues/useCueMenu";
 import { BACKGROUND } from "@/lib/colors";
+import { router } from "@/lib/navigation";
 import type { Movie } from "@/types/movie";
 
 interface MediaRowProps {
@@ -66,7 +66,7 @@ const MediaCard = ({ movie, isCue }: { movie: Movie; isCue?: boolean }) => {
           }}
         />
         {(isCue || isNewEpisode(movie)) && (
-          <View className="absolute top-1.5 left-1.5 z-10 flex-row flex-wrap gap-1 max-w-[92%]">
+          <View className="absolute top-2.5 left-2.5 z-10 flex-row flex-wrap gap-1 max-w-[85%]">
             {isCue && <CueBadge />}
             {isNewEpisode(movie) && <NewEpisodeBadge compact />}
           </View>
@@ -84,8 +84,11 @@ const MediaCard = ({ movie, isCue }: { movie: Movie; isCue?: boolean }) => {
           >
             {movie.title}
           </Text>
-          <View className="flex-row items-center justify-between">
-            <Text className="text-white/70 text-[13px] leading-[18px] font-medium">
+          <View className="flex-row items-center gap-2">
+            <Text
+              numberOfLines={1}
+              className="min-w-0 flex-1 text-white/70 text-[13px] leading-[18px] font-medium"
+            >
               {movie.year ? movie.year.toString() : ""}
             </Text>
             <RatingBadge rating={movie.rating} />
@@ -147,15 +150,18 @@ const MediaRow = ({
                 className="w-full rounded-md"
                 style={{ height: CARD_HEIGHT }}
               />
-              {/* Same bottom block as MediaCard: title line, year and rating. */}
+              {/* Same bottom block as MediaCard: title lines, year and rating. */}
               <View
                 pointerEvents="none"
-                className="absolute inset-0 justify-end px-2 pb-2 gap-1"
+                className="absolute inset-0 justify-end px-2 pb-2 gap-0.5"
               >
-                <View className="h-4 w-4/5 rounded-md bg-background/25" />
+                <View className="gap-1">
+                  <View className="h-3 w-4/5 rounded-md bg-background/25" />
+                  <View className="h-3 w-3/5 rounded-md bg-background/25" />
+                </View>
                 <View className="flex-row items-center justify-between">
-                  <View className="h-3 w-8 rounded-md bg-background/25" />
-                  <View className="h-4 w-8 rounded-md bg-background/25" />
+                  <View className="h-[18px] w-8 rounded-md bg-background/25" />
+                  <View className="h-6 w-11 rounded-md bg-background/25" />
                 </View>
               </View>
             </View>

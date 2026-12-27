@@ -441,6 +441,7 @@ class TorrentDaemonModule : Module() {
           put("label", download["label"] as? String ?: "")
           put("state", download["state"] as? String ?: "downloading")
           put("poster", download["poster"] as? String ?: "")
+          put("fileIndex", (download["fileIndex"] as? Number)?.toInt() ?: -1)
         },
       )
     }

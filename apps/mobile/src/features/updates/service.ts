@@ -1,12 +1,14 @@
-import { formatEta } from "@/lib/format";
+import { DownloadRate } from "@/lib/downloadRate";
+import { etaSeconds, formatEta } from "@/lib/format";
 import {
   clearResumeRecord,
   clearUpdateFiles,
+  type DownloadCancelToken,
   downloadApk,
   updateFilePath,
 } from "./downloader";
 import { runInstaller } from "./installer";
-import { nextLaunchBlocked } from "./launchBlock";
+import { nextLaunchBlocked, nextLaunchPrompt } from "./launchBlock";
 import {
   apkForDevice,
   currentVersion,
@@ -15,6 +17,7 @@ import {
   isNewer,
   isRequired,
   isTooFarBehind,
+  STARTUP_FETCH_TIMEOUT_MS,
 } from "./manifest";
 import {
   clearUpdateDownloadNotice,
@@ -22,12 +25,12 @@ import {
 } from "./progressNotification";
 import {
   forgetHardBlock,
-  isLaunchGateOpen,
   isSnoozed,
   markChecked,
   rememberHardBlock,
   setUpdatesState,
   shouldCheckNow,
+  skipVersion,
   useUpdatesStore,
   wasSkipped,
 } from "./store";
@@ -35,11 +38,15 @@ import {
 // One place for the whole update run: ask, offer, download, install. The dialog
 // and the Settings row both call these, so the two paths cannot drift.
 
-// A download in flight. Set false by Cancel; the file is removed.
-let cancelToken: { cancelled: boolean } | null = null;
+// A download in flight. Set true by Cancel or Skip; the request stops and the
+// partial file is removed.
+let cancelToken: DownloadCancelToken | null = null;
 // The one running download promise, so leaving and opening the screen again
 // joins it instead of starting a second download from zero.
 let activeDownload: Promise<void> | null = null;
+// The one running check, so a resume event or a second tap cannot race a
+// startup check with another request.
+let activeCheck: Promise<void> | null = null;
 
 // True after the Android installer was opened. The sheet then knows that a
 // return to the app means the install step is over.
@@ -57,13 +64,9 @@ const messageOf = (error: unknown): string =>
     ? error.message
     : "The update could not be done. Try again later.";
 
-/**
- * Reads the update file. At startup this is quiet: a failure leaves the app
- * alone. From Settings (`force`) the reason is shown.
- */
-export const checkForUpdates = async (
-  force = false,
-  allowPrompt = true,
+const runUpdateCheck = async (
+  force: boolean,
+  allowPrompt: boolean,
 ): Promise<void> => {
   // Releases the splash hold, whatever the result of the check.
   const finishStartupCheck = () => {
@@ -71,27 +74,25 @@ export const checkForUpdates = async (
       setUpdatesState({ startupCheckDone: true });
     }
   };
-  if (!force && !shouldCheckNow()) {
+  const state = useUpdatesStore.getState();
+  // Only the launch check (which may prompt the user under the splash) runs at
+  // every start. Background and foreground checks keep the 6-hour interval.
+  const startupCheck = !state.startupCheckDone && allowPrompt;
+  if (!force && !startupCheck && !shouldCheckNow()) {
     finishStartupCheck();
     return;
   }
-  const { phase } = useUpdatesStore.getState();
-  if (phase === "downloading" || phase === "ready") {
+  if (state.phase === "downloading" || state.phase === "ready") {
     finishStartupCheck();
     return;
   }
-  // Classify the check before it starts: the startup check is the one that runs
-  // before `startupCheckDone`. A later check must never open the gate.
-  const startupCheck = !useUpdatesStore.getState().startupCheckDone;
   setUpdatesState({ phase: "checking", error: null });
-  let finished = false;
-  const markDone = () => {
-    if (finished) return;
-    finished = true;
-    finishStartupCheck();
-  };
   try {
-    const manifest = await fetchUpdateManifest();
+    // The startup check holds the splash, so it gets a short timeout. A manual
+    // or background check can wait longer for the file.
+    const manifest = await fetchUpdateManifest(
+      startupCheck ? STARTUP_FETCH_TIMEOUT_MS : undefined,
+    );
     markChecked();
     const current = currentVersion();
     if (!isNewer(manifest, current)) {
@@ -103,14 +104,16 @@ export const checkForUpdates = async (
         manifest: null,
         apkKey: null,
         remoteSize: 0,
+        progress: 0,
+        speed: 0,
         error: null,
         required: false,
         hardBlocked: false,
         launchBlocked: false,
-        hardBlockManifest: null,
+        launchPrompt: false,
+        downloadedPath: null,
         visible: force,
       });
-      markDone();
       return;
     }
     const pick = apkForDevice(manifest);
@@ -124,6 +127,12 @@ export const checkForUpdates = async (
     }
     const quiet =
       !required && (isSnoozed() || wasSkipped(manifest.versionCode));
+    const previous = useUpdatesStore.getState();
+    const launchPrompt = nextLaunchPrompt({
+      promptable: !hardBlocked && !quiet,
+      wasLaunchPrompt: previous.launchPrompt,
+      startupCheck,
+    });
     setUpdatesState({
       phase: "available",
       manifest,
@@ -136,20 +145,20 @@ export const checkForUpdates = async (
       hardBlocked,
       // A block found by the startup check opens the gate as soon as the
       // splash ends. A block found by a later check waits for the next start
-      // (it is saved as hardBlockManifest).
+      // (it is saved as the hard block manifest).
       launchBlocked: nextLaunchBlocked({
         hardBlocked,
-        wasLaunchBlocked: useUpdatesStore.getState().launchBlocked,
+        wasLaunchBlocked: previous.launchBlocked,
         startupCheck,
-        gateOpen: isLaunchGateOpen(),
       }),
-      hardBlockManifest: hardBlocked ? manifest : null,
+      launchPrompt,
       downloadedPath: null,
-      // A hard block is drawn by the full-screen gate, never by the sheet. A
-      // quiet foreground check never opens the sheet over the running app.
-      visible: allowPrompt && !hardBlocked && (!quiet || force),
+      // At launch the full-screen gate asks, so the sheet stays hidden. A hard
+      // block also owns the whole screen. A quiet foreground check never opens
+      // the sheet over the running app.
+      visible:
+        allowPrompt && !hardBlocked && !launchPrompt && (!quiet || force),
     });
-    markDone();
   } catch (error) {
     // Keep a saved hard block active: being offline must not unlock the app.
     const current = useUpdatesStore.getState();
@@ -158,29 +167,63 @@ export const checkForUpdates = async (
       error: messageOf(error),
       visible: allowPrompt && force && !current.hardBlocked,
     });
-    markDone();
+  } finally {
+    finishStartupCheck();
+  }
+};
+
+/**
+ * Reads the update file. At startup this is quiet: a failure leaves the app
+ * alone. From Settings (`force`) the reason is shown.
+ */
+export const checkForUpdates = (
+  force = false,
+  allowPrompt = true,
+): Promise<void> => {
+  if (activeCheck) return activeCheck;
+  const run = (async () => {
+    try {
+      await runUpdateCheck(force, allowPrompt);
+    } finally {
+      activeCheck = null;
+    }
+  })();
+  activeCheck = run;
+  return run;
+};
+
+/** Skips the update offered under the splash and continues into the app. */
+export const skipLaunchUpdate = (): void => {
+  const state = useUpdatesStore.getState();
+  if (state.hardBlocked || state.required) return;
+  if (state.manifest) skipVersion(state.manifest.versionCode);
+  setUpdatesState({ launchPrompt: false, visible: false });
+  // Skipping ends the launch update for this session. Stop a running download
+  // and drop any finished file, so no install sheet opens later.
+  if (state.phase === "downloading") {
+    cancelDownload();
+  } else if (state.phase === "ready") {
+    void discardDownload();
   }
 };
 
 export const startDownload = (): Promise<void> => {
   if (activeDownload) return activeDownload;
+  const { manifest, apkKey } = useUpdatesStore.getState();
+  const apk = manifest && apkKey ? manifest.apks[apkKey] : undefined;
+  if (!manifest || !apkKey || !apk) return Promise.resolve();
+  const path = updateFilePath(manifest.versionCode, apkKey);
+  const token: DownloadCancelToken = { cancelled: false };
+  cancelToken = token;
+  setUpdatesState({
+    phase: "downloading",
+    error: null,
+    progress: 0,
+    speed: 0,
+  });
   const run = (async () => {
-    const { manifest, apkKey } = useUpdatesStore.getState();
-    if (!manifest || !apkKey) return;
-    const apk = manifest.apks[apkKey];
-    if (!apk) return;
-    const path = updateFilePath(manifest.versionCode, apkKey);
-    cancelToken = { cancelled: false };
-    setUpdatesState({
-      phase: "downloading",
-      error: null,
-      progress: 0,
-      speed: 0,
-    });
     let lastNotice = 0;
-    let lastWritten = 0;
-    let lastSample = Date.now();
-    let speed = 0;
+    const rate = new DownloadRate();
     try {
       const uri = await downloadApk(
         apk.url,
@@ -188,27 +231,15 @@ export const startDownload = (): Promise<void> => {
         (fraction, written, total) => {
           const clamped = Math.min(1, Math.max(0, fraction));
           const now = Date.now();
-          const dt = (now - lastSample) / 1000;
-          // Speed is smoothed over the last samples so the ETA does not jump.
-          if (dt >= 0.25) {
-            const delta = written - lastWritten;
-            if (delta > 0) {
-              const instant = delta / dt;
-              speed = speed > 0 ? speed * 0.6 + instant * 0.4 : instant;
-            } else if (dt > 3) {
-              speed = 0;
-            }
-            lastWritten = written;
-            lastSample = now;
-          }
+          const speed = rate.observe(written, now);
           setUpdatesState({ progress: clamped, speed });
-          // Status bar progress while Cue is in the background, at most four
-          // updates a second.
-          if (now - lastNotice > 250) {
+          // Status bar progress while Cue is in the background, at most one
+          // update a second.
+          if (now - lastNotice >= 1000) {
             lastNotice = now;
             const totalBytes = total || apk.size;
-            const eta = speed > 0 ? (totalBytes * (1 - clamped)) / speed : 0;
-            const etaText = eta > 0 ? formatEta(eta) : "";
+            const eta = etaSeconds(clamped, totalBytes, speed);
+            const etaText = eta != null ? formatEta(eta) : "";
             void updateDownloadNotice(
               clamped * 100,
               manifest.version,
@@ -216,7 +247,7 @@ export const startDownload = (): Promise<void> => {
             );
           }
         },
-        cancelToken,
+        token,
       );
       void clearUpdateDownloadNotice();
       // A download that ran while the sheet was closed brings the sheet back:
@@ -231,13 +262,23 @@ export const startDownload = (): Promise<void> => {
       });
     } catch (error) {
       void clearUpdateDownloadNotice();
-      setUpdatesState({
-        phase: "available",
-        error: messageOf(error),
-        speed: 0,
-      });
+      if (token.cancelled) {
+        // Cancel and Skip stop the request on purpose: no error is left over.
+        setUpdatesState({
+          phase: "available",
+          error: null,
+          progress: 0,
+          speed: 0,
+        });
+      } else {
+        setUpdatesState({
+          phase: "available",
+          error: messageOf(error),
+          speed: 0,
+        });
+      }
     } finally {
-      cancelToken = null;
+      if (cancelToken === token) cancelToken = null;
       activeDownload = null;
     }
   })();
@@ -246,10 +287,13 @@ export const startDownload = (): Promise<void> => {
 };
 
 export const cancelDownload = (): void => {
-  if (cancelToken) cancelToken.cancelled = true;
+  if (cancelToken) {
+    cancelToken.cancelled = true;
+    cancelToken.stop?.();
+  }
   void clearUpdateDownloadNotice();
   void clearResumeRecord();
-  setUpdatesState({ phase: "available", progress: 0, speed: 0 });
+  setUpdatesState({ phase: "available", progress: 0, speed: 0, error: null });
 };
 
 /** Opens the Android installer on the file. */

@@ -1,4 +1,4 @@
-import { router, usePathname } from "expo-router";
+import { usePathname } from "expo-router";
 import { History as HistoryIcon } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
@@ -7,7 +7,6 @@ import BrowseMoviesGrid from "@/components/core/BrowseMoviesGrid";
 import CueLogo from "@/components/core/CueLogo";
 import FilterBottomSheetButton from "@/components/core/FilterBottomSheetButton";
 import MediaRow from "@/components/core/MediaRow";
-
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -37,6 +36,7 @@ import {
   DEFAULT_FILTERS,
   type FilterState,
 } from "@/lib/filtering";
+import { router } from "@/lib/navigation";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 const GENRE_CHIPS = [
@@ -45,9 +45,9 @@ const GENRE_CHIPS = [
 ];
 
 const DiscoverScreen = () => {
-  // The same engine as the search screen, without the Cues work the grid
-  // already does: the field only needs the text and the settled query.
-  const search = useSearchEngine({ withCues: false, withNetwork: false });
+  // The shared engine, without the Cues or network work the grid already
+  // does: the field only needs the text and the settled query.
+  const search = useSearchEngine();
   const { query, setQuery, clear: clearSearch } = search;
   const debouncedQuery = search.debounced;
   const pathname = usePathname();

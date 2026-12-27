@@ -1,6 +1,5 @@
 import { FlatList, ScrollView, View } from "react-native";
 import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useCueRow } from "@/features/cues/useCues";
 import {
@@ -30,7 +29,9 @@ const Row = ({
   if (loading) {
     return (
       <View className="mb-6">
-        <Skeleton className="h-6 w-40 rounded-md ml-4 mb-3" />
+        <Text variant="headline" className="text-foreground mb-3 px-4">
+          {title}
+        </Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}

@@ -1,8 +1,18 @@
-import { useCallback, useState } from "react";
+import {
+  BottomSheetBackdrop,
+  type BottomSheetBackdropProps,
+  BottomSheetScrollView,
+} from "@gorhom/bottom-sheet";
+import { HardDriveDownload } from "lucide-react-native";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
+import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import SettingsRow from "@/features/settings/components/SettingsRow";
 import { useTimedNotice } from "@/lib/hooks/useTimedNotice";
+import { useBottomInset } from "@/lib/safeArea";
+import { useThemeColors } from "@/lib/useThemeColors";
 import {
   BackupService,
   getBackupDirectoryPath,
@@ -22,6 +32,11 @@ const formatDate = (iso: string): string => {
 };
 
 const BackupManager = () => {
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const colors = useThemeColors();
+  const sheetBottom = useBottomInset();
+  const snapPoints = useMemo(() => ["65%"], []);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [busy, setBusy] = useState<Action | null>(null);
   // A failure stays until the next try. A success and a cancelled picker are
   // said in the timed note instead, so the section never keeps an old line.
@@ -33,6 +48,27 @@ const BackupManager = () => {
     getLastBackupDate(),
   );
   const { notice, showNotice, clearNotice } = useTimedNotice();
+
+  const renderBackdrop = useCallback(
+    (props: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop
+        {...props}
+        disappearsOnIndex={-1}
+        appearsOnIndex={0}
+        pressBehavior="close"
+      />
+    ),
+    [],
+  );
+
+  const openSheet = () => {
+    setBackupDir(getBackupDirectoryPath());
+    setLastBackup(getLastBackupDate());
+    setError(null);
+    clearNotice();
+    setSheetOpen(true);
+    sheetRef.current?.present();
+  };
 
   const run = useCallback(
     async (action: Action) => {
@@ -76,83 +112,113 @@ const BackupManager = () => {
     [clearNotice, showNotice],
   );
 
+  const subtitle = backupDir
+    ? lastBackup
+      ? `Automatic backup on · Last backed up ${formatDate(lastBackup)}`
+      : "Automatic backup on · No backup yet"
+    : "Automatic backup off · Choose your Cue folder";
+
   return (
-    <View className="px-5 py-4">
-      <Text variant="headline" className="text-foreground mb-4">
-        Backup & Restore
-      </Text>
-      <Text className="text-[13px] leading-[18px] text-muted-foreground mb-4">
-        Back up your library, watch history, bookmarks, and settings to backups/
-        inside your Cue folder, and restore them after a reinstall.
-      </Text>
+    <View>
+      <SettingsRow
+        icon={HardDriveDownload}
+        title="Backup & Restore"
+        subtitle={subtitle}
+        expanded={sheetOpen}
+        onPress={openSheet}
+        accessibilityLabel="Backup and restore"
+      />
 
-      <View className="bg-background/60 border border-border/40 rounded-md p-4 mb-4">
-        <Text className="text-[15px] leading-[22px] font-semibold text-foreground mb-1">
-          Automatic daily backup {backupDir ? "on" : "off"}
-        </Text>
-        <Text className="text-[13px] leading-[18px] text-muted-foreground">
-          {backupDir
-            ? `Folder: ${backupDir}`
-            : "Pick your Cue folder to enable daily automatic backups."}
-        </Text>
-        {lastBackup && (
-          <Text className="text-[13px] leading-[18px] text-muted-foreground mt-1">
-            Last backed up: {formatDate(lastBackup)}
-          </Text>
-        )}
-        <View className="mt-3">
-          <Button
-            variant="outline"
-            className="border-border/50"
-            loading={busy === "folder"}
-            disabled={busy !== null}
-            onPress={() => run("folder")}
+      <BottomSheetModal
+        ref={sheetRef}
+        snapPoints={snapPoints}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={{ backgroundColor: colors.popover }}
+        handleIndicatorStyle={{ backgroundColor: colors.border }}
+        enablePanDownToClose
+        onChange={(index) => setSheetOpen(index >= 0)}
+        onDismiss={() => setSheetOpen(false)}
+      >
+        <View style={{ flex: 1, paddingBottom: sheetBottom }}>
+          <BottomSheetScrollView
+            contentContainerStyle={{
+              paddingHorizontal: 24,
+              paddingTop: 8,
+              paddingBottom: 16,
+            }}
+            showsVerticalScrollIndicator={false}
           >
-            <Text className="text-[15px] leading-[22px] font-medium text-foreground">
-              {backupDir ? "Change folder" : "Choose Cue folder"}
+            <Text className="text-[22px] leading-[28px] font-bold text-foreground">
+              Backup & Restore
             </Text>
-          </Button>
+            <Text className="mt-2 text-[15px] leading-[22px] text-muted-foreground">
+              Back up your library, watch history, bookmarks, and settings to
+              backups/ inside your Cue folder, and restore them after a
+              reinstall.
+            </Text>
+
+            <View className="mt-4 bg-muted/30 border border-border/60 rounded-md p-4">
+              <Text className="text-[15px] leading-[22px] font-semibold text-foreground mb-1">
+                Automatic daily backup {backupDir ? "on" : "off"}
+              </Text>
+              <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                {backupDir
+                  ? `Folder: ${backupDir}`
+                  : "Pick your Cue folder to enable daily automatic backups."}
+              </Text>
+              {lastBackup && (
+                <Text className="text-[13px] leading-[18px] text-muted-foreground mt-1">
+                  Last backed up: {formatDate(lastBackup)}
+                </Text>
+              )}
+            </View>
+
+            {notice && (
+              <Text
+                className={`mt-3 text-[15px] leading-[22px] ${notice.tone === "success" ? "text-primary" : "text-muted-foreground"}`}
+              >
+                {notice.text}
+              </Text>
+            )}
+
+            {error && (
+              <Text className="mt-3 text-[15px] leading-[22px] text-destructive">
+                {error}
+              </Text>
+            )}
+          </BottomSheetScrollView>
+          <View className="border-t border-border/40 px-6 pt-3 gap-3">
+            <View className="flex-row items-stretch gap-3">
+              <Button
+                variant="outline"
+                className="flex-1 border-border/50"
+                loading={busy === "import"}
+                disabled={busy !== null}
+                onPress={() => run("import")}
+              >
+                <Text>Restore backup</Text>
+              </Button>
+              <Button
+                className="flex-[1.5]"
+                loading={busy === "export"}
+                disabled={busy !== null}
+                onPress={() => run("export")}
+              >
+                <Text>Back up now</Text>
+              </Button>
+            </View>
+            <Button
+              variant="outline"
+              className="border-border/50"
+              loading={busy === "folder"}
+              disabled={busy !== null}
+              onPress={() => run("folder")}
+            >
+              <Text>{backupDir ? "Change folder" : "Choose Cue folder"}</Text>
+            </Button>
+          </View>
         </View>
-      </View>
-
-      <View className="flex-row gap-3">
-        <Button
-          variant="outline"
-          className="flex-1 border-border/50"
-          loading={busy === "export"}
-          disabled={busy !== null}
-          onPress={() => run("export")}
-        >
-          <Text className="text-[15px] leading-[22px] font-medium text-foreground">
-            Back up now
-          </Text>
-        </Button>
-        <Button
-          variant="outline"
-          className="flex-1 border-border/50"
-          loading={busy === "import"}
-          disabled={busy !== null}
-          onPress={() => run("import")}
-        >
-          <Text className="text-[15px] leading-[22px] font-medium text-foreground">
-            Restore backup
-          </Text>
-        </Button>
-      </View>
-
-      {notice && (
-        <Text
-          className={`mt-3 text-[15px] leading-[22px] ${notice.tone === "success" ? "text-primary" : "text-muted-foreground"}`}
-        >
-          {notice.text}
-        </Text>
-      )}
-
-      {error && (
-        <Text className="mt-3 text-[15px] leading-[22px] text-destructive">
-          {error}
-        </Text>
-      )}
+      </BottomSheetModal>
     </View>
   );
 };

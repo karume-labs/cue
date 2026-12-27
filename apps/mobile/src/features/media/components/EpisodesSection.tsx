@@ -69,7 +69,7 @@ export const EpisodesSection = ({
         watchedSeasons={watchedSeasons}
         onSelect={onSelectSeason}
       />
-      <View className="flex-row items-center justify-between mt-4 mb-1">
+      <View className="flex-row items-center justify-between mt-4 mb-4">
         <Text className="text-[17px] leading-[24px] font-bold text-foreground">
           Episodes
         </Text>

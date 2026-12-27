@@ -1,7 +1,12 @@
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { LOCALE, OG_IMAGE_ALT, TWITTER_HANDLE } from "@/lib/seo";
 import { type ClipTokenPayload, decodeClipToken } from "@/lib/shareClipToken";
-import { metaDescription, metaTitle, type ShareMeta } from "@/lib/shareMeta";
+import {
+  metaDescription,
+  metaTitle,
+  SHARE_CARD_VERSION,
+  type ShareMeta,
+} from "@/lib/shareMeta";
 import type { MediaType } from "@/lib/tmdbMeta";
 
 export interface ClipPageInfo {
@@ -60,6 +65,30 @@ const parseId = (raw: string | undefined): number => {
   return Number.isSafeInteger(id) && id > 0 ? id : 0;
 };
 
+const SHOW_SLUG_MAX_LENGTH = 48;
+
+interface ShowRef {
+  tmdbId: number;
+  slug?: string;
+}
+
+// New show links are `title-slug-<tmdbId>` (for example breaking-bad-1396).
+// Plain numeric ids still work so links shared before slugs keep opening.
+const parseShowRef = (raw: string | undefined): ShowRef | null => {
+  const value = String(raw ?? "").trim();
+  if (!value) return null;
+  if (/^\d+$/.test(value)) {
+    const id = parseId(value);
+    return id ? { tmdbId: id } : null;
+  }
+  if (value.length > SHOW_SLUG_MAX_LENGTH) return null;
+  const match = /^([a-z0-9]+(?:-[a-z0-9]+)*)-(\d+)$/i.exec(value);
+  if (!match) return null;
+  const id = parseId(match[2]);
+  if (!id) return null;
+  return { tmdbId: id, slug: value.toLowerCase() };
+};
+
 const parseEpisode = (
   raw: string | undefined,
 ): { season: number; episode: number } | null => {
@@ -88,7 +117,7 @@ export const movieShareRoute = (rawId: string | undefined): MediaShareRoute => {
   return {
     valid: true,
     tmdbId: id,
-    imagePath: `share-card/movie/${id}`,
+    imagePath: `share-card/movie/${id}?v=${SHARE_CARD_VERSION}`,
     canonicalPath: `movie/${id}`,
     deepLink: `cue://media/movie/${id}`,
     fallbackTitle: `Movie ${id}`,
@@ -96,13 +125,14 @@ export const movieShareRoute = (rawId: string | undefined): MediaShareRoute => {
 };
 
 export const tvShareRoute = (rawId: string | undefined): MediaShareRoute => {
-  const id = parseId(rawId);
-  if (!id) return { valid: false, deepLink: "" };
+  const ref = parseShowRef(rawId);
+  if (!ref) return { valid: false, deepLink: "" };
+  const { tmdbId: id, slug } = ref;
   return {
     valid: true,
     tmdbId: id,
-    imagePath: `share-card/tv/${id}`,
-    canonicalPath: `tv/${id}`,
+    imagePath: `share-card/tv/${id}?v=${SHARE_CARD_VERSION}`,
+    canonicalPath: `tv/${slug ?? id}`,
     deepLink: `cue://media/tv/${id}`,
     fallbackTitle: `TV show ${id}`,
   };
@@ -112,17 +142,18 @@ export const episodeShareRoute = (
   rawId: string | undefined,
   rawEpisode: string | undefined,
 ): MediaShareRoute => {
-  const id = parseId(rawId);
+  const ref = parseShowRef(rawId);
   const parsed = parseEpisode(rawEpisode);
-  if (!id || !parsed) return { valid: false, deepLink: "" };
+  if (!ref || !parsed) return { valid: false, deepLink: "" };
+  const { tmdbId: id, slug } = ref;
   const label = `s${parsed.season}e${parsed.episode}`;
   return {
     valid: true,
     tmdbId: id,
     season: parsed.season,
     episode: parsed.episode,
-    imagePath: `share-card/tv/${id}/${label}`,
-    canonicalPath: `tv/${id}/${label}`,
+    imagePath: `share-card/tv/${id}/${label}?v=${SHARE_CARD_VERSION}`,
+    canonicalPath: `tv/${slug ?? id}/${label}`,
     deepLink: `cue://media/tv/${id}`,
     fallbackTitle: `S${parsed.season}E${parsed.episode}`,
   };
@@ -147,7 +178,9 @@ export const clipShareRoute = (
     payload,
     clip,
     token,
-    imagePath: valid ? `share-card/clip/${token}` : undefined,
+    imagePath: valid
+      ? `share-card/clip/${token}?v=${SHARE_CARD_VERSION}`
+      : undefined,
     canonicalPath: valid ? `clip/${token}` : undefined,
     deepLink: valid ? `cue://reel?shared=${encodeURIComponent(token)}` : "",
     invalidMessage:
@@ -162,12 +195,13 @@ export const cardTargetForSegments = (
   if (rest.length > 0) return null;
 
   if ((kind === "movie" || kind === "tv") && segments.length === 2) {
-    const id = parseId(idPart);
+    const id =
+      kind === "tv" ? (parseShowRef(idPart)?.tmdbId ?? 0) : parseId(idPart);
     return id ? { mediaType: kind, tmdbId: id } : null;
   }
 
   if (kind === "tv" && idPart && episodePart && segments.length === 3) {
-    const id = parseId(idPart);
+    const id = parseShowRef(idPart)?.tmdbId ?? 0;
     const parsed = parseEpisode(episodePart);
     return id && parsed
       ? {
@@ -247,9 +281,12 @@ export const buildShareTags = ({
   ogType?: string;
   site?: URL | string;
 }): ShareTag[] => {
-  const custom = Boolean(image);
-  const ogImage = image ? new URL(image, site) : new URL("og.png", site);
-  const twitterImage = image ? ogImage : new URL("twitter.png", site);
+  const ogImage = image
+    ? new URL(image, site)
+    : new URL(`og.png?v=${SHARE_CARD_VERSION}`, site);
+  const twitterImage = image
+    ? ogImage
+    : new URL(`twitter.png?v=${SHARE_CARD_VERSION}`, site);
   const alt = imageAlt ?? OG_IMAGE_ALT;
   return [
     { property: "og:title", content: title },
@@ -271,7 +308,7 @@ export const buildShareTags = ({
     { name: "twitter:image", content: twitterImage.toString() },
     { name: "twitter:image:type", content: "image/png" },
     { name: "twitter:image:width", content: "1200" },
-    { name: "twitter:image:height", content: custom ? "630" : "600" },
+    { name: "twitter:image:height", content: "630" },
     { name: "twitter:image:alt", content: alt },
   ];
 };

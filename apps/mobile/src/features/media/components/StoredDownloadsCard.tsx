@@ -67,6 +67,14 @@ export const StoredDownloadsCard = ({
             </TouchableOpacity>
             <View className="flex-row items-center gap-2">
               <TouchableOpacity
+                onPress={() => setPendingRemove({ id: download.id, label })}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${label}`}
+                className="size-10 items-center justify-center rounded-md border border-primary/20 bg-primary/10"
+              >
+                <Icon as={Trash2} size={16} className="text-primary/70" />
+              </TouchableOpacity>
+              <TouchableOpacity
                 onPress={() => onExport(download.id)}
                 disabled={exportingId === download.id}
                 accessibilityRole="button"
@@ -75,7 +83,7 @@ export const StoredDownloadsCard = ({
                   busy: exportingId === download.id,
                   disabled: exportingId === download.id,
                 }}
-                className="min-w-12 flex-row items-center justify-center gap-1.5 bg-primary/10 px-3 py-2 rounded-md"
+                className="min-h-11 min-w-12 flex-row items-center justify-center gap-1.5 bg-primary/10 px-4 py-2.5 rounded-md"
               >
                 {exportingId === download.id ? (
                   <ActivityIndicator size="small" color={PRIMARY} />
@@ -87,15 +95,6 @@ export const StoredDownloadsCard = ({
                     </Text>
                   </>
                 )}
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setPendingRemove({ id: download.id, label })}
-                className="flex-row items-center gap-1.5 bg-destructive/10 px-3 py-2 rounded-md"
-              >
-                <Icon as={Trash2} size={14} className="text-destructive" />
-                <Text className="text-destructive text-[13px] leading-[18px] font-bold">
-                  Remove
-                </Text>
               </TouchableOpacity>
             </View>
           </View>

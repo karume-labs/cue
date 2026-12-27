@@ -177,7 +177,7 @@ const statusText = valid ? "Checking for Cue…" : invalidMessage;
             Open in Cue
           </a>
           <p class="text-sm text-muted-foreground">
-            Do not have Cue yet?
+            Do not have Cue yet?{" "}
             <a href="/#get-the-app" class="text-primary hover:underline">
               Download the APK
             </a>
@@ -219,7 +219,7 @@ const statusText = valid ? "Checking for Cue…" : invalidMessage;
     )}
     {!valid && (
       <p class="mt-8 text-center text-sm text-muted-foreground">
-        Do not have Cue yet?
+        Do not have Cue yet?{" "}
         <a href="/#get-the-app" class="text-primary hover:underline">
           Download the APK
         </a>
@@ -234,6 +234,23 @@ const statusText = valid ? "Checking for Cue…" : invalidMessage;
     const actions = document.getElementById("open-actions");
     const missing = document.getElementById("open-missing");
 
+    let leftPage = false;
+    let fallbackTimer = null;
+
+    const cancelFallback = () => {
+      leftPage = true;
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+    };
+
+    // The app opened when this page goes to the background or goes away.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") cancelFallback();
+    });
+    window.addEventListener("pagehide", cancelFallback);
+
     const showMissing = () => {
       if (actions) actions.hidden = true;
       if (missing) missing.hidden = false;
@@ -243,16 +260,41 @@ const statusText = valid ? "Checking for Cue…" : invalidMessage;
       }
     };
 
-    const openApp = () => {
+    const scheduleFallback = () => {
       if (status) status.textContent = "Opening Cue…";
-      window.location.href = deepLink;
-      window.setTimeout(() => {
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      // The app can take a few seconds to start. The message only shows when
+      // this page is still open and focused after that time.
+      fallbackTimer = window.setTimeout(() => {
+        fallbackTimer = null;
+        if (
+          leftPage ||
+          document.visibilityState !== "visible" ||
+          !document.hasFocus()
+        ) {
+          return;
+        }
         if (status) {
           status.textContent =
             "Cue did not open. If Cue is not installed, download it first, then tap Open in Cue again.";
         }
-      }, 2500);
+      }, 4500);
     };
+
+    const openApp = () => {
+      leftPage = false;
+      scheduleFallback();
+      window.location.href = deepLink;
+    };
+
+    // A second tap on Open in Cue gets its own guarded fallback.
+    const openButton = document.getElementById("open-button");
+    if (openButton) {
+      openButton.addEventListener("click", () => {
+        leftPage = false;
+        scheduleFallback();
+      });
+    }
 
     // Chrome on Android can tell whether Cue is installed. Other browsers can
     // not check, so they keep the old deep-link attempt and fallback text.

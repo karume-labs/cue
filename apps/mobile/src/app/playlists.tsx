@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { ChevronLeft, ListVideo, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import {
@@ -17,6 +16,7 @@ import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { router } from "@/lib/navigation";
 import type { Playlist } from "@/types/playlist";
 
 const PlaylistsScreen = () => {
@@ -103,10 +103,11 @@ const PlaylistsScreen = () => {
               <HelpTouchable
                 help={HELP.playlistDelete}
                 onPress={() => setPendingDelete(item)}
-                hitSlop={8}
+                accessibilityRole="button"
                 accessibilityLabel={`Delete ${item.name}`}
+                className="size-9 items-center justify-center rounded-md border border-primary/20 bg-primary/10"
               >
-                <Icon as={Trash2} size={18} className="text-muted-foreground" />
+                <Icon as={Trash2} size={15} className="text-primary/70" />
               </HelpTouchable>
             </TouchableOpacity>
           );

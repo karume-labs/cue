@@ -1,6 +1,7 @@
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
 import { runMonthlyCuesResetIfDue } from "@/features/cues/monthlyReset";
+import { storage } from "@/features/shared/store/storage";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { checkForUpdates } from "@/features/updates/service";
 import { runDailyBackupIfDue } from "@/services/BackupService";
@@ -12,6 +13,30 @@ import { StreamService } from "@/services/StreamService";
 import { searchTorrents } from "@/services/torrents/search";
 
 const BACKGROUND_MOVIE_UPDATER = "BACKGROUND_MOVIE_UPDATER";
+const NOTIFIED_4K_KEY = "cue.background.notified4k";
+
+// Remembers which bookmarked movies already sent a 4K notice, so each run of
+// the background task does not post the same notice again.
+const readNotified4k = (): string[] => {
+  try {
+    const raw = storage.getString(NOTIFIED_4K_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeNotified4k = (ids: string[]): void => {
+  try {
+    storage.set(NOTIFIED_4K_KEY, JSON.stringify(ids));
+  } catch {
+    // Storage unavailable: the in-memory set still stops repeats this run.
+  }
+};
 
 // Define the background task using expo-task-manager
 TaskManager.defineTask(BACKGROUND_MOVIE_UPDATER, async () => {
@@ -48,15 +73,24 @@ TaskManager.defineTask(BACKGROUND_MOVIE_UPDATER, async () => {
     // 1. Fetch bookmarked movies from Zustand Store
     const state = useAppStore.getState();
     const bookmarkedMovies = state.bookmarks;
+    const bookmarkedIds = new Set(bookmarkedMovies.map((movie) => movie.id));
+    const storedNotified = readNotified4k();
+    const notified4k = new Set(
+      storedNotified.filter((id) => bookmarkedIds.has(id)),
+    );
+    if (notified4k.size !== storedNotified.length) {
+      writeNotified4k([...notified4k]);
+    }
 
     if (bookmarkedMovies.length === 0) {
       return BackgroundTask.BackgroundTaskResult.Success;
     }
 
-    // 2. Iterate through bookmarked movies and check for 4K releases
+    // 2. Check bookmarked movies for a new 4K release. Each movie notifies
+    // once while it stays bookmarked; later runs skip it.
     for (const movie of bookmarkedMovies) {
       // 4K detection is only reliable for movies (YTS exposes quality metadata)
-      if (movie.mediaType !== "movie") {
+      if (movie.mediaType !== "movie" || notified4k.has(movie.id)) {
         continue;
       }
 
@@ -68,8 +102,11 @@ TaskManager.defineTask(BACKGROUND_MOVIE_UPDATER, async () => {
           "New Quality Available!",
           `${movie.title} is now available in 4K!`,
           routeNotificationData(`/media/${movie.mediaType}/${movie.tmdbId}`),
+          `cue-4k-${movie.id}`,
         );
-        break; // Stop after first finding to prevent notification spam
+        notified4k.add(movie.id);
+        writeNotified4k([...notified4k]);
+        break; // One notice per run keeps background work light.
       }
     }
 

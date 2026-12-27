@@ -171,9 +171,9 @@ const DownloadSettingsSheet = forwardRef<BottomSheetModal>((_, ref) => {
                     onPress={() => void removeReminder(movie.id)}
                     accessibilityRole="button"
                     accessibilityLabel={`Remove reminder for ${movie.title}`}
-                    className="size-8 items-center justify-center rounded-xs bg-destructive/10 border border-destructive/20"
+                    className="size-8 items-center justify-center rounded-xs bg-primary/10 border border-primary/20"
                   >
-                    <Icon as={Trash2} size={14} className="text-destructive" />
+                    <Icon as={Trash2} size={14} className="text-primary/70" />
                   </HelpTouchable>
                 </View>
               );

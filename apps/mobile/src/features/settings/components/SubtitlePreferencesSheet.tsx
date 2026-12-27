@@ -29,7 +29,14 @@ export const BACKGROUND_OPACITIES = [
   { label: "Solid", value: 1 },
 ];
 
-const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
+interface SubtitlePreferencesSheetProps {
+  onOpenChange?: (open: boolean) => void;
+}
+
+const SubtitlePreferencesSheet = forwardRef<
+  BottomSheetModal,
+  SubtitlePreferencesSheetProps
+>(({ onOpenChange }, ref) => {
   const { subtitlePrefs, updateSubtitlePrefs } = useSettings();
   const colors = useThemeColors();
   // The last block clears the phone's navigation bar.
@@ -57,6 +64,8 @@ const SubtitlePreferencesSheet = forwardRef<BottomSheetModal>((_, ref) => {
       backgroundStyle={{ backgroundColor: colors.popover }}
       handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose
+      onChange={(index) => onOpenChange?.(index >= 0)}
+      onDismiss={() => onOpenChange?.(false)}
     >
       <BottomSheetScrollView
         contentContainerStyle={{

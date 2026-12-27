@@ -182,9 +182,5 @@ export const exactFirst = <T extends Movie>(items: T[], query: string): T[] => {
     .map((row) => row.item);
 };
 
-/** True when the query is long enough to send to the network. */
-export const isSearchedQuery = (text: string): boolean =>
-  normalizeQuery(text).length > 0;
-
 /** How long to wait after the last key before a request goes out. */
 export const SEARCH_DEBOUNCE_MS = 300;

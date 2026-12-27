@@ -1,8 +1,7 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import {
   Download as DownloadIcon,
   Library as LibraryIcon,
-  Search as SearchIcon,
 } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { TouchableOpacity, useWindowDimensions, View } from "react-native";
@@ -171,21 +170,9 @@ const LibraryScreen = () => {
         style={{ flex: 1 }}
       >
         <View className="flex-row items-center gap-3 pt-3 px-4">
-          <TouchableOpacity
-            onPress={() => router.push("/search")}
-            className="flex-1 flex-row items-center gap-3 bg-muted/50 border border-border/60 rounded-xs px-4 h-12"
-            accessibilityRole="button"
-            accessibilityLabel="Search"
-          >
-            <Icon
-              as={SearchIcon}
-              className="text-muted-foreground/70"
-              size={16}
-            />
-            <Text className="text-muted-foreground text-[15px] leading-[22px]">
-              Search movies, shows, anime…
-            </Text>
-          </TouchableOpacity>
+          <Text variant="title" className="flex-1 text-foreground">
+            {segment === "library" ? "Library" : "Downloads"}
+          </Text>
           <TouchableOpacity
             onPress={toggleSegment}
             accessibilityRole="button"

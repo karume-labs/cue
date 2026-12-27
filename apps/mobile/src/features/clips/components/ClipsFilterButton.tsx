@@ -151,123 +151,132 @@ const ClipsFilterButton = ({
         backgroundStyle={{ backgroundColor: colors.popover }}
         handleIndicatorStyle={{ backgroundColor: colors.border }}
       >
-        <BottomSheetScrollView
-          contentContainerStyle={{
-            paddingHorizontal: 24,
-            paddingBottom: sheetBottom,
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="flex-row items-center justify-between mb-6 mt-2">
-            <Text variant="title" className="text-foreground">
-              Filters
-            </Text>
-            <TouchableOpacity onPress={handleReset} hitSlop={8}>
-              <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
-                Reset
+        <View style={{ flex: 1, paddingBottom: sheetBottom }}>
+          <BottomSheetScrollView
+            contentContainerStyle={{
+              paddingHorizontal: 24,
+              paddingBottom: 16,
+            }}
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="flex-row items-center justify-between mb-6 mt-2">
+              <Text variant="title" className="text-foreground">
+                Filters
+              </Text>
+              <TouchableOpacity onPress={handleReset} hitSlop={8}>
+                <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
+                  Reset
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Section label="Type">
+              <View className="flex-row flex-wrap gap-2">
+                <Chip
+                  label="All"
+                  selected={draft.kind === "all"}
+                  onPress={() => setDraft((prev) => ({ ...prev, kind: "all" }))}
+                />
+                <Chip
+                  label="Videos"
+                  selected={draft.kind === "video"}
+                  onPress={() =>
+                    setDraft((prev) => ({ ...prev, kind: "video" }))
+                  }
+                />
+                <Chip
+                  label="Photos"
+                  selected={draft.kind === "photo"}
+                  onPress={() =>
+                    setDraft((prev) => ({ ...prev, kind: "photo" }))
+                  }
+                />
+              </View>
+            </Section>
+
+            <Section label="Source">
+              <View className="flex-row flex-wrap gap-2">
+                <Chip
+                  label="All"
+                  selected={draft.origin === "all"}
+                  onPress={() =>
+                    setDraft((prev) => ({ ...prev, origin: "all" }))
+                  }
+                />
+                <Chip
+                  label="Mine"
+                  selected={draft.origin === "mine"}
+                  onPress={() =>
+                    setDraft((prev) => ({ ...prev, origin: "mine" }))
+                  }
+                />
+                <Chip
+                  label="From shared"
+                  selected={draft.origin === "shared"}
+                  onPress={() =>
+                    setDraft((prev) => ({ ...prev, origin: "shared" }))
+                  }
+                />
+              </View>
+            </Section>
+
+            <Section label="Show">
+              <View className="flex-row flex-wrap gap-2">
+                <Chip
+                  label="All moments"
+                  selected={!draft.likedOnly}
+                  onPress={() =>
+                    setDraft((prev) => ({ ...prev, likedOnly: false }))
+                  }
+                />
+                <Chip
+                  label="Liked only"
+                  selected={draft.likedOnly}
+                  onPress={() =>
+                    setDraft((prev) => ({ ...prev, likedOnly: true }))
+                  }
+                />
+              </View>
+            </Section>
+
+            <Section label="Category">
+              <View className="flex-row flex-wrap gap-2">
+                <Chip
+                  label="All"
+                  selected={draft.categoryId === null}
+                  onPress={() =>
+                    setDraft((prev) => ({ ...prev, categoryId: null }))
+                  }
+                />
+                {categories.map((category) => (
+                  <Chip
+                    key={category.id}
+                    label={category.name}
+                    selected={draft.categoryId === category.id}
+                    onPress={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        categoryId: category.id,
+                      }))
+                    }
+                  />
+                ))}
+              </View>
+            </Section>
+          </BottomSheetScrollView>
+          <View className="border-t border-border/40 px-6 pt-3">
+            <TouchableOpacity
+              onPress={handleApply}
+              className="h-12 bg-primary rounded-md items-center justify-center"
+            >
+              <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
+                {draftCount > 0
+                  ? `Apply ${draftCount} filter${draftCount > 1 ? "s" : ""}`
+                  : "Apply"}
               </Text>
             </TouchableOpacity>
           </View>
-
-          <Section label="Type">
-            <View className="flex-row flex-wrap gap-2">
-              <Chip
-                label="All"
-                selected={draft.kind === "all"}
-                onPress={() => setDraft((prev) => ({ ...prev, kind: "all" }))}
-              />
-              <Chip
-                label="Videos"
-                selected={draft.kind === "video"}
-                onPress={() => setDraft((prev) => ({ ...prev, kind: "video" }))}
-              />
-              <Chip
-                label="Photos"
-                selected={draft.kind === "photo"}
-                onPress={() => setDraft((prev) => ({ ...prev, kind: "photo" }))}
-              />
-            </View>
-          </Section>
-
-          <Section label="Source">
-            <View className="flex-row flex-wrap gap-2">
-              <Chip
-                label="All"
-                selected={draft.origin === "all"}
-                onPress={() => setDraft((prev) => ({ ...prev, origin: "all" }))}
-              />
-              <Chip
-                label="Mine"
-                selected={draft.origin === "mine"}
-                onPress={() =>
-                  setDraft((prev) => ({ ...prev, origin: "mine" }))
-                }
-              />
-              <Chip
-                label="From shared"
-                selected={draft.origin === "shared"}
-                onPress={() =>
-                  setDraft((prev) => ({ ...prev, origin: "shared" }))
-                }
-              />
-            </View>
-          </Section>
-
-          <Section label="Show">
-            <View className="flex-row flex-wrap gap-2">
-              <Chip
-                label="All moments"
-                selected={!draft.likedOnly}
-                onPress={() =>
-                  setDraft((prev) => ({ ...prev, likedOnly: false }))
-                }
-              />
-              <Chip
-                label="Liked only"
-                selected={draft.likedOnly}
-                onPress={() =>
-                  setDraft((prev) => ({ ...prev, likedOnly: true }))
-                }
-              />
-            </View>
-          </Section>
-
-          <Section label="Category">
-            <View className="flex-row flex-wrap gap-2">
-              <Chip
-                label="All"
-                selected={draft.categoryId === null}
-                onPress={() =>
-                  setDraft((prev) => ({ ...prev, categoryId: null }))
-                }
-              />
-              {categories.map((category) => (
-                <Chip
-                  key={category.id}
-                  label={category.name}
-                  selected={draft.categoryId === category.id}
-                  onPress={() =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      categoryId: category.id,
-                    }))
-                  }
-                />
-              ))}
-            </View>
-          </Section>
-
-          <TouchableOpacity
-            onPress={handleApply}
-            className="h-12 bg-primary rounded-md items-center justify-center mt-2"
-          >
-            <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
-              {draftCount > 0
-                ? `Apply ${draftCount} filter${draftCount > 1 ? "s" : ""}`
-                : "Apply"}
-            </Text>
-          </TouchableOpacity>
-        </BottomSheetScrollView>
+        </View>
       </BottomSheetModal>
     </View>
   );

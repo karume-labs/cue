@@ -1,10 +1,10 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { X } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { CastContext } from "react-native-google-cast";
-import Video from "react-native-video";
-import { Icon } from "@/components/ui/icon";
+import Video, {
+  type OnPictureInPictureStatusChangedData,
+} from "react-native-video";
 import OutlineProgress from "@/components/ui/outline-progress";
 import { Text } from "@/components/ui/text";
 import { setPlaybackActive } from "@/features/credits/activity";
@@ -71,6 +71,22 @@ import TorrentDaemon from "~/modules/torrent-daemon";
 
 const PlayerDetailScreen = () => {
   const route = usePlayerRoute();
+  // Hide the player UI until the window is landscape, so the spinner never
+  // shows in portrait during the turn. The timeout is a fallback for a device
+  // that cannot rotate: the player still opens in portrait after a short wait.
+  // The Video layer stays mounted behind the black screen so PiP can start
+  // during the wait.
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
+  const [orientationReady, setOrientationReady] = useState(isLandscape);
+  useEffect(() => {
+    if (orientationReady || isLandscape) {
+      setOrientationReady(true);
+      return;
+    }
+    const timer = setTimeout(() => setOrientationReady(true), 900);
+    return () => clearTimeout(timer);
+  }, [isLandscape, orientationReady]);
   const colors = useThemeColors();
   const media = usePlayerMedia({
     mediaType: route.mediaType,
@@ -255,6 +271,16 @@ const PlayerDetailScreen = () => {
     setEmbeddedTracks: subs.setEmbeddedTracks,
     onPlaybackStarted: markPreviousEpisodes,
   });
+  // Clear the orientation gate as soon as PiP starts. The PiP window must not
+  // wait on the black screen, and timers can slow down when the app loses
+  // focus. The full player is already mounted behind the screen.
+  const handlePictureInPictureStatusChanged = useCallback(
+    (data: OnPictureInPictureStatusChangedData) => {
+      if (data.isActive) setOrientationReady(true);
+      session.handlePiPStatusChanged(data);
+    },
+    [session.handlePiPStatusChanged],
+  );
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const castSheetRef = useRef<BottomSheetModal>(null);
   const clipSheetRef = useRef<BottomSheetModal>(null);
@@ -304,6 +330,7 @@ const PlayerDetailScreen = () => {
     [],
   );
   const addClip = useClipsStore((store) => store.addClip);
+  const removeClip = useClipsStore((store) => store.removeClip);
   const setClipFrame = useClipsStore((store) => store.setFrame);
   const setClipPath = useClipsStore((store) => store.setPath);
   const stalled = useStallDetector({
@@ -447,6 +474,76 @@ const PlayerDetailScreen = () => {
       .padStart(2, "0")}000000`,
   };
 
+  // Keep the native video mounted behind the orientation gate. It is hidden
+  // by the black screen, but PiP can still start during that short wait. The
+  // same element is the first child of both returns, so the Video instance is
+  // reused instead of restarted when the player UI appears.
+  const videoLayer =
+    state.videoSource && !cast.isCasting ? (
+      <View
+        pointerEvents="none"
+        // A PiP round trip can leave the surface blank. This tiny change
+        // makes the system draw it again, without reloading the video.
+        style={[
+          StyleSheet.absoluteFill,
+          { opacity: session.pipRevision % 2 === 0 ? 1 : 0.999 },
+        ]}
+      >
+        <Video
+          // A new key makes a new player when the file inside a pack changes,
+          // so the next episode never reuses the old, ended instance (D2).
+          key={videoKey}
+          ref={state.videoRef}
+          // Let taps through: on Android the video surface sat above the
+          // gesture layer, so taps on the picture itself did nothing (D5).
+          pointerEvents="none"
+          useTextureView
+          source={{
+            uri: state.videoSource,
+            // Title, artist and art for the lock screen and the media
+            // notification. Without them the controls show a bare file name.
+            metadata: {
+              title: route.directTitle ?? media.movie?.title ?? "Cue",
+              artist: route.episodeSubtitle
+                ? `${route.episodeSubtitle}${activeEpisodeName ? ` · ${activeEpisodeName}` : ""}`
+                : "Cue",
+              imageUri: media.movie?.large_cover_image,
+            },
+          }}
+          style={StyleSheet.absoluteFill}
+          resizeMode={playerFit === "fill" ? "cover" : "contain"}
+          paused={
+            !state.isPlaying ||
+            state.isPreparing ||
+            state.showResumeDialog ||
+            tipVisible ||
+            !orientationReady
+          }
+          rate={state.rate}
+          selectedTextTrack={subs.videoTextTrack}
+          subtitleStyle={subtitleStyle}
+          playInBackground
+          // The media notification and the lock screen controls on Android,
+          // and the Now Playing panel on iOS.
+          showNotificationControls
+          enterPictureInPictureOnLeave
+          onPictureInPictureStatusChanged={handlePictureInPictureStatusChanged}
+          onProgress={session.handleProgress}
+          onLoad={session.handleLoad}
+          onBuffer={session.handleBuffer}
+          onError={session.handleError}
+          onEnd={session.handleEnd}
+          onLoadStart={() => state.setIsBuffering(true)}
+          progressUpdateInterval={1000}
+        />
+      </View>
+    ) : null;
+
+  if (!orientationReady) {
+    // Black until landscape, with the player still mounted for PiP.
+    return <View className="flex-1 bg-black">{videoLayer}</View>;
+  }
+
   // Local playback resolves its movie from persisted state, so never block on
   // the network query; only the stream flow waits for TMDB metadata. A direct
   // link from the user's own source needs no record at all.
@@ -459,7 +556,7 @@ const PlayerDetailScreen = () => {
     !route.isDirect &&
     (media.isQueryLoading || !media.movie)
   ) {
-    return <View className="flex-1 bg-black" />;
+    return <View className="flex-1 bg-black">{videoLayer}</View>;
   }
 
   return (
@@ -468,64 +565,7 @@ const PlayerDetailScreen = () => {
       onTouchStart={() => setLastTouch(Date.now())}
     >
       {/* Video source - hidden when casting (TV is the display) */}
-      {state.videoSource && !cast.isCasting && (
-        <View
-          pointerEvents="none"
-          // A PiP round trip can leave the surface blank. This tiny change
-          // makes the system draw it again, without reloading the video.
-          style={[
-            StyleSheet.absoluteFill,
-            { opacity: session.pipRevision % 2 === 0 ? 1 : 0.999 },
-          ]}
-        >
-          <Video
-            // A new key makes a new player when the file inside a pack changes,
-            // so the next episode never reuses the old, ended instance (D2).
-            key={videoKey}
-            ref={state.videoRef}
-            // Let taps through: on Android the video surface sat above the
-            // gesture layer, so taps on the picture itself did nothing (D5).
-            pointerEvents="none"
-            useTextureView
-            source={{
-              uri: state.videoSource,
-              // Title, artist and art for the lock screen and the media
-              // notification. Without them the controls show a bare file name.
-              metadata: {
-                title: route.directTitle ?? media.movie?.title ?? "Cue",
-                artist: route.episodeSubtitle
-                  ? `${route.episodeSubtitle}${activeEpisodeName ? ` · ${activeEpisodeName}` : ""}`
-                  : "Cue",
-                imageUri: media.movie?.large_cover_image,
-              },
-            }}
-            style={StyleSheet.absoluteFill}
-            resizeMode={playerFit === "fill" ? "cover" : "contain"}
-            paused={
-              !state.isPlaying ||
-              state.isPreparing ||
-              state.showResumeDialog ||
-              tipVisible
-            }
-            rate={state.rate}
-            selectedTextTrack={subs.videoTextTrack}
-            subtitleStyle={subtitleStyle}
-            playInBackground
-            // The media notification and the lock screen controls on Android,
-            // and the Now Playing panel on iOS.
-            showNotificationControls
-            enterPictureInPictureOnLeave
-            onPictureInPictureStatusChanged={session.handlePiPStatusChanged}
-            onProgress={session.handleProgress}
-            onLoad={session.handleLoad}
-            onBuffer={session.handleBuffer}
-            onError={session.handleError}
-            onEnd={session.handleEnd}
-            onLoadStart={() => state.setIsBuffering(true)}
-            progressUpdateInterval={1000}
-          />
-        </View>
-      )}
+      {videoLayer}
 
       <GestureHud
         side={hud.side}
@@ -537,14 +577,16 @@ const PlayerDetailScreen = () => {
 
       {playerNote.notice && (
         <View
-          pointerEvents="box-none"
+          pointerEvents="none"
           className="absolute bottom-32 left-6 right-6 items-center"
           style={{ zIndex: 50, elevation: 50 }}
         >
+          {/* A passive status note: no shadow, no border and no tap target.
+              It fades on its own and never looks like an action toast. */}
           <View
-            pointerEvents="box-none"
+            pointerEvents="none"
             style={{ maxWidth: "100%" }}
-            className="flex-row items-center gap-2 rounded-md bg-black/75 px-4 py-2.5"
+            className="flex-row items-center gap-2 rounded-md bg-black/65 px-3 py-2"
           >
             <OutlineProgress
               progress={playerNote.progress}
@@ -558,22 +600,11 @@ const PlayerDetailScreen = () => {
               trackOpacity={0.25}
               strokeWidth={1.5}
             />
-            <View pointerEvents="none" className="min-w-0 flex-shrink">
+            <View className="min-w-0 flex-shrink">
               <Text className="flex-shrink text-center text-[13px] leading-[18px] text-white">
                 {playerNote.notice.text}
               </Text>
             </View>
-            <TouchableOpacity
-              onPress={playerNote.clearNotice}
-              activeOpacity={0.7}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Dismiss message"
-              focusable
-              className="shrink-0 items-center justify-center rounded-full p-1"
-            >
-              <Icon as={X} size={14} className="text-white/75" />
-            </TouchableOpacity>
           </View>
         </View>
       )}
@@ -1004,6 +1035,7 @@ const PlayerDetailScreen = () => {
               );
             } catch (error) {
               console.error("Photo export failed:", error);
+              removeClip(entry.id);
               setPhotoMessage("The photo could not be saved. Try again.");
             } finally {
               setPhotoExporting(false);

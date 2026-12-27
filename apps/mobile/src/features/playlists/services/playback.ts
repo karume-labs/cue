@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router } from "@/lib/navigation";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import type { PlaylistItem } from "@/types/playlist";
 

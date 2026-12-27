@@ -26,7 +26,6 @@ import {
   DefaultTheme,
   type Theme,
   ThemeProvider,
-  useRouter,
   useSegments,
 } from "expo-router";
 import type React from "react";
@@ -60,25 +59,28 @@ import { resyncReleaseReminders } from "@/features/reminders/releaseReminders";
 import OfflineBanner from "@/features/shared/components/OfflineBanner";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import ForceUpdateGate from "@/features/updates/ForceUpdateGate";
-import { closeLaunchGate, useUpdatesStore } from "@/features/updates/store";
+import { useUpdatesStore } from "@/features/updates/store";
 import UpdateGate from "@/features/updates/UpdateGate";
 import {
   cancelSystemOrientationRestore,
   restoreSystemOrientation,
 } from "@/lib/appOrientation";
 import { deepLinkRoute } from "@/lib/deepLinks";
+import { releaseNavigationLock, router } from "@/lib/navigation";
 import { closeTopSheet } from "@/lib/sheetBack";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
   registerBackgroundTasks,
   runStartupBackups,
 } from "@/services/BackgroundTasks";
+import { cleanupOrphanClipFiles } from "@/services/clips/ClipService";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { NOTIFICATION_ROUTE_KEY } from "@/services/NotificationService";
 import { measureThroughput } from "@/services/network/throughput";
 import { StreamService } from "@/services/StreamService";
 import { preloadCues } from "@/services/tmdb/cuePreload";
 import { scheduleWidgetSync } from "@/services/widgets/widgetSync";
+import { useClipsStore } from "@/stores/clipsStore";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 // Register the background task. expo-task-manager can fire the
@@ -123,7 +125,6 @@ Uniwind.setTheme(savedTheme);
 // root sheets before the new screen could draw. This component subscribes
 // instead, and the root tree stays still while routes change.
 const RouteGuard: React.FC = () => {
-  const router = useRouter();
   const segments = useSegments() as string[];
   const hasSeenOnboarding = useOnboardingStore(
     (store) => store.hasSeenOnboarding,
@@ -179,13 +180,12 @@ const RouteGuard: React.FC = () => {
     if (!hasSeenOnboarding && segments[0] !== "index") {
       router.replace("/");
     }
-  }, [hasSeenOnboarding, segments, router, initialLink]);
+  }, [hasSeenOnboarding, segments, initialLink]);
 
   return null;
 };
 
 const RootLayout: React.FC = () => {
-  const router = useRouter();
   // An open bottom sheet takes the hardware back press: it closes the top
   // sheet and the screen stays where it is. With no sheet open the press falls
   // through to normal navigation.
@@ -228,17 +228,17 @@ const RootLayout: React.FC = () => {
       .finally(() => setSplashHandedOff(true));
   }, []);
   const handleSplashDone = useCallback(() => {
-    // A hard block found after this point waits for the next app start, so the
-    // user is never pulled out of a screen they are already using.
-    closeLaunchGate();
     setSplashDone(true);
   }, []);
   // The splash waits for the startup update check. If that check finds a hard
   // block, the screens stay unmounted and the gate shows as the splash goes.
   const startupCheckDone = useUpdatesStore((state) => state.startupCheckDone);
   const launchBlocked = useUpdatesStore((state) => state.launchBlocked);
+  const launchPrompt = useUpdatesStore((state) => state.launchPrompt);
   const hardBlocked = useUpdatesStore((state) => state.hardBlocked);
-  const pendingLaunchBlock = launchBlocked && hardBlocked;
+  // The launch gate owns the screen while a hard block or a launch prompt is
+  // open. The screens stay unmounted until the user updates or skips.
+  const pendingLaunchGate = launchPrompt || (launchBlocked && hardBlocked);
   const theme = useAppStore((state) => state.settings.theme ?? "dark");
 
   const creditsEnabled = useAppStore(
@@ -382,6 +382,8 @@ const RootLayout: React.FC = () => {
     // Clear files left behind by a stream that was cut off by a crash or a
     // swipe-away. Nothing else runs this, so the files would stay forever.
     StreamService.cleanupOrphanedStreamData();
+    // Drop clip, photo and frame files that old deletes left behind.
+    cleanupOrphanClipFiles(useClipsStore.getState().clips);
     void measureThroughput();
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
@@ -434,7 +436,7 @@ const RootLayout: React.FC = () => {
       },
     );
     return () => subscription.remove();
-  }, [router]);
+  }, []);
 
   // The screen list never changes except when the onboarding guard flips. Kept
   // in one memo so a root re-render (a settings change, a theme switch) does not
@@ -442,7 +444,10 @@ const RootLayout: React.FC = () => {
   // was the real reason the colours took a second to appear.
   const screens = useMemo(
     () => (
-      <Stack screenOptions={{ freezeOnBlur: true }}>
+      <Stack
+        screenOptions={{ freezeOnBlur: true }}
+        screenListeners={{ transitionEnd: releaseNavigationLock }}
+      >
         <Stack.Protected guard={hasSeenOnboarding}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack.Protected>
@@ -454,13 +459,6 @@ const RootLayout: React.FC = () => {
           options={{
             headerShown: false,
             presentation: "modal",
-          }}
-        />
-        <Stack.Screen
-          name="search"
-          options={{
-            presentation: "modal",
-            title: "Search",
           }}
         />
         <Stack.Screen name="history" options={{ headerShown: false }} />
@@ -545,7 +543,7 @@ const RootLayout: React.FC = () => {
                   so it pushes them down instead of covering a header. */}
                 <View style={{ flex: 1 }}>
                   <OfflineBanner onHeightChange={setOfflineHeight} />
-                  {bootReady && !pendingLaunchBlock ? (
+                  {bootReady && !pendingLaunchGate ? (
                     <SafeAreaInsetsContext.Provider value={screenInsets}>
                       {screens}
                     </SafeAreaInsetsContext.Provider>
@@ -554,12 +552,12 @@ const RootLayout: React.FC = () => {
                 {/* The Cue long-press sheet sits above every screen, so a card
                   in any list opens the same sheet. */}
                 <CueMenuSheet />
-                {/* The update check runs after the first screen, and its sheet
-                  sits above every route so an update is offered wherever the
-                  user is. It needs the sheet provider above it. */}
+                {/* Runs the startup update check while the splash is still up.
+                  The sheet serves manual checks and background downloads; the
+                  launch gate below handles update prompts at app start. */}
                 {bootReady ? <UpdateGate splashDone={splashDone} /> : null}
-                {/* A build that is more than 3 releases behind is fully blocked
-                  by this screen until the new APK is installed. */}
+                {/* Launch gate for updates: a full-screen block when more than
+                  3 releases behind, or a prompt with Skip when within 3. */}
                 {bootReady ? <ForceUpdateGate splashDone={splashDone} /> : null}
               </ThemeProvider>
             </BottomSheetModalProvider>
@@ -572,7 +570,7 @@ const RootLayout: React.FC = () => {
             ready={
               splashHandedOff && bootReady && cuesReady && startupCheckDone
             }
-            skipFade={pendingLaunchBlock}
+            skipFade={pendingLaunchGate}
             onShown={handleSplashShown}
             onDone={handleSplashDone}
           />

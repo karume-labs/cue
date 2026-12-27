@@ -132,90 +132,93 @@ const TorrentFilterButton = ({
         backgroundStyle={{ backgroundColor: colors.popover }}
         handleIndicatorStyle={{ backgroundColor: colors.border }}
       >
-        <BottomSheetScrollView
-          contentContainerStyle={{
-            paddingHorizontal: 24,
-            paddingBottom: sheetBottom,
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="flex-row items-center justify-between mb-6 mt-2">
-            <Text variant="title" className="text-foreground">
-              Filters
-            </Text>
-            <TouchableOpacity onPress={handleReset} hitSlop={8}>
-              <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
-                Reset
+        <View style={{ flex: 1, paddingBottom: sheetBottom }}>
+          <BottomSheetScrollView
+            contentContainerStyle={{
+              paddingHorizontal: 24,
+              paddingBottom: 16,
+            }}
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="flex-row items-center justify-between mb-6 mt-2">
+              <Text variant="title" className="text-foreground">
+                Filters
+              </Text>
+              <TouchableOpacity onPress={handleReset} hitSlop={8}>
+                <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
+                  Reset
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {showKindFilter && (
+              <View className="mb-6">
+                <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
+                  Type
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {TORRENT_FILTERS.map((option) => (
+                    <TouchableOpacity
+                      key={option.value}
+                      onPress={() =>
+                        setDraft((prev) => ({ ...prev, filter: option.value }))
+                      }
+                      activeOpacity={0.7}
+                    >
+                      <Badge
+                        variant={
+                          draft.filter === option.value ? "default" : "outline"
+                        }
+                        className={
+                          draft.filter === option.value
+                            ? "min-h-9 px-4 rounded-xs"
+                            : "min-h-9 px-4 rounded-xs border-border/50"
+                        }
+                      >
+                        <Text className="text-[15px] leading-[22px]">
+                          {option.label}
+                        </Text>
+                      </Badge>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {hasCollapsedTorrents && (
+              <View className="mb-6">
+                <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
+                  Duplicates
+                </Text>
+                <View className="flex-row items-center justify-between py-1">
+                  <Text className="text-foreground/80 text-[15px] leading-[22px]">
+                    Show all duplicates
+                  </Text>
+                  <Switch
+                    checked={draft.showAllTorrents}
+                    onCheckedChange={(value) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        showAllTorrents: value,
+                      }))
+                    }
+                    accessibilityLabel="Toggle showing all duplicate torrents"
+                  />
+                </View>
+              </View>
+            )}
+          </BottomSheetScrollView>
+          <View className="border-t border-border/40 px-6 pt-3">
+            <TouchableOpacity
+              onPress={handleApply}
+              className="h-12 bg-primary rounded-md items-center justify-center"
+            >
+              <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
+                Apply
               </Text>
             </TouchableOpacity>
           </View>
-
-          {showKindFilter && (
-            <View className="mb-6">
-              <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
-                Type
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {TORRENT_FILTERS.map((option) => (
-                  <TouchableOpacity
-                    key={option.value}
-                    onPress={() =>
-                      setDraft((prev) => ({ ...prev, filter: option.value }))
-                    }
-                    activeOpacity={0.7}
-                  >
-                    <Badge
-                      variant={
-                        draft.filter === option.value ? "default" : "outline"
-                      }
-                      className={
-                        draft.filter === option.value
-                          ? "min-h-9 px-4 rounded-xs"
-                          : "min-h-9 px-4 rounded-xs border-border/50"
-                      }
-                    >
-                      <Text className="text-[15px] leading-[22px]">
-                        {option.label}
-                      </Text>
-                    </Badge>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {hasCollapsedTorrents && (
-            <View className="mb-6">
-              <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
-                Duplicates
-              </Text>
-              <View className="flex-row items-center justify-between py-1">
-                <Text className="text-foreground/80 text-[15px] leading-[22px]">
-                  Show all duplicates
-                </Text>
-                <Switch
-                  checked={draft.showAllTorrents}
-                  onCheckedChange={(value) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      showAllTorrents: value,
-                    }))
-                  }
-                  accessibilityLabel="Toggle showing all duplicate torrents"
-                />
-              </View>
-            </View>
-          )}
-
-          <TouchableOpacity
-            onPress={handleApply}
-            className="h-12 bg-primary rounded-md items-center justify-center mt-2"
-          >
-            <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
-              Apply
-            </Text>
-          </TouchableOpacity>
-        </BottomSheetScrollView>
+        </View>
       </BottomSheetModal>
     </View>
   );

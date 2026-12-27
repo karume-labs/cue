@@ -8,6 +8,8 @@ export interface DownloadNotification {
   title: string;
   label?: string;
   state: DownloadNotificationState;
+  /** File index when this entry pins one episode of a multi-file torrent. */
+  fileIndex?: number;
   /** Poster image URL shown on the notification, with the Cue badge. */
   poster?: string;
 }

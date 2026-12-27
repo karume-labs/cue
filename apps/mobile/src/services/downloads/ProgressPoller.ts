@@ -1,10 +1,13 @@
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { DownloadRate } from "@/lib/downloadRate";
 import { resolveCompletedFiles } from "@/services/downloads/fileResolver";
 import { syncDownloadNotifications } from "@/services/downloads/notifications";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
 // Polls the daemon once a second for a download's progress/speed, marks it
-// complete and resolves its on-disk files when it reaches 100%.
+// complete and resolves its on-disk files when it reaches 100%. The daemon
+// owns the smoothed rate; if its stats are unavailable, the shared
+// DownloadRate meter smooths the byte delta from progress instead.
 export class ProgressPoller {
   private activeIntervals: Record<string, ReturnType<typeof setInterval>> = {};
 
@@ -13,10 +16,7 @@ export class ProgressPoller {
   start(downloadId: string, infoHash: string, fileIndex?: number) {
     this.clear(downloadId);
 
-    let lastProgress =
-      useAppStore.getState().downloads[downloadId]?.progress ?? 0;
-    let lastTick = Date.now();
-    let lastRaw = "";
+    const fallbackRate = new DownloadRate();
 
     this.activeIntervals[downloadId] = setInterval(async () => {
       const state = useAppStore.getState();
@@ -28,46 +28,50 @@ export class ProgressPoller {
         return;
       }
 
-      // Prefer the daemon's own rate/byte counters; fall back to deriving the
-      // rate from the progress delta when the stats endpoint is unavailable.
       let progress = download.progress;
       let speed = download.speed;
+      let statsReady = false;
       try {
         const raw =
           fileIndex != null
             ? TorrentDaemon.getFileTorrentStats(infoHash, fileIndex)
             : TorrentDaemon.getTorrentStats(infoHash);
-        if (raw && raw !== "{}" && raw !== lastRaw) {
+        if (raw && raw !== "{}") {
           const stats = JSON.parse(raw) as {
-            progress: number;
-            download_speed: number;
+            progress?: unknown;
+            download_speed?: unknown;
           };
-          progress = stats.progress;
-          speed = stats.download_speed;
-          lastRaw = raw;
+          if (
+            typeof stats.progress === "number" &&
+            Number.isFinite(stats.progress) &&
+            typeof stats.download_speed === "number" &&
+            Number.isFinite(stats.download_speed)
+          ) {
+            progress = Math.min(1, Math.max(0, stats.progress));
+            speed = Math.max(0, stats.download_speed);
+            statsReady = true;
+          }
         }
       } catch {
-        // stats JSON unavailable - use the delta fallback below
+        // Stats JSON unavailable; use the shared fallback rate below.
       }
 
-      const now = Date.now();
-      const dtSeconds = Math.max((now - lastTick) / 1000, 0.5);
-      const delta = Math.max(progress - lastProgress, 0);
-      const totalBytes = download.totalBytes ?? 0;
-      if (speed === 0 && delta > 0) {
-        speed =
-          totalBytes > 0
-            ? Math.round((delta * totalBytes) / dtSeconds)
-            : download.speed;
+      if (!statsReady) {
+        const totalBytes = download.totalBytes ?? 0;
+        if (totalBytes > 0) {
+          speed = fallbackRate.observe(
+            Math.round(progress * totalBytes),
+            Date.now(),
+          );
+        }
       }
-      lastProgress = progress;
-      lastTick = now;
 
       if (progress >= 1.0) {
         this.clear(downloadId);
 
         const { localVideoPath, localSubtitlePath } =
           await resolveCompletedFiles(download);
+        fallbackRate.reset();
 
         useAppStore.getState().updateDownloadState(downloadId, {
           progress: 1.0,

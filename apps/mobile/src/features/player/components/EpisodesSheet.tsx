@@ -283,24 +283,26 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
             </ScrollView>
 
             {(isLoading || (episodes && episodes.length > 0)) && (
-              <EpisodesSearchToolbar
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                sortBy={sortBy}
-                onSortChange={setSortBy}
-                status={status}
-                onStatusChange={setStatus}
-              />
+              <View className="px-6">
+                <EpisodesSearchToolbar
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  sortBy={sortBy}
+                  onSortChange={setSortBy}
+                  status={status}
+                  onStatusChange={setStatus}
+                />
+              </View>
             )}
 
             {isLoading ? (
-              <View className="px-5">
+              <View className="px-6">
                 {[0, 1, 2, 3, 4, 5].map((id) => (
                   <EpisodeRowSkeleton key={`sheet-sk-${id}`} />
                 ))}
               </View>
             ) : rows.length === 0 ? (
-              <View className="items-center px-8 py-10 gap-2">
+              <View className="items-center px-6 py-10 gap-2">
                 <Text className="text-foreground font-bold text-[17px] leading-[24px]">
                   {searchQuery ? "No matching episodes" : "No episode info"}
                 </Text>
@@ -311,7 +313,7 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
                 </Text>
               </View>
             ) : (
-              <View className="px-5">
+              <View className="px-6">
                 {rows.map((episode) => (
                   <EpisodeRow
                     key={String(episode.id)}
@@ -359,6 +361,7 @@ const EpisodesSheet = forwardRef<BottomSheetModal, EpisodesSheetProps>(
           watched={actionEpisode ? isWatched(actionEpisode) : false}
           shareTitle={movie.title}
           shareMovie={movie}
+          onPlay={actionEpisode ? () => pick(actionEpisode) : undefined}
           onClose={() => setActionEpisode(null)}
           onDownload={() => {
             if (!actionEpisode || downloadingEpisode != null) return;

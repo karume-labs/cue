@@ -218,17 +218,9 @@ Every wrapped icon button is listed below (96 controls in 43 files). `[x]` means
 - [x] line 294: `HELP.reelSave(saved)` — accessibility label: `saved ? "Clip saved" : "Save the clip"`
 - [x] line 314: `HELP.reelOpenPlayer` — accessibility label: `Open in the player`
 
-### `src/features/search/RecentSearchBadges.tsx`
-
-- [x] line 48: `HELP.recentRemove` — accessibility label: ``Remove ${recent} from search history``
-
 ### `src/features/search/SearchField.tsx`
 
 - [x] line 52: `HELP.searchClear` — accessibility label: `Clear search`
-
-### `src/features/search/SearchFilterButton.tsx`
-
-- [x] line 81: `HELP.filterSearch` — accessibility label: `Filter search results`
 
 ### `src/features/settings/components/SubtitlePreferencesSheet.tsx`
 

@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { View } from "react-native";
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AdvancedSearchSlide from "@/features/advanced-search/components/AdvancedSearchSlide";
 import { advancedSearchDownloader } from "@/features/advanced-search/model/download";
 import { useAdvancedSearchStore } from "@/features/advanced-search/state";
+import { router } from "@/lib/navigation";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 /**

@@ -1,14 +1,11 @@
 import Constants from "expo-constants";
 import * as DocumentPicker from "expo-document-picker";
-import { Directory, File } from "expo-file-system";
+import { File } from "expo-file-system";
 import { storage } from "@/features/shared/store/storage";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { APP_STORAGE_NAME } from "@/lib/constants";
 import {
-  BACKUPS_DIR_NAME,
-  getCueDirectoryPath,
-  getCueDirectoryUri,
-  getCueSubdirectoryUri,
+  getBackupsDirectoryPath,
   pickCueDirectory,
 } from "@/services/StorageLocation";
 import { useOnboardingStore } from "@/stores/onboardingStore";
@@ -28,9 +25,6 @@ const BACKUP_SCHEMA = 1;
 const BACKUP_FILE_NAME = "cue-backup.json";
 const ONBOARDING_STORAGE_KEY = "onboarding-storage";
 const ONBOARDED_KEY = "isOnboarded";
-// Legacy: a backup folder chosen directly (without the backups/ subfolder)
-// before the cue-folder layout existed.
-const BACKUP_DIR_PATH_KEY = "backupDirectoryPath";
 const LAST_BACKUP_KEY = "lastBackupDate";
 const DAILY_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -60,13 +54,9 @@ const collectBackup = (): BackupFile => ({
   isOnboarded: storage.getBoolean(ONBOARDED_KEY) ?? false,
 });
 
-// Backups live in the `backups/` subfolder of the Cue folder. Falls back to a
-// legacy folder chosen before the cue-folder layout existed.
-export const getBackupDirectoryPath = (): string | null => {
-  const cue = getCueDirectoryPath();
-  if (cue) return `${cue}/${BACKUPS_DIR_NAME}`;
-  return storage.getString(BACKUP_DIR_PATH_KEY) ?? null;
-};
+// Backups live in the `backups/` subfolder of the Cue folder.
+export const getBackupDirectoryPath = (): string | null =>
+  getBackupsDirectoryPath() ?? null;
 
 export const getLastBackupDate = (): string | null =>
   storage.getString(LAST_BACKUP_KEY) ?? null;
@@ -80,59 +70,13 @@ export const pickBackupDirectory = async (): Promise<string | null> => {
   return getBackupDirectoryPath();
 };
 
-// Writes the backup JSON into the backups/ subfolder. Prefers the SAF content
-// URI (needed for write access to shared storage on modern Android); falls
-// back to a native write for legacy folders chosen before the cue-folder
-// layout. The raw-path branch must run natively: expo-file-system cannot write
-// file:// paths on shared storage (its WRITE check uses File.canWrite(), which
-// is false for files that don't exist yet).
+// Writes the backup JSON into the backups/ subfolder with the native writer.
+// Native writes create the parent folder if needed and work on shared storage.
 const writeBackupFile = async (
   backup: BackupFile,
   dirPath: string,
-  dirUri?: string,
 ): Promise<void> => {
   const content = JSON.stringify(backup, null, 2);
-
-  if (dirUri) {
-    // SAF content URI. `File.write()` internally calls `create()` when the
-    // target is missing, which Android rejects for SAF documents - so the file
-    // must already exist before writing. Overwrite semantics are kept by
-    // re-creating the file through the SAF-aware `createFile` API.
-    const fileUri = getCueSubdirectoryUri(
-      `${BACKUPS_DIR_NAME}/${BACKUP_FILE_NAME}`,
-    );
-    const file = fileUri ? new File(fileUri) : undefined;
-    if (file?.exists) {
-      file.write(content);
-      return;
-    }
-    // A leftover directory (e.g. from an earlier broken version) can sit at the
-    // backup path and make file creation fail with "A folder with the same name
-    // already exists". Remove it first so the file can be (re)created.
-    if (fileUri) {
-      try {
-        const leftover = new Directory(fileUri);
-        if (leftover.exists) leftover.delete();
-      } catch {
-        // Nothing blocking there - createFile below surfaces any real error.
-      }
-    }
-    const dir = new Directory(dirUri);
-    try {
-      if (!dir.exists) {
-        const treeUri = getCueDirectoryUri();
-        if (treeUri) new Directory(treeUri).createDirectory(BACKUPS_DIR_NAME);
-      }
-      dir.createFile("application/json", BACKUP_FILE_NAME).write(content);
-      return;
-    } catch (error) {
-      // SAF document writes are rejected by expo-file-system on this device
-      // ("child name must be a single path segment"). Fall through to the
-      // native write below so one failing path does not break onboarding.
-      console.warn("[backup] SAF write failed, trying native write", error);
-    }
-  }
-
   const ok = await TorrentDaemon.writeTextFile(
     `${dirPath}/${BACKUP_FILE_NAME}`,
     content,
@@ -163,11 +107,7 @@ export const exportBackup = async (options?: {
   }
 
   try {
-    await writeBackupFile(
-      collectBackup(),
-      dirPath,
-      getCueSubdirectoryUri(BACKUPS_DIR_NAME),
-    );
+    await writeBackupFile(collectBackup(), dirPath);
     storage.set(LAST_BACKUP_KEY, new Date().toISOString());
     return {
       ok: true,

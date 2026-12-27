@@ -7,8 +7,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.graphics.Typeface
 import android.graphics.RectF
 import android.media.MediaCodec
@@ -439,16 +437,14 @@ internal class WatermarkTranscoder(
   private fun loadWatermarks(rotation: Int) {
     val cue = decodeAsset("watermark_cue.png")
     val karume = decodeAsset("watermark_karume.png")
-    // The Karume Labs mark sits straight on the picture in the primary tint,
+    // The Karume Labs mark sits straight on the picture in its own colours,
     // with no tile behind it.
-    val tintedKarume = tintBitmap(karume, Color.parseColor("#A78BFA"))
-    karume.recycle()
     val site = renderSiteText()
     // Stored frames are rotated by the player, so the logo must be turned
     // the other way to look upright in the played video.
     val turn = ((360 - rotation) % 360)
     cueBitmap = rotateBitmap(cue, turn)
-    karumeBitmap = rotateBitmap(tintedKarume, turn, recycleSource = true)
+    karumeBitmap = rotateBitmap(karume, turn, recycleSource = true)
 
     val h = outH.toFloat() * 0.085f
     val margin = outH.toFloat() * 0.045f
@@ -488,19 +484,6 @@ internal class WatermarkTranscoder(
       BitmapFactory.decodeStream(stream)
         ?: throw CodedException("Missing logo $name")
     }
-  }
-
-  private fun tintBitmap(source: Bitmap, color: Int): Bitmap {
-    val tinted = Bitmap.createBitmap(
-      source.width,
-      source.height,
-      Bitmap.Config.ARGB_8888,
-    )
-    val canvas = Canvas(tinted)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    paint.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
-    canvas.drawBitmap(source, 0f, 0f, paint)
-    return tinted
   }
 
   private fun renderSiteText(): Bitmap {

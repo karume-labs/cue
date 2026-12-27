@@ -1,6 +1,17 @@
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-react-native";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronRight,
+  Info,
+} from "lucide-react-native";
 import { useEffect, useRef } from "react";
-import { Animated, Easing, TouchableOpacity, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
 import OutlineProgress from "@/components/ui/outline-progress";
@@ -9,16 +20,21 @@ import { useToastStore } from "@/features/shared/store/toastStore";
 import { useThemeColors } from "@/lib/useThemeColors";
 
 const TOAST_RADIUS = 14;
+const TOAST_MAX_WIDTH = 340;
 
-// The single toast layer. It sits above every screen near the bottom edge,
-// fades in, and fades out by itself. Its outline empties as the time runs out,
-// and the X hides it at once. Everything except the X lets touches through.
+// The single toast layer. It sits above every screen near the bottom edge and
+// stays only as wide as its message needs, up to a readable maximum.
+// A plain toast is a status note: flat, no shadow and no buttons. A toast with
+// an action is a button: it has a primary outline, a shadow and a labelled
+// action pill with a chevron, so a tap clearly has a result.
 const ToastHost = () => {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const message = useToastStore((state) => state.message);
   const kind = useToastStore((state) => state.kind);
   const id = useToastStore((state) => state.id);
   const durationMs = useToastStore((state) => state.durationMs);
+  const action = useToastStore((state) => state.action);
   const hide = useToastStore((state) => state.hide);
   const colors = useThemeColors();
   const anim = useRef(new Animated.Value(0)).current;
@@ -68,6 +84,29 @@ const ToastHost = () => {
       : kind === "error"
         ? colors.notification
         : colors.foreground;
+  const maxWidth = Math.min(TOAST_MAX_WIDTH, width - 32);
+
+  const body = (
+    <>
+      <OutlineProgress
+        progress={progress}
+        radius={TOAST_RADIUS}
+        color={progressColor}
+        trackColor={colors.border}
+        trackOpacity={0.8}
+        strokeWidth={1.5}
+      />
+      <View
+        pointerEvents="none"
+        className="min-w-0 flex-shrink flex-row items-center gap-2"
+      >
+        <Icon as={icon} size={16} className={iconClass} />
+        <Text className="flex-shrink text-foreground text-[13px] leading-[18px] font-semibold">
+          {message}
+        </Text>
+      </View>
+    </>
+  );
 
   return (
     <View
@@ -85,6 +124,7 @@ const ToastHost = () => {
       accessibilityLiveRegion="polite"
     >
       <Animated.View
+        pointerEvents="box-none"
         style={{
           opacity: anim,
           transform: [
@@ -95,45 +135,43 @@ const ToastHost = () => {
               }),
             },
           ],
-          width: "100%",
-          maxWidth: 340,
+          maxWidth,
           alignItems: "center",
         }}
       >
-        <View
-          pointerEvents="box-none"
-          style={{ maxWidth: "100%" }}
-          className="flex-row items-center gap-2 rounded-md bg-popover px-4 py-2.5 shadow-lg"
-        >
-          <OutlineProgress
-            progress={progress}
-            radius={TOAST_RADIUS}
-            color={progressColor}
-            trackColor={colors.border}
-            trackOpacity={0.8}
-            strokeWidth={1.5}
-          />
+        {action ? (
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => {
+              const next = action;
+              hide();
+              next.onPress();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`${message}. ${action.label}`}
+            style={{ maxWidth, alignSelf: "center" }}
+            className="flex-row items-center gap-2 rounded-md border border-primary/40 bg-popover px-3 py-2 shadow-lg"
+          >
+            {body}
+            <View
+              pointerEvents="none"
+              className="shrink-0 flex-row items-center gap-0.5 rounded-xs border border-primary/40 bg-primary/15 px-2 py-1"
+            >
+              <Text className="text-primary text-[13px] leading-[18px] font-bold">
+                {action.label}
+              </Text>
+              <Icon as={ChevronRight} size={14} className="text-primary" />
+            </View>
+          </TouchableOpacity>
+        ) : (
           <View
             pointerEvents="none"
-            className="min-w-0 flex-shrink flex-row items-center gap-2"
+            style={{ maxWidth, alignSelf: "center" }}
+            className="flex-row items-center gap-2 rounded-md border border-border/60 bg-popover px-3 py-2"
           >
-            <Icon as={icon} size={16} className={iconClass} />
-            <Text className="flex-shrink text-foreground text-[13px] leading-[18px] font-semibold">
-              {message}
-            </Text>
+            {body}
           </View>
-          <TouchableOpacity
-            onPress={hide}
-            activeOpacity={0.7}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss notification"
-            focusable
-            className="shrink-0 items-center justify-center rounded-full p-0.5"
-          >
-            <Icon as={X} size={14} className="text-muted-foreground" />
-          </TouchableOpacity>
-        </View>
+        )}
       </Animated.View>
     </View>
   );

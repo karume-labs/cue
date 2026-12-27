@@ -1,5 +1,44 @@
 import { describe, expect, test } from "bun:test";
-import { nextLaunchBlocked } from "../launchBlock";
+import { nextLaunchBlocked, nextLaunchPrompt } from "../launchBlock";
+
+describe("nextLaunchPrompt", () => {
+  test("a startup check opens the prompt while the splash is up", () => {
+    expect(
+      nextLaunchPrompt({
+        promptable: true,
+        wasLaunchPrompt: false,
+        startupCheck: true,
+      }),
+    ).toBe(true);
+  });
+
+  test("a later check never opens the prompt", () => {
+    expect(
+      nextLaunchPrompt({
+        promptable: true,
+        wasLaunchPrompt: false,
+        startupCheck: false,
+      }),
+    ).toBe(false);
+  });
+
+  test("an open prompt stays open after the splash", () => {
+    expect(
+      nextLaunchPrompt({
+        promptable: true,
+        wasLaunchPrompt: true,
+        startupCheck: false,
+      }),
+    ).toBe(true);
+    expect(
+      nextLaunchPrompt({
+        promptable: false,
+        wasLaunchPrompt: true,
+        startupCheck: false,
+      }),
+    ).toBe(false);
+  });
+});
 
 describe("nextLaunchBlocked", () => {
   test("a block found during the startup check opens the gate now", () => {
@@ -8,7 +47,6 @@ describe("nextLaunchBlocked", () => {
         hardBlocked: true,
         wasLaunchBlocked: false,
         startupCheck: true,
-        gateOpen: true,
       }),
     ).toBe(true);
   });
@@ -19,28 +57,6 @@ describe("nextLaunchBlocked", () => {
         hardBlocked: true,
         wasLaunchBlocked: false,
         startupCheck: false,
-        gateOpen: false,
-      }),
-    ).toBe(false);
-    // Even if a later check fires before the splash fully finishes, it is not
-    // the startup check and must not open the gate.
-    expect(
-      nextLaunchBlocked({
-        hardBlocked: true,
-        wasLaunchBlocked: false,
-        startupCheck: false,
-        gateOpen: true,
-      }),
-    ).toBe(false);
-  });
-
-  test("a startup check that resolves after the splash never opens the gate", () => {
-    expect(
-      nextLaunchBlocked({
-        hardBlocked: true,
-        wasLaunchBlocked: false,
-        startupCheck: true,
-        gateOpen: false,
       }),
     ).toBe(false);
   });
@@ -51,7 +67,6 @@ describe("nextLaunchBlocked", () => {
         hardBlocked: true,
         wasLaunchBlocked: true,
         startupCheck: false,
-        gateOpen: false,
       }),
     ).toBe(true);
     expect(
@@ -59,7 +74,6 @@ describe("nextLaunchBlocked", () => {
         hardBlocked: false,
         wasLaunchBlocked: true,
         startupCheck: false,
-        gateOpen: false,
       }),
     ).toBe(false);
   });

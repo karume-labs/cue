@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import {
   CheckCircle,
   ChevronLeft,
@@ -52,6 +51,7 @@ import { selectDownloadStatesSignature } from "@/features/shared/store/selectors
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { PRIMARY } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
+import { router } from "@/lib/navigation";
 import type { Movie } from "@/types/movie";
 
 type ConfirmState =
@@ -250,7 +250,7 @@ const WatchHistoryScreen = () => {
               accessibilityLabel="Clear all watch history"
               className="min-h-9 justify-center px-2"
             >
-              <Text className="text-destructive text-[13px] leading-[18px] font-semibold">
+              <Text className="text-primary/70 text-[13px] leading-[18px] font-semibold">
                 Clear all
               </Text>
             </TouchableOpacity>
@@ -814,7 +814,7 @@ const AggregateCard: React.FC<{
               accessibilityRole="button"
               accessibilityLabel={`Resume ${accessibilityTitle}`}
               accessibilityState={{ busy: resuming, disabled: resuming }}
-              className="size-9 rounded-md bg-primary/15 items-center justify-center"
+              className="size-11 rounded-md bg-primary/15 items-center justify-center"
             >
               {resuming ? (
                 <ActivityIndicator size="small" color={PRIMARY} />
@@ -849,9 +849,9 @@ const AggregateCard: React.FC<{
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`Delete ${accessibilityTitle} from watch history`}
-            className="size-9 rounded-md bg-muted/70 items-center justify-center"
+            className="size-9 rounded-md border border-primary/20 bg-primary/10 items-center justify-center"
           >
-            <Icon as={Trash2} size={15} className="text-muted-foreground" />
+            <Icon as={Trash2} size={15} className="text-primary/70" />
           </HelpTouchable>
         </View>
       </View>
@@ -986,7 +986,7 @@ const HistoryRow: React.FC<{
                   : `Resume ${item.movie.title}`
               }
               accessibilityState={{ busy: resuming, disabled: resuming }}
-              className="size-9 rounded-md bg-primary/15 items-center justify-center"
+              className="size-11 rounded-md bg-primary/15 items-center justify-center"
             >
               {resuming ? (
                 <ActivityIndicator size="small" color={PRIMARY} />
@@ -1021,9 +1021,9 @@ const HistoryRow: React.FC<{
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`Delete ${item.movie.title} from watch history`}
-            className="size-9 rounded-md bg-muted/70 items-center justify-center"
+            className="size-9 rounded-md border border-primary/20 bg-primary/10 items-center justify-center"
           >
-            <Icon as={Trash2} size={15} className="text-muted-foreground" />
+            <Icon as={Trash2} size={15} className="text-primary/70" />
           </HelpTouchable>
         </View>
       </View>

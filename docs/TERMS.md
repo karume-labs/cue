@@ -1,23 +1,24 @@
 # Terms of Service
 
-**Last updated: 10 December 2026**
+**Last updated: 27 December 2026**
 
 These terms govern your use of the Cue application ("the app"). By installing or
 using the app you agree to them. If you do not agree, do not use the app.
 
 ## 1. What Cue is
 
-Cue is a media player. It plays video files that **you** choose from the public
-sources the app finds for the title you search. Cue does not host, store, index,
-publish, upload or distribute any media, and it has no catalogue of media
-files.
+Cue is a media player. It plays video files that **you** choose from the results
+its built-in search sources find for the title you search. Cue does not host,
+store, index, publish, upload or distribute any media, and it has no catalogue
+of media files.
 
 ## 2. You are responsible for what you play
 
 You are solely responsible for:
 
-- the sources you add, and for having the legal right to access the content
-  those sources point to;
+- the results you pick from its built-in search sources, any files or media
+  servers you add, and for having the legal right to access the content they
+  point to;
 - complying with the copyright and other laws that apply where you live;
 - any content you download, stream, clip, export or share using the app.
 

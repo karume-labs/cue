@@ -1,24 +1,14 @@
-import { router } from "expo-router";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import {
-  Check,
-  Download,
+  EllipsisVertical,
   Film,
   Heart,
   Image as ImageIcon,
-  Pencil,
   Scissors,
   Share2,
-  Tag,
-  Trash2,
 } from "lucide-react-native";
-import { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FlatList, Image, TouchableOpacity, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -30,6 +20,7 @@ import {
   useAdvancedSearch,
 } from "@/features/advanced-search/useAdvancedSearch";
 import CategorySheet from "@/features/clips/CategorySheet";
+import ClipActionsSheet from "@/features/clips/ClipActionsSheet";
 import ClipEditSheet from "@/features/clips/ClipEditSheet";
 import ClipsFilterButton, {
   type ClipKindFilter,
@@ -43,16 +34,30 @@ import { useCredit } from "@/features/credits/gate";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import ScreenTip from "@/features/onboarding/components/ScreenTip";
+import PhotoSheet from "@/features/player/components/PhotoSheet";
+import {
+  resolveReelEntryUri,
+  stopReelStream,
+} from "@/features/reels/useReelSource";
 import { normalizeQuery } from "@/features/search/engine";
 import SearchField from "@/features/search/SearchField";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { toast } from "@/features/shared/store/toastStore";
-import { PRIMARY } from "@/lib/colors";
+import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
+import { router } from "@/lib/navigation";
 import { shareClip } from "@/lib/share";
+import { loadSubtitleCues, type SubtitleCue } from "@/lib/subtitles";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
-import { saveFileToGallery } from "@/services/clips/ClipService";
+import {
+  deleteClipFile,
+  exportClip,
+  exportPhoto,
+  type PhotoSubtitleOptions,
+  saveFileToGallery,
+} from "@/services/clips/ClipService";
+import { autoFetchSubtitle } from "@/services/subtitles/autoFetch";
 import { useCategoriesStore } from "@/stores/categoriesStore";
 import { type Clip, useClipsStore } from "@/stores/clipsStore";
 
@@ -66,7 +71,12 @@ const ClipsScreen = () => {
   const clips = useClipsStore((store) => store.clips);
   const removeClip = useClipsStore((store) => store.removeClip);
   const setClipCategory = useClipsStore((store) => store.setCategory);
+  const addClip = useClipsStore((store) => store.addClip);
+  const setClipPath = useClipsStore((store) => store.setPath);
+  const setClipFrame = useClipsStore((store) => store.setFrame);
+  const updateClip = useClipsStore((store) => store.updateClip);
   const categories = useCategoriesStore((store) => store.categories);
+  const subtitlePrefs = useAppStore((state) => state.settings.subtitlePrefs);
   // An empty Clips list is a rest moment: nothing is in progress.
   const credit = useCredit("clips_empty");
   // Filter by category, and tag an item from its card.
@@ -86,6 +96,22 @@ const ClipsScreen = () => {
     label: string;
   } | null>(null);
   const [editingClip, setEditingClip] = useState<Clip | null>(null);
+  const [actionClip, setActionClip] = useState<Clip | null>(null);
+  const actionsSheetRef = useRef<BottomSheetModal>(null);
+  const [editExporting, setEditExporting] = useState(false);
+  const [editMessage, setEditMessage] = useState<string | null>(null);
+  const [photoTarget, setPhotoTarget] = useState<{
+    clip: Clip;
+    /** Where the photo editor shows the frame, in the clip's timeline. */
+    frameTime: number;
+    /** Where to grab the frame inside the file, in seconds. */
+    exportTime: number;
+    note?: string;
+  } | null>(null);
+  const [photoCues, setPhotoCues] = useState<SubtitleCue[]>([]);
+  const [photoExporting, setPhotoExporting] = useState(false);
+  const [photoMessage, setPhotoMessage] = useState<string | null>(null);
+  const savingClipRef = useRef<string | null>(null);
   const searchText = normalizeQuery(query);
   const [categoryTarget, setCategoryTarget] = useState<{
     id: string;
@@ -180,6 +206,236 @@ const ClipsScreen = () => {
     });
   };
 
+  // A screenshot from the clip editor gets the subtitle lines around its
+  // start moment when they are on the phone or can be fetched for the title.
+  useEffect(() => {
+    if (!photoTarget) return;
+    let cancelled = false;
+    setPhotoCues([]);
+    const { clip } = photoTarget;
+    const loadCues = async () => {
+      // A cut clip file starts at zero; cues from the source do not line up.
+      if (clip.path) return;
+      const download = clip.downloadId
+        ? useAppStore.getState().downloads[clip.downloadId]
+        : undefined;
+      if (download?.localSubtitlePath) {
+        const cues = await loadSubtitleCues(download.localSubtitlePath);
+        if (!cancelled) setPhotoCues(cues);
+        return;
+      }
+      if (!clip.tmdbId || !clip.mediaType) return;
+      const locale =
+        Intl.DateTimeFormat().resolvedOptions().locale?.slice(0, 2) || "en";
+      const found = await autoFetchSubtitle({
+        tmdbId: clip.tmdbId,
+        type: clip.mediaType,
+        season: clip.season,
+        episode: clip.episode,
+        language: locale,
+      }).catch(() => null);
+      if (!found || cancelled) return;
+      const cues = await loadSubtitleCues(found.uri);
+      if (!cancelled) setPhotoCues(cues);
+    };
+    void loadCues();
+    return () => {
+      cancelled = true;
+    };
+  }, [photoTarget]);
+
+  const openActions = (clip: Clip) => {
+    setActionClip(clip);
+    actionsSheetRef.current?.present();
+  };
+
+  const openEdit = (clip: Clip) => {
+    setEditMessage(null);
+    setEditingClip(clip);
+  };
+
+  const handleSaveClip = async (clip: Clip) => {
+    if (savingClipRef.current === clip.id) return;
+    const inGallery = Boolean(clip.galleryUri);
+    const hasFile = Boolean(clip.path);
+    const isPhoto = clip.kind === "photo";
+    if (inGallery || (!hasFile && isPhoto)) return;
+    savingClipRef.current = clip.id;
+    try {
+      if (hasFile) {
+        const galleryUri = await saveFileToGallery(clip.path);
+        if (galleryUri) {
+          setClipPath(clip.id, clip.path, galleryUri);
+          toast("Saved to your device", "success");
+        } else {
+          toast(
+            "Photo access is off. Turn it on in Settings or in onboarding, then try again.",
+            "error",
+          );
+        }
+      } else {
+        const result = await saveMomentFile(reelEntryFromClip(clip));
+        toast(
+          result.galleryUri
+            ? "Saved to your device"
+            : "Clip saved in app storage. Gallery save failed.",
+          result.galleryUri ? "success" : "error",
+        );
+      }
+    } catch {
+      // Keep the clip as it is: the range is still stored.
+      toast("Could not save to your device", "error");
+    } finally {
+      savingClipRef.current = null;
+    }
+  };
+
+  const handleExportEdit = async (
+    clip: Clip,
+    startSeconds: number,
+    endSeconds: number,
+    note?: string,
+  ) => {
+    if (editExporting) return;
+    setEditExporting(true);
+    setEditMessage("Cutting the clip…");
+    // Drop the old cut file from the lookup so the new range is cut from the
+    // original source, not from the old clip file.
+    const sourceEntry = reelEntryFromClip({
+      ...clip,
+      path: "",
+      galleryUri: undefined,
+      startSeconds,
+      endSeconds,
+      note,
+    });
+    try {
+      const sourceUri = await resolveReelEntryUri(sourceEntry);
+      try {
+        const result = await exportClip({
+          sourceUri,
+          startSeconds,
+          endSeconds,
+          title: clip.title,
+        });
+        const oldPath = clip.path;
+        updateClip(clip.id, { startSeconds, endSeconds, note });
+        setClipPath(clip.id, result.path, result.galleryUri);
+        // A same-name export replaces the file in place. When the path
+        // changes, remove the old file unless another clip still uses it.
+        if (
+          oldPath &&
+          oldPath !== result.path &&
+          !useClipsStore.getState().clips.some((item) => item.path === oldPath)
+        ) {
+          deleteClipFile(oldPath);
+        }
+        setEditingClip(null);
+        setEditMessage(null);
+        toast(
+          result.galleryUri
+            ? "Clip saved to your gallery."
+            : "Clip saved. Gallery save failed.",
+          result.galleryUri ? "success" : "error",
+        );
+      } finally {
+        stopReelStream(sourceEntry);
+      }
+    } catch (error) {
+      console.error("Clip export failed:", error);
+      setEditMessage(
+        "The video could not be cut from the source. Press Keep moment to save the times and note.",
+      );
+    } finally {
+      setEditExporting(false);
+    }
+  };
+
+  const handleMakePhoto = (
+    clip: Clip,
+    startSeconds: number,
+    endSeconds: number,
+    note?: string,
+  ) => {
+    // A cut clip file starts at the original saved start; a moment without a
+    // file is grabbed from its source at the edited start time.
+    const cutLength = Math.max(0, clip.endSeconds - clip.startSeconds);
+    const exportTime = clip.path
+      ? Math.max(
+          0,
+          Math.min(
+            startSeconds - clip.startSeconds,
+            Math.max(0, cutLength - 0.05),
+          ),
+        )
+      : startSeconds;
+    setEditingClip(null);
+    setEditMessage(null);
+    setPhotoMessage(null);
+    setPhotoTarget({
+      clip: { ...clip, startSeconds, endSeconds, note },
+      frameTime: startSeconds,
+      exportTime,
+      note,
+    });
+  };
+
+  const handleSavePhoto = async (options: PhotoSubtitleOptions) => {
+    if (!photoTarget || photoExporting) return;
+    setPhotoExporting(true);
+    setPhotoMessage("Saving the photo…");
+    const { clip, frameTime, exportTime, note } = photoTarget;
+    const entry = addClip({
+      mediaId: clip.mediaId,
+      mediaType: clip.mediaType,
+      tmdbId: clip.tmdbId,
+      title: clip.title,
+      season: clip.season,
+      episode: clip.episode,
+      startSeconds: frameTime,
+      endSeconds: frameTime,
+      path: "",
+      exported: true,
+      kind: "photo",
+      note,
+      mode: clip.mode,
+      magnet: clip.magnet,
+      hash: clip.hash,
+      downloadId: clip.downloadId,
+      fileIndex: clip.fileIndex,
+    });
+    const resolvedEntry = reelEntryFromClip(clip);
+    try {
+      const sourceUri = await resolveReelEntryUri(resolvedEntry);
+      try {
+        const result = await exportPhoto({
+          sourceUri,
+          timeSeconds: exportTime,
+          title: clip.title,
+          options,
+        });
+        setClipPath(entry.id, result.path, result.galleryUri);
+        setClipFrame(entry.id, `file://${result.path}`, frameTime);
+        setPhotoTarget(null);
+        setPhotoMessage(null);
+        toast(
+          result.galleryUri
+            ? "Photo saved to your gallery."
+            : "Photo saved. Gallery save failed.",
+          result.galleryUri ? "success" : "error",
+        );
+      } finally {
+        stopReelStream(resolvedEntry);
+      }
+    } catch (error) {
+      console.error("Photo export failed:", error);
+      removeClip(entry.id);
+      setPhotoMessage("The photo could not be saved. Try again.");
+    } finally {
+      setPhotoExporting(false);
+    }
+  };
+
   return (
     <View className="flex-1 bg-background">
       {/* style, not className: Uniwind does not style this component, and a
@@ -271,17 +527,8 @@ const ClipsScreen = () => {
                     key={clip.id}
                     clip={clip}
                     categoryName={categoryName(clip.categoryId)}
-                    onTag={() =>
-                      setCategoryTarget({
-                        id: clip.id,
-                        current: clip.categoryId,
-                      })
-                    }
                     onOpen={() => openReel(clip.id)}
-                    onEdit={() => setEditingClip(clip)}
-                    onDelete={() =>
-                      setPendingDelete({ id: clip.id, label: clip.title })
-                    }
+                    onMore={() => openActions(clip)}
                   />
                 ))}
               </View>
@@ -324,7 +571,71 @@ const ClipsScreen = () => {
         onClose={() => setCategoryTarget(null)}
       />
 
-      <ClipEditSheet clip={editingClip} onClose={() => setEditingClip(null)} />
+      <ClipActionsSheet
+        ref={actionsSheetRef}
+        clip={actionClip}
+        categoryName={categoryName(actionClip?.categoryId)}
+        onPlay={() => {
+          if (actionClip) openReel(actionClip.id);
+        }}
+        onSave={() => {
+          if (actionClip) void handleSaveClip(actionClip);
+        }}
+        onEdit={() => {
+          if (actionClip) openEdit(actionClip);
+        }}
+        onShare={() => {
+          if (actionClip) void shareClip(actionClip);
+        }}
+        onTag={() => {
+          if (!actionClip) return;
+          setCategoryTarget({
+            id: actionClip.id,
+            current: actionClip.categoryId,
+          });
+        }}
+        onDelete={() => {
+          if (!actionClip) return;
+          setPendingDelete({ id: actionClip.id, label: actionClip.title });
+        }}
+        onClose={() => setActionClip(null)}
+      />
+
+      <ClipEditSheet
+        clip={editingClip}
+        exporting={editExporting}
+        message={editMessage}
+        onClose={() => {
+          setEditingClip(null);
+          setEditMessage(null);
+        }}
+        onPreview={(id) => {
+          setEditingClip(null);
+          setEditMessage(null);
+          openReel(id);
+        }}
+        onExport={handleExportEdit}
+        onMakePhoto={handleMakePhoto}
+      />
+
+      {photoTarget && (
+        <PhotoSheet
+          frameTime={photoTarget.frameTime}
+          cues={photoCues}
+          initialFontSize={subtitlePrefs.fontSize}
+          initialColor={subtitlePrefs.color}
+          initialPosition={subtitlePrefs.position}
+          initialBackgroundOpacity={subtitlePrefs.backgroundOpacity}
+          exporting={photoExporting}
+          message={photoMessage}
+          onClose={() => {
+            if (photoExporting) return;
+            setPhotoTarget(null);
+            setPhotoMessage(null);
+          }}
+          onSave={handleSavePhoto}
+        />
+      )}
     </View>
   );
 };
@@ -352,10 +663,8 @@ const ClipCard: React.FC<{
   clip: Clip;
   categoryName?: string;
   onOpen: () => void;
-  onEdit: () => void;
-  onTag: () => void;
-  onDelete: () => void;
-}> = ({ clip, categoryName, onOpen, onEdit, onTag, onDelete }) => {
+  onMore: () => void;
+}> = ({ clip, categoryName, onOpen, onMore }) => {
   const info = useEpisodeInfo(
     clip.mediaType,
     clip.tmdbId,
@@ -364,48 +673,12 @@ const ClipCard: React.FC<{
   );
   const label = episodeLabel(clip.season, clip.episode);
   const isPhoto = clip.kind === "photo";
-  const setClipPath = useClipsStore((store) => store.setPath);
-  const [saving, setSaving] = useState(false);
-  // The gallery copy is what makes a clip or photo live on the device, so the
-  // save button stays until the gallery has it.
   const inGallery = Boolean(clip.galleryUri);
   const hasFile = Boolean(clip.path);
-  const handleSave = async () => {
-    if (saving || inGallery) return;
-    if (!hasFile && isPhoto) return;
-    setSaving(true);
-    try {
-      if (hasFile) {
-        const galleryUri = await saveFileToGallery(clip.path);
-        if (galleryUri) {
-          setClipPath(clip.id, clip.path, galleryUri);
-          toast("Saved to your device", "success");
-        } else {
-          toast(
-            "Photo access is off. Turn it on in Settings or in onboarding, then try again.",
-            "error",
-          );
-        }
-      } else {
-        const result = await saveMomentFile(reelEntryFromClip(clip));
-        toast(
-          result.galleryUri
-            ? "Saved to your device"
-            : "Clip saved in app storage. Gallery save failed.",
-          result.galleryUri ? "success" : "error",
-        );
-      }
-    } catch {
-      // Keep the card as it is: the range is still stored.
-      toast("Could not save to your device", "error");
-    } finally {
-      setSaving(false);
-    }
-  };
   // A clip without a file is either a moment kept with its note, or a cut that
   // failed after the moment was already saved.
-  const status = clip.path
-    ? clip.galleryUri
+  const status = hasFile
+    ? inGallery
       ? isPhoto
         ? "Photo saved to gallery"
         : "Saved to gallery"
@@ -441,7 +714,7 @@ const ClipCard: React.FC<{
         icon={isPhoto ? ImageIcon : Film}
       />
       <View className="flex-1">
-        <View className="flex-row items-start justify-between">
+        <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1">
             <Text className="text-primary text-[13px] leading-[18px] font-semibold">
               {label ? `${label} · ` : ""}
@@ -450,74 +723,18 @@ const ClipCard: React.FC<{
                 : `${formatTime(clip.startSeconds)} → ${formatTime(clip.endSeconds)}`}
             </Text>
           </View>
-          <View className="flex-row items-center gap-1">
-            {!inGallery && (hasFile || !isPhoto) && (
-              <HelpTouchable
-                help={HELP.clipSave}
-                onPress={handleSave}
-                disabled={saving}
-                accessibilityLabel="Save to device"
-                accessibilityState={{ busy: saving, disabled: saving }}
-                className="size-8 items-center justify-center bg-muted rounded-xs"
-              >
-                {saving ? (
-                  <ActivityIndicator size="small" color={PRIMARY} />
-                ) : (
-                  <Icon as={Download} size={14} className="text-foreground" />
-                )}
-              </HelpTouchable>
-            )}
-            {inGallery && (
-              <View
-                accessibilityLabel={isPhoto ? "Photo saved" : "Clip saved"}
-                className="size-8 items-center justify-center bg-muted rounded-xs"
-              >
-                <Icon as={Check} size={14} className="text-primary" />
-              </View>
-            )}
-            <HelpTouchable
-              help={HELP.clipEdit}
-              onPress={onEdit}
-              accessibilityLabel="Edit clip"
-              className="size-8 items-center justify-center bg-muted rounded-xs"
-            >
-              <Icon as={Pencil} size={14} className="text-muted-foreground" />
-            </HelpTouchable>
-            <HelpTouchable
-              help={HELP.clipShare}
-              onPress={() => {
-                void shareClip(clip);
-              }}
-              accessibilityLabel="Share clip"
-              className="size-8 items-center justify-center bg-muted rounded-xs"
-            >
-              <Icon as={Share2} size={14} className="text-muted-foreground" />
-            </HelpTouchable>
-            <HelpTouchable
-              help={HELP.clipCategory(categoryName)}
-              onPress={onTag}
-              accessibilityLabel={
-                categoryName ? `Category: ${categoryName}` : "Add a category"
-              }
-              className="size-8 items-center justify-center bg-muted rounded-xs"
-            >
-              <Icon
-                as={Tag}
-                size={14}
-                className={
-                  categoryName ? "text-primary" : "text-muted-foreground"
-                }
-              />
-            </HelpTouchable>
-            <HelpTouchable
-              help={HELP.clipDelete}
-              onPress={onDelete}
-              accessibilityLabel="Delete clip"
-              className="size-8 items-center justify-center bg-muted rounded-xs"
-            >
-              <Icon as={Trash2} size={14} className="text-muted-foreground" />
-            </HelpTouchable>
-          </View>
+          <HelpTouchable
+            help={HELP.clipMore}
+            onPress={onMore}
+            accessibilityLabel={`More actions for ${clip.title}`}
+            className="size-8 items-center justify-center bg-muted rounded-xs"
+          >
+            <Icon
+              as={EllipsisVertical}
+              size={16}
+              className="text-muted-foreground"
+            />
+          </HelpTouchable>
         </View>
         {info.name ? (
           <Text

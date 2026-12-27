@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { FlatList, View } from "react-native";
 import {
@@ -11,12 +10,13 @@ import { Text } from "@/components/ui/text";
 import { useContinueWatching } from "@/features/discover/hooks/useContinueWatching";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
+import { router } from "@/lib/navigation";
 import { useResponsive } from "@/lib/responsive";
 
 // The full Continue Watching list, one scrollable page: every title behind
 // the "See more" button on the home and library shelves.
 const ContinueWatchingScreen = () => {
-  const { movies, resumeTargets } = useContinueWatching();
+  const { movies, resumeTargets, remove } = useContinueWatching();
   const { columns } = useResponsive();
   const insets = useSafeAreaInsets();
   const cellStyle = { width: `${100 / columns}%` } as const;
@@ -49,7 +49,12 @@ const ContinueWatchingScreen = () => {
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <View style={cellStyle} className="p-2">
-            <MovieCard movie={item} resumeTarget={resumeTargets[item.id]} />
+            <MovieCard
+              movie={item}
+              resumeTarget={resumeTargets[item.id]}
+              showResumeInfo
+              onRemove={() => remove(item.id)}
+            />
           </View>
         )}
         contentContainerStyle={{

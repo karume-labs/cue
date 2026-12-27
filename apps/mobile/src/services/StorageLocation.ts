@@ -2,133 +2,97 @@ import { Directory, Paths } from "expo-file-system";
 import { storage } from "@/features/shared/store/storage";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
-// The user picks a single "Cue" folder on shared/external storage. All app
-// data lives inside it: downloaded media in `<cue>/media` and automatic
-// backups in `<cue>/backups`, so both survive uninstalls. Without a cue folder
-// the Go daemon falls back to app-internal storage (survives `adb install -r`
-// updates but NOT uninstall).
+// The user picks one "Cue" folder on shared/external storage. All app data
+// lives in fixed subfolders so it survives uninstalls:
+//   media/    downloaded movies and shows
+//   clips/    saved video clips
+//   photos/   saved photos
+//   backups/  automatic library backups
 //
-// Shared-storage folders are accessed through Android's SAF grant (a persisted
-// content:// tree URI). JS must use content URIs for create/write - raw
-// `file://` paths on external storage fail the WRITE permission check on
-// modern Android, even when the SAF grant exists.
+// Folder creation goes through the native mkdirs call. It is idempotent, so
+// folder checks cannot create renamed copies like "media (1)" or "backups (9)".
 
-const STORAGE_PATH_KEY = "downloadStoragePath";
 const CUE_DIR_PATH_KEY = "cueDirectoryPath";
-const CUE_DIR_URI_KEY = "cueDirectoryUri";
 const INTERNAL_DOWNLOADS_DIR = "downloads";
+const INTERNAL_CUE_DIR = "Cue";
 
 export const MEDIA_DIR_NAME = "media";
+export const CLIPS_DIR_NAME = "clips";
+export const PHOTOS_DIR_NAME = "photos";
 export const BACKUPS_DIR_NAME = "backups";
+
+export const CUE_SUBDIRECTORIES = [
+  MEDIA_DIR_NAME,
+  CLIPS_DIR_NAME,
+  PHOTOS_DIR_NAME,
+  BACKUPS_DIR_NAME,
+] as const;
 
 export const defaultDownloadsDir = (): Directory =>
   new Directory(Paths.document, INTERNAL_DOWNLOADS_DIR);
 
-// Legacy: a download folder chosen directly (without the media/ subfolder)
-// before the cue-folder layout existed. Kept so existing installs keep their
-// downloads where they are.
-export const getStoredStoragePath = (): string | undefined =>
-  storage.getString(STORAGE_PATH_KEY);
-
 export const getCueDirectoryPath = (): string | undefined =>
   storage.getString(CUE_DIR_PATH_KEY);
 
-// Persisted `content://` tree URI of the Cue folder, held via SAF grant.
-export const getCueDirectoryUri = (): string | undefined =>
-  storage.getString(CUE_DIR_URI_KEY);
-
-// Content URI of a child document under the Cue folder tree (e.g. `media/`).
-// SAF documents are addressed as `content://<authority>/document/<documentId>`
-// with the full document ID (the path below the tree root) percent-encoded into
-// a single path segment. expo-file-system resolves URIs whose first path
-// segment is `document` through `DocumentFile.fromSingleUri`; the picker's
-// `tree/…` form is re-anchored to the tree root by `fromTreeUri` instead, so
-// children must not be built on top of it.
-export const getCueSubdirectoryUri = (name: string): string | undefined => {
-  const treeUri = getCueDirectoryUri();
-  if (!treeUri) return undefined;
-  const treeId = treeUri.split("/tree/")[1];
-  if (!treeId) return undefined;
-  const authority = treeUri.split("/tree/")[0].replace("content://", "");
-  let decodedTreeId: string;
-  try {
-    decodedTreeId = decodeURIComponent(treeId);
-  } catch {
-    decodedTreeId = treeId;
-  }
-  return `content://${authority}/document/${encodeURIComponent(
-    `${decodedTreeId}/${name}`,
-  )}`;
+export const getCueSubdirectoryPath = (name: string): string | undefined => {
+  const cue = getCueDirectoryPath();
+  return cue ? `${cue}/${name}` : undefined;
 };
 
-// Creates a subfolder under the Cue folder. Prefers the SAF content URI when a
-// folder was picked via the picker; falls back to a native create for folders
-// created directly on shared storage (default Cue folder) or legacy folders.
-// The raw-path branch must run natively: expo-file-system cannot create
-// file:// paths on shared storage (its WRITE check uses File.canWrite(), which
-// is false for paths that don't exist yet).
-const ensureCueSubdirectory = async (name: string): Promise<void> => {
-  const cuePath = getCueDirectoryPath();
-  const treeUri = getCueDirectoryUri();
-  if (treeUri) {
-    const childUri = getCueSubdirectoryUri(name);
-    if (!childUri) return;
-    try {
-      const child = new Directory(childUri);
-      if (!child.exists) {
-        new Directory(treeUri).createDirectory(name);
-      }
-    } catch (error) {
-      console.error(`Failed to create ${name}/ in the Cue folder:`, error);
-    }
-    return;
-  }
-  if (!cuePath) return;
+// Creates one subfolder under the Cue folder and returns its path. Native
+// mkdirs does nothing when the folder already exists, so repeated calls never
+// add duplicate folders.
+export const ensureCueSubdirectory = async (
+  name: string,
+): Promise<string | undefined> => {
+  const path = getCueSubdirectoryPath(name);
+  if (!path) return undefined;
   try {
-    await TorrentDaemon.createDirectory(`${cuePath}/${name}`);
+    await TorrentDaemon.createDirectory(path);
   } catch (error) {
     console.error(`Failed to create ${name}/ in the Cue folder:`, error);
   }
+  return path;
 };
 
-// Persists a chosen folder as the Cue folder and ensures the media/ and
-// backups/ subfolders exist. `uri` is the SAF content tree URI; when absent
-// (default-created or legacy folders) the subfolders are created natively via
-// raw paths.
-export const setCueDirectory = async (
-  path: string,
-  uri = "",
-): Promise<void> => {
+export const ensureCueSubdirectories = async (): Promise<void> => {
+  for (const name of CUE_SUBDIRECTORIES) {
+    await ensureCueSubdirectory(name);
+  }
+};
+
+// Persists the chosen folder as the Cue folder, creates every subfolder and
+// hides the tree from the gallery so torrent files stay out of photos.
+export const setCueDirectory = async (path: string): Promise<void> => {
   storage.set(CUE_DIR_PATH_KEY, path);
-  storage.set(CUE_DIR_URI_KEY, uri);
-  await ensureCueSubdirectory(MEDIA_DIR_NAME);
-  await ensureCueSubdirectory(BACKUPS_DIR_NAME);
+  await ensureCueSubdirectories();
   await hideCueFromGallery(path);
 };
 
-// The Cue folder holds downloads and backups, not the user's photos. Without
-// a .nomedia file the phone gallery lists every image a torrent carries and
-// every video in media/, and after an app update Android scans it again.
+// The Cue folder holds downloads and app exports, not the user's photos.
+// Without .nomedia the phone gallery lists torrent images and every video in
+// media/ or clips/, and after an app update Android scans the tree again.
 export const hideCueFromGallery = async (cuePath: string): Promise<void> => {
-  await TorrentDaemon.hideFromGallery(cuePath).catch(() => {});
-  await TorrentDaemon.hideFromGallery(`${cuePath}/${MEDIA_DIR_NAME}`).catch(
-    () => {},
-  );
+  const dirs = [
+    cuePath,
+    ...CUE_SUBDIRECTORIES.map((name) => `${cuePath}/${name}`),
+  ];
+  for (const dir of dirs) {
+    await TorrentDaemon.hideFromGallery(dir).catch(() => {});
+  }
 };
 
-// Creates (or reuses) a "Cue" folder at the root of external shared storage
-// (/storage/emulated/0/Cue) so it survives uninstall. On Android 11+ raw
-// writes to shared storage need "All files access". That grant belongs to the
-// onboarding all-files step, so this only uses an existing grant and never
-// opens a settings page: without it, the fallback is app-internal storage.
+// Creates or reuses "/storage/emulated/0/Cue" so it survives uninstall. On
+// Android 11+ raw shared-storage access needs "All files access". That grant
+// belongs to the onboarding all-files step, so this only uses an existing
+// grant and never opens a settings page. Without it, use app-internal storage.
 export const setDefaultCueDirectory = async (): Promise<string> => {
   const externalPath = await TorrentDaemon.createDefaultCueDirectory();
   if (externalPath) {
     await setCueDirectory(externalPath);
     return externalPath;
   }
-  // Fallback: app-internal (will be wiped on uninstall)
-  const cueDir = new Directory(Paths.document, "Cue");
+  const cueDir = new Directory(Paths.document, INTERNAL_CUE_DIR);
   if (!cueDir.exists) {
     cueDir.create({ idempotent: true, intermediates: true });
   }
@@ -137,13 +101,17 @@ export const setDefaultCueDirectory = async (): Promise<string> => {
   return path;
 };
 
-// Absolute path downloads are written to (`<cue>/media`, or the legacy
-// download folder for users configured before the cue-folder layout).
-export const getMediaDirectoryPath = (): string | undefined => {
-  const cue = getCueDirectoryPath();
-  if (cue) return `${cue}/${MEDIA_DIR_NAME}`;
-  return getStoredStoragePath();
-};
+export const getMediaDirectoryPath = (): string | undefined =>
+  getCueSubdirectoryPath(MEDIA_DIR_NAME);
+
+export const getClipsDirectoryPath = (): string | undefined =>
+  getCueSubdirectoryPath(CLIPS_DIR_NAME);
+
+export const getPhotosDirectoryPath = (): string | undefined =>
+  getCueSubdirectoryPath(PHOTOS_DIR_NAME);
+
+export const getBackupsDirectoryPath = (): string | undefined =>
+  getCueSubdirectoryPath(BACKUPS_DIR_NAME);
 
 // Directory the daemon writes into, as a `file://` Directory.
 export const getDownloadsDirectory = (): Directory => {
@@ -158,17 +126,10 @@ export const getDownloadsDirectory = (): Directory => {
 export const getDownloadsStoragePath = (): string =>
   getDownloadsDirectory().uri.replace("file://", "");
 
-// Prompts the user for the Cue folder (SAF picker) and persists it with its
-// media/ + backups/ subfolders. Returns the folder path, or null when
-// cancelled or the folder can't be mapped to a real path.
 export const pickCueDirectory = async (): Promise<string | null> => {
   const result = await TorrentDaemon.pickStorageDirectory();
   const path = result?.path;
   if (!path) return null;
-  await setCueDirectory(path, result.uri ?? "");
+  await setCueDirectory(path);
   return path;
-};
-
-export const clearStoragePathOverride = () => {
-  storage.remove(STORAGE_PATH_KEY);
 };

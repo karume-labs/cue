@@ -6,9 +6,9 @@ import {
 } from "zustand/middleware";
 import { storage } from "@/features/shared/store/storage";
 
-// Media the user brings in themselves: a video file or folder on this phone,
-// or their own media server (Jellyfin, Plex, a plain HTTP folder). Nothing is
-// shipped with the app; the user adds each source and can check it.
+// Optional extra media the user can add: a video file or folder on this phone,
+// or their own media server (Jellyfin, Plex, a plain HTTP folder). Cue works
+// without these sources; each one added can be checked.
 
 const zustandStorage: StateStorage = {
   setItem: (name, value) => storage.set(name, value),

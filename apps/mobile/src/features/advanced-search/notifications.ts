@@ -90,9 +90,11 @@ const post = async (
         title,
         body,
         data: { [NOTICE_KEY]: kind },
-        ...(Platform.OS === "android" ? { channelId: channel } : {}),
+        ...(kind === "progress" ? { sound: false, vibrate: [] } : {}),
       },
-      trigger: null,
+      // The channel belongs on the trigger. A null trigger uses the fallback
+      // high-importance channel and re-alerts on every progress update.
+      trigger: Platform.OS === "android" ? { channelId: channel } : null,
     });
   } catch (error) {
     console.warn("[advanced-search] notice failed", error);
@@ -108,7 +110,10 @@ export const postProgress = async (
   bytes: number,
   totalBytes: number,
 ): Promise<void> => {
-  if (AppState.currentState === "active") return;
+  if (AppState.currentState === "active") {
+    if (lastPosted.percent !== -1) await dismissNotices();
+    return;
+  }
   const percent = totalBytes > 0 ? Math.round((bytes / totalBytes) * 100) : 0;
   const now = Date.now();
   const moved = percent - lastPosted.percent >= MIN_PERCENT_STEP;

@@ -1,6 +1,5 @@
 import * as MediaLibrary from "expo-media-library";
 import * as Notifications from "expo-notifications";
-import { useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
 import {
   Bell,
@@ -49,6 +48,7 @@ import {
 } from "@/features/onboarding/components/TmdbKeySlide";
 import { WelcomeSlide } from "@/features/onboarding/components/WelcomeSlide";
 import { requestOnboardingPermission } from "@/features/onboarding/permissions";
+import { router } from "@/lib/navigation";
 import { useResponsive } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
 import {
@@ -134,7 +134,7 @@ const BASE_SLIDES: OnboardingSlide[] = [
     id: "allFiles",
     title: "Let Cue use your storage.",
     description:
-      "Cue keeps downloads, clips and backups in one Cue folder so they survive an app uninstall.",
+      "Cue keeps downloads, clips, photos and backups in one Cue folder so they survive an app uninstall.",
     type: "allFiles",
     icon: HardDrive,
     permission: "allFiles",
@@ -143,7 +143,7 @@ const BASE_SLIDES: OnboardingSlide[] = [
     id: "storage",
     title: "Where your files live.",
     description:
-      "Cue saves downloads, clips and backups on this device. Pick a folder, and allow saving to your gallery so a clip can leave the app. You can change both later.",
+      "Cue saves downloads, clips, photos and backups on this device. Pick a folder, and allow saving to your gallery so a clip can leave the app. You can change both later.",
     type: "storage",
     icon: HardDriveDownload,
   },
@@ -200,7 +200,6 @@ const OnboardingScreen: React.FC = () => {
   // Check key button of the TMDB step sat under the Next button on a short
   // screen, and no scroll could reach it.
   const bottomControlsHeight = Math.max(insets.bottom, 24) + 16 + 64 + 24 + 56;
-  const router = useRouter();
   const flatListRef = useRef<FlatList>(null);
   const keyRef = useRef<TmdbKeySlideHandle>(null);
   const folderRef = useRef<FolderSelectionSlideHandle>(null);

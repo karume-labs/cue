@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { Download, Pause, Play, Trash2 } from "lucide-react-native";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -17,6 +16,7 @@ import { fileBaseName } from "@/features/media/services/packFiles";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import type { DownloadState } from "@/features/shared/store/types";
 import { PRIMARY } from "@/lib/colors";
+import { router } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import {
   episodeLabel,
@@ -118,6 +118,8 @@ const MovieDownloadCard = ({
 
   const iconButtonClass =
     "size-9 items-center justify-center rounded-md border";
+  const primaryIconButtonClass =
+    "h-10 min-w-12 items-center justify-center rounded-md border";
   const canToggle = isComplete || isPaused || state === "downloading";
   const handleCardPress = () => {
     if (isComplete) {
@@ -155,22 +157,18 @@ const MovieDownloadCard = ({
           label={showLabel ? label : undefined}
           trailing={
             <>
-              <TouchableOpacity
-                onPress={playLocal}
-                activeOpacity={0.8}
+              <HelpTouchable
+                help={HELP.downloadRemove}
+                onPress={() => setConfirmRemove(true)}
                 accessibilityRole="button"
-                accessibilityLabel={`Play ${movie.title} offline`}
-                className="h-9 flex-row items-center gap-1.5 rounded-md bg-primary px-3"
+                accessibilityLabel="Remove this download"
+                className={cn(
+                  iconButtonClass,
+                  "bg-primary/10 border-primary/20",
+                )}
               >
-                <Icon
-                  as={Play}
-                  size={15}
-                  className="text-primary-foreground fill-primary-foreground"
-                />
-                <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
-                  Play
-                </Text>
-              </TouchableOpacity>
+                <Icon as={Trash2} size={16} className="text-primary/70" />
+              </HelpTouchable>
               {onExport && (
                 <HelpTouchable
                   help={HELP.downloadSaveGallery}
@@ -193,18 +191,22 @@ const MovieDownloadCard = ({
                   )}
                 </HelpTouchable>
               )}
-              <HelpTouchable
-                help={HELP.downloadRemove}
-                onPress={() => setConfirmRemove(true)}
+              <TouchableOpacity
+                onPress={playLocal}
+                activeOpacity={0.8}
                 accessibilityRole="button"
-                accessibilityLabel="Remove this download"
-                className={cn(
-                  iconButtonClass,
-                  "bg-destructive/10 border-destructive/20",
-                )}
+                accessibilityLabel={`Play ${movie.title} offline`}
+                className="h-10 flex-row items-center gap-1.5 rounded-md bg-primary px-4"
               >
-                <Icon as={Trash2} size={16} className="text-destructive" />
-              </HelpTouchable>
+                <Icon
+                  as={Play}
+                  size={15}
+                  className="text-primary-foreground fill-primary-foreground"
+                />
+                <Text className="text-primary-foreground text-[13px] leading-[18px] font-bold">
+                  Play
+                </Text>
+              </TouchableOpacity>
             </>
           }
         />
@@ -219,6 +221,18 @@ const MovieDownloadCard = ({
           actions={
             <>
               <HelpTouchable
+                help={HELP.downloadRemove}
+                onPress={() => setConfirmRemove(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Remove this download"
+                className={cn(
+                  iconButtonClass,
+                  "bg-primary/10 border-primary/20",
+                )}
+              >
+                <Icon as={Trash2} size={16} className="text-primary/70" />
+              </HelpTouchable>
+              <HelpTouchable
                 help={HELP.downloadPauseResume(isPaused)}
                 onPress={() => (isPaused ? onResume?.(id) : onPause?.(id))}
                 accessibilityRole="button"
@@ -226,29 +240,17 @@ const MovieDownloadCard = ({
                   isPaused ? "Resume download" : "Pause download"
                 }
                 className={cn(
-                  iconButtonClass,
+                  primaryIconButtonClass,
                   "bg-background border-border/50",
                 )}
               >
                 <Icon
                   as={isPaused ? Play : Pause}
-                  size={16}
+                  size={17}
                   className={cn(
                     isPaused ? "text-primary fill-primary" : "text-foreground",
                   )}
                 />
-              </HelpTouchable>
-              <HelpTouchable
-                help={HELP.downloadRemove}
-                onPress={() => setConfirmRemove(true)}
-                accessibilityRole="button"
-                accessibilityLabel="Remove this download"
-                className={cn(
-                  iconButtonClass,
-                  "bg-destructive/10 border-destructive/20",
-                )}
-              >
-                <Icon as={Trash2} size={16} className="text-destructive" />
               </HelpTouchable>
             </>
           }

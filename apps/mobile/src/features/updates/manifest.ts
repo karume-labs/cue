@@ -9,6 +9,11 @@ export const UPDATE_MANIFEST_URL =
   "https://cue.karume.one/updates/android.json";
 
 const FETCH_TIMEOUT_MS = 10_000;
+// The launch check runs while the splash is still up. A slow or offline server
+// must not hold the app there for the full request timeout; if the file does
+// not arrive in this short window, the app opens and the next check tries
+// again.
+export const STARTUP_FETCH_TIMEOUT_MS = 2_000;
 
 /** The version in the running app, from its own embedded config. */
 export const currentVersion = (): AppVersion => {
@@ -28,9 +33,11 @@ export const currentVersion = (): AppVersion => {
 };
 
 /** Reads the update file. Throws with a short reason on a bad answer. */
-export const fetchUpdateManifest = async (): Promise<UpdateManifest> => {
+export const fetchUpdateManifest = async (
+  timeoutMs = FETCH_TIMEOUT_MS,
+): Promise<UpdateManifest> => {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     // The time in the query stops an old copy answering from a cache.
     const response = await fetch(`${UPDATE_MANIFEST_URL}?t=${Date.now()}`, {

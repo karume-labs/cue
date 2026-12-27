@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -26,8 +25,8 @@ import { useCreditsStore } from "@/features/credits/creditsStore";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
-import { PRIMARY } from "@/lib/colors";
 import { PORTFOLIO_URL } from "@/lib/constants";
+import { router } from "@/lib/navigation";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 
 // Settings > Karume Labs, opened from the Made by card on About. It holds the
@@ -87,7 +86,7 @@ const AttributionsScreen = () => {
         <View className="items-center mb-8">
           <Image
             source={require("@/../assets/credits/karume.png")}
-            style={{ width: 96, height: 96, tintColor: PRIMARY }}
+            style={{ width: 96, height: 96 }}
             resizeMode="contain"
           />
           <Text className="text-2xl font-bold text-foreground">

@@ -34,9 +34,27 @@ const clip: Clip = {
 describe("short shared links", () => {
   test("movie, show and episode paths are short and readable", () => {
     expect(mediaPath("movie", 550)).toBe("/movie/550");
-    expect(mediaPath("tv", 1396)).toBe("/tv/1396");
-    expect(mediaPath("tv", 1396, 1, 2)).toBe("/tv/1396/s1e2");
+    expect(mediaPath("tv", 1396, undefined, undefined, "Breaking Bad")).toBe(
+      "/tv/breaking-bad-1396",
+    );
+    expect(mediaPath("tv", 1396, 1, 2, "Breaking Bad")).toBe(
+      "/tv/breaking-bad-1396/s1e2",
+    );
     expect(shareUrlFor("/movie/550")).toBe("https://cue.karume.one/movie/550");
+  });
+
+  test("show slugs stay short and stay unique with the TMDB id suffix", () => {
+    const longTitle =
+      "The Lord of the Rings: The Rings of Power: The Very Long Subtitle";
+    const slug = mediaPath("tv", 1396, undefined, undefined, longTitle);
+    expect(slug.length).toBeLessThanOrEqual("/tv/".length + 48);
+    expect(slug.endsWith("-1396")).toBe(true);
+    expect(mediaPath("tv", 1397, undefined, undefined, longTitle)).not.toBe(
+      slug,
+    );
+    expect(mediaPath("tv", 1396, undefined, undefined, "\u65ad\u7f6a")).toBe(
+      "/tv/show-1396",
+    );
   });
 
   test("a clip shares a short token path without the magnet", () => {

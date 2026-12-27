@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { ChevronLeft, ListVideo, Play, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList, TouchableOpacity, View } from "react-native";
@@ -14,6 +14,7 @@ import { PlaylistEpisodeRow } from "@/features/playlists/components/PlaylistEpis
 import { playPlaylistItems } from "@/features/playlists/services/playback";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { router } from "@/lib/navigation";
 import type { Playlist, PlaylistItem } from "@/types/playlist";
 
 const PlaylistDetailScreen = () => {
@@ -54,65 +55,71 @@ const PlaylistDetailScreen = () => {
           <HelpTouchable
             help={HELP.playlistDelete}
             onPress={() => setPendingDelete(true)}
-            hitSlop={8}
+            accessibilityRole="button"
             accessibilityLabel="Delete playlist"
+            className="size-9 items-center justify-center rounded-md border border-primary/20 bg-primary/10"
           >
-            <Icon as={Trash2} size={20} className="text-muted-foreground" />
+            <Icon as={Trash2} size={15} className="text-primary/70" />
           </HelpTouchable>
         )}
       </View>
 
-      {playlist && playlist.items.length > 0 && (
-        <View className="px-4 py-3">
-          <TouchableOpacity
-            onPress={() => handlePlay(playlist.items, 0)}
-            activeOpacity={0.8}
-            className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-md"
-          >
-            <Icon
-              as={Play}
-              size={18}
-              className="text-primary-foreground fill-primary-foreground"
-            />
-            <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
-              Play all ({playlist.items.length})
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
       {playlist ? (
-        <FlatList
-          data={playlist.items}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{
-            paddingHorizontal: 24,
-            paddingBottom: insets.bottom + 24,
-          }}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <View className="items-center justify-center pt-16 px-8 gap-3">
-              <Icon
-                as={ListVideo}
-                size={36}
-                className="text-muted-foreground/60"
+        <>
+          <FlatList
+            style={{ flex: 1 }}
+            data={playlist.items}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={{
+              paddingHorizontal: 16,
+              paddingBottom: 24,
+            }}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View className="items-center justify-center pt-16 px-8 gap-3">
+                <Icon
+                  as={ListVideo}
+                  size={36}
+                  className="text-muted-foreground/60"
+                />
+                <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
+                  This playlist is empty.
+                </Text>
+              </View>
+            }
+            renderItem={({ item, index }) => (
+              <PlaylistEpisodeRow
+                item={item}
+                index={index}
+                onPress={(_pressed, i) => handlePlay(playlist.items, i)}
+                onRemove={(pressed) =>
+                  removePlaylistItems(playlist.id, [pressed.id])
+                }
               />
-              <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
-                This playlist is empty.
-              </Text>
+            )}
+          />
+          {playlist.items.length > 0 && (
+            <View
+              className="border-t border-border/40 bg-background px-4 pt-3"
+              style={{ paddingBottom: insets.bottom + 12 }}
+            >
+              <TouchableOpacity
+                onPress={() => handlePlay(playlist.items, 0)}
+                activeOpacity={0.8}
+                className="h-12 flex-row items-center justify-center gap-2 bg-primary rounded-md"
+              >
+                <Icon
+                  as={Play}
+                  size={18}
+                  className="text-primary-foreground fill-primary-foreground"
+                />
+                <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
+                  Play all ({playlist.items.length})
+                </Text>
+              </TouchableOpacity>
             </View>
-          }
-          renderItem={({ item, index }) => (
-            <PlaylistEpisodeRow
-              item={item}
-              index={index}
-              onPress={(_pressed, i) => handlePlay(playlist.items, i)}
-              onRemove={(pressed) =>
-                removePlaylistItems(playlist.id, [pressed.id])
-              }
-            />
           )}
-        />
+        </>
       ) : (
         <View className="items-center justify-center pt-16 px-8">
           <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">

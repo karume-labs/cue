@@ -1,6 +1,6 @@
 # Copyright Notice and Takedown Policy
 
-**Last updated: 10 December 2026**
+**Last updated: 27 December 2026**
 
 ## Cue owns no media
 
@@ -8,9 +8,9 @@ Cue is a media player. It does not host, store, upload, index, publish or
 distribute any film, series, episode, soundtrack or other media. There is no Cue
 server holding files and no Cue catalogue of titles.
 
-Everything Cue plays comes from a public source that the app finds for the
-title you search, and is fetched directly from other people's devices by your
-device. Cue is not part of that transfer.
+Everything Cue plays comes from a source that Cue's built-in search finds for
+the title you search, and is fetched directly from other people's devices by
+your device. Cue is not part of that transfer.
 
 Artwork, titles, descriptions and episode data shown inside the app come from
 public metadata sources (TMDB) and belong to their respective owners. They are
@@ -43,8 +43,9 @@ cannot be actioned, because there is nothing on Cue's side to remove.
 
 ## Reporting a broken or unlawful source
 
-If a source you find through a search engine or another app is unlawful, report
-it to the service that hosts or indexes it. Cue is not that service.
+Cue searches built-in sources but does not host or index the files. If a result
+points to unlawful material, report it to the service that hosts or indexes it.
+Cue is not that service.
 
 ## App store and platform removals
 

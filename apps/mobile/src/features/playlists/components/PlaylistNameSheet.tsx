@@ -10,6 +10,7 @@ import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
+import { useKeyboardVisible } from "@/lib/hooks/useKeyboardVisible";
 import { useOverlayRegistration } from "@/lib/overlayGate";
 import { useBottomInset } from "@/lib/safeArea";
 import { useControlledSheet } from "@/lib/useControlledSheet";
@@ -36,6 +37,7 @@ export const PlaylistNameSheet: React.FC<PlaylistNameSheetProps> = ({
 }) => {
   const colors = useThemeColors();
   const sheetBottom = useBottomInset();
+  const keyboardVisible = useKeyboardVisible();
   const { sheetRef, handleDismiss } = useControlledSheet(open);
   const [name, setName] = useState(defaultName ?? "");
 
@@ -73,6 +75,7 @@ export const PlaylistNameSheet: React.FC<PlaylistNameSheetProps> = ({
       backgroundStyle={{ backgroundColor: colors.popover }}
       handleIndicatorStyle={{ backgroundColor: colors.border }}
       keyboardBehavior="interactive"
+      android_keyboardInputMode="adjustResize"
       enablePanDownToClose
       onDismiss={() => {
         handleDismiss();
@@ -83,7 +86,7 @@ export const PlaylistNameSheet: React.FC<PlaylistNameSheetProps> = ({
         style={{
           paddingHorizontal: 24,
           paddingTop: 8,
-          paddingBottom: sheetBottom,
+          paddingBottom: keyboardVisible ? 8 : sheetBottom,
         }}
       >
         <Text className="text-[22px] leading-[28px] font-bold text-foreground">
@@ -105,7 +108,11 @@ export const PlaylistNameSheet: React.FC<PlaylistNameSheetProps> = ({
           >
             <Text>Cancel</Text>
           </Button>
-          <Button className="flex-1" disabled={!name.trim()} onPress={confirm}>
+          <Button
+            className="flex-[1.5]"
+            disabled={!name.trim()}
+            onPress={confirm}
+          >
             <Text>{submitLabel ?? "Save"}</Text>
           </Button>
         </View>

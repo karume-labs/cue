@@ -1,7 +1,7 @@
-import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Image, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/ui/text";
+import { router } from "@/lib/navigation";
 import type { Movie } from "@/types/movie";
 
 type MediaInfoMovie = Pick<

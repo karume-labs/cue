@@ -10,13 +10,12 @@ import { PLACEHOLDER } from "@/lib/colors";
 interface SearchFieldProps {
   value: string;
   onChangeText: (text: string) => void;
-  onSubmit?: () => void;
   autoFocus?: boolean;
   placeholder?: string;
 }
 
 /**
- * The one search input. The tab field and the search screen both use it, so
+ * The one search input. The Home field and the other search fields use it, so
  * the placeholder, the clear button and the theme behaviour cannot drift.
  * The box is the root: an extra wrapper with `flex-1` around it took the height
  * from the text and squeezed the field to about 34 dp.
@@ -24,7 +23,6 @@ interface SearchFieldProps {
 const SearchField = ({
   value,
   onChangeText,
-  onSubmit,
   autoFocus,
   placeholder = "Search movies, shows, anime...",
 }: SearchFieldProps) => {
@@ -42,7 +40,6 @@ const SearchField = ({
         placeholderTextColor={PLACEHOLDER}
         value={value}
         onChangeText={onChangeText}
-        onSubmitEditing={onSubmit}
         returnKeyType="search"
         autoFocus={autoFocus}
         autoCapitalize="none"

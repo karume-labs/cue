@@ -1,5 +1,10 @@
-import { router } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { AppState, BackHandler, Platform, StatusBar } from "react-native";
 import type {
   OnPictureInPictureStatusChangedData,
@@ -12,6 +17,7 @@ import {
   lockPlayerOrientation,
   restoreSystemOrientation,
 } from "@/lib/appOrientation";
+import { router } from "@/lib/navigation";
 import { closeTopSheet } from "@/lib/sheetBack";
 import { setCastingActive, stopLanServing } from "@/services/CastService";
 import { StreamService } from "@/services/StreamService";
@@ -217,10 +223,12 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
   // saveProgress, a history write could run the cleanup (portrait) and then run
   // the body again (landscape), which left the app locked in landscape after
   // some exits.
-  useEffect(() => {
+  useLayoutEffect(() => {
     mountedRef.current = true;
     pipActiveRef.current = false;
     // Remember the screen's portrait lock, then turn the window to landscape.
+    // Layout effect starts this at player mount, before the first player
+    // frame is painted. Router helpers do not lock orientation.
     lockPlayerOrientation();
     setImmersive(true);
 

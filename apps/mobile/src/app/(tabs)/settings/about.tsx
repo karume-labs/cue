@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import {
   BookOpen,
   ChevronLeft,
@@ -42,7 +41,6 @@ import {
   startDownload,
 } from "@/features/updates/service";
 import { useUpdatesStore } from "@/features/updates/store";
-import { PRIMARY } from "@/lib/colors";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
@@ -51,6 +49,7 @@ import {
   TMDB_ATTRIBUTION_URL,
   TWITTER_URL,
 } from "@/lib/constants";
+import { router } from "@/lib/navigation";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/useThemeColors";
 
@@ -219,7 +218,7 @@ const AboutScreen = () => {
               <View className="size-11 items-center justify-center">
                 <Image
                   source={require("@/../assets/credits/karume.png")}
-                  style={{ width: 36, height: 36, tintColor: PRIMARY }}
+                  style={{ width: 36, height: 36 }}
                   resizeMode="contain"
                 />
               </View>
@@ -302,7 +301,7 @@ const AboutScreen = () => {
                 accessibilityRole="button"
                 accessibilityLabel="Cancel the update download"
               >
-                <Text className="text-[13px] leading-[18px] font-semibold text-destructive">
+                <Text className="text-[13px] leading-[18px] font-semibold text-primary/70">
                   Cancel download
                 </Text>
               </TouchableOpacity>

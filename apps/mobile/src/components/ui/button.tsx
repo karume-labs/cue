@@ -22,10 +22,11 @@ const buttonVariants = cva(
           'bg-primary active:bg-primary/90 shadow-sm shadow-black/5',
           Platform.select({ web: 'hover:bg-primary/90' })
         ),
+        // Destructive actions use a dimmed primary tone, not red.
         destructive: cn(
-          'bg-destructive/60 active:bg-destructive/90 shadow-sm shadow-black/5',
+          'bg-primary/20 active:bg-primary/30 shadow-sm shadow-black/5',
           Platform.select({
-            web: 'hover:bg-destructive/90 focus-visible:ring-destructive/40',
+            web: 'hover:bg-primary/30 focus-visible:ring-primary/40',
           })
         ),
         outline: cn(
@@ -69,7 +70,7 @@ const buttonTextVariants = cva(
     variants: {
       variant: {
         default: 'text-primary-foreground',
-        destructive: 'text-white',
+        destructive: 'text-primary',
         outline: cn(
           'group-active:text-accent-foreground',
           Platform.select({ web: 'group-hover:text-accent-foreground' })
@@ -133,11 +134,7 @@ const Button: React.FC<ButtonProps> = ({
   });
   const isDisabled = Boolean(disabled || loading);
   const spinnerColor =
-    variant === 'default'
-      ? colors.primaryForeground
-      : variant === 'destructive'
-        ? '#FFFFFF'
-        : colors.primary;
+    variant === 'default' ? colors.primaryForeground : colors.primary;
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable

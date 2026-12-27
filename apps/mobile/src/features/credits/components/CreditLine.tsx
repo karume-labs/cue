@@ -9,7 +9,6 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
-import { useThemeColors } from "@/lib/useThemeColors";
 import { openCredit } from "../open";
 import { type CreditItem, isAllowedCreditUrl } from "../types";
 
@@ -38,24 +37,20 @@ const CreditIcon: React.FC<{
   sizeClass: string;
   textClass: string;
 }> = ({ item, sizeClass, textClass }) => {
-  const colors = useThemeColors();
   const localIcon = item.iconAsset ? ICONS[item.iconAsset] : undefined;
   const remoteIcon =
     item.iconUrl && isAllowedCreditUrl(item.iconUrl)
       ? { uri: item.iconUrl }
       : undefined;
 
-  // The Karume Labs mark takes the theme primary colour like the line icons
-  // around it. Every logo sits directly on the card, with no tile behind it.
-  const tinted = item.iconAsset === "karume";
-
+  // Every logo keeps its own colours and sits directly on the card, with no
+  // tile behind it.
   return (
     <View className={`${sizeClass} items-center justify-center`}>
       {remoteIcon || localIcon ? (
         <Image
           source={remoteIcon ?? localIcon}
           className="w-full h-full"
-          style={tinted ? { tintColor: colors.primary } : undefined}
           resizeMode="contain"
         />
       ) : (

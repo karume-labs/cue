@@ -1,4 +1,5 @@
 import {
+  ensureCueSubdirectories,
   getCueDirectoryPath,
   getDownloadsStoragePath,
   hideCueFromGallery,
@@ -13,9 +14,13 @@ let started = false;
 export const ensureTorrentDaemon = async (): Promise<void> => {
   if (started) return;
   const storagePath = getDownloadsStoragePath();
-  // Folders made before this fix have no .nomedia file yet.
+  // Create any missing folders and add .nomedia for folders made before this
+  // fix, without ever creating duplicate copies.
   const cuePath = getCueDirectoryPath();
-  if (cuePath) await hideCueFromGallery(cuePath);
+  if (cuePath) {
+    await ensureCueSubdirectories();
+    await hideCueFromGallery(cuePath);
+  }
   await TorrentDaemon.startDaemon(storagePath);
   started = true;
 };

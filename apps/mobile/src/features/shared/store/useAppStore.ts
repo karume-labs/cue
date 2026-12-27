@@ -42,11 +42,11 @@ export const useAppStore = create<AppState>()(
       bookmarks: [],
       watchHistory: {},
       downloads: {},
-      recentSearches: [],
       playlists: [],
       releaseReminders: {},
       repoStarred: false,
       hiddenCues: [],
+      hiddenContinueWatching: [],
       lastCuesResetAt: 0,
       settings: {
         isOfflineMode: false,
@@ -100,6 +100,13 @@ export const useAppStore = create<AppState>()(
           if (state.settings.watchHistoryEnabled === false) return state;
           // Near-zero guard: ignore tiny seeking steps that would otherwise
           if (currentTime < 1) return state;
+          // Playing a title again brings it back to Continue Watching even
+          // when it was removed by hand before.
+          const mediaId = movieId.replace(/:s(?:\d+|\?\?)e\d+$/, "");
+          const hidden = state.hiddenContinueWatching ?? [];
+          const nextHidden = hidden.includes(mediaId)
+            ? hidden.filter((id) => id !== mediaId)
+            : hidden;
           return {
             watchHistory: {
               ...state.watchHistory,
@@ -109,6 +116,7 @@ export const useAppStore = create<AppState>()(
                 updatedAt: Date.now(),
               },
             },
+            hiddenContinueWatching: nextHidden,
           };
         }),
 
@@ -186,7 +194,24 @@ export const useAppStore = create<AppState>()(
           return { watchHistory: next };
         }),
 
-      clearWatchHistory: () => set({ watchHistory: {} }),
+      hideFromContinueWatching: (mediaId: string) =>
+        set((state) => {
+          const hidden = state.hiddenContinueWatching ?? [];
+          return hidden.includes(mediaId)
+            ? state
+            : { hiddenContinueWatching: [...hidden, mediaId] };
+        }),
+
+      unhideFromContinueWatching: (mediaId: string) =>
+        set((state) => {
+          const hidden = state.hiddenContinueWatching ?? [];
+          return hidden.includes(mediaId)
+            ? { hiddenContinueWatching: hidden.filter((id) => id !== mediaId) }
+            : state;
+        }),
+
+      clearWatchHistory: () =>
+        set({ watchHistory: {}, hiddenContinueWatching: [] }),
 
       updateDownloadState: (
         movieId: string,
@@ -238,25 +263,6 @@ export const useAppStore = create<AppState>()(
             subtitlePrefs: { ...state.settings.subtitlePrefs, ...prefs },
           },
         })),
-
-      addRecentSearch: (query) =>
-        set((state) => {
-          const trimmed = query.trim();
-          if (!trimmed) return state;
-          const withoutMatch = state.recentSearches.filter(
-            (q) => q.toLowerCase() !== trimmed.toLowerCase(),
-          );
-          return {
-            recentSearches: [trimmed, ...withoutMatch].slice(0, 8),
-          };
-        }),
-
-      removeRecentSearch: (query) =>
-        set((state) => ({
-          recentSearches: state.recentSearches.filter((q) => q !== query),
-        })),
-
-      clearRecentSearches: () => set({ recentSearches: [] }),
 
       createPlaylist: (name, items) => {
         const id = `${Date.now().toString(36)}${Math.random()
@@ -313,10 +319,17 @@ export const useAppStore = create<AppState>()(
       // v7 adds the watch history tracking toggle; v8 adds the history view
       // mode; v9 adds the per-title view choices; v10 adds the download mode
       // and release reminders; v11 adds the GitHub star reminder and its
-      // starred flag. The merge below fills them in for older saves.
-      version: 11,
+      // starred flag; v12 adds titles removed from Continue Watching; v13
+      // drops the retired recent search list. The merge below fills new
+      // fields in for older saves.
+      version: 13,
       migrate: (persistedState, version) => {
-        const state = (persistedState ?? {}) as Partial<AppState>;
+        const state = {
+          ...((persistedState ?? {}) as Partial<AppState> & {
+            recentSearches?: unknown;
+          }),
+        };
+        delete state.recentSearches;
         const prefs = {
           ...DEFAULT_SUBTITLE_PREFS,
           ...(state.settings?.subtitlePrefs ?? {}),
@@ -362,13 +375,14 @@ export const useAppStore = create<AppState>()(
           state.hiddenCues ??
           (state as { hiddenPicks?: string[] }).hiddenPicks ??
           [];
+        const hiddenContinueWatching = state.hiddenContinueWatching ?? [];
         if (version >= 1) {
           return {
             ...state,
             settings,
             hiddenCues,
+            hiddenContinueWatching,
             lastCuesResetAt: state.lastCuesResetAt ?? 0,
-            recentSearches: state.recentSearches ?? [],
             playlists: state.playlists ?? [],
             releaseReminders: state.releaseReminders ?? {},
             repoStarred: state.repoStarred ?? false,
@@ -386,9 +400,9 @@ export const useAppStore = create<AppState>()(
           ...state,
           settings,
           hiddenCues,
+          hiddenContinueWatching,
           lastCuesResetAt: state.lastCuesResetAt ?? 0,
           watchHistory,
-          recentSearches: state.recentSearches ?? [],
           playlists: state.playlists ?? [],
           releaseReminders: state.releaseReminders ?? {},
           repoStarred: state.repoStarred ?? false,

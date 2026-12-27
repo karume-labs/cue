@@ -1,6 +1,10 @@
 import { Platform } from "react-native";
 import type { WatchHistoryEntry } from "@/features/shared/store/types";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import {
+  CONTINUE_WATCHING_MAX_PERCENT,
+  CONTINUE_WATCHING_MIN_PERCENT,
+} from "@/lib/constants";
 import { etaSeconds, formatEta } from "@/lib/format";
 
 // Pushes a small snapshot of app state to the home screen widgets. The widgets
@@ -17,23 +21,21 @@ interface WidgetRow {
 
 const episodeKey = /^(.+):s(\d+)e(\d+)$/;
 
-const progressPercent = (
-  entry: WatchHistoryEntry,
-  fallbackRuntime = 0,
-): number => {
+const progressPercent = (entry: WatchHistoryEntry): number => {
   if (entry.watched) return 100;
   const runtime =
-    fallbackRuntime > 0
-      ? fallbackRuntime
-      : entry.movie?.runtime && entry.movie.runtime > 0
-        ? entry.movie.runtime * 60
+    entry.movie && entry.movie.runtime > 0
+      ? entry.movie.runtime * 60
+      : entry.movie?.mediaType === "tv"
+        ? 45 * 60
         : 0;
   if (runtime <= 0) return 0;
   return Math.min(100, Math.round((entry.currentTime / runtime) * 100));
 };
 
 const continueRows = (): WidgetRow[] => {
-  const { watchHistory } = useAppStore.getState();
+  const { watchHistory, hiddenContinueWatching = [] } = useAppStore.getState();
+  const hidden = new Set(hiddenContinueWatching);
   const byTitle = new Map<
     string,
     {
@@ -46,10 +48,16 @@ const continueRows = (): WidgetRow[] => {
   >();
   for (const [key, entry] of Object.entries(watchHistory)) {
     if (!entry.movie || entry.watched) continue;
-    const percent = progressPercent(entry);
-    if (percent <= 1 || percent >= 96) continue;
     const match = key.match(episodeKey);
     const showId = match ? match[1] : key;
+    if (hidden.has(showId)) continue;
+    const percent = progressPercent(entry);
+    if (
+      percent <= CONTINUE_WATCHING_MIN_PERCENT ||
+      percent >= CONTINUE_WATCHING_MAX_PERCENT
+    ) {
+      continue;
+    }
     const at = entry.updatedAt ?? 0;
     const existing = byTitle.get(showId);
     if (existing && existing.at >= at) continue;

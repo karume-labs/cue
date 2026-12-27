@@ -80,22 +80,22 @@ export const RecordingPill = ({
               />
             </HelpTouchable>
             <HelpTouchable
-              onPress={onStop}
-              help={HELP.recordingStop}
-              accessibilityRole="button"
-              accessibilityLabel="Stop the recording and open the clip"
-              className="size-9 items-center justify-center rounded-md bg-primary"
-            >
-              <Icon as={Square} size={16} className="text-primary-foreground" />
-            </HelpTouchable>
-            <HelpTouchable
               onPress={onDiscard}
               help={HELP.recordingDiscard}
               accessibilityRole="button"
               accessibilityLabel="Discard the recording"
-              className="size-9 items-center justify-center rounded-md bg-muted"
+              className="size-9 items-center justify-center rounded-md border border-primary/20 bg-primary/10"
             >
-              <Icon as={X} size={16} className="text-muted-foreground" />
+              <Icon as={X} size={15} className="text-primary/70" />
+            </HelpTouchable>
+            <HelpTouchable
+              onPress={onStop}
+              help={HELP.recordingStop}
+              accessibilityRole="button"
+              accessibilityLabel="Stop the recording and open the clip"
+              className="size-10 items-center justify-center rounded-md bg-primary"
+            >
+              <Icon as={Square} size={18} className="text-primary-foreground" />
             </HelpTouchable>
           </>
         )}

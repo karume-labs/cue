@@ -13,14 +13,44 @@ import {
 export const SHARE_ORIGIN = "https://cue.karume.one";
 const CLIP_PAGE = `${SHARE_ORIGIN}/clip/`;
 
+// Show URLs use a short readable slug plus the TMDB id. The id suffix keeps
+// every show's slug unique even when two shows have the same title, and the
+// website can recover the TMDB id without a lookup table.
+const SHOW_SLUG_MAX_LENGTH = 48;
+
+const slugify = (value: string): string =>
+  value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/['\u2019]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+export const showSlug = (
+  title: string | undefined,
+  id: number | string,
+): string => {
+  const idPart = String(id).replace(/\D/g, "") || "0";
+  const titleBudget = Math.max(1, SHOW_SLUG_MAX_LENGTH - idPart.length - 1);
+  let base = slugify(title ?? "")
+    .slice(0, titleBudget)
+    .replace(/-+$/g, "");
+  if (!base) base = "show";
+  return `${base}-${idPart}`;
+};
+
 export const mediaPath = (
   type: "movie" | "tv",
   id: number | string,
   season?: number,
   episode?: number,
+  title?: string,
 ): string => {
   const kind = type === "tv" ? "tv" : "movie";
-  const base = `/${kind}/${id}`;
+  const ref = kind === "tv" ? showSlug(title, id) : String(id);
+  const base = `/${kind}/${ref}`;
   if (kind !== "tv" || season == null || episode == null) return base;
   return `${base}/s${season}e${episode}`;
 };

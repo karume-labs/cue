@@ -7,6 +7,8 @@ interface ClipExporterInterface {
     endMs: number,
     outputName: string,
     headers?: Record<string, string>,
+    /** Destination folder, e.g. <Cue>/clips. Falls back to app storage. */
+    outputDir?: string,
   ): Promise<string>;
   /** Saves one frame as a photo with logos and chosen subtitle lines drawn on it. */
   exportPhoto(
@@ -15,6 +17,8 @@ interface ClipExporterInterface {
     outputName: string,
     optionsJson?: string,
     headers?: Record<string, string>,
+    /** Destination folder, e.g. <Cue>/photos. Falls back to app storage. */
+    outputDir?: string,
   ): Promise<string>;
   isAvailable(): boolean;
   /** One clear still from a range: the uri, the moment it was taken and its score. */

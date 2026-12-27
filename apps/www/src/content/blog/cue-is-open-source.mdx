@@ -1,0 +1,215 @@
+---
+title: "Cue is open source: fork it, change it, make it yours"
+description: "What open source means at Cue, what the license lets you do, how credit works, and how to set up Git and Google Antigravity to clone, fork and build your own version."
+date: 2026-12-27
+readingTime: "7 min read"
+summary: "Fork Cue, rebrand it, and make your own version. Here is what the license allows and how credit works."
+---
+
+Cue is not a black box. The whole code is on GitHub. You can read it, download
+it, run it, change it, and share your version. That is what open source means
+here: the source is public, and a license gives you permission to use it. It
+does not mean the project belongs to everyone, or that I have to build every
+feature you ask for.
+
+> "What open source means and what capability is given to people under this and
+> the repo license and all things they can do, eg rebrand and stuff like that,
+> but need credit. That should be clear that I am to be credited, and what
+> credit means."
+
+## The license, in plain words
+
+Cue is licensed under **Creative Commons Attribution-NonCommercial-ShareAlike
+4.0 International**, or **CC BY-NC-SA 4.0** for short. The repository has one
+extra rule on top: the code and any changes made from it may not be used to
+train or improve AI or machine learning models, or included in a training
+dataset. The full text is in the [LICENSE
+file](https://github.com/karume-labs/cue/blob/main/LICENSE).
+
+Here is what that gives you:
+
+- **You can use it.** You can clone the repo, build the app for yourself, and
+  run the site on your own computer.
+- **You can change it.** You can rename it, rebrand it, change the icon, change
+  the colours, rewrite the words, add features, remove features, and fix bugs.
+- **You can share it.** You can publish your version on GitHub, share the APK,
+  or put your build on your own site.
+- **You must credit me.** Keep my name and the original repo clear and easy to
+  find. Say that you changed the code. More on what credit means below.
+- **You must share alike.** If you share a changed version, it must stay under
+  CC BY-NC-SA 4.0. Keep the license notice and link to the license.
+- **You cannot sell it.** The **NonCommercial** part means you cannot sell Cue
+  or a version built from it, and you cannot use it to make money. If you want
+  to use it commercially, ask me first so we can talk about separate
+  permission.
+- **You cannot train AI with it.** Do not put the code, or any modified version,
+  into an AI training dataset.
+- **You cannot claim I made your version.** Nothing in the license says that I
+  endorse your fork.
+
+## What credit means
+
+Credit is not a hidden line in a file nobody opens. It is a clear, readable line
+where people see your version: your README, your release page, and ideally an
+About or Credits screen in the app. It should say:
+
+- Cue was originally built by **Daniel Karume**.
+- Link to the original repo:
+  [github.com/karume-labs/cue](https://github.com/karume-labs/cue).
+- Say that your version is a fork or has changes, and briefly say what you
+  changed.
+- Keep the LICENSE file and the copyright notice in your copy.
+- Link to the license:
+  [creativecommons.org/licenses/by-nc-sa/4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+For example, a clear credit can look like this:
+
+> Based on Cue by Daniel Karume:
+> https://github.com/karume-labs/cue
+>
+> This is a modified fork. Changes: new name, new icon, and a new home screen.
+> Licensed under CC BY-NC-SA 4.0:
+> https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Do not remove my name and do not say you built Cue from scratch. If you
+rebrand, do not use my name or the Karume Labs logo in a way that says I made
+or approved your version.
+
+## Rebrand it if you want
+
+Rebranding is allowed under the license. Change the app name, the icon, the
+colours, the strings, the package name for your own build, the screens you do
+not like. Add the features you want. It is your version now. Just keep the
+credit and the same license, and make it clear that your version is not the
+official Cue.
+
+> "I cannot get to do all features. We have to please majority for the most
+> part — for the most part because I am to be pleased first. That is why
+> forking and making the app your own is highly encouraged — quite literally the
+> point of this blog."
+
+I build Cue for myself first, and I try to make it good for most people. I
+cannot build every feature every person wants. If my version does not work the
+way you want, do not wait for me. Fork it. Make your own version. That is not a
+problem for Cue; it is the point.
+
+Of course, if you want your change in the main app, send a pull request. I
+cannot promise to accept every change, because Cue has to stay something I want
+to use too. But you do not need my permission to make your own copy for
+yourself or to share it under the license.
+
+## Beginner setup: Git, GitHub and Antigravity
+
+If you have never cloned a repository before, this is the short path. You do
+not need to know everything first. Start with one small change, such as a word
+on the website or a colour in the app.
+
+### 1. Make a GitHub account
+
+Go to [github.com/signup](https://github.com/signup) and make a free account.
+GitHub is where the Cue code lives, and where your fork will live too.
+
+### 2. Install Git
+
+Git is the tool that saves your changes and keeps your copy in sync. Download
+it from [git-scm.com/downloads](https://git-scm.com/downloads), then follow
+GitHub's guide: [Set up Git](https://docs.github.com/en/get-started/git-basics/set-up-git).
+
+If you do not like the terminal, [GitHub Desktop](https://desktop.github.com/)
+comes with Git and shows the same steps with buttons.
+
+### 3. Install Google Antigravity
+
+Antigravity is an editor with an AI agent panel. You can open a folder, ask the
+agent to explain the code, ask it to make a change, and run commands from the
+same window. Download it from
+[antigravity.google/download](https://antigravity.google/download). It is
+available for Windows, Linux and macOS.
+
+Useful starting links:
+
+- [Antigravity getting started](https://antigravity.google/docs/getting-started/)
+- [Getting started with Antigravity IDE (codelab)](https://codelabs.developers.google.com/getting-started-agy-ide)
+- [Antigravity IDE extensions](https://antigravity.google/docs/ide/extensions/)
+  if you already use VS Code, JetBrains or Android Studio.
+
+### 4. Fork Cue
+
+Open [github.com/karume-labs/cue](https://github.com/karume-labs/cue) and click
+**Fork** at the top right. A fork is your own copy of the repo on GitHub. Your
+changes stay in your copy, and the main Cue repo stays untouched.
+
+GitHub's guide: [Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo).
+
+### 5. Clone your fork
+
+Cloning means copying the repo from GitHub to your computer. Open your fork on
+GitHub, click **Code**, copy the URL, then run this in your terminal:
+
+```sh
+git clone https://github.com/YOUR-NAME/cue.git
+cd cue
+```
+
+Replace `YOUR-NAME` with your GitHub username. You can then open the `cue`
+folder in Antigravity.
+
+GitHub's guide: [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
+
+### 6. Install Bun and run the site first
+
+The website is the easiest part to try first because it does not need Android
+Studio or a phone. Install [Bun](https://bun.sh/), then run:
+
+```sh
+bun install
+bun run www
+```
+
+Open `http://localhost:4321` in your browser. Change a word in a file under
+`apps/www`, save it, and the page updates. That is a real change in your fork.
+
+The full project, including the Android app, is described in the [Cue
+README](https://github.com/karume-labs/cue#readme). The app needs the Android
+SDK, JDK 17 or newer, Go and a device or emulator. The main commands are
+`bun run dev`, `bun run android` and `bun run build:apk`.
+
+### 7. Save your change and push it
+
+When your change is ready, save it with Git:
+
+```sh
+git checkout -b my-change
+git add .
+git commit -m "My change"
+git push -u origin my-change
+```
+
+Now your change is on GitHub in your fork. You can build it for yourself, or
+open a pull request if you want to ask me to add it to Cue. GitHub's guide:
+[Contributing to a project](https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project).
+
+## Resources to keep going
+
+- [Cue repository](https://github.com/karume-labs/cue)
+- [Cue README: setup and commands](https://github.com/karume-labs/cue#readme)
+- [Cue license](https://github.com/karume-labs/cue/blob/main/LICENSE)
+- [Git downloads](https://git-scm.com/downloads)
+- [GitHub Desktop](https://desktop.github.com/)
+- [GitHub Docs: Set up Git](https://docs.github.com/en/get-started/git-basics/set-up-git)
+- [GitHub Docs: Fork a repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo)
+- [GitHub Docs: Clone a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
+- [GitHub Docs: Contributing to a project](https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project)
+- [Google Antigravity download](https://antigravity.google/download)
+- [Google Antigravity getting started](https://antigravity.google/docs/getting-started/)
+- [Getting started with Antigravity IDE (codelab)](https://codelabs.developers.google.com/getting-started-agy-ide)
+- [Bun](https://bun.sh/)
+
+## Try it, or fork it
+
+Open an issue if you find a bug. Send a pull request if you want to improve the
+main app. Or fork it, rebrand it, and make the version you want. All three help
+Cue, and all three are welcome.
+
+The only things I ask are simple: credit me, keep the same license, do not sell
+it, and do not train AI with it. The rest is yours to try.

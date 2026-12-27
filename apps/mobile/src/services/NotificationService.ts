@@ -39,8 +39,10 @@ export const scheduleLocalNotification = async (
   title: string,
   body: string,
   data?: Record<string, unknown>,
+  identifier?: string,
 ) => {
   await Notifications.scheduleNotificationAsync({
+    identifier,
     content: {
       title,
       body,

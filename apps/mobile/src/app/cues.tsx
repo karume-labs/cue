@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { ChevronLeft, RefreshCw, Sliders, Sparkles } from "lucide-react-native";
 import {
   ScrollView,
@@ -14,6 +13,7 @@ import { useCuesRow } from "@/features/cues/useCues";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { router } from "@/lib/navigation";
 import { useResponsive } from "@/lib/responsive";
 
 const HOW_IT_WORKS = [

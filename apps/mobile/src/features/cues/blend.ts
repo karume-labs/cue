@@ -44,68 +44,6 @@ export const emptyTaste = (): TasteProfile => ({
 /** The recency window for the watched-franchise term. */
 export const RECENT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** How many matching picks go first in search, for the level. */
-export const searchCueLimit = (level: CueLevel): number =>
-  level === "off"
-    ? 0
-    : level === "light"
-      ? 1
-      : level === "standard"
-        ? 2
-        : Number.POSITIVE_INFINITY;
-
-/**
- * Places matching picks into a search list. The level sets the share, the same
- * way it does for a row: the first pick takes slot 1, then the next every 8
- * (Light), 4 (Standard) or 2 (Heavy) slots. A pick that does not lead keeps its
- * normal TMDB place; one the list does not hold goes on the end, so no match is
- * lost.
- */
-export const placeSearchCues = (
-  results: Movie[],
-  picks: CueCandidate[],
-  level: CueLevel,
-): { items: Movie[]; cueIds: Set<string> } => {
-  const step = levelStep(level);
-  const leading = Math.min(picks.length, searchCueLimit(level));
-  const target = results.length + leading;
-
-  // Output positions a leading pick may take: 1, 1 + step, ...
-  const slots = new Set<number>();
-  for (let i = 1; i < target && slots.size < leading; i += step) slots.add(i);
-
-  const items: Movie[] = [];
-  const cueIds = new Set<string>();
-  let resultIndex = 0;
-  while (items.length < target) {
-    if (slots.has(items.length) && cueIds.size < leading) {
-      const candidate = picks[cueIds.size];
-      items.push(candidate.movie);
-      cueIds.add(candidate.movie.id);
-      continue;
-    }
-    if (resultIndex < results.length) {
-      const movie = results[resultIndex];
-      resultIndex += 1;
-      // A pick that already leads is not shown a second time.
-      if (cueIds.has(movie.id)) continue;
-      items.push(movie);
-      continue;
-    }
-    if (cueIds.size >= leading) break;
-    const candidate = picks[cueIds.size];
-    items.push(candidate.movie);
-    cueIds.add(candidate.movie.id);
-  }
-  // A match the list does not hold still shows, at the end.
-  for (const candidate of picks) {
-    if (cueIds.has(candidate.movie.id)) continue;
-    if (items.some((movie) => movie.id === candidate.movie.id)) continue;
-    items.push(candidate.movie);
-  }
-  return { items, cueIds };
-};
-
 export interface CueCandidate {
   cue: Cue;
   movie: Movie;

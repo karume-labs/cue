@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Check, ChevronLeft, Heart, Plus } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import { stopReelStream } from "@/features/reels/useReelSource";
 import { normalizeQuery } from "@/features/search/engine";
 import { toast } from "@/features/shared/store/toastStore";
 import { formatTime } from "@/lib/format";
+import { router } from "@/lib/navigation";
 import { clipShareUrl, decodeSharedClip } from "@/lib/share";
 import { useCategoriesStore } from "@/stores/categoriesStore";
 import { type Clip, useClipsStore } from "@/stores/clipsStore";

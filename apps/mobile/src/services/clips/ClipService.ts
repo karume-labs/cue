@@ -1,5 +1,13 @@
+import { Directory, File, Paths } from "expo-file-system";
 import * as MediaLibrary from "expo-media-library";
 import { Platform } from "react-native";
+import {
+  CLIPS_DIR_NAME,
+  ensureCueSubdirectory,
+  getClipsDirectoryPath,
+  getPhotosDirectoryPath,
+  PHOTOS_DIR_NAME,
+} from "@/services/StorageLocation";
 import ClipExporter from "~/modules/clip-exporter";
 
 // Cuts a clip from the video that is playing and saves it to the gallery.
@@ -46,6 +54,85 @@ const copyToGallery = async (path: string): Promise<string | undefined> => {
   return asset.uri;
 };
 
+/** Deletes a clip or photo file in Cue storage. It never throws. */
+export const deleteClipFile = (path?: string): void => {
+  if (!path) return;
+  try {
+    const uri = path.startsWith("file://") ? path : `file://${path}`;
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch (error) {
+    console.warn("Could not delete clip file:", error);
+  }
+};
+
+const FRAMES_DIR_NAME = "frames";
+
+// Both stored paths and File.uri values must compare equal, however each one
+// spells the file:// prefix or encodes spaces.
+const assetKey = (path?: string): string => {
+  if (!path) return "";
+  const raw = path.startsWith("file://") ? path.slice("file://".length) : path;
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+};
+
+const removeUnreferencedFiles = (
+  dir: Directory,
+  referenced: Set<string>,
+): void => {
+  try {
+    if (!dir.exists) return;
+    for (const entry of dir.list()) {
+      if (!(entry instanceof File)) continue;
+      if (referenced.has(assetKey(entry.uri))) continue;
+      try {
+        entry.delete();
+      } catch (error) {
+        console.warn("Could not delete orphan clip file:", error);
+      }
+    }
+  } catch (error) {
+    console.warn("Could not scan clip folder:", error);
+  }
+};
+
+/**
+ * Removes clip, photo and frame files with no clip that points at them. Old
+ * builds deleted a clip without its files, and old frames stayed in app
+ * storage after their clips were gone.
+ */
+export const cleanupOrphanClipFiles = (
+  clips: { path?: string; frameUri?: string }[],
+): void => {
+  const referenced = new Set<string>();
+  for (const clip of clips) {
+    if (clip.path) referenced.add(assetKey(clip.path));
+    if (clip.frameUri) referenced.add(assetKey(clip.frameUri));
+  }
+  const clipsPath = getClipsDirectoryPath();
+  if (clipsPath) {
+    const uri = clipsPath.startsWith("file://")
+      ? clipsPath
+      : `file://${clipsPath}`;
+    removeUnreferencedFiles(new Directory(uri), referenced);
+  }
+  const photosPath = getPhotosDirectoryPath();
+  if (photosPath) {
+    const uri = photosPath.startsWith("file://")
+      ? photosPath
+      : `file://${photosPath}`;
+    removeUnreferencedFiles(new Directory(uri), referenced);
+  }
+  removeUnreferencedFiles(
+    new Directory(Paths.document, FRAMES_DIR_NAME),
+    referenced,
+  );
+};
+
 export const exportClip = async (params: {
   sourceUri: string;
   startSeconds: number;
@@ -54,12 +141,14 @@ export const exportClip = async (params: {
   headers?: Record<string, string>;
 }): Promise<ExportedClip> => {
   const { sourceUri, startSeconds, endSeconds, title, headers } = params;
+  const clipsDir = await ensureCueSubdirectory(CLIPS_DIR_NAME);
   const path = await ClipExporter.export(
     sourceUri,
     Math.round(startSeconds * 1000),
     Math.round(endSeconds * 1000),
     fileNameFor(title, startSeconds),
     headers,
+    clipsDir,
   );
 
   let galleryUri: string | undefined;
@@ -86,7 +175,7 @@ export interface PhotoSubtitleOptions {
 }
 
 // Saves one frame as a photo with the Cue and Karume Labs logos and the chosen
-// subtitle lines drawn in. The photo goes to the app's files folder and to the
+// subtitle lines drawn in. The photo goes to the Cue photos/ folder and to the
 // gallery when access is granted.
 export const exportPhoto = async (params: {
   sourceUri: string;
@@ -96,12 +185,14 @@ export const exportPhoto = async (params: {
   headers?: Record<string, string>;
 }): Promise<ExportedClip> => {
   const { sourceUri, timeSeconds, title, options, headers } = params;
+  const photosDir = await ensureCueSubdirectory(PHOTOS_DIR_NAME);
   const path = await ClipExporter.exportPhoto(
     sourceUri,
     Math.round(timeSeconds * 1000),
     `${fileNameFor(title, timeSeconds)}-photo`,
     JSON.stringify(options),
     headers,
+    photosDir,
   );
 
   let galleryUri: string | undefined;

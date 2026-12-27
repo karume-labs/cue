@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { AlertCircle, ChevronLeft } from "lucide-react-native";
 import { ScrollView, StatusBar, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
+import { router } from "@/lib/navigation";
 
 // A failed fetch is not a slow fetch. The skeleton would keep pulsing and
 // promise content that is never coming, so the page says what happened and

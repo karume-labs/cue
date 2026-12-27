@@ -9,11 +9,10 @@ import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import type { Faq } from "@/lib/faqs";
 import { SOCIAL_LINKS } from "@/lib/socials";
 
-export const SITE_TITLE =
-  "Cue - Your shows, your sources, played on your phone";
+export const SITE_TITLE = "Cue - Your shows and library, played on your phone";
 
 export const SITE_DESCRIPTION =
-  "Cue is an Android app that plays the things you are already looking for: it finds sources, streams them, and keeps your own library, downloads, clips and cues. No account, no media server, nothing in the middle.";
+  "Cue is an Android app for films, shows, clips and photos: search a title, stream or download it, and keep your library, history and clips on your phone. No account, no media server, nothing in the middle.";
 
 export const SITE_KEYWORDS = [
   "Cue",
@@ -31,7 +30,8 @@ export const SITE_KEYWORDS = [
 export const AUTHOR = "Daniel Karume";
 export const LOCALE = "en_KE";
 export const TWITTER_HANDLE = "@karume_lab";
-export const OG_IMAGE_ALT = "Cue: the app icon on a black background";
+export const OG_IMAGE_ALT =
+  "Cue and Karume Labs logos on a black card with the Cue tagline";
 
 export interface Breadcrumb {
   name: string;

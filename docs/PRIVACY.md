@@ -1,18 +1,19 @@
 # Privacy Policy
 
-**Last updated: 10 December 2026**
+**Last updated: 27 December 2026**
 
-Cue is an Android application that plays media you already have a source for.
-This policy explains what the app does with information. It is short because the
-app does very little with it.
+Cue is an Android application that searches its built-in sources and plays the
+result you pick. This policy explains what the app does with information. It is
+short because the app does very little with it.
 
 ## The short version
 
 - There is no Cue account, no sign-up and no Cue server that stores your data.
 - Your library, watch history, downloads, clips and notes stay on your device.
 - The app does not contain analytics, advertising or tracking software.
-- The app contacts two kinds of service: a public metadata service (TMDB) for
-  posters and episode lists, and the sources you choose to play.
+- The app contacts a public metadata service (TMDB) for posters and episode
+  lists, its built-in search sources to find results, and the peers behind the
+  result you play.
 
 ## What is stored on your device
 
@@ -35,8 +36,13 @@ poster, year, genres and episode list. Those requests carry the usual network
 information, such as your IP address, as any web request does. They do not
 include your library, your history or your clips.
 
-**The sources you choose.** When you play or download, your device connects
-directly to the peers described by that source. Those peers can see your IP
+**Built-in search sources.** When you search for a title or open a title, Cue
+asks its built-in search sources for results. Those requests carry the title and
+the usual network information, such as your IP address. They do not include
+your library, your history or your clips.
+
+**The source you pick.** When you play or download, your device connects
+directly to the peers described by that result. Those peers can see your IP
 address, as they can in any peer-to-peer connection. Cue does not proxy or
 record this traffic.
 

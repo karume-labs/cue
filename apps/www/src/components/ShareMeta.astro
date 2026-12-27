@@ -2,10 +2,10 @@
 /**
  * How a page looks when someone shares it, and nothing else.
  *
- * Split out of the layout because it is the one block with two sizes to keep
- * straight: Open Graph asks for 1200x630, X's `summary_large_image` for
- * 1200x600, and the two files in `public/` are rendered from `og.html` at
- * exactly those sizes (see the comment there for how to make them again).
+ * Split out of the layout because the tags and the two files in `public/` must
+ * agree on one size: `og.png` and `twitter.png` are both 1200x630, rendered
+ * from the `og.html` brand card. Shared movie, show, episode and clip links
+ * point at the per-request card instead, which is the same 1200x630 size.
  *
  * The width/height pairs are declared rather than left to the scraper: one
  * that knows the aspect ratio does not have to fetch the image first to lay

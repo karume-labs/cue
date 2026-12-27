@@ -1,5 +1,11 @@
-import { router, useLocalSearchParams } from "expo-router";
-import { CalendarClock, ChevronLeft, X } from "lucide-react-native";
+import { useLocalSearchParams } from "expo-router";
+import {
+  CalendarClock,
+  ChevronLeft,
+  ListFilterIcon,
+  SearchIcon,
+  X,
+} from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,6 +25,7 @@ import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
 import { torrentId } from "@/features/media/utils/torrentGroups";
 import SearchField from "@/features/search/SearchField";
 import { toast } from "@/features/shared/store/toastStore";
+import { router } from "@/lib/navigation";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import type { Movie, MovieTorrent } from "@/types/movie";
@@ -315,10 +322,28 @@ const SourcesScreen = () => {
       {(isLoading || (movie && hasTorrents)) && (
         <View className="flex-row items-center gap-3 px-4 mt-3">
           {isLoading ? (
-            <>
-              <Skeleton className="h-12 flex-1 rounded-xs" />
-              <Skeleton className="size-12 rounded-md" />
-            </>
+            <View
+              pointerEvents="none"
+              className="flex-1 flex-row items-center gap-3"
+            >
+              <View className="flex-1 flex-row gap-3 items-center bg-muted/50 border border-border/60 rounded-xs px-4 h-12">
+                <Icon
+                  as={SearchIcon}
+                  className="text-muted-foreground/70"
+                  size={16}
+                />
+                <Text className="flex-1 text-[15px] leading-[22px] text-muted-foreground/70">
+                  Search by title, quality, size…
+                </Text>
+              </View>
+              <View className="bg-card size-12 rounded-md border border-border items-center justify-center">
+                <Icon
+                  as={ListFilterIcon}
+                  className="text-foreground"
+                  size={18}
+                />
+              </View>
+            </View>
           ) : (
             <>
               <SearchField

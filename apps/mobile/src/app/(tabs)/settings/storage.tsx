@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { ScrollView, StatusBar, TouchableOpacity, View } from "react-native";
@@ -12,6 +11,7 @@ import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { selectCompletedDownloadsSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { router } from "@/lib/navigation";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import {
   clearSubtitleCache,
@@ -116,9 +116,9 @@ const StorageScreen = () => {
               refreshSizes();
               void preloadCues("clear cache");
             }}
-            className="h-12 px-4 justify-center bg-muted rounded-md"
+            className="h-12 px-4 justify-center rounded-md border border-primary/20 bg-primary/10"
           >
-            <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
+            <Text className="text-[15px] leading-[22px] font-semibold text-primary/70">
               Clear
             </Text>
           </TouchableOpacity>
@@ -139,9 +139,9 @@ const StorageScreen = () => {
               clearSubtitleCache();
               refreshSizes();
             }}
-            className="h-12 px-4 justify-center bg-muted rounded-md"
+            className="h-12 px-4 justify-center rounded-md border border-primary/20 bg-primary/10"
           >
-            <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
+            <Text className="text-[15px] leading-[22px] font-semibold text-primary/70">
               Clear
             </Text>
           </TouchableOpacity>

@@ -100,7 +100,7 @@ export const EpisodesSearchToolbar = ({
   );
 
   return (
-    <View className="flex-row items-center gap-3 mb-2 px-5">
+    <View className="flex-row items-center gap-3 mb-2">
       <SearchField
         value={searchQuery}
         onChangeText={onSearchChange}
@@ -136,93 +136,96 @@ export const EpisodesSearchToolbar = ({
         backgroundStyle={{ backgroundColor: colors.popover }}
         handleIndicatorStyle={{ backgroundColor: colors.border }}
       >
-        <BottomSheetScrollView
-          contentContainerStyle={{
-            paddingHorizontal: 24,
-            paddingBottom: sheetBottom,
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="flex-row items-center justify-between mb-6 mt-2">
-            <Text variant="title" className="text-foreground">
-              Filters
-            </Text>
-            <TouchableOpacity onPress={handleReset} hitSlop={8}>
-              <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
-                Reset
+        <View style={{ flex: 1, paddingBottom: sheetBottom }}>
+          <BottomSheetScrollView
+            contentContainerStyle={{
+              paddingHorizontal: 24,
+              paddingBottom: 16,
+            }}
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="flex-row items-center justify-between mb-6 mt-2">
+              <Text variant="title" className="text-foreground">
+                Filters
+              </Text>
+              <TouchableOpacity onPress={handleReset} hitSlop={8}>
+                <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
+                  Reset
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View className="mb-6">
+              <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
+                Sort by
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                {SORT_KEYS.map((key) => (
+                  <TouchableOpacity
+                    key={key}
+                    onPress={() => setDraftSort(key)}
+                    activeOpacity={0.7}
+                  >
+                    <Badge
+                      variant={draftSort === key ? "default" : "outline"}
+                      className={
+                        draftSort === key
+                          ? "min-h-9 px-4 rounded-xs"
+                          : "min-h-9 px-4 rounded-xs border-border/50"
+                      }
+                    >
+                      <Text className="text-[15px] leading-[22px]">
+                        {SORT_LABELS[key]}
+                      </Text>
+                    </Badge>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            <View className="mb-6">
+              <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
+                Status
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                {STATUS_OPTIONS.map((option) => (
+                  <TouchableOpacity
+                    key={option.value}
+                    onPress={() => setDraftStatus(option.value)}
+                    activeOpacity={0.7}
+                  >
+                    <Badge
+                      variant={
+                        draftStatus === option.value ? "default" : "outline"
+                      }
+                      className={
+                        draftStatus === option.value
+                          ? "min-h-9 px-4 rounded-xs"
+                          : "min-h-9 px-4 rounded-xs border-border/50"
+                      }
+                    >
+                      <Text className="text-[15px] leading-[22px]">
+                        {option.label}
+                      </Text>
+                    </Badge>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </BottomSheetScrollView>
+          <View className="border-t border-border/40 px-6 pt-3">
+            <TouchableOpacity
+              onPress={handleApply}
+              className="h-12 bg-primary rounded-md items-center justify-center"
+            >
+              <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
+                {appliedCount > 0
+                  ? `Apply ${appliedCount} filter${appliedCount > 1 ? "s" : ""}`
+                  : "Apply"}
               </Text>
             </TouchableOpacity>
           </View>
-
-          <View className="mb-6">
-            <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
-              Sort by
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {SORT_KEYS.map((key) => (
-                <TouchableOpacity
-                  key={key}
-                  onPress={() => setDraftSort(key)}
-                  activeOpacity={0.7}
-                >
-                  <Badge
-                    variant={draftSort === key ? "default" : "outline"}
-                    className={
-                      draftSort === key
-                        ? "min-h-9 px-4 rounded-xs"
-                        : "min-h-9 px-4 rounded-xs border-border/50"
-                    }
-                  >
-                    <Text className="text-[15px] leading-[22px]">
-                      {SORT_LABELS[key]}
-                    </Text>
-                  </Badge>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          <View className="mb-6">
-            <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold uppercase tracking-widest mb-3">
-              Status
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {STATUS_OPTIONS.map((option) => (
-                <TouchableOpacity
-                  key={option.value}
-                  onPress={() => setDraftStatus(option.value)}
-                  activeOpacity={0.7}
-                >
-                  <Badge
-                    variant={
-                      draftStatus === option.value ? "default" : "outline"
-                    }
-                    className={
-                      draftStatus === option.value
-                        ? "min-h-9 px-4 rounded-xs"
-                        : "min-h-9 px-4 rounded-xs border-border/50"
-                    }
-                  >
-                    <Text className="text-[15px] leading-[22px]">
-                      {option.label}
-                    </Text>
-                  </Badge>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          <TouchableOpacity
-            onPress={handleApply}
-            className="h-12 bg-primary rounded-md items-center justify-center mt-2"
-          >
-            <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
-              {appliedCount > 0
-                ? `Apply ${appliedCount} filter${appliedCount > 1 ? "s" : ""}`
-                : "Apply"}
-            </Text>
-          </TouchableOpacity>
-        </BottomSheetScrollView>
+        </View>
       </BottomSheetModal>
     </View>
   );

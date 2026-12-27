@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useMemo } from "react";
 import { FlatList, StatusBar, useWindowDimensions, View } from "react-native";
@@ -13,6 +13,7 @@ import {
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { router } from "@/lib/navigation";
 import { useResponsive } from "@/lib/responsive";
 import type { MediaType, Movie } from "@/types/movie";
 

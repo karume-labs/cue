@@ -147,9 +147,13 @@ export const HELP = {
     "Save to device",
     "Copies this clip or photo into your device gallery so other apps can open it. While the copy runs, a spinner replaces the button icon. Once the file is in your gallery, a tick replaces this button.",
   ),
+  clipMore: help(
+    "More actions",
+    "Opens the clip actions sheet with Play, Save to device, Edit, Share, Category and Delete.",
+  ),
   clipEdit: help(
     "Edit clip",
-    "Opens the clip editor. Change the start and end time with the step buttons, or change the note, then press Save changes. A saved video file is not cut again; the new times apply when the moment plays from its source.",
+    "Opens the clip editor with the same controls as the clip sheet in the player. Change the range or note, preview, save a new video for the range, keep the moment without a new file, or save a photo from the clip.",
   ),
   clipShare: help(
     "Share clip",
@@ -168,6 +172,10 @@ export const HELP = {
   ),
 
   // Discover and search
+  continueRemove: help(
+    "Remove from Continue Watching",
+    "Hides this title from Continue Watching. Your watch history stays as it is. Play the title again to bring it back.",
+  ),
   discoverHistory: help(
     "Watch history",
     "Opens your watch history. Titles are grouped by day or by series, with buttons to resume, mark watched or remove each entry, and filters for type, status, genre and sort order.",
@@ -176,17 +184,9 @@ export const HELP = {
     "Filters and sorting",
     "Opens filters for the Discover or Library lists. Turn on offline only, choose a sort order, and filter by download state or genre. Press Apply to use the choices; Reset clears them. The number on the corner shows how many filters are on.",
   ),
-  filterSearch: help(
-    "Filter search results",
-    "Opens a filter for search results. Choose All, Movies or Shows; press Apply to update the results. The number on the corner shows 1 when a type filter is on.",
-  ),
   searchClear: help(
     "Clear search",
     "Clears the text in the search box. The keyboard stays open so you can type a new search right away.",
-  ),
-  recentRemove: help(
-    "Remove recent search",
-    "Removes this word from your recent searches. The other recent searches stay.",
   ),
 
   // Settings and downloads
@@ -308,7 +308,7 @@ export const HELP = {
     ),
   episodeMore: help(
     "Episode actions",
-    "Opens the actions for this episode: share a link to it, choose another source, download it, or mark it watched or unwatched. Options that need an aired episode are hidden before the air date. The button shows a spinner while Cue finds a source for a download.",
+    "Opens the actions for this episode: download it, choose another source, share a link to it, or mark it watched or unwatched. Options that need an aired episode are hidden before the air date. The button shows a spinner while Cue finds a source for a download.",
   ),
   episodePlay: (notAired: boolean) =>
     help(

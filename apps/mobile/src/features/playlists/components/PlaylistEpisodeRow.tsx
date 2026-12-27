@@ -68,19 +68,20 @@ export const PlaylistEpisodeRow: React.FC<PlaylistEpisodeRowProps> = ({
         </Text>
       </View>
       <View className="flex-row items-center gap-3">
-        <View className="size-11 rounded-md bg-primary/10 items-center justify-center">
-          <Icon as={Play} size={18} className="text-primary" />
-        </View>
         {onRemove && (
           <HelpTouchable
             help={HELP.playlistRemoveEpisode}
             onPress={() => onRemove(item)}
-            hitSlop={8}
+            accessibilityRole="button"
             accessibilityLabel={`Remove ${item.episode.fileName}`}
+            className="size-9 items-center justify-center rounded-md border border-primary/20 bg-primary/10"
           >
-            <Icon as={X} size={16} className="text-muted-foreground/70" />
+            <Icon as={X} size={15} className="text-primary/70" />
           </HelpTouchable>
         )}
+        <View className="size-11 rounded-md bg-primary/10 items-center justify-center">
+          <Icon as={Play} size={18} className="text-primary" />
+        </View>
       </View>
     </TouchableOpacity>
   );

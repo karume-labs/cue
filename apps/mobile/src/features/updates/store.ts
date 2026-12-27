@@ -64,8 +64,11 @@ interface UpdatesState {
    * app start, so a running session is never interrupted.
    */
   launchBlocked: boolean;
-  /** The manifest saved for a hard block, so the block survives offline. */
-  hardBlockManifest: UpdateManifest | null;
+  /**
+   * A newer build within 3 releases was found at startup. The app stays behind
+   * the splash until the user downloads, skips, or installs the update.
+   */
+  launchPrompt: boolean;
   /**
    * The startup update check finished (or was not needed). The splash screen
    * waits for this, so a hard block found on first launch is known before the
@@ -89,14 +92,6 @@ const initialHardBlock = (): UpdateManifest | null => {
   return null;
 };
 
-// True while the app is still on its launch splash. It closes on the first
-// frame after the splash, so a late update answer never opens the gate mid-use.
-let launchGateOpen = true;
-export const closeLaunchGate = (): void => {
-  launchGateOpen = false;
-};
-export const isLaunchGateOpen = (): boolean => launchGateOpen;
-
 const initialBlockManifest = initialHardBlock();
 const initialPick = initialBlockManifest
   ? apkForDevice(initialBlockManifest)
@@ -113,7 +108,7 @@ const INITIAL: UpdatesState = {
   required: initialBlockManifest != null,
   hardBlocked: initialBlockManifest != null,
   launchBlocked: initialBlockManifest != null,
-  hardBlockManifest: initialBlockManifest,
+  launchPrompt: false,
   startupCheckDone: false,
   visible: false,
   downloadedPath: null,
@@ -137,7 +132,7 @@ export const forgetHardBlock = (): void => {
   writeSaved({ ...saved, hardBlockManifest: null });
 };
 
-/** A check no more often than this, unless the user asked from Settings. */
+/** Period for background checks. Every app start still checks for updates. */
 export const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 export const SNOOZE_MS = 24 * 60 * 60 * 1000;
 
@@ -163,9 +158,3 @@ export const snooze = (): void => {
 };
 
 export const isSnoozed = (): boolean => Date.now() < readSaved().snoozedUntil;
-
-export const resetUpdates = (): void => {
-  writeSaved({ ...DEFAULTS });
-  launchGateOpen = true;
-  useUpdatesStore.setState({ ...INITIAL });
-};

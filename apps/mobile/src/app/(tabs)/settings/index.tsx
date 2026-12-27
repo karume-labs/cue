@@ -1,7 +1,8 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { router } from "expo-router";
 import {
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Gauge,
   History as HistoryIcon,
   Info,
@@ -13,7 +14,7 @@ import {
   Subtitles,
   Sun,
 } from "lucide-react-native";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import {
   SafeAreaView,
@@ -25,6 +26,7 @@ import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import AdvancedSearchSettings from "@/features/advanced-search/components/AdvancedSearchSettings";
 import BackupManager from "@/features/settings/components/BackupManager";
+import ChoiceSetting from "@/features/settings/components/ChoiceSetting";
 import DownloadStorage from "@/features/settings/components/DownloadStorage";
 import SourcesManager from "@/features/settings/components/SourcesManager";
 import StorageManager from "@/features/settings/components/StorageManager";
@@ -33,12 +35,18 @@ import TmdbKeySettings from "@/features/settings/components/TmdbKeySettings";
 import { useSettings } from "@/features/settings/contexts/SettingsContext";
 import { useAppStore } from "@/features/shared/store/useAppStore";
 import { tabBarSpace } from "@/lib/constants";
+import { router } from "@/lib/navigation";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
 import { markThemeTap } from "@/lib/themeTiming";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
-const QUALITIES = ["2160p", "1080p", "720p", "480p"];
+const QUALITIES = [
+  { value: "2160p", label: "2160p" },
+  { value: "1080p", label: "1080p" },
+  { value: "720p", label: "720p" },
+  { value: "480p", label: "480p" },
+] as const;
 // Global player fit. Same choice as the button in the player top bar.
 const LEVELS = [
   { value: "off", label: "Off" },
@@ -48,8 +56,16 @@ const LEVELS = [
 ] as const;
 
 const FITS = [
-  { value: "fit", label: "Fit" },
-  { value: "fill", label: "Fill" },
+  {
+    value: "fit",
+    label: "Fit",
+    hint: "Keeps the whole frame and adds black bars when the video has a different shape.",
+  },
+  {
+    value: "fill",
+    label: "Fill",
+    hint: "Crops the edges so the picture fills the screen.",
+  },
 ] as const;
 
 const THEMES = [
@@ -65,6 +81,7 @@ const SettingsScreen = () => {
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
   const tabScroll = useTabBarScroll();
+  const [subtitleOpen, setSubtitleOpen] = useState(false);
   const preferredQuality = settings.preferredQuality ?? "720p";
   const playerFit = settings.playerFit ?? "fit";
   const cuesLevel = settings.cuesLevel ?? "standard";
@@ -75,8 +92,15 @@ const SettingsScreen = () => {
     (state) => Object.keys(state.watchHistory).length,
   );
   const watchHistoryEnabled = settings.watchHistoryEnabled !== false;
+  const fitLabel =
+    FITS.find((option) => option.value === playerFit)?.label ?? "Fit";
+  const cuesLabel =
+    LEVELS.find((option) => option.value === cuesLevel)?.label ?? "Standard";
+  const themeLabel =
+    THEMES.find((option) => option.value === theme)?.label ?? "Dark";
 
   const openSubtitlePrefs = () => {
+    setSubtitleOpen(true);
     subtitleSheetRef.current?.present();
   };
 
@@ -117,13 +141,16 @@ const SettingsScreen = () => {
             <TouchableOpacity
               onPress={openSubtitlePrefs}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Subtitle preferences"
+              accessibilityState={{ expanded: subtitleOpen }}
               className="flex-row items-center justify-between p-5"
             >
-              <View className="flex-row items-center gap-4">
+              <View className="flex-row items-center gap-4 flex-1 pr-3">
                 <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
                   <Icon as={Subtitles} className="text-primary" size={20} />
                 </View>
-                <View>
+                <View className="flex-1">
                   <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
                     Subtitle Preferences
                   </Text>
@@ -133,90 +160,37 @@ const SettingsScreen = () => {
                 </View>
               </View>
               <Icon
-                as={ChevronRight}
+                as={subtitleOpen ? ChevronDown : ChevronUp}
                 className="text-muted-foreground/50"
                 size={18}
               />
             </TouchableOpacity>
 
-            <View className="p-5 border-t border-border/10">
-              <AdvancedSearchSettings />
-            </View>
+            <AdvancedSearchSettings />
 
-            <View className="p-5 border-t border-border/10 gap-3">
-              <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
-                  <Icon as={Gauge} className="text-primary" size={20} />
-                </View>
-                <View>
-                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
-                    Preferred quality
-                  </Text>
-                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    Auto-selected for one-tap play
-                  </Text>
-                </View>
-              </View>
-              <View className="flex-row flex-wrap gap-1.5 ml-14">
-                {QUALITIES.map((quality) => {
-                  const selected = preferredQuality === quality;
-                  return (
-                    <TouchableOpacity
-                      key={quality}
-                      onPress={() =>
-                        updateSettings({ preferredQuality: quality })
-                      }
-                      activeOpacity={0.7}
-                      className={`min-h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
-                    >
-                      <Text
-                        className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
-                      >
-                        {quality}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
+            <ChoiceSetting
+              icon={Gauge}
+              title="Preferred quality"
+              subtitle={`${preferredQuality} · Auto-selected for one-tap play`}
+              description="Cue looks for this quality first when you tap Play or download. If it is not found, Cue picks the next best source."
+              value={preferredQuality}
+              options={QUALITIES}
+              onChange={(next) => updateSettings({ preferredQuality: next })}
+              accessibilityLabel="Preferred quality"
+              bordered
+            />
 
-            <View className="p-5 border-t border-border/10 gap-3">
-              <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
-                  <Icon as={Maximize} className="text-primary" size={20} />
-                </View>
-                <View>
-                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
-                    Video fit
-                  </Text>
-                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    Fit keeps the whole frame, fill crops the edges. While a
-                    video plays, pinch the picture to switch between them.
-                  </Text>
-                </View>
-              </View>
-              <View className="flex-row flex-wrap gap-1.5 ml-14">
-                {FITS.map((option) => {
-                  const selected = playerFit === option.value;
-                  return (
-                    <TouchableOpacity
-                      key={option.value}
-                      onPress={() =>
-                        updateSettings({ playerFit: option.value })
-                      }
-                      activeOpacity={0.7}
-                      className={`min-h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
-                    >
-                      <Text
-                        className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
-                      >
-                        {option.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
+            <ChoiceSetting
+              icon={Maximize}
+              title="Video fit"
+              subtitle={`${fitLabel} · Fit keeps the whole frame; fill crops the edges`}
+              description="While a video plays, pinch the picture to switch between Fit and Fill. Cue remembers the choice for the next video."
+              value={playerFit}
+              options={FITS}
+              onChange={(next) => updateSettings({ playerFit: next })}
+              accessibilityLabel="Video fit"
+              bordered
+            />
           </View>
         </View>
 
@@ -224,55 +198,25 @@ const SettingsScreen = () => {
           <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
             Appearance
           </Text>
-          <View className="bg-card border border-border/50 rounded-md">
-            <View className="p-5 gap-3">
-              <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
-                  <Icon
-                    as={theme === "light" ? Sun : Moon}
-                    className="text-primary"
-                    size={20}
-                  />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
-                    Theme
-                  </Text>
-                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    The player stays dark in both themes
-                  </Text>
-                </View>
-              </View>
-              <View className="flex-row flex-wrap gap-1.5 ml-14">
-                {THEMES.map((option) => {
-                  const selected = theme === option.value;
-                  return (
-                    <TouchableOpacity
-                      key={option.value}
-                      onPress={() => {
-                        // Switch the styles first, then the store, so both land in
-                        // one render and one paint. Applying the theme after the
-                        // render made the whole tree render twice, and the second
-                        // pass is what held the colours back for about a second.
-                        markThemeTap();
-                        const _start = Date.now();
-                        Uniwind.setTheme(option.value);
-                        updateSettings({ theme: option.value });
-                      }}
-                      accessibilityLabel={`Theme ${option.label}`}
-                      activeOpacity={0.7}
-                      className={`min-h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
-                    >
-                      <Text
-                        className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
-                      >
-                        {option.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
+            <ChoiceSetting
+              icon={theme === "light" ? Sun : Moon}
+              title="Theme"
+              subtitle={`${themeLabel} · The player stays dark in both themes`}
+              description="Choose the colors for Cue. The player and its sheets stay dark in both themes."
+              value={theme}
+              options={THEMES}
+              onChange={(next) => {
+                // Switch the styles first, then the store, so both land in
+                // one render and one paint. Applying the theme after the
+                // render made the whole tree render twice, and the second
+                // pass is what held the colours back for about a second.
+                markThemeTap();
+                Uniwind.setTheme(next);
+                updateSettings({ theme: next });
+              }}
+              accessibilityLabel="Theme"
+            />
           </View>
         </View>
 
@@ -281,42 +225,16 @@ const SettingsScreen = () => {
             Cues
           </Text>
           <View className="bg-card border border-border/50 rounded-md overflow-hidden">
-            <View className="p-5 gap-3">
-              <View className="flex-row items-center gap-4">
-                <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
-                  <Icon as={Sparkles} className="text-primary" size={20} />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-[17px] leading-[24px] font-semibold text-foreground">
-                    Cues
-                  </Text>
-                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                    How often my handpicked titles take a slot in a row. Resets
-                    to Heavy every 30 days.
-                  </Text>
-                </View>
-              </View>
-              <View className="flex-row flex-wrap gap-1.5 ml-14">
-                {LEVELS.map((level) => {
-                  const selected = cuesLevel === level.value;
-                  return (
-                    <TouchableOpacity
-                      key={level.value}
-                      onPress={() => updateSettings({ cuesLevel: level.value })}
-                      accessibilityLabel={`Cues ${level.label}`}
-                      activeOpacity={0.7}
-                      className={`min-h-9 items-center justify-center rounded-xs px-3.5 border ${selected ? "bg-primary border-primary" : "bg-muted/50 border-border/60"}`}
-                    >
-                      <Text
-                        className={`text-[13px] leading-[18px] font-bold ${selected ? "text-primary-foreground" : "text-muted-foreground"}`}
-                      >
-                        {level.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
+            <ChoiceSetting
+              icon={Sparkles}
+              title="Cues"
+              subtitle={`${cuesLabel} · Resets to Heavy every 30 days`}
+              description="How often my handpicked titles take a slot in a row. Resets to Heavy every 30 days."
+              value={cuesLevel}
+              options={LEVELS}
+              onChange={(next) => updateSettings({ cuesLevel: next })}
+              accessibilityLabel="Cues"
+            />
             <TouchableOpacity
               onPress={resetHiddenCues}
               activeOpacity={0.7}
@@ -394,29 +312,25 @@ const SettingsScreen = () => {
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md">
-            <SourcesManager />
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
+            <StorageManager />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <StorageManager />
-        </View>
-
-        <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
             <DownloadStorage />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
             <BackupManager />
           </View>
         </View>
 
         <View className="mt-8 px-5">
-          <View className="bg-card border border-border/50 rounded-md">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
             <TmdbKeySettings />
           </View>
         </View>
@@ -499,9 +413,20 @@ const SettingsScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
+
+        {/* Extra files and media servers are optional. Cue already has its own
+            sources, so this stays at the bottom of Settings. */}
+        <View className="mt-8 px-5">
+          <View className="bg-card border border-border/50 rounded-md overflow-hidden">
+            <SourcesManager />
+          </View>
+        </View>
       </ScrollView>
 
-      <SubtitlePreferencesSheet ref={subtitleSheetRef} />
+      <SubtitlePreferencesSheet
+        ref={subtitleSheetRef}
+        onOpenChange={setSubtitleOpen}
+      />
     </SafeAreaView>
   );
 };

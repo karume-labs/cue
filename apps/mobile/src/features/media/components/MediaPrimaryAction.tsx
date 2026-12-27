@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import {
   Bell,
   BellRing,
@@ -15,6 +14,7 @@ import { isUnreleased, releaseLabel } from "@/features/media/utils/release";
 import type { DownloadState } from "@/features/shared/store/types";
 import { PRIMARY } from "@/lib/colors";
 import { CONTINUE_WATCHING_MIN_PERCENT } from "@/lib/constants";
+import { router } from "@/lib/navigation";
 import { useThemeColors } from "@/lib/useThemeColors";
 import { DownloadService } from "@/services/downloads/DownloadManager";
 import type { Movie } from "@/types/movie";
@@ -221,7 +221,7 @@ export const MediaPrimaryAction = ({
           busy: Boolean(isPlayLoading),
           disabled: Boolean(isPlayLoading || isDownloadLoading || playDisabled),
         }}
-        className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-md ${playDisabled ? "bg-muted" : "bg-primary"}`}
+        className={`h-12 flex-[1.5] flex-row items-center justify-center gap-2 rounded-md ${playDisabled ? "bg-muted" : "bg-primary"}`}
       >
         {isPlayLoading ? (
           <ActivityIndicator size="small" color={colors.primaryForeground} />

@@ -18,6 +18,23 @@ const tagUrl = (version: string) => `${REPO_URL}/releases/tag/v${version}`;
  */
 export const RELEASES: Release[] = [
   {
+    version: "1.0.13",
+    date: "2026-12-27",
+    title: "Built-in search sources, clearer buttons and cleaner settings",
+    summary:
+      "Cue finds titles with built-in search sources, uses one clear button rule on every screen and sheet, and groups its settings into a cleaner layout.",
+    highlights: [
+      "Cue now searches its built-in sources. Type a title and play a result right away; adding a video file or your own media server is optional.",
+      "Buttons follow one rule on every screen and sheet: the main action is on the right and bigger, secondary actions sit on the left, and destructive actions use a dimmed primary tone instead of red.",
+      "Settings source rows put Play or Browse on the right as the main action, with small Check, Edit and Remove buttons on the left.",
+      "Episode actions start with Play and Download episode. The clip sheet keeps Keep moment and Save photo above the keyboard when you write a note.",
+      "Deleting a clip removes its file and frame from Cue storage, unless another clip uses the same file. On startup, Cue clears old clip and photo files with no clip left.",
+      "Settings has a cleaner layout for subtitle preferences, player fit, Cue detail level, theme, backup, storage and TMDB key.",
+      "The site and legal pages describe the built-in search sources, and the new open-source post explains how Cue works.",
+    ],
+    githubUrl: tagUrl("1.0.13"),
+  },
+  {
     version: "1.0.12",
     date: "2026-12-26",
     title: "Sound in clips, clip editing and short share links",

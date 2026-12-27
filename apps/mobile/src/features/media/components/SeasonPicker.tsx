@@ -24,7 +24,7 @@ export const SeasonPicker = ({
       horizontal
       showsHorizontalScrollIndicator={false}
       className="mb-3"
-      contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+      contentContainerStyle={{ gap: 8 }}
     >
       {seasons.map((season) => {
         const selected = season === activeSeason;

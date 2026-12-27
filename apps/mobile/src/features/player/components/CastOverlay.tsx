@@ -44,10 +44,10 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
           help={HELP.castStop}
           accessibilityRole="button"
           accessibilityLabel="Stop casting"
-          className="flex-row items-center gap-1.5 bg-red-500/20 px-3 py-1.5 rounded-md"
+          className="flex-row items-center gap-1.5 border border-primary/20 bg-primary/20 px-3 py-1.5 rounded-md"
         >
-          <Icon as={Square} size={12} className="text-red-400 fill-red-400" />
-          <Text className="text-red-400 font-bold text-[13px] leading-[18px]">
+          <Icon as={Square} size={12} className="text-primary fill-primary" />
+          <Text className="text-primary font-bold text-[13px] leading-[18px]">
             Stop
           </Text>
         </HelpTouchable>

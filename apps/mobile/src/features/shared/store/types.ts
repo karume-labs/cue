@@ -88,9 +88,10 @@ export interface AppState {
   watchHistory: Record<string, WatchHistoryEntry>;
   downloads: Record<string, DownloadState>;
   settings: AppSettings;
-  recentSearches: string[];
   /** Pick keys (`movie:123`) the user marked "Not interested". */
   hiddenCues: string[];
+  /** Media ids the user removed from Continue Watching by hand. */
+  hiddenContinueWatching: string[];
   /** Last automatic monthly Cue reset (ms since epoch). */
   lastCuesResetAt?: number;
   playlists: Playlist[];
@@ -125,7 +126,11 @@ export interface AppState {
   ) => void;
   /** Deletes one history entry (an episode also clears its show-level slot). */
   removeWatchHistoryEntry: (key: string) => void;
-  /** Deletes every watch history entry. */
+  /** Hides one title from Continue Watching until it is played again. */
+  hideFromContinueWatching: (mediaId: string) => void;
+  /** Puts a hidden title back in Continue Watching. */
+  unhideFromContinueWatching: (mediaId: string) => void;
+  /** Deletes every watch history entry and shows every title again. */
   clearWatchHistory: () => void;
   updateDownloadState: (movieId: string, state: Partial<DownloadState>) => void;
   removeDownload: (movieId: string) => void;
@@ -136,9 +141,6 @@ export interface AppState {
   /** Puts Cues back to their strongest settings (Heavy, nothing hidden). */
   resetCuesPreferences: (at?: number) => void;
   updateSubtitlePrefs: (prefs: Partial<SubtitlePreferences>) => void;
-  addRecentSearch: (query: string) => void;
-  removeRecentSearch: (query: string) => void;
-  clearRecentSearches: () => void;
   createPlaylist: (name: string, items: PlaylistItem[]) => string;
   renamePlaylist: (playlistId: string, name: string) => void;
   removePlaylist: (playlistId: string) => void;

@@ -18,8 +18,8 @@ const HOLD_SEEK_STEP = 5;
 const HOLD_SEEK_INTERVAL_MS = 200;
 // The readout stays up after the finger or the double tap stops, so the
 // amount seeked can be read before it fades.
-const HOLD_READOUT_MS = 3000;
-const TAP_READOUT_MS = 2000;
+const HOLD_READOUT_MS = 4000;
+const TAP_READOUT_MS = 3000;
 // Two double taps this close to each other in the same direction add up.
 const DOUBLE_TAP_CHAIN_MS = TAP_READOUT_MS;
 const DOUBLE_TAP_STEP = 10;
@@ -76,7 +76,7 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
       Animated.timing(seekPillProgress, {
         toValue: 0,
         duration: holdMs,
-        easing: Easing.linear,
+        easing: Easing.inOut(Easing.quad),
         useNativeDriver: false,
       }).start();
     },

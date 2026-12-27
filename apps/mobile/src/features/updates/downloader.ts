@@ -57,6 +57,13 @@ export const clearResumeRecord = (): void => {
   }
 };
 
+/** Shared between the download run and Cancel/Skip, so it can stop the request. */
+export interface DownloadCancelToken {
+  cancelled: boolean;
+  /** Set by downloadApk while a request is running, to pause it at once. */
+  stop?: () => void;
+}
+
 /**
  * Downloads the APK and reports progress from 0 to 1. A resumed download
  * starts from the saved byte count; a cancelled download leaves no partial
@@ -66,8 +73,14 @@ export const downloadApk = async (
   url: string,
   path: string,
   onProgress: (fraction: number, written: number, total: number) => void,
-  signal?: { cancelled: boolean },
+  signal?: DownloadCancelToken,
 ): Promise<string> => {
+  const cancelNow = async (): Promise<never> => {
+    await deleteAsync(path, { idempotent: true }).catch(() => {});
+    clearResumeRecord();
+    throw new Error("The download was cancelled.");
+  };
+  if (signal?.cancelled) return cancelNow();
   await makeDirectoryAsync(UPDATE_DIR, { intermediates: true }).catch(() => {});
   const saved = readResume(path);
   // Resume data from Android may count bytes from the start of the file or
@@ -96,43 +109,35 @@ export const downloadApk = async (
     },
     saved?.resumeData,
   );
+  const stop = () => {
+    void resumable.pauseAsync().catch(() => {});
+  };
+  if (signal) signal.stop = stop;
   try {
+    if (signal?.cancelled) return cancelNow();
     const result = await resumable.downloadAsync();
-    if (signal?.cancelled) {
-      await deleteAsync(path, { idempotent: true }).catch(() => {});
-      clearResumeRecord();
-      throw new Error("The download was cancelled.");
-    }
+    if (signal?.cancelled) return cancelNow();
     if (!result?.uri || result.status !== 200) {
-      // Keep the partial file and resume data so the next try continues.
-      const paused = await resumable.pauseAsync().catch(() => null);
-      const record = paused?.resumeData
-        ? {
-            path,
-            resumeData: paused.resumeData,
-            written: written,
-            total: total,
-          }
-        : null;
-      if (record) saveResume(record);
       throw new Error("The download stopped. Try again to continue.");
     }
     clearResumeRecord();
     onProgress(1, total || written, total || written);
     return result.uri;
   } catch (error) {
-    if (!(error instanceof Error && /cancelled/i.test(error.message))) {
-      const paused = await resumable.pauseAsync().catch(() => null);
-      if (paused?.resumeData) {
-        saveResume({
-          path,
-          resumeData: paused.resumeData,
-          written,
-          total,
-        });
-      }
+    if (signal?.cancelled) return cancelNow();
+    // Keep the partial file and resume data so the next try continues.
+    const paused = await resumable.pauseAsync().catch(() => null);
+    if (paused?.resumeData) {
+      saveResume({
+        path,
+        resumeData: paused.resumeData,
+        written,
+        total,
+      });
     }
     throw error;
+  } finally {
+    if (signal?.stop === stop) signal.stop = undefined;
   }
 };
 

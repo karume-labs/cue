@@ -113,8 +113,11 @@ const imageParam = (meta: ShareMeta): string => {
   return encodeURIComponent(JSON.stringify(rest));
 };
 
+// Bump when the card art changes so link previews request a fresh image.
+export const SHARE_CARD_VERSION = 3;
+
 export const ogImagePath = (meta: ShareMeta): string =>
-  `/share-card.png?m=${imageParam(meta)}`;
+  `/share-card.png?m=${imageParam(meta)}&v=${SHARE_CARD_VERSION}`;
 
 export const ogImageUrl = (meta: ShareMeta, origin: URL | string): string =>
   new URL(ogImagePath(meta), origin).toString();

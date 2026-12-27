@@ -180,9 +180,9 @@ class ClipExporterModule : Module() {
      * lines, the font size, the colour, the background opacity and how high
      * the block sits from the bottom of the picture.
      */
-    AsyncFunction("exportPhoto") { sourceUri: String, timeMs: Double, outputName: String, optionsJson: String?, headers: Map<String, String>? ->
+    AsyncFunction("exportPhoto") { sourceUri: String, timeMs: Double, outputName: String, optionsJson: String?, headers: Map<String, String>?, outputDir: String? ->
       val context = appContext.reactContext ?: throw CodedException("No Android context")
-      val dir = File(context.filesDir, "photos").apply { mkdirs() }
+      val dir = resolveOutputDir(context, outputDir, "photos")
       val safeName = outputName.replace(Regex("[^A-Za-z0-9._-]"), "_")
       val output = File(dir, "$safeName.jpg")
       val options = try {
@@ -237,9 +237,9 @@ class ClipExporterModule : Module() {
       }
     }
 
-    AsyncFunction("export") { sourceUri: String, startMs: Double, endMs: Double, outputName: String, headers: Map<String, String>? ->
+    AsyncFunction("export") { sourceUri: String, startMs: Double, endMs: Double, outputName: String, headers: Map<String, String>?, outputDir: String? ->
       val context = appContext.reactContext ?: throw CodedException("No Android context")
-      val dir = File(context.filesDir, "clips").apply { mkdirs() }
+      val dir = resolveOutputDir(context, outputDir, "clips")
       val safeName = outputName.replace(Regex("[^A-Za-z0-9._-]"), "_")
       val fileName = if (safeName.endsWith(".mp4")) safeName else "$safeName.mp4"
       val output = File(dir, fileName)
@@ -264,6 +264,24 @@ class ClipExporterModule : Module() {
     }
   }
 
+
+  // Uses the Cue subfolder when it is writable, otherwise app-internal storage.
+  private fun resolveOutputDir(
+    context: android.content.Context,
+    requested: String?,
+    fallback: String,
+  ): File {
+    val internal = File(context.filesDir, fallback).apply { mkdirs() }
+    val path = requested?.trim().orEmpty()
+    if (path.isEmpty()) return internal
+    return try {
+      val dir = File(path)
+      if (!dir.exists() && !dir.mkdirs()) return internal
+      if (dir.isDirectory && dir.canWrite()) dir else internal
+    } catch (_: Exception) {
+      internal
+    }
+  }
 
   private fun drawPhotoWatermarks(
     context: android.content.Context,

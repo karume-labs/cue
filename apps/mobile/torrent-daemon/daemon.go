@@ -513,6 +513,7 @@ func Start(storagePath string) error {
 	}
 
 	dataDir = storagePath
+	rates.resetAll()
 	config := torrent.NewDefaultClientConfig()
 	config.DataDir = storagePath
 	// Optimize for fast startup and sequential downloading
@@ -590,6 +591,7 @@ func Stop() {
 		storageCloser()
 		storageCloser = nil
 	}
+	rates.resetAll()
 }
 
 // AddMagnet adds a torrent via magnet link and returns its InfoHash.
@@ -622,6 +624,7 @@ func AddMagnet(uri string) (string, error) {
 
 	hash := t.InfoHash().HexString()
 	clearDownloadTarget(hash)
+	rates.reset(hash)
 
 	return hash, nil
 }
@@ -728,6 +731,7 @@ func AddMagnetFiles(uri string, indices string) (string, error) {
 	for _, index := range targets {
 		files[index].Download()
 	}
+	rates.reset(hash)
 
 	return hash, nil
 }
@@ -794,6 +798,7 @@ func SetFileEnabled(infoHashHex string, index int, enabled bool) (int, error) {
 			t.CancelPieces(file.BeginPieceIndex(), file.EndPieceIndex())
 			file.SetPriority(torrent.PiecePriorityNone)
 		}
+		rates.reset(infoHashHex)
 		return remaining, nil
 	}
 	return 0, errors.New("torrent not found")
@@ -871,6 +876,33 @@ func torrentFileInfoList(t *torrent.Torrent) (string, error) {
 	return string(b), nil
 }
 
+// torrentProgressBytesLocked returns the verified completed bytes and total
+// bytes for a torrent. Selective downloads report only their targeted files.
+// Callers must hold mu.
+func torrentProgressBytesLocked(infoHashHex string, t *torrent.Torrent) (completed, total int64) {
+	info := t.Info()
+	if info == nil {
+		return 0, 0
+	}
+	total = info.TotalLength()
+	completed = t.BytesCompleted()
+	if indices, ok := downloadTargetIndices(infoHashHex); ok {
+		files := t.Files()
+		var c, n int64
+		for _, index := range indices {
+			if index < 0 || index >= len(files) {
+				continue
+			}
+			c += files[index].BytesCompleted()
+			n += files[index].Length()
+		}
+		if n > 0 {
+			return c, n
+		}
+	}
+	return completed, total
+}
+
 // GetProgress returns the download progress (0.0 to 1.0). For selective
 // downloads (AddMagnetFile) progress is measured against the targeted file.
 func GetProgress(infoHashHex string) float64 {
@@ -882,76 +914,17 @@ func GetProgress(infoHashHex string) float64 {
 	if t == nil {
 		return 0
 	}
-	info := t.Info()
-	if info == nil {
-		return 0.0 // metadata not resolved yet
-	}
-	if indices, ok := downloadTargetIndices(infoHashHex); ok {
-		files := t.Files()
-		var completed, total int64
-		for _, index := range indices {
-			if index < 0 || index >= len(files) {
-				continue
-			}
-			completed += files[index].BytesCompleted()
-			total += files[index].Length()
-		}
-		if total == 0 {
-			return 0.0
-		}
-		return float64(completed) / float64(total)
-	}
-	if info.TotalLength() == 0 {
+	completed, total := torrentProgressBytesLocked(infoHashHex, t)
+	if total <= 0 {
 		return 0.0
 	}
-	return float64(t.BytesCompleted()) / float64(info.TotalLength())
+	return float64(completed) / float64(total)
 }
 
-// ── Transfer-rate sampling ──────────────────────────────────
-// anacrolix exposes cumulative byte counters per torrent. Rates are derived by
-// differencing those counters across calls; a per-hash sample table keeps the
-// last seen counters so consecutive polls yield real, stable speeds.
-
-type rateState struct {
-	at time.Time
-	dl int64
-	ul int64
-}
-
-var (
-	ratesMu  sync.Mutex
-	rateSeen = map[string]*rateState{}
-)
-
-// sampleRates computes the download/upload rate in bytes/sec since the last
-// call for a torrent, seeding the tracker on first sight.
-func sampleRates(hash string, st torrent.TorrentStats) (dlSpeed, ulSpeed float64) {
-	hash = normalizeHash(hash)
-	now := time.Now()
-	dl := st.BytesReadUsefulData.Int64()
-	ul := st.BytesWrittenData.Int64()
-
-	ratesMu.Lock()
-	defer ratesMu.Unlock()
-
-	prev := rateSeen[hash]
-	rateSeen[hash] = &rateState{at: now, dl: dl, ul: ul}
-	if prev == nil {
-		return 0, 0
-	}
-
-	dt := now.Sub(prev.at).Seconds()
-	if dt <= 0 {
-		return 0, 0
-	}
-	if dl >= prev.dl {
-		dlSpeed = float64(dl-prev.dl) / dt
-	}
-	if ul >= prev.ul {
-		ulSpeed = float64(ul-prev.ul) / dt
-	}
-	return dlSpeed, ulSpeed
-}
+// ── Transfer rates ─────────────────────────────────────────
+// All speed values come from the shared rolling-window tracker in rate.go.
+// Getters only record verified completed bytes; reading stats from several
+// places no longer resets or skews another caller's measurement.
 
 func findTorrentLocked(infoHashHex string) *torrent.Torrent {
 	if client == nil {
@@ -968,28 +941,30 @@ func findTorrentLocked(infoHashHex string) *torrent.Torrent {
 
 // GetDownloadSpeed returns the torrent's current download speed in bytes/sec.
 func GetDownloadSpeed(infoHashHex string) float64 {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
 	t := findTorrentLocked(infoHashHex)
-	if t == nil {
+	if t == nil || t.Info() == nil {
 		return 0.0
 	}
-	dl, _ := sampleRates(infoHashHex, t.Stats())
-	return dl
+	completed, _ := torrentProgressBytesLocked(infoHashHex, t)
+	return rates.observeDownload(infoHashHex, completed, time.Now())
 }
 
 // GetUploadSpeed returns the torrent's current upload speed in bytes/sec.
 func GetUploadSpeed(infoHashHex string) float64 {
+	infoHashHex = normalizeHash(infoHashHex)
 	mu.RLock()
 	defer mu.RUnlock()
 
 	t := findTorrentLocked(infoHashHex)
-	if t == nil {
+	if t == nil || t.Info() == nil {
 		return 0.0
 	}
-	_, ul := sampleRates(infoHashHex, t.Stats())
-	return ul
+	st := t.Stats()
+	return rates.observeUpload(infoHashHex, st.BytesWrittenData.Int64(), time.Now())
 }
 
 // GetTorrentStats returns a JSON blob with a torrent's live stats. A string
@@ -1008,26 +983,11 @@ func GetTorrentStats(infoHashHex string) string {
 	if info == nil {
 		return "{}"
 	}
-	total := info.TotalLength()
-	completed := t.BytesCompleted()
-	// Selective downloads report stats for the targeted files only.
-	if indices, ok := downloadTargetIndices(infoHashHex); ok {
-		files := t.Files()
-		var c, n int64
-		for _, index := range indices {
-			if index < 0 || index >= len(files) {
-				continue
-			}
-			c += files[index].BytesCompleted()
-			n += files[index].Length()
-		}
-		if n > 0 {
-			total = n
-			completed = c
-		}
-	}
+	completed, total := torrentProgressBytesLocked(infoHashHex, t)
 	st := t.Stats()
-	dl, ul := sampleRates(infoHashHex, st)
+	now := time.Now()
+	dl := rates.observeDownload(infoHashHex, completed, now)
+	ul := rates.observeUpload(infoHashHex, st.BytesWrittenData.Int64(), now)
 	progress := 0.0
 	if total > 0 {
 		progress = float64(completed) / float64(total)
@@ -1041,30 +1001,7 @@ func GetTorrentStats(infoHashHex string) string {
 // ── Per-file stats ──────────────────────────────────────────
 // A multi-file download (several episodes of one pack) needs per-file progress
 // and speed so each download entry reflects its own file, not the whole pack.
-// Speeds are derived by differencing a file's completed bytes across polls.
-
-var (
-	fileRatesMu  sync.Mutex
-	fileRateSeen = map[string]*rateState{} // "hash:index" -> last sample
-)
-
-func sampleFileRates(hash string, index int, completed int64) float64 {
-	hash = normalizeHash(hash)
-	now := time.Now()
-	key := fmt.Sprintf("%s:%d", hash, index)
-	fileRatesMu.Lock()
-	defer fileRatesMu.Unlock()
-	prev := fileRateSeen[key]
-	fileRateSeen[key] = &rateState{at: now, dl: completed, ul: 0}
-	if prev == nil {
-		return 0
-	}
-	dt := now.Sub(prev.at).Seconds()
-	if dt <= 0 || completed < prev.dl {
-		return 0
-	}
-	return float64(completed-prev.dl) / dt
-}
+// It shares the same central rate tracker as whole-torrent stats.
 
 // GetFileTorrentStats returns a JSON blob with the live stats of a single file
 // within a torrent, so each episode of a multi-file download shows its own
@@ -1085,7 +1022,7 @@ func GetFileTorrentStats(infoHashHex string, index int) string {
 	f := files[index]
 	total := f.Length()
 	completed := f.BytesCompleted()
-	speed := sampleFileRates(infoHashHex, index, completed)
+	speed := rates.observeFileDownload(infoHashHex, index, completed, time.Now())
 	progress := 0.0
 	if total > 0 {
 		progress = float64(completed) / float64(total)
@@ -1175,6 +1112,7 @@ func DeleteTorrent(infoHashHex string) error {
 		// Stop streaming this torrent too, if it was being streamed.
 		stopStreamingEntry(infoHashHex)
 		clearDownloadTarget(infoHashHex)
+		rates.reset(infoHashHex)
 
 		t.Drop()
 
@@ -1212,6 +1150,7 @@ func Pause(infoHashHex string) error {
 		f.SetPriority(torrent.PiecePriorityNone)
 	}
 	t.CancelPieces(0, t.NumPieces())
+	rates.reset(infoHashHex)
 	return nil
 }
 
@@ -1234,6 +1173,7 @@ func Resume(infoHashHex string) error {
 	}
 	// A paused selective download must resume its selected files, not the
 	// whole pack.
+	rates.reset(infoHashHex)
 	if indices, ok := downloadTargetIndices(infoHashHex); ok {
 		files := t.Files()
 		t.CancelPieces(0, t.NumPieces())

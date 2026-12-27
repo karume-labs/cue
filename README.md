@@ -1,8 +1,9 @@
 # Cue
 
-Cue is an Android player for media you already have a source for: it streams
-torrents while they download, keeps a local library and history, downloads for
-offline viewing, cuts clips, and has an optional on-device Advanced search.
+Cue is an Android player with built-in search sources: it finds torrents for
+the titles you search, streams them while they download, keeps a local library
+and history, downloads for offline viewing, cuts clips, and has an optional
+on-device Advanced search.
 There is no Cue account and no Cue server that holds your media.
 
 <div align="center">

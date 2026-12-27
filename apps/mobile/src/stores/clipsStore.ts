@@ -5,6 +5,7 @@ import {
   type StateStorage,
 } from "zustand/middleware";
 import { storage } from "@/features/shared/store/storage";
+import { deleteClipFile } from "@/services/clips/ClipService";
 
 // Clips the user made in the player: a moment with a range, a note and a
 // category, and a short video cut out of the source when one was exported.
@@ -81,7 +82,7 @@ interface ClipsState {
 
 export const useClipsStore = create<ClipsState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       clips: [],
       addClip: (clip) => {
         const entry: Clip = {
@@ -92,16 +93,41 @@ export const useClipsStore = create<ClipsState>()(
         set((state) => ({ clips: [entry, ...state.clips] }));
         return entry;
       },
-      removeClip: (id) =>
-        set((state) => ({
-          clips: state.clips.filter((clip) => clip.id !== id),
-        })),
+      removeClip: (id) => {
+        const target = get().clips.find((clip) => clip.id === id);
+        const clips = get().clips.filter((clip) => clip.id !== id);
+        set({ clips });
+        // Remove the Cue clip or photo file and its still too, unless another
+        // clip still points at either file.
+        const paths = new Set<string>();
+        if (target?.path) paths.add(target.path);
+        if (target?.frameUri) paths.add(target.frameUri);
+        for (const path of paths) {
+          if (
+            !clips.some((clip) => clip.path === path || clip.frameUri === path)
+          ) {
+            deleteClipFile(path);
+          }
+        }
+      },
       setFrame: (id, frameUri, frameAt) =>
-        set((state) => ({
-          clips: state.clips.map((clip) =>
+        set((state) => {
+          const target = state.clips.find((clip) => clip.id === id);
+          const clips = state.clips.map((clip) =>
             clip.id === id ? { ...clip, frameUri, frameAt } : clip,
-          ),
-        })),
+          );
+          const oldFrame = target?.frameUri;
+          if (
+            oldFrame &&
+            oldFrame !== frameUri &&
+            !clips.some(
+              (clip) => clip.path === oldFrame || clip.frameUri === oldFrame,
+            )
+          ) {
+            deleteClipFile(oldFrame);
+          }
+          return { clips };
+        }),
       setPath: (id, path, galleryUri) =>
         set((state) => ({
           clips: state.clips.map((clip) =>

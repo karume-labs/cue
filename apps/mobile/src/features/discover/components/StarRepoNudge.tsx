@@ -45,11 +45,22 @@ const StarRepoNudge = () => {
 
       <View className="flex-row items-center gap-2 mt-3">
         <TouchableOpacity
+          onPress={confirmStarred}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="I starred Cue on GitHub"
+          className="flex-1 min-h-10 items-center justify-center rounded-md border border-border bg-muted/50 px-4"
+        >
+          <Text className="text-foreground font-bold text-[13px] leading-[18px]">
+            I starred it
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
           onPress={() => openUrl(REPO_URL)}
           activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel="Star Cue on GitHub"
-          className="flex-1 min-h-10 flex-row items-center justify-center gap-2 rounded-md bg-primary px-3"
+          className="flex-[1.5] min-h-10 flex-row items-center justify-center gap-2 rounded-md bg-primary px-3"
         >
           <Icon
             as={Star}
@@ -58,17 +69,6 @@ const StarRepoNudge = () => {
           />
           <Text className="text-primary-foreground font-bold text-[13px] leading-[18px]">
             Star on GitHub
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={confirmStarred}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityLabel="I starred Cue on GitHub"
-          className="min-h-10 items-center justify-center rounded-md border border-border bg-muted/50 px-4"
-        >
-          <Text className="text-foreground font-bold text-[13px] leading-[18px]">
-            I starred it
           </Text>
         </TouchableOpacity>
       </View>

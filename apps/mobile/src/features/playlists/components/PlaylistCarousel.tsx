@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { ArrowRight, ListVideo } from "lucide-react-native";
 import {
   FlatList,
@@ -9,6 +8,7 @@ import {
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { router } from "@/lib/navigation";
 import type { Playlist } from "@/types/playlist";
 
 const PlaylistCard: React.FC<{ playlist: Playlist }> = ({ playlist }) => {

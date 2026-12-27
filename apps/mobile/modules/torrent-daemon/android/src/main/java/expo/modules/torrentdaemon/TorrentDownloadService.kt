@@ -66,6 +66,7 @@ class TorrentDownloadService : Service() {
     val label: String,
     val state: String,
     val poster: String = "",
+    val fileIndex: Int = -1,
   )
 
   // Live rate and bytes left from the daemon, used for the speed and the
@@ -139,7 +140,7 @@ class TorrentDownloadService : Service() {
     synchronized(entries) {
       val first = entries.values.firstOrNull() ?: return
       foregroundEntryId = first.id
-      val progress = lastProgress[first.id] ?: Daemon.getProgress(first.hash)
+      val progress = lastProgress[first.id] ?: readProgress(first)
       ServiceCompat.startForeground(
         this,
         notifId(first),
@@ -157,7 +158,7 @@ class TorrentDownloadService : Service() {
         val progress = if (entry.state == "paused") {
           lastProgress[entry.id] ?: 0.0
         } else {
-          Daemon.getProgress(entry.hash)
+          readProgress(entry)
         }
 
         if (entry.state != "paused" && progress >= 1.0) {
@@ -185,7 +186,7 @@ class TorrentDownloadService : Service() {
           notifId(first),
           buildProgressNotification(
             first,
-            lastProgress[first.id] ?: Daemon.getProgress(first.hash),
+            lastProgress[first.id] ?: readProgress(first),
             readSpeedInfo(first),
           ),
           ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
@@ -267,12 +268,26 @@ class TorrentDownloadService : Service() {
     return builder.build()
   }
 
+  // Progress of the entry's own file when it pins one episode of a pack.
+  private fun readProgress(entry: DownloadEntry): Double =
+    if (entry.fileIndex >= 0) {
+      Daemon.getFileProgress(entry.hash, entry.fileIndex.toLong())
+    } else {
+      Daemon.getProgress(entry.hash)
+    }
+
   // Reads the daemon stats JSON once per tick. Falls back to zero when the
-  // stats are not ready (queued torrent, stopped daemon).
+  // stats are not ready (queued torrent, stopped daemon). The Go daemon owns
+  // the smoothed rate, shared with the in-app progress poller.
   private fun readSpeedInfo(entry: DownloadEntry): SpeedInfo {
     if (entry.state != "downloading") return SpeedInfo()
     return try {
-      val stats = JSONObject(Daemon.getTorrentStats(entry.hash))
+      val raw = if (entry.fileIndex >= 0) {
+        Daemon.getFileTorrentStats(entry.hash, entry.fileIndex.toLong())
+      } else {
+        Daemon.getTorrentStats(entry.hash)
+      }
+      val stats = JSONObject(raw)
       val speed = stats.optDouble("download_speed", 0.0)
       val total = stats.optDouble("total_bytes", 0.0)
       val done = stats.optDouble("bytes_completed", 0.0)
@@ -441,6 +456,7 @@ class TorrentDownloadService : Service() {
           put("label", entry.label)
           put("state", entry.state)
           put("poster", entry.poster)
+          put("fileIndex", entry.fileIndex)
         },
       )
     }
@@ -464,6 +480,7 @@ class TorrentDownloadService : Service() {
           label = obj.optString("label", ""),
           state = obj.optString("state", "downloading"),
           poster = obj.optString("poster", ""),
+          fileIndex = obj.optInt("fileIndex", -1),
         )
       }.filter { it.id.isNotBlank() && it.hash.isNotBlank() }
     } catch (_: Exception) {

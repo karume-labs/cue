@@ -136,6 +136,26 @@ export const EpisodeRow = memo(
         </TouchableOpacity>
 
         <View className="items-center justify-center gap-2">
+          <HelpTouchable
+            help={HELP.episodePlay(Boolean(notAired))}
+            onPress={notAired ? undefined : onPlay}
+            disabled={loading || notAired}
+            activeOpacity={0.7}
+            accessibilityLabel={
+              notAired
+                ? `Episode ${episode.episodeNumber} has not aired yet`
+                : `Play episode ${episode.episodeNumber}`
+            }
+            className={`size-11 rounded-md items-center justify-center ${notAired ? "bg-muted" : "bg-primary/10"}`}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color={PRIMARY} />
+            ) : notAired ? (
+              <Icon as={Calendar} size={18} className="text-muted-foreground" />
+            ) : (
+              <Icon as={Play} size={18} className="text-primary fill-primary" />
+            )}
+          </HelpTouchable>
           {onToggleWatched && (
             <HelpTouchable
               help={HELP.episodeWatched(Boolean(watched))}
@@ -181,26 +201,6 @@ export const EpisodeRow = memo(
               )}
             </HelpTouchable>
           )}
-          <HelpTouchable
-            help={HELP.episodePlay(Boolean(notAired))}
-            onPress={notAired ? undefined : onPlay}
-            disabled={loading || notAired}
-            activeOpacity={0.7}
-            accessibilityLabel={
-              notAired
-                ? `Episode ${episode.episodeNumber} has not aired yet`
-                : `Play episode ${episode.episodeNumber}`
-            }
-            className={`size-11 rounded-md items-center justify-center ${notAired ? "bg-muted" : "bg-primary/10"}`}
-          >
-            {loading ? (
-              <ActivityIndicator size="small" color={PRIMARY} />
-            ) : notAired ? (
-              <Icon as={Calendar} size={18} className="text-muted-foreground" />
-            ) : (
-              <Icon as={Play} size={18} className="text-primary fill-primary" />
-            )}
-          </HelpTouchable>
         </View>
       </View>
 

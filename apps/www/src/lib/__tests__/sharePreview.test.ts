@@ -22,7 +22,7 @@ describe("OG tags and preview routes", () => {
     expect(route).toEqual({
       valid: true,
       tmdbId: 550,
-      imagePath: "share-card/movie/550",
+      imagePath: "share-card/movie/550?v=3",
       canonicalPath: "movie/550",
       deepLink: "cue://media/movie/550",
       fallbackTitle: "Movie 550",
@@ -66,7 +66,7 @@ describe("OG tags and preview routes", () => {
     expect(tagContent(tags, "og:type")).toBe("video.movie");
     expect(tagContent(tags, "og:url")).toBe("https://cue.karume.one/movie/550");
     expect(tagContent(tags, "og:image")).toBe(
-      "https://cue.karume.one/share-card/movie/550",
+      "https://cue.karume.one/share-card/movie/550?v=3",
     );
     expect(tagContent(tags, "og:image:width")).toBe("1200");
     expect(tagContent(tags, "og:image:height")).toBe("630");
@@ -74,9 +74,65 @@ describe("OG tags and preview routes", () => {
     expect(tagContent(tags, "twitter:card")).toBe("summary_large_image");
     expect(tagContent(tags, "twitter:title")).toBe("Fight Club (1999) · Cue");
     expect(tagContent(tags, "twitter:image")).toBe(
-      "https://cue.karume.one/share-card/movie/550",
+      "https://cue.karume.one/share-card/movie/550?v=3",
     );
     expect(tagContent(tags, "twitter:image:height")).toBe("630");
+  });
+
+  test("a show slug route keeps the slug in canonical show and episode links", () => {
+    const show = tvShareRoute("breaking-bad-1396");
+    expect(show).toEqual({
+      valid: true,
+      tmdbId: 1396,
+      imagePath: "share-card/tv/1396?v=3",
+      canonicalPath: "tv/breaking-bad-1396",
+      deepLink: "cue://media/tv/1396",
+      fallbackTitle: "TV show 1396",
+    });
+
+    const episode = episodeShareRoute("breaking-bad-1396", "s2e3");
+    expect(episode).toEqual({
+      valid: true,
+      tmdbId: 1396,
+      season: 2,
+      episode: 3,
+      imagePath: "share-card/tv/1396/s2e3?v=3",
+      canonicalPath: "tv/breaking-bad-1396/s2e3",
+      deepLink: "cue://media/tv/1396",
+      fallbackTitle: "S2E3",
+    });
+    expect(cardTargetForSegments(["tv", "breaking-bad-1396"])).toEqual({
+      mediaType: "tv",
+      tmdbId: 1396,
+    });
+    expect(cardTargetForSegments(["tv", "breaking-bad-1396", "s2e3"])).toEqual({
+      mediaType: "tv",
+      tmdbId: 1396,
+      season: 2,
+      episode: 3,
+    });
+    expect(tvShareRoute("breaking-bad")).toEqual({
+      valid: false,
+      deepLink: "",
+    });
+    expect(tvShareRoute("-1396")).toEqual({ valid: false, deepLink: "" });
+    expect(tvShareRoute("breaking-bad-0")).toEqual({
+      valid: false,
+      deepLink: "",
+    });
+  });
+
+  test("legacy numeric show links still work", () => {
+    expect(tvShareRoute("1396")).toMatchObject({
+      valid: true,
+      tmdbId: 1396,
+      canonicalPath: "tv/1396",
+    });
+    expect(episodeShareRoute("1396", "s2e3")).toMatchObject({
+      valid: true,
+      tmdbId: 1396,
+      canonicalPath: "tv/1396/s2e3",
+    });
   });
 
   test("an episode route builds the episode label, card path and TV OG tags", () => {
@@ -86,7 +142,7 @@ describe("OG tags and preview routes", () => {
       tmdbId: 1396,
       season: 2,
       episode: 3,
-      imagePath: "share-card/tv/1396/s2e3",
+      imagePath: "share-card/tv/1396/s2e3?v=3",
       canonicalPath: "tv/1396/s2e3",
       deepLink: "cue://media/tv/1396",
       fallbackTitle: "S2E3",
@@ -130,10 +186,10 @@ describe("OG tags and preview routes", () => {
       "https://cue.karume.one/tv/1396/s2e3",
     );
     expect(tagContent(tags, "og:image")).toBe(
-      "https://cue.karume.one/share-card/tv/1396/s2e3",
+      "https://cue.karume.one/share-card/tv/1396/s2e3?v=3",
     );
     expect(tagContent(tags, "twitter:image")).toBe(
-      "https://cue.karume.one/share-card/tv/1396/s2e3",
+      "https://cue.karume.one/share-card/tv/1396/s2e3?v=3",
     );
     expect(tagContent(tags, "og:image:alt")).toBe(
       "Breaking Bad · S2E3 (2008) on Cue",
@@ -164,7 +220,7 @@ describe("OG tags and preview routes", () => {
       start: 120.25,
       end: 138.5,
     });
-    expect(route.imagePath).toBe(`share-card/clip/${token}`);
+    expect(route.imagePath).toBe(`share-card/clip/${token}?v=3`);
     expect(route.canonicalPath).toBe(`clip/${token}`);
     expect(route.deepLink).toBe(
       `cue://reel?shared=${encodeURIComponent(token)}`,
@@ -205,10 +261,10 @@ describe("OG tags and preview routes", () => {
       `https://cue.karume.one/clip/${token}`,
     );
     expect(tagContent(tags, "og:image")).toBe(
-      `https://cue.karume.one/share-card/clip/${token}`,
+      `https://cue.karume.one/share-card/clip/${token}?v=3`,
     );
     expect(tagContent(tags, "twitter:image")).toBe(
-      `https://cue.karume.one/share-card/clip/${token}`,
+      `https://cue.karume.one/share-card/clip/${token}?v=3`,
     );
   });
 
@@ -221,7 +277,7 @@ describe("OG tags and preview routes", () => {
     });
     const route = clipShareRoute(token);
     expect(route.valid).toBe(true);
-    expect(route.imagePath).toBe(`share-card/clip/${token}`);
+    expect(route.imagePath).toBe(`share-card/clip/${token}?v=3`);
 
     const share = openLinkShareMeta({
       clip: route.clip,
@@ -242,7 +298,7 @@ describe("OG tags and preview routes", () => {
       ogType: share.ogType,
     });
     expect(tagContent(tags, "og:image")).toBe(
-      `https://cue.karume.one/share-card/clip/${token}`,
+      `https://cue.karume.one/share-card/clip/${token}?v=3`,
     );
   });
 
@@ -267,11 +323,16 @@ describe("OG tags and preview routes", () => {
       description: share.description,
       canonical: new URL("https://cue.karume.one/clip/not-a-token"),
     });
-    expect(tagContent(tags, "og:image")).toBe("https://cue.karume.one/og.png");
-    expect(tagContent(tags, "twitter:image")).toBe(
-      "https://cue.karume.one/twitter.png",
+    expect(tagContent(tags, "og:image")).toBe(
+      "https://cue.karume.one/og.png?v=3",
     );
-    expect(tagContent(tags, "twitter:image:height")).toBe("600");
+    expect(tagContent(tags, "twitter:image")).toBe(
+      "https://cue.karume.one/twitter.png?v=3",
+    );
+    expect(tagContent(tags, "og:image:width")).toBe("1200");
+    expect(tagContent(tags, "og:image:height")).toBe("630");
+    expect(tagContent(tags, "twitter:image:width")).toBe("1200");
+    expect(tagContent(tags, "twitter:image:height")).toBe("630");
   });
 });
 

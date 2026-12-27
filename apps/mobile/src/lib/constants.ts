@@ -24,7 +24,8 @@ export const EZTV_API_BASE_URLS = [
 
 // Continue Watching - percent of runtime watched before a title is
 // automatically added to / removed from the Continue Watching section.
-export const CONTINUE_WATCHING_MIN_PERCENT = 10;
+// A small cut-in keeps a title that was stopped after a minute in the row.
+export const CONTINUE_WATCHING_MIN_PERCENT = 1;
 export const CONTINUE_WATCHING_MAX_PERCENT = 95; // beyond this = fully watched
 
 export const APP_STORAGE_ID = "cue-app-storage";

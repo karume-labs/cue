@@ -16,10 +16,10 @@ the routine was the same: find a show on one site, find the next season on
 another site, and lose the place where I stopped. Every few months the site I
 used was gone and the routine started again somewhere else.
 
-What I wanted was small: something on my own phone that plays what I point it
-at, remembers my place, and does not ask me to belong to anything. There were
-players that did part of it, and catalogues that did the other part and wanted
-a subscription. Nothing was just the player.
+What I wanted was small: something on my own phone that finds what I ask for,
+plays it, remembers my place, and does not ask me to belong to anything. There
+were players that did part of it, and catalogues that did the other part and
+wanted a subscription. Nothing was just the player.
 
 So Cue is a player. It is not a shop, not a streaming catalogue, and not a
 website. It is the app I wanted, and it is now on my phone.
@@ -32,12 +32,14 @@ website. It is the app I wanted, and it is now on my phone.
 
 ## What Cue is, and what it is not
 
-**Cue is** an Android app that takes a source you give it and plays it, with a
-library, downloads, history, clips and a small handpicked shelf called Cues.
+**Cue is** an Android app that searches its built-in sources and plays the
+result you pick, with a library, downloads, history, clips and a small
+handpicked shelf called Cues.
 
 **Cue is not** a place that stores films. There is no Cue catalogue, no Cue
-cloud, and no Cue account. The app ships empty. What appears in it is what you
-bring.
+cloud, and no Cue account. The app ships with its own search sources, so you
+can type a title and play a result right away. Adding a video file on your phone
+or your own media server in Settings is optional.
 
 That difference matters for everything below. When people say an app like this
 "went down", they usually mean one of three things: the catalogue was shut
@@ -47,11 +49,11 @@ Cue has none of those parts.
 ## How it works
 
 1. **You search for a title.** Cue asks a public metadata service (TMDB) for the
-   poster, the year and the episode list. That is the only lookup Cue makes on
-   its own.
-2. **You pick a source.** Cue looks in public sources and lists what it finds
-   for that title, grouped by episode and with the quality on each row. You tap
-   one. A source is a description of a file and a list of peers who have it.
+   poster, the year and the episode list, and searches its built-in sources for
+   the video.
+2. **You pick a source.** Cue lists the sources it finds for that title, grouped
+   by episode and with the quality on each row. You tap one. A source is a
+   description of a file and a list of peers who have it.
 3. **The phone connects to those peers.** The bytes come straight from the
    people who have the file to your phone. Cue plays the video while the bytes
    arrive, so you can start within seconds. You can also let it download fully
@@ -79,11 +81,11 @@ Not because of a promise. Because there is nothing to take down.
 
 What *can* change is the sources themselves. A source can lose its peers, and
 then that source stops working. That is normal for torrents, and it is not the
-same thing as the app going down: Cue looks in several public sources, so the
+same thing as the app going down: Cue searches several built-in sources, so the
 same title usually still has others.
 
 One honest caveat: Cue does depend on two public things — the metadata lookup
-for posters and episode lists, and the sources you choose. If TMDB stopped
+for posters and episode lists, and the built-in search sources. If TMDB stopped
 answering, posters and episode lists would be missing, but playback and
 everything you already downloaded would keep working.
 
@@ -102,9 +104,9 @@ The trade is that the app must be installed. That is a real cost for you, and I
 think it is the right trade for this kind of app.
 
 **If people would rather pay for convenience**, a server-side version is
-possible: a hosted catalogue, no sources to find, everything ready when you open
-it. I am willing to build that, and paying users are the only way it makes
-sense, because the bandwidth bill becomes real. It is not built today.
+possible: a hosted catalogue, no searching for sources, everything ready when
+you open it. I am willing to build that, and paying users are the only way it
+makes sense, because the bandwidth bill becomes real. It is not built today.
 
 ## How to start watching
 
@@ -115,9 +117,10 @@ sense, because the bandwidth bill becomes real. It is not built today.
 2. **Add a TMDB key.** The app asks for one key on the first screens. It is
    free, and [this guide](/blog/get-tmdb-key) shows every tap.
 3. **Open it and search.** Type a title. Posters and episode lists come from
-   TMDB.
-4. **Pick a source.** Tap the title, then choose a source. Higher seeds and a
-   smaller file size are the usual signs of a good one.
+   TMDB, and Cue searches its built-in sources for the video. You do not need to
+   add a source.
+4. **Pick a source.** Tap the title, then choose one of the sources Cue lists.
+   Higher seeds and a smaller file size are the usual signs of a good one.
 5. **Press play.** The player starts while the file arrives. If the stream
    stutters, give it a few seconds or choose a smaller source.
 6. **Download what you love.** Use Download instead of Play for anything you
@@ -130,7 +133,17 @@ sense, because the bandwidth bill becomes real. It is not built today.
 <Shot
   src={welcome}
   alt="The first screen of the app. The title reads Welcome to Cue, and a Next button sits at the bottom."
-  caption="The first screen after the install. Cue ships empty; what appears in it is what you bring."
+  caption="The first screen after the install. Cue ships with its own search sources, so you can search right away."
 />
+
+## Toasts: what you can tap
+
+A plain toast is a compact line with an icon. It takes only the width its text
+needs, fades on its own and has no tap action. It only reports what happened,
+for example that a download started or a title left Continue Watching.
+
+A toast with a labelled button such as **Undo** is clickable. Tap the toast to
+run that action. Short notes over the player picture are plain notes; they fade
+by themselves and are not buttons.
 
 That is the whole start. No account, no email, no trial.

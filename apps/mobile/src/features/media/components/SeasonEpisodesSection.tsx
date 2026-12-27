@@ -28,26 +28,36 @@ export const SORT_LABELS: Record<SortKey, string> = {
 const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 // Same shape as EpisodeRow: 96 dp still with its episode badge, a title line,
-// the rating and date chips, two overview lines and the two buttons on the
-// right. The layout does not move when the real episodes arrive.
+// the rating and date chips, two overview lines and the three buttons on the
+// right (Play, watched, more). The layout does not move when the real
+// episodes arrive.
 export const EpisodeRowSkeleton = () => (
   <View className="flex-row gap-3 py-3 border-b border-border/40">
-    <View className="size-24">
-      <Skeleton className="size-24 rounded-md" />
-      <Skeleton className="absolute top-1 left-1 h-[22px] w-7 rounded-md" />
-    </View>
-    <View className="flex-1 justify-center gap-1.5">
-      <Skeleton className="h-4 w-3/4 rounded-md" />
-      <View className="flex-row items-center gap-2">
-        <Skeleton className="h-3 w-10 rounded-md" />
-        <Skeleton className="h-3 w-16 rounded-md" />
+    <View className="flex-1 flex-row gap-3">
+      <View className="size-24">
+        <Skeleton className="size-24 rounded-md" />
+        {/* Plain View does the absolute placement: Skeleton puts className on
+            its inner view, so an absolute Skeleton fell below the thumbnail. */}
+        <View className="absolute top-1 left-1">
+          <Skeleton className="h-[22px] w-7 rounded-md bg-foreground/20" />
+        </View>
       </View>
-      <Skeleton className="h-3 w-full rounded-md" />
-      <Skeleton className="h-3 w-5/6 rounded-md" />
+      <View className="flex-1 justify-center">
+        <Skeleton className="h-[22px] w-3/4 rounded-md" />
+        <View className="flex-row items-center gap-2 mt-1">
+          <Skeleton className="h-6 w-14 rounded-md" />
+          <Skeleton className="h-[18px] w-16 rounded-md" />
+        </View>
+        <View className="mt-1">
+          <Skeleton className="h-[18px] w-full rounded-md" />
+          <Skeleton className="h-[18px] w-5/6 rounded-md" />
+        </View>
+      </View>
     </View>
     <View className="items-center justify-center gap-2">
-      <Skeleton className="size-10 rounded-md" />
       <Skeleton className="size-11 rounded-md" />
+      <Skeleton className="size-10 rounded-md" />
+      <Skeleton className="size-10 rounded-md" />
     </View>
   </View>
 );
@@ -195,7 +205,7 @@ export const SeasonEpisodesSection = ({
 
   if (isLoading) {
     return (
-      <View className="px-5">
+      <View>
         {SKELETON_ROWS.map((row) => (
           <EpisodeRowSkeleton key={`skeleton-row-${row}`} />
         ))}
@@ -222,7 +232,7 @@ export const SeasonEpisodesSection = ({
   // screen's scroll view), and the rows it failed to draw left the page blank.
   return (
     <>
-      <View className="px-5">
+      <View>
         {visibleEpisodes.map((episode) => {
           // An episode whose air date is in the future has no source to play or
           // download, so its row offers only the date.
@@ -300,6 +310,11 @@ export const SeasonEpisodesSection = ({
         watched={actionEpisode ? isWatched(actionEpisode) : false}
         shareTitle={movie?.title}
         shareMovie={movie ?? undefined}
+        onPlay={
+          actionEpisode && hasAired(actionEpisode.airDate)
+            ? () => onPlayEpisode(actionEpisode)
+            : undefined
+        }
         onClose={() => setActionEpisode(null)}
         onOpenSources={
           onOpenSources && actionEpisode && hasAired(actionEpisode.airDate)

@@ -1,13 +1,13 @@
-import { router } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { FlatList, TouchableOpacity, View } from "react-native";
 import MovieCard from "@/components/core/MovieCard";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useContinueWatching } from "@/features/discover/hooks/useContinueWatching";
+import { router } from "@/lib/navigation";
 
 const ContinueWatchingCarousel = () => {
-  const { movies, resumeTargets } = useContinueWatching();
+  const { movies, resumeTargets, remove } = useContinueWatching();
 
   if (movies.length === 0) {
     return null;
@@ -40,7 +40,12 @@ const ContinueWatchingCarousel = () => {
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
           <View style={{ width: 180 }}>
-            <MovieCard movie={item} resumeTarget={resumeTargets[item.id]} />
+            <MovieCard
+              movie={item}
+              resumeTarget={resumeTargets[item.id]}
+              showResumeInfo
+              onRemove={() => remove(item.id)}
+            />
           </View>
         )}
         showsHorizontalScrollIndicator={false}

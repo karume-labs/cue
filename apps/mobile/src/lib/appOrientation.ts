@@ -81,28 +81,25 @@ export const lockPlayerOrientation = () => {
   previousPortraitLock = FALLBACK_LOCK;
   const version = ++playerLockVersion;
 
-  const run = async () => {
-    try {
-      const current = await ScreenOrientation.getOrientationLockAsync();
+  // Send the landscape request at once. Reading the old lock first added a
+  // native round trip before the turn, so the player showed in portrait while
+  // it waited. The read goes out beside the request and only sets the lock
+  // that is restored on exit; if it loses the race, portrait up is safe.
+  ScreenOrientation.getOrientationLockAsync()
+    .then((current) => {
       if (!playerActive || version !== playerLockVersion) return;
       previousPortraitLock = isPortraitLock(current) ? current : FALLBACK_LOCK;
-    } catch {
-      if (!playerActive || version !== playerLockVersion) return;
-      previousPortraitLock = FALLBACK_LOCK;
-    }
-    if (!playerActive || version !== playerLockVersion) return;
-    try {
-      await ScreenOrientation.lockAsync(
-        ScreenOrientation.OrientationLock.LANDSCAPE,
-      );
-    } catch (error) {
-      console.warn("[orientation] landscape lock failed", error);
-    }
-    // A leave that happened while the lock was being applied wins.
-    if (!playerActive || version !== playerLockVersion) {
-      ScreenOrientation.lockAsync(previousPortraitLock).catch(() => {});
-    }
-  };
+    })
+    .catch(() => {});
 
-  void run();
+  ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
+    .then(() => {
+      // A leave that happened while the lock was being applied wins.
+      if (!playerActive || version !== playerLockVersion) {
+        ScreenOrientation.lockAsync(previousPortraitLock).catch(() => {});
+      }
+    })
+    .catch((error) => {
+      console.warn("[orientation] landscape lock failed", error);
+    });
 };

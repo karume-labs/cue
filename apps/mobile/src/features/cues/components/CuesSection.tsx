@@ -1,6 +1,6 @@
-import { router } from "expo-router";
 import MediaRow from "@/components/core/MediaRow";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { router } from "@/lib/navigation";
 import { useCuesRow } from "../useCues";
 
 // The one Cues shelf: used on Home and in Library. "See all" opens the Cues

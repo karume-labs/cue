@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { ScrollView, StatusBar, View } from "react-native";
@@ -30,6 +30,7 @@ import { playEpisode } from "@/features/media/services/pickSource/playActions";
 import { pushToPlayer } from "@/features/media/services/pickSource/routeBuilder";
 import { hasAired } from "@/features/media/utils/release";
 import { useAppStore } from "@/features/shared/store/useAppStore";
+import { router } from "@/lib/navigation";
 import { ensureTorrentDaemon } from "@/services/daemon";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import type { MediaType, MovieTorrent, TvEpisode } from "@/types/movie";
@@ -210,6 +211,7 @@ const EpisodeSeasonScreen = () => {
           style={{ flex: 1 }}
           contentContainerStyle={{
             paddingTop: 12,
+            paddingHorizontal: 20,
             paddingBottom: insets.bottom + 24,
           }}
           scrollEnabled={false}
@@ -250,6 +252,7 @@ const EpisodeSeasonScreen = () => {
           style={{ flex: 1 }}
           contentContainerStyle={{
             paddingTop: 12,
+            paddingHorizontal: 20,
             paddingBottom: insets.bottom + 24,
           }}
           showsVerticalScrollIndicator={false}

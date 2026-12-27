@@ -162,88 +162,93 @@ const FilterBottomSheetButton = ({
           backgroundColor: colors.border,
         }}
       >
-        <BottomSheetScrollView
-          contentContainerStyle={{
-            paddingHorizontal: 24,
-            paddingBottom: sheetBottom,
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="flex-row items-center justify-between mb-6 mt-2">
-            <Text variant="title" className="text-foreground">
-              Filters
-            </Text>
-            <TouchableOpacity onPress={handleReset}>
-              <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
-                Reset
+        <View style={{ flex: 1, paddingBottom: sheetBottom }}>
+          <BottomSheetScrollView
+            contentContainerStyle={{
+              paddingHorizontal: 24,
+              paddingBottom: 16,
+            }}
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="flex-row items-center justify-between mb-6 mt-2">
+              <Text variant="title" className="text-foreground">
+                Filters
+              </Text>
+              <TouchableOpacity onPress={handleReset}>
+                <Text className="text-muted-foreground text-[15px] leading-[22px] font-medium">
+                  Reset
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Section label="Availability">
+              <View className="flex-row items-center justify-between py-1">
+                <Text className="text-foreground/80 text-[15px] leading-[22px]">
+                  Offline only
+                </Text>
+                <Switch
+                  checked={draft.offlineOnly}
+                  onCheckedChange={(val) =>
+                    setDraft((p) => ({ ...p, offlineOnly: val }))
+                  }
+                />
+              </View>
+            </Section>
+
+            <Section label="Sort by">
+              <View className="flex-row gap-x-2 gap-y-1 flex-wrap">
+                {SORT_OPTIONS.map((opt) => (
+                  <Chip
+                    key={opt.value}
+                    label={opt.label}
+                    selected={draft.sortBy === opt.value}
+                    onPress={() =>
+                      setDraft((p) => ({ ...p, sortBy: opt.value }))
+                    }
+                  />
+                ))}
+              </View>
+            </Section>
+
+            <Section label="Download state">
+              <View className="flex-row gap-x-2 gap-y-1 flex-wrap">
+                {DOWNLOAD_STATES.map((opt) => (
+                  <Chip
+                    key={opt.value}
+                    label={opt.label}
+                    selected={draft.downloadStates.includes(opt.value)}
+                    onPress={() => toggleDownloadState(opt.value)}
+                  />
+                ))}
+              </View>
+            </Section>
+
+            <Section label="Genre">
+              <View className="flex-row gap-x-2 gap-y-1 flex-wrap">
+                {GENRES.map((genre) => (
+                  <Chip
+                    key={genre}
+                    label={genre}
+                    selected={draft.genres.includes(genre)}
+                    onPress={() => toggleGenre(genre)}
+                  />
+                ))}
+              </View>
+            </Section>
+          </BottomSheetScrollView>
+          <View className="border-t border-border/40 px-6 pt-3">
+            <TouchableOpacity
+              onPress={handleApply}
+              className="h-12 bg-primary rounded-md items-center justify-center"
+            >
+              <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
+                {draftCount > 0
+                  ? `Apply ${draftCount} filter${draftCount > 1 ? "s" : ""}`
+                  : "Apply"}
               </Text>
             </TouchableOpacity>
           </View>
-
-          <Section label="Availability">
-            <View className="flex-row items-center justify-between py-1">
-              <Text className="text-foreground/80 text-[15px] leading-[22px]">
-                Offline only
-              </Text>
-              <Switch
-                checked={draft.offlineOnly}
-                onCheckedChange={(val) =>
-                  setDraft((p) => ({ ...p, offlineOnly: val }))
-                }
-              />
-            </View>
-          </Section>
-
-          <Section label="Sort by">
-            <View className="flex-row gap-x-2 gap-y-1 flex-wrap">
-              {SORT_OPTIONS.map((opt) => (
-                <Chip
-                  key={opt.value}
-                  label={opt.label}
-                  selected={draft.sortBy === opt.value}
-                  onPress={() => setDraft((p) => ({ ...p, sortBy: opt.value }))}
-                />
-              ))}
-            </View>
-          </Section>
-
-          <Section label="Download state">
-            <View className="flex-row gap-x-2 gap-y-1 flex-wrap">
-              {DOWNLOAD_STATES.map((opt) => (
-                <Chip
-                  key={opt.value}
-                  label={opt.label}
-                  selected={draft.downloadStates.includes(opt.value)}
-                  onPress={() => toggleDownloadState(opt.value)}
-                />
-              ))}
-            </View>
-          </Section>
-
-          <Section label="Genre">
-            <View className="flex-row gap-x-2 gap-y-1 flex-wrap">
-              {GENRES.map((genre) => (
-                <Chip
-                  key={genre}
-                  label={genre}
-                  selected={draft.genres.includes(genre)}
-                  onPress={() => toggleGenre(genre)}
-                />
-              ))}
-            </View>
-          </Section>
-
-          <TouchableOpacity
-            onPress={handleApply}
-            className="h-12 bg-primary rounded-md items-center justify-center mt-2"
-          >
-            <Text className="text-primary-foreground font-bold text-[15px] leading-[22px]">
-              {draftCount > 0
-                ? `Apply ${draftCount} filter${draftCount > 1 ? "s" : ""}`
-                : "Apply"}
-            </Text>
-          </TouchableOpacity>
-        </BottomSheetScrollView>
+        </View>
       </BottomSheetModal>
     </View>
   );

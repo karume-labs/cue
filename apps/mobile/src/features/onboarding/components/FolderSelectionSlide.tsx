@@ -1,4 +1,11 @@
-import { Check, Clapperboard, FolderOpen, Save } from "lucide-react-native";
+import {
+  Check,
+  Clapperboard,
+  FolderOpen,
+  Image as ImageIcon,
+  Save,
+  Scissors,
+} from "lucide-react-native";
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { View } from "react-native";
 import { Icon } from "@/components/ui/icon";
@@ -55,6 +62,24 @@ export const FolderSelectionSlide = forwardRef<
             </Text>
             <Text className="text-[15px] leading-[22px] text-muted-foreground">
               downloaded movies &amp; shows
+            </Text>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <Icon as={Scissors} size={14} className="text-primary" />
+            <Text className="text-[15px] leading-[22px] font-medium text-foreground">
+              clips/
+            </Text>
+            <Text className="text-[15px] leading-[22px] text-muted-foreground">
+              saved video clips
+            </Text>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <Icon as={ImageIcon} size={14} className="text-primary" />
+            <Text className="text-[15px] leading-[22px] font-medium text-foreground">
+              photos/
+            </Text>
+            <Text className="text-[15px] leading-[22px] text-muted-foreground">
+              saved photos
             </Text>
           </View>
           <View className="flex-row items-center gap-2">

@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { Bookmark, ChevronLeft, Share2 } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { RefreshControl, ScrollView, StatusBar, View } from "react-native";
@@ -36,6 +36,7 @@ import {
   CONTINUE_WATCHING_MIN_PERCENT,
 } from "@/lib/constants";
 import { useDebounceCallback } from "@/lib/hooks/useDebounceCallback";
+import { router } from "@/lib/navigation";
 import { mediaPath, shareMedia } from "@/lib/share";
 import { ExportService } from "@/services/ExportService";
 import type { MediaType } from "@/types/movie";
@@ -93,6 +94,7 @@ const MediaDetailScreen = () => {
     toast(
       wasSaved ? "Removed from your library" : "Added to your library",
       wasSaved ? "info" : "success",
+      { label: "Undo", onPress: () => toggleBookmark(movie) },
     );
   }, 300);
 
@@ -218,7 +220,13 @@ const MediaDetailScreen = () => {
           onPress={() =>
             void shareMedia({
               title: movie.title,
-              path: mediaPath(movie.mediaType, movie.tmdbId),
+              path: mediaPath(
+                movie.mediaType,
+                movie.tmdbId,
+                undefined,
+                undefined,
+                movie.title,
+              ),
               note: movie.year ? `${movie.year}` : undefined,
             })
           }
@@ -248,8 +256,9 @@ const MediaDetailScreen = () => {
       </View>
 
       <ScrollView
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom }}
+        contentContainerStyle={{ paddingBottom: 24 }}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
@@ -262,24 +271,6 @@ const MediaDetailScreen = () => {
         <MediaHero movie={movie} />
 
         <View className="px-5 pt-6 pb-16">
-          <View className="flex-row gap-3 mb-8">
-            <MediaPrimaryAction
-              movie={movie}
-              activeDownload={activeDownload}
-              pausedDownload={pausedDownload}
-              completeDownloads={completeDownloads}
-              progress={progress}
-              isPlayLoading={isPlayLoading}
-              isDownloadLoading={isDownloadLoading}
-              playLabel={primaryPlayLabel}
-              playDisabled={primaryPlayDisabled}
-              onPrimaryPlay={handlePrimaryPlay}
-              onDownloadPress={handleDownloadPress}
-              reminderSet={reminderSet}
-              onToggleReminder={() => void handleToggleReminder()}
-            />
-          </View>
-
           {progress > CONTINUE_WATCHING_MIN_PERCENT &&
             progress < CONTINUE_WATCHING_MAX_PERCENT && (
               <ContinueWatchingProgress progress={progress} />
@@ -326,6 +317,29 @@ const MediaDetailScreen = () => {
           </View>
         )}
       </ScrollView>
+      {/* The main actions stay pinned to the bottom of the screen. */}
+      <View
+        className="border-t border-border/40 bg-background px-5 pt-3"
+        style={{ paddingBottom: insets.bottom + 12 }}
+      >
+        <View className="flex-row gap-3">
+          <MediaPrimaryAction
+            movie={movie}
+            activeDownload={activeDownload}
+            pausedDownload={pausedDownload}
+            completeDownloads={completeDownloads}
+            progress={progress}
+            isPlayLoading={isPlayLoading}
+            isDownloadLoading={isDownloadLoading}
+            playLabel={primaryPlayLabel}
+            playDisabled={primaryPlayDisabled}
+            onPrimaryPlay={handlePrimaryPlay}
+            onDownloadPress={handleDownloadPress}
+            reminderSet={reminderSet}
+            onToggleReminder={() => void handleToggleReminder()}
+          />
+        </View>
+      </View>
       <MessageSheet
         open={exportResult != null}
         title={exportResult?.title ?? ""}

@@ -1,7 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
-import { Bookmark, CheckCircle, Download, Play } from "lucide-react-native";
+import { Bookmark, CheckCircle, Download, Play, X } from "lucide-react-native";
 import { memo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,12 +12,16 @@ import { RatingBadge } from "@/components/core/RatingBadge";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { episodeLabel } from "@/features/clips/groupByMedia";
 import CueBadge, { NewEpisodeBadge } from "@/features/cues/CueBadge";
 import { isNewEpisode } from "@/features/cues/newEpisode";
 import { useCueMenu } from "@/features/cues/useCueMenu";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
-import { findLocalEpisodeDownload } from "@/features/media/services/pickSource/nextEpisode";
+import {
+  findLocalEpisodeDownload,
+  watchKeyFor,
+} from "@/features/media/services/pickSource/nextEpisode";
 import {
   playEpisode,
   playMovie,
@@ -34,6 +37,7 @@ import {
   CONTINUE_WATCHING_MAX_PERCENT,
   CONTINUE_WATCHING_MIN_PERCENT,
 } from "@/lib/constants";
+import { router } from "@/lib/navigation";
 import { useThemeColors } from "@/lib/useThemeColors";
 import type { Movie } from "@/types/movie";
 
@@ -49,6 +53,10 @@ interface MovieCardProps {
   isCue?: boolean;
   /** For in-progress shows: the exact episode to resume directly. */
   resumeTarget?: ResumeTarget;
+  /** Shows the episode label and watched percent, used by Continue Watching cards. */
+  showResumeInfo?: boolean;
+  /** Shows a remove button, used by the Continue Watching rows. */
+  onRemove?: () => void;
 }
 
 // The card is a fixed 2:3 poster. A height in pixels is passed where the
@@ -61,29 +69,49 @@ export const SkeletonCard = ({ height }: { height?: number }) => {
         className={`w-full rounded-md ${height ? "" : "aspect-2/3"}`}
         style={height ? { height } : undefined}
       />
-      {/* Same inner layout as the loaded card: title lines, year + rating,
-          and the two quick-action buttons at the bottom. */}
+      {/* Same inner layout as the loaded card: bookmark, title lines,
+          year + rating, and the two quick-action buttons at the bottom. */}
+      <View
+        pointerEvents="none"
+        className="absolute top-2.5 right-2.5 size-9 rounded-md bg-background/25"
+      />
       <View
         pointerEvents="none"
         className="absolute inset-0 justify-end px-3 pb-3 gap-1.5"
       >
-        <View className="h-4 w-4/5 rounded-md bg-background/25" />
+        <View className="gap-1">
+          <View className="h-[14px] w-4/5 rounded-md bg-background/25" />
+          <View className="h-[14px] w-3/5 rounded-md bg-background/25" />
+        </View>
         <View className="flex-row items-center justify-between">
-          <View className="h-3 w-10 rounded-md bg-background/25" />
-          <View className="h-4 w-8 rounded-md bg-background/25" />
+          <View className="h-[18px] w-10 rounded-md bg-background/25" />
+          <View className="h-6 w-11 rounded-md bg-background/25" />
         </View>
         <View className="flex-row gap-2 mt-0.5">
           <View className="h-9 flex-1 rounded-md bg-background/25" />
-          <View className="h-9 flex-1 rounded-md bg-background/25" />
+          <View className="h-9 flex-[1.5] rounded-md bg-background/25" />
         </View>
       </View>
     </View>
   );
 };
 
-const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
+const MovieCard = ({
+  movie,
+  onPress,
+  resumeTarget,
+  showResumeInfo,
+  isCue,
+  onRemove,
+}: MovieCardProps) => {
   const colors = useThemeColors();
   const openPickMenu = useCueMenu();
+  // A show card reads the episode it resumes, not the show-level mirror, so
+  // the bar matches the episode the Play button opens.
+  const progressKey =
+    resumeTarget && movie.mediaType === "tv"
+      ? watchKeyFor(movie.id, resumeTarget.season, resumeTarget.episode)
+      : movie.id;
   // One narrow selector per slice: a download progress tick now re-renders
   // only the card for that download, not every card in every row. The strings
   // keep the value primitive so unrelated updates compare equal.
@@ -118,19 +146,41 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
     return pausedProgress != null ? `paused:${pausedProgress}` : "";
   });
   const currentTime = useAppStore(
-    (state) => state.watchHistory[movie.id]?.currentTime || 0,
+    (state) => state.watchHistory[progressKey]?.currentTime || 0,
   );
   // Spinner on Watch/Resume while an episode source is still being resolved.
   const [isResolving, setIsResolving] = useState(false);
   const resolvingRef = useRef(false);
+  // Narrow cards (for example the 132 px Explore row) keep only the year next
+  // to the rating, so the rating badge is never pushed off the card edge.
+  const [cardWidth, setCardWidth] = useState(0);
+  const showRuntime = movie.runtime > 0 && cardWidth >= 168;
+  const newEpisode = isNewEpisode(movie);
+  const hasTopLeftBadge = Boolean(isCue || newEpisode);
 
   const isOffline = completeDownloadId != null;
   const isBusyDownloading = activeDownloadView.length > 0;
   const downloadProgress = isBusyDownloading
     ? Number(activeDownloadView.split(":")[1])
     : undefined;
-  const duration = movie.runtime * 60;
+  // TV records without a runtime use the same 45-minute episode fallback as
+  // Continue Watching, so their progress bar still shows.
+  const duration =
+    movie.runtime > 0
+      ? movie.runtime * 60
+      : movie.mediaType === "tv"
+        ? 45 * 60
+        : 0;
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const resumeEpisode =
+    resumeTarget && movie.mediaType === "tv"
+      ? episodeLabel(resumeTarget.season, resumeTarget.episode)
+      : null;
+  const resumeInfo = showResumeInfo
+    ? [resumeEpisode, `${Math.round(progress)}% watched`]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
   const releaseYear = movie.year ? movie.year.toString() : "";
 
   const isInProgress =
@@ -220,6 +270,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
     toast(
       saved ? "Removed from your library" : "Added to your library",
       saved ? "info" : "success",
+      { label: "Undo", onPress: () => toggleBookmark(movie) },
     );
   };
 
@@ -239,12 +290,35 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
         source={coverUri ? { uri: coverUri } : undefined}
         className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted"
         resizeMode="cover"
+        onLayout={(event) => {
+          const nextWidth = event.nativeEvent.layout.width;
+          setCardWidth((current) =>
+            current === nextWidth ? current : nextWidth,
+          );
+        }}
       >
-        {(isCue || isNewEpisode(movie)) && (
-          <View className="absolute top-2 left-2 z-10 flex-row flex-wrap gap-1 max-w-[80%]">
+        {hasTopLeftBadge && (
+          <View
+            className={`absolute ${onRemove ? "top-12" : "top-2.5"} left-2.5 z-10 flex-row flex-wrap gap-1 max-w-[80%]`}
+          >
             {isCue && <CueBadge />}
-            {isNewEpisode(movie) && <NewEpisodeBadge />}
+            {newEpisode && <NewEpisodeBadge />}
           </View>
+        )}
+        {onRemove && (
+          <HelpTouchable
+            help={HELP.continueRemove}
+            onPress={(event) => {
+              event.stopPropagation?.();
+              onRemove();
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Remove ${movie.title} from Continue Watching`}
+            className="absolute top-2.5 left-2.5 z-20 size-9 rounded-md items-center justify-center border bg-black/40 border-border/20"
+          >
+            <Icon as={X} size={16} className="text-white" />
+          </HelpTouchable>
         )}
         {/* Gradient scrim - must use native LinearGradient, so raw hex values needed */}
         <LinearGradient
@@ -261,7 +335,9 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
 
         {/* Watched badge */}
         {isWatched && (
-          <View className="absolute top-2.5 left-2.5 size-6 rounded-md bg-black/40 border border-border/20 items-center justify-center">
+          <View
+            className={`absolute ${onRemove ? "top-14" : hasTopLeftBadge ? "top-12" : "top-2.5"} left-2.5 size-6 rounded-md bg-black/40 border border-border/20 items-center justify-center`}
+          >
             <Icon
               as={CheckCircle}
               size={13}
@@ -289,6 +365,16 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
 
         {/* Content */}
         <View className="px-3 pb-3 gap-1.5">
+          {resumeInfo ? (
+            <View className="self-start rounded-sm bg-black/55 px-1.5 py-0.5">
+              <Text
+                numberOfLines={1}
+                className="text-white text-[11px] leading-[15px] font-semibold"
+              >
+                {resumeInfo}
+              </Text>
+            </View>
+          ) : null}
           <Text
             className="text-white font-semibold text-[13px] leading-[18px]"
             style={{
@@ -303,22 +389,25 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
             {movie.title}
           </Text>
 
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-1.5">
-              <Text className="text-white/80 text-[13px] leading-[18px] font-medium">
-                {releaseYear}
-              </Text>
-              {movie.runtime > 0 && (
+          <View className="flex-row items-center gap-2">
+            <Text
+              numberOfLines={1}
+              className="min-w-0 flex-1 text-white/80 text-[13px] leading-[18px] font-medium"
+            >
+              {releaseYear}
+              {showRuntime && (
                 <>
-                  <Text className="text-white/40 text-[13px] leading-[18px]">
-                    •
-                  </Text>
+                  {releaseYear ? (
+                    <Text className="text-white/40 text-[13px] leading-[18px]">
+                      {" • "}
+                    </Text>
+                  ) : null}
                   <Text className="text-foreground/80 text-[13px] leading-[18px] font-medium">
                     {Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m
                   </Text>
                 </>
               )}
-            </View>
+            </Text>
             <RatingBadge rating={movie.rating} />
           </View>
 
@@ -371,7 +460,7 @@ const MovieCard = ({ movie, onPress, resumeTarget, isCue }: MovieCardProps) => {
                       ? "Resume"
                       : "Watch"
               }
-              className="h-9 flex-1 items-center justify-center bg-primary rounded-md"
+              className="h-9 flex-[1.5] items-center justify-center bg-primary rounded-md"
             >
               {isResolving ? (
                 <ActivityIndicator

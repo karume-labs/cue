@@ -1,25 +1,29 @@
 <!doctype html>
 <!--
-  The source of the two share cards in public/: og.png (1200x630, what Open
-  Graph and Facebook ask for) and twitter.png (1200x600, what X's
-  summary_large_image asks for - the same card 30px shorter).
+  The source of the two default share cards in public/: og.png and twitter.png.
+  Both are 1200x630 and match the brand card the share-card route draws when a
+  link has no TMDB poster. The shared movie, show, episode and clip cards are
+  drawn per request from src/lib/shareCard.ts with the same banner.
 
-  To make them again: serve this directory, open `/og.html` for the Open Graph
-  one and `/og.html?h=600` for the Twitter one, screenshot the card, and crop
-  the capture to 1200x<h> before saving it over the file in public/. The card
-  is the only thing on the page, so the crop is always from the top-left
-  corner. This file is not a route and is never built - it exists so the PNGs
-  can be regenerated from the brand tokens instead of guessed at.
+  To make them again: serve the apps/www directory, open `/og.html`, screenshot
+  the `.card` element, and save it over both public/og.png and public/twitter.png.
+  The card fills the 1200x630 page, so the capture needs no crop.
 
-  Colours and the font stacks are copied from src/styles/global.css on
-  purpose. The site loads no webfonts, so `Rye` and `Inter` fall back here
-  exactly as they do on the landing page: the card and the page should not
-  disagree about what the brand looks like.
+  Colours and sizes are copied from src/lib/shareCard.ts on purpose: the static
+  cards and the per-link cards must not disagree about what the brand looks
+  like. The `Cue` and `Karume Labs` marks are the same files the share-card
+  route embeds, trimmed from the clip watermark logos.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Pennywise - Open Graph image</title>
+    <title>Cue - Open Graph image</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
     <style>
       * {
         margin: 0;
@@ -28,89 +32,116 @@
       }
 
       body {
-        background: #0d0d0d;
+        background: #0a0a0b;
       }
 
       .card {
         width: 1200px;
         height: 630px;
         display: flex;
-        align-items: center;
-        gap: 56px;
-        padding: 0 88px;
-        background: #0d0d0d;
-        /* Flat, not a gradient: the repo forbids them, and a hairline keeps
-           the card from bleeding into a dark feed background. */
-        border: 2px solid #2a251f;
-      }
-
-      /* The mark is a 256px square whose coin only covers the middle 190px,
-         so the ring is drawn on a wrapper and the artwork is scaled up inside
-         it. Bordered directly, the gap between coin and ring reads as a
-         mistake rather than a halo. */
-      .mark {
-        width: 240px;
-        height: 240px;
-        flex: none;
+        flex-direction: column;
+        background: #0a0a0b;
+        color: #ffffff;
         overflow: hidden;
-        border-radius: 50%;
-        border: 2px solid #2a251f;
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
       }
 
-      .mark img {
-        width: 318px;
-        height: 318px;
-        margin: -41px;
-        display: block;
-      }
-
-      .copy {
+      .art {
+        height: 534px;
         display: flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
       }
 
       .name {
-        font: 500 26px/1 "Inter", ui-sans-serif, system-ui, sans-serif;
-        letter-spacing: 0.35em;
-        text-transform: uppercase;
-        color: #d38b4f;
+        font-size: 108px;
+        font-weight: 800;
+        line-height: 1;
       }
 
       .tagline {
-        max-width: 720px;
-        margin-top: 26px;
-        font: 400 64px/1.15 "Rye", "Inter", ui-serif, Georgia, serif;
-        color: #ede3ce;
+        font-size: 36px;
+        color: #a78bfa;
       }
 
       .meta {
-        margin-top: 30px;
-        font: 400 25px/1.4 "Inter", ui-sans-serif, system-ui, sans-serif;
-        color: #a89e8b;
+        font-size: 24px;
+        color: #a1a1aa;
+      }
+
+      .banner {
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 44px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        background: #0a0a0b;
+      }
+
+      .side {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand {
+        font-size: 30px;
+        font-weight: 800;
+      }
+
+      .studio {
+        font-size: 24px;
+        font-weight: 600;
+        color: #a78bfa;
+      }
+
+      .site {
+        font-size: 22px;
+        color: #a1a1aa;
+      }
+
+      .cue-mark {
+        width: 40px;
+        height: 40px;
+        display: block;
+      }
+
+      .studio-mark {
+        width: 44px;
+        height: 42px;
+        display: block;
       }
     </style>
   </head>
   <body>
     <div class="card">
-      <div class="mark">
-        <img
-          src="public/logo.png"
-          alt="Pennywise: a copper coin engraved with a grinning clown"
-        />
+      <div class="art">
+        <p class="name">Cue</p>
+        <p class="tagline">Your shows. Your sources. Your phone.</p>
+        <p class="meta">Open in Cue to watch shared movies, shows and clips.</p>
       </div>
-      <div class="copy">
-        <p class="name">Pennywise</p>
-        <p class="tagline">Your money, understood - on your device.</p>
-        <p class="meta">Android · works offline · no sign-up</p>
+      <div class="banner">
+        <div class="side">
+          <img
+            class="cue-mark"
+            src="src/assets/share/cue.png"
+            alt="Cue logo"
+          />
+          <span class="brand">Cue</span>
+        </div>
+        <span class="site">https://cue.karume.one</span>
+        <div class="side">
+          <span class="studio">Karume Labs</span>
+          <img
+            class="studio-mark"
+            src="src/assets/share/karume-labs.png"
+            alt="Karume Labs logo"
+          />
+        </div>
       </div>
     </div>
-    <script>
-      // `?h=600` shortens the card for the Twitter crop. Without it the card
-      // keeps the 630px Open Graph height from the stylesheet.
-      const height = new URLSearchParams(location.search).get("h");
-      if (height) {
-        document.querySelector(".card").style.height = `${height}px`;
-      }
-    </script>
   </body>
 </html>

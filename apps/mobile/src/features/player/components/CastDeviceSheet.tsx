@@ -68,61 +68,67 @@ const CastDeviceSheet = forwardRef<BottomSheetModal, CastDeviceSheetProps>(
         onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
       >
         <BottomSheetView
-          style={{ paddingHorizontal: 24, paddingBottom: sheetBottom }}
+          style={{
+            flex: 1,
+            paddingHorizontal: 24,
+            paddingBottom: sheetBottom,
+          }}
         >
-          <Text className="text-[22px] leading-[28px] font-bold text-foreground mb-1">
-            Cast to a TV
-          </Text>
-          <Text className="text-[13px] leading-[18px] text-muted-foreground mb-5">
-            The phone and the TV must be on the same Wi-Fi.
-          </Text>
+          <View className="flex-1">
+            <Text className="text-[22px] leading-[28px] font-bold text-foreground mb-1">
+              Cast to a TV
+            </Text>
+            <Text className="text-[13px] leading-[18px] text-muted-foreground mb-5">
+              The phone and the TV must be on the same Wi-Fi.
+            </Text>
 
-          {devices.length === 0 ? (
-            <View className="items-center gap-2 py-8">
-              <Icon as={Cast} size={22} className="text-muted-foreground" />
-              <Text className="text-[15px] leading-[22px] text-foreground text-center">
-                No TVs found yet
-              </Text>
-              <Text className="text-[13px] leading-[18px] text-muted-foreground text-center">
-                Turn the TV on, or open the Cast app on it, then try again.
-              </Text>
-            </View>
-          ) : (
-            <View className="overflow-hidden rounded-md border border-border/50">
-              {devices.map((device, index) => {
-                const selected = currentDeviceId === device.deviceId;
-                return (
-                  <TouchableOpacity
-                    key={device.deviceId}
-                    onPress={() => onSelectDevice(device.deviceId)}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Cast to ${device.friendlyName}`}
-                    className={`flex-row items-center gap-3 px-4 py-3.5 ${
-                      index > 0 ? "border-t border-border/40" : ""
-                    } ${selected ? "bg-accent" : "bg-muted/20"}`}
-                  >
-                    <Icon as={Tv} size={20} className="text-foreground" />
-                    <View className="flex-1">
-                      <Text className="text-[15px] leading-[22px] font-medium text-foreground">
-                        {device.friendlyName}
-                      </Text>
-                      {device.modelName ? (
-                        <Text className="text-[13px] leading-[18px] text-muted-foreground mt-0.5">
-                          {device.modelName}
+            {devices.length === 0 ? (
+              <View className="items-center gap-2 py-8">
+                <Icon as={Cast} size={22} className="text-muted-foreground" />
+                <Text className="text-[15px] leading-[22px] text-foreground text-center">
+                  No TVs found yet
+                </Text>
+                <Text className="text-[13px] leading-[18px] text-muted-foreground text-center">
+                  Turn the TV on, or open the Cast app on it, then try again.
+                </Text>
+              </View>
+            ) : (
+              <View className="overflow-hidden rounded-md border border-border/50">
+                {devices.map((device, index) => {
+                  const selected = currentDeviceId === device.deviceId;
+                  return (
+                    <TouchableOpacity
+                      key={device.deviceId}
+                      onPress={() => onSelectDevice(device.deviceId)}
+                      activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Cast to ${device.friendlyName}`}
+                      className={`flex-row items-center gap-3 px-4 py-3.5 ${
+                        index > 0 ? "border-t border-border/40" : ""
+                      } ${selected ? "bg-accent" : "bg-muted/20"}`}
+                    >
+                      <Icon as={Tv} size={20} className="text-foreground" />
+                      <View className="flex-1">
+                        <Text className="text-[15px] leading-[22px] font-medium text-foreground">
+                          {device.friendlyName}
                         </Text>
-                      ) : null}
-                    </View>
-                    {selected && (
-                      <View className="bg-primary rounded-md size-5 items-center justify-center">
-                        <Check size={13} color={BACKGROUND} strokeWidth={3} />
+                        {device.modelName ? (
+                          <Text className="text-[13px] leading-[18px] text-muted-foreground mt-0.5">
+                            {device.modelName}
+                          </Text>
+                        ) : null}
                       </View>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          )}
+                      {selected && (
+                        <View className="bg-primary rounded-md size-5 items-center justify-center">
+                          <Check size={13} color={BACKGROUND} strokeWidth={3} />
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </View>
 
           {currentDeviceId && (
             <TouchableOpacity
@@ -130,14 +136,10 @@ const CastDeviceSheet = forwardRef<BottomSheetModal, CastDeviceSheetProps>(
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel="Stop casting"
-              className="mt-5 flex-row items-center gap-3 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3.5"
+              className="mt-3 flex-row items-center gap-3 rounded-md border border-primary/25 bg-primary/15 px-4 py-3.5"
             >
-              <Icon
-                as={Square}
-                size={16}
-                className="text-red-400 fill-red-400"
-              />
-              <Text className="text-[15px] leading-[22px] font-semibold text-red-400">
+              <Icon as={Square} size={16} className="text-primary/70" />
+              <Text className="text-[15px] leading-[22px] font-semibold text-primary/70">
                 Stop casting
                 {currentDeviceName ? ` to ${currentDeviceName}` : ""}
               </Text>

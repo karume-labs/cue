@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router } from "@/lib/navigation";
 import type { Movie } from "@/types/movie";
 
 export interface QueueEntry {
@@ -7,6 +7,8 @@ export interface QueueEntry {
   episode?: number;
 }
 
+// Navigation only: the player locks landscape at mount, not here, so the
+// screen that starts the navigation never rotates before the player opens.
 export const pushToPlayer = (
   movie: Movie,
   params: {

@@ -52,7 +52,7 @@ bun run www        # astro dev on http://localhost:4321
 bun run www:build  # static build into apps/www/dist
 ```
 
-Pages: the landing page, `/blog` and `/blog/<slug>` from
+Pages: the landing page, `/blogs` and `/blogs/<slug>` from
 `apps/www/src/content/blog`, and `/privacy`, `/terms`, `/copyright` rendered
 from the markdown in `docs/`.
 
@@ -62,3 +62,9 @@ from the markdown in `docs/`.
 bun run typecheck  # tsc for the app, astro check for the site
 bun run lint       # biome
 ```
+
+## License
+
+Copyright (c) 2026 karume-labs.
+
+This project is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0). See the [LICENSE](LICENSE) file for the full terms, including the restriction on AI training.

@@ -14,12 +14,14 @@ import brightness from "@/assets/blog/the-player/player-brightness.webp";
 import volume from "@/assets/blog/the-player/player-volume.webp";
 import scrub from "@/assets/blog/the-player/player-scrub.webp";
 import longPress from "@/assets/blog/the-player/player-long-press.webp";
+import episodesSheet from "@/assets/blog/the-player/player-episodes-sheet.webp";
+import earlierEpisodes from "@/assets/blog/the-player/player-earlier-episodes.webp";
 
 The Cue player is one screen with two sets of controls: the buttons that fade
 in over the picture, and the gestures that work on the picture itself. This
-guide shows both. Every screenshot below comes from Cue 1.0.8 on an Android
-phone held sideways. The labels, lines and numbers were added to the pictures
-after the screenshots were taken.
+guide shows both. The screenshots below come from Cue on an Android phone held
+sideways. The labels, lines and numbers were added to the pictures after the
+screenshots were taken.
 
 ## The screen, labelled
 
@@ -48,6 +50,8 @@ clear.
   it. The icon changes to show the next choice. Pinching the picture does the
   same thing.
 - **Subtitles** opens the subtitle track list, sync delay and position controls.
+- **Reels view** switches between the player and the reels view. It opens the
+  reel on a clip from this title when one exists.
 - **Play / Pause** sits in the middle. At the end of a video it becomes
   **Watch again**.
 - **Elapsed time** sits at the left of the bottom bar.
@@ -55,9 +59,45 @@ clear.
 - **Time left / total** sits at the right. Tap it to switch between the time
   left and the full duration.
 
-When the episode has saved clips, two more small buttons appear
-in the bottom bar: **Prev clip** and **Next clip**. They jump to the previous or
-next saved mark.
+Two small buttons sit in the bottom bar: **Prev clip** and **Next clip**. They
+jump to the previous or next saved mark. They stay on screen in every episode:
+when there is no clip to jump to, the button is dimmed and a tap says why.
+
+## The Episodes sheet
+
+Tap **Episodes** to pause the picture and open the episode list over it. Season
+chips sit across the top, and the search box and the filter button narrow a long
+season. Tap an episode to switch to it.
+
+<Shot
+  src={episodesSheet}
+  alt="The Episodes sheet over the player, with season chips, the search box, the episode rows and the thin quick-scroll bar at the right edge."
+  caption="The Episodes sheet. On a long season, drag the thin bar at the right edge to move fast; the thumb and the bubble appear only while your finger is down."
+/>
+
+On a long season, a thin bar sits at the right edge of the list. At rest it has
+no thumb. Drag it up or down and a thumb and a small bubble appear under your
+finger. The bubble names the episode you are on and the list jumps with you.
+Let go and the list stays there. The same bar appears on the season pages and
+the show page.
+
+## Starting a show in the middle
+
+When you start an episode after the first one of a show, Cue asks **Mark earlier
+episodes?** before the player opens. **Mark as watched** marks the earlier
+seasons, and the earlier episodes of this season, as watched in Watch History.
+**Don't mark** leaves them alone. The player opens as soon as you choose.
+
+<Shot
+  src={earlierEpisodes}
+  alt="The Mark earlier episodes sheet with the question, the Mark as watched and Don't mark buttons, and a note that the choice can be set in Settings."
+  caption="The earlier-episodes sheet. Mark as watched catches up the earlier episodes in one go; Don't mark leaves them as they are."
+  narrow
+/>
+
+To skip the sheet, open **Settings → Earlier episodes** and pick **Always mark**
+or **Never mark**. Switching episodes inside the player and letting Up Next
+play the next one never show the sheet.
 
 ## Short notes are not buttons
 
@@ -68,20 +108,24 @@ They have no tap action, so tap the picture instead to show or hide the
 controls. Messages with a labelled button such as **Undo** use the action toast
 style outside the player; those can be tapped.
 
-## Long-press an icon for its name
+## Long-press an icon for help
 
 There are no labels sitting on the picture all the time. When the controls are
 visible, long-press any icon in the top bar, the centre play button, the time,
-or the clip jump buttons. Its name appears above the seek bar for a moment.
+or the clip jump buttons. Its name appears above the seek bar for five seconds,
+with a thin line counting down around it. The same long press works on every
+icon button in the rest of the app.
 
 <Shot
   src={longPress}
-  alt="The player with the controls visible and a small label reading Make a clip above the seek bar after a long-press on the scissors icon."
-  caption="Long-press the scissors icon and the label Make a clip appears. The label fades away on its own and does not change the action."
+  alt="The player with the controls visible and a small label reading Clip this moment above the seek bar after a long-press on the scissors icon."
+  caption="Long-press the scissors icon and the label Clip this moment appears with a countdown around it. Tap the label while it is up to read what the button does."
 />
 
-The long-press label is only a hint. Tapping the same icon still does the action
-shown by its name.
+Tap the label while it is up to open a short help dialog that says what the
+button does. The long press itself changes nothing: tapping the icon still runs
+the action shown by its name. With a screen reader, the **What does this do?**
+action on the button opens the same dialog.
 
 ## The gestures
 
@@ -101,8 +145,8 @@ tap never pauses or seeks the video.
 
 <Shot
   src={singleTap}
-  alt="Two stacked screenshots of the same paused video. The first has no controls, and the second has the player controls visible after a single tap."
-  caption="The same paused frame before and after one tap. The controls also hide by themselves after three seconds without a touch."
+  alt="Two stacked screenshots of the player. The first has no controls, and the second has the player controls visible after a single tap."
+  caption="The player before and after one tap. The controls also hide by themselves after three seconds without a touch."
 />
 
 ### Double-tap: seek or play
@@ -132,7 +176,7 @@ while its outline empties as a countdown.
 
 <Shot
   src={holdSeek}
-  alt="The player with the controls hidden and a pill at the top reading 10s with two forward arrowheads."
+  alt="The player with the controls visible, a compact badge on the seek bar reading 10s with two forward arrowheads, and a round zoom on the badge."
   caption="The hold-to-seek readout. Each step is 5 seconds, and the total jump adds up while you hold."
 />
 
@@ -151,7 +195,7 @@ appears on the opposite edge, away from your finger.
 
 <Shot
   src={brightness}
-  alt="The player with the controls visible, a purple brightness level bar on the right edge, and a left-half swipe arrow."
+  alt="The player with the controls visible, a small brightness card on the right edge with a sun icon and a purple level bar, and a swipe arrow on the left half."
   caption="Brightness: swipe up to brighten and down to dim. The level bar shows the value and the sun icon names it."
 />
 
@@ -162,7 +206,7 @@ opening a system screen during playback.
 
 <Shot
   src={volume}
-  alt="The player with the controls visible, a purple volume level bar on the left edge, and a right-half swipe arrow."
+  alt="The player with the controls visible, a small volume card on the left edge with a speaker icon and a purple level bar, and a swipe arrow on the right half."
   caption="Volume: swipe up to raise the sound and down to lower it. The level bar shows the value and the speaker icon names it."
 />
 
@@ -187,14 +231,15 @@ video moves to that position when you let go.
 
 <Shot
   src={scrub}
-  alt="The player bottom bar with a preview still and time chip above the seek bar, and callouts for the preview and drag area."
+  alt="The player bottom bar with a preview still and time above the seek bar, a round time badge on the bar, and callouts for the preview and the drag badge."
   caption="Scrubbing: the preview still and time follow your finger, and the video moves when you release."
 />
 
 If the episode has saved clips, thin marks sit on the seek bar
 and the scrubber snaps to them when you get close. The **Prev clip** and
 **Next clip** buttons in the bottom bar jump between the same marks without
-scrubbing.
+scrubbing. With no clip in that direction, the button is dimmed and a tap says
+why.
 
 ## A quick reminder
 
@@ -207,11 +252,12 @@ scrubbing.
 - Swipe right half up or down: volume.
 - Spread two fingers: fill the screen. Squeeze them: fit the whole frame.
 - Drag the seek bar: scrub, then release to jump.
-- Long-press an icon: see its name.
+- Drag the bar at the right edge of a long episode list: jump to an episode.
+- Long-press an icon: see its name. Tap the label: read what it does.
 
 That is the whole player. If you are new to Cue, start with
-[Getting started](/blog/getting-started). If you have not added your free TMDB
-key yet, [this guide](/blog/get-tmdb-key) shows every step.
+[Getting started](/blogs/getting-started). If you have not added your free TMDB
+key yet, [this guide](/blogs/get-tmdb-key) shows every step.
 
 ## Writer's thoughts
 

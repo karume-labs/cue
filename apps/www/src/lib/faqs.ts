@@ -36,7 +36,7 @@ export const FAQS: Faq[] = [
   {
     question: "Why does Cue ask for a TMDB key?",
     answer:
-      "Posters, cast lists and episode lists come from TMDB, a public film database. Cue has no server of its own, so it uses your own free key instead of hiding a shared one inside the app. You make the key once at themoviedb.org, paste it into Cue during setup, and it is kept in encrypted storage on the phone.",
+      "Posters, cast lists and episode lists come from TMDB, a public film database. Episodes that TMDB does not list for a season are filled from TVmaze, a free public TV database. Cue has no server of its own, so it uses your own free key instead of hiding a shared one inside the app. You make the key once at themoviedb.org, paste it into Cue during setup, and it is kept in encrypted storage on the phone.",
   },
   {
     question: "Does it work offline?",
@@ -51,6 +51,6 @@ export const FAQS: Faq[] = [
   {
     question: "Do you collect anything?",
     answer:
-      "No analytics, no tracking, no account. A few things leave the phone, and only when they have to: the public metadata lookup (TMDB) for posters and episode lists, the built-in search sources Cue asks for results, the subtitle service that looks for a track in your language, and the peers that send the video you choose.",
+      "No analytics, no tracking, no account. A few things leave the phone, and only when they have to: the public metadata lookup (TMDB and TVmaze) for posters and episode lists, the built-in search sources Cue asks for results, the subtitle service that looks for a track in your language, and the peers that send the video you choose.",
   },
 ];

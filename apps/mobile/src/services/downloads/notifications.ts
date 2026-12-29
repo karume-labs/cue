@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { useAppStore } from "@/features/shared/store/useAppStore";
+import { useAppStore } from "@/features/shared/store/use-app-store";
 import { episodeLabel } from "@/services/torrents/structure";
 import TorrentDaemon, {
   type DownloadNotification,

@@ -29,7 +29,7 @@ have the right to a piece of content, do not use the app to access it.
 
 Cue is not affiliated with, endorsed by, or sponsored by any studio, network,
 streaming service, tracker, indexer or rights holder. All titles, artwork and
-names shown in the app come from public metadata (TMDB) and remain the property
+names shown in the app come from public metadata (TMDB and TVmaze) and remain the property
 of their owners.
 
 ## 4. Licence to use the app

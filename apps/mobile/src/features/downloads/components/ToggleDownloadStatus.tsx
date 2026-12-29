@@ -1,8 +1,8 @@
 import { Pause, Play } from "lucide-react-native";
 import { ActivityIndicator, TouchableOpacity } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { useThemeColors } from "@/lib/use-theme-colors";
 import { cn } from "@/lib/utils";
 
 interface ToggleDownloadStatusProps {
@@ -14,7 +14,7 @@ interface ToggleDownloadStatusProps {
 
 // Header button on the downloads list: one tap pauses or resumes every
 // active download. It sits beside the tabs, so it never covers a row.
-const ToggleDownloadStatus = ({
+export const ToggleDownloadStatus = ({
   isAllPaused,
   onToggle,
   busy = false,
@@ -43,6 +43,14 @@ const ToggleDownloadStatus = ({
         />
       ) : (
         <>
+          <Text
+            className={cn(
+              "text-[13px] leading-[18px] font-semibold",
+              isAllPaused ? "text-primary-foreground" : "text-foreground",
+            )}
+          >
+            {label}
+          </Text>
           <Icon
             as={isAllPaused ? Play : Pause}
             size={15}
@@ -52,18 +60,8 @@ const ToggleDownloadStatus = ({
                 : "text-foreground"
             }
           />
-          <Text
-            className={cn(
-              "text-[13px] leading-[18px] font-semibold",
-              isAllPaused ? "text-primary-foreground" : "text-foreground",
-            )}
-          >
-            {label}
-          </Text>
         </>
       )}
     </TouchableOpacity>
   );
 };
-
-export default ToggleDownloadStatus;

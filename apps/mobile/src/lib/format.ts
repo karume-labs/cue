@@ -1,3 +1,10 @@
+// One decimal place everywhere a rating shows: 7.892 becomes "7.9" and an
+// unknown rating (0) shows nothing.
+export const formatRating = (rating?: number | null): string =>
+  rating != null && Number.isFinite(rating) && rating > 0
+    ? rating.toFixed(1)
+    : "";
+
 export const formatSize = (bytes: number): string => {
   if (bytes <= 0) return "";
   const units = ["B", "KB", "MB", "GB", "TB"];

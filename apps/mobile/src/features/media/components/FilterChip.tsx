@@ -1,5 +1,5 @@
 import { TouchableOpacity } from "react-native";
-import { Text } from "@/components/ui/text";
+import { Text } from "@/components/ui/Text";
 
 interface FilterChipProps {
   label: string;

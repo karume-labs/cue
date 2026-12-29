@@ -1,52 +1,19 @@
 import {
   Check,
   Clapperboard,
-  FolderOpen,
   Image as ImageIcon,
   Save,
   Scissors,
 } from "lucide-react-native";
-import { forwardRef, useImperativeHandle, useState } from "react";
 import { View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import {
-  getCueDirectoryPath,
-  pickCueDirectory,
-} from "@/services/StorageLocation";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { getCueDirectoryPath } from "@/services/storage-location";
 
-export const FOLDER_STEP_ICON = FolderOpen;
-export const FOLDER_ICON = Clapperboard;
-
-export interface FolderSelectionSlideHandle {
-  /** Opens the folder picker. Returns the chosen path, or null. */
-  pick: () => Promise<string | null>;
-}
-
-interface FolderSelectionSlideProps {
-  onFolderSelected?: (path: string | null) => void;
-}
-
-// Shows where Cue keeps its files. It has no button of its own: the one
-// onboarding CTA opens the folder picker and then moves to the next step.
-export const FolderSelectionSlide = forwardRef<
-  FolderSelectionSlideHandle,
-  FolderSelectionSlideProps
->(({ onFolderSelected }, ref) => {
-  const [folder, setFolder] = useState<string | null>(
-    () => getCueDirectoryPath() ?? null,
-  );
-
-  useImperativeHandle(ref, () => ({
-    pick: async () => {
-      const path = await pickCueDirectory();
-      if (path) {
-        setFolder(path);
-        onFolderSelected?.(path);
-      }
-      return path ?? null;
-    },
-  }));
+// Shows where Cue keeps its files. Onboarding sets the default folder itself,
+// so there is no folder picker here.
+export const FolderSelectionSlide = () => {
+  const folder = getCueDirectoryPath();
 
   return (
     <View className="w-full">
@@ -106,6 +73,6 @@ export const FolderSelectionSlide = forwardRef<
       </View>
     </View>
   );
-});
+};
 
 FolderSelectionSlide.displayName = "FolderSelectionSlide";

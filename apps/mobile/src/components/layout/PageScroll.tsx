@@ -56,5 +56,3 @@ export const PageScroll: React.FC<PageScrollProps> = ({
     </ScrollView>
   );
 };
-
-export default PageScroll;

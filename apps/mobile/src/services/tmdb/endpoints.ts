@@ -1,6 +1,6 @@
-import { TMDB_IMAGE_BASE_URL } from "@/lib/constants";
 import { cacheKeyFor, readCache } from "@/services/tmdb/cache";
 import { tmdbFetch } from "@/services/tmdb/client";
+import { toEpisodes } from "@/services/tmdb/endpoints-helpers";
 import { GENRE_IDS } from "@/services/tmdb/genres";
 import { detailToMovie, toMovie } from "@/services/tmdb/mappers";
 import type {
@@ -13,23 +13,11 @@ import type {
 } from "@/services/tmdb/types";
 import type { MediaType, Movie, TvEpisode } from "@/types/movie";
 
-export const discoverMovies = async (
-  page: number,
-  genre?: string,
-): Promise<{ items: Movie[]; totalPages: number }> => {
-  const params: Record<string, string | number> = {
-    page,
-    sort_by: "popularity.desc",
-  };
-  const ids = GENRE_IDS[genre ?? ""];
-  if (ids?.movie) params.with_genres = ids.movie;
-
-  const data = await tmdbFetch<TMDBDiscoverResponse>("/discover/movie", params);
-  return {
-    items: data.results.map((item) => toMovie(item, "movie")),
-    totalPages: data.total_pages,
-  };
-};
+export {
+  discoverByGenres,
+  discoverMovies,
+  fetchSeasonEpisodesWithFallback,
+} from "@/services/tmdb/endpoints-helpers";
 
 export const discoverTv = async (
   page: number,
@@ -100,25 +88,6 @@ export const similarFor = async (
   return data.results.map((item) => toMovie(item, mediaType));
 };
 
-/**
- * Popular titles that share the given genre ids, one page at a time.
- */
-export const discoverByGenres = async (
-  mediaType: MediaType,
-  genreIds: number[],
-  page = 1,
-): Promise<Movie[]> => {
-  const params: Record<string, string | number> = {
-    page,
-  };
-  if (genreIds.length > 0) params.with_genres = genreIds.join(",");
-  const data = await tmdbFetch<TMDBDiscoverResponse>(
-    `/discover/${mediaType}`,
-    params,
-  );
-  return data.results.map((item) => toMovie(item, mediaType));
-};
-
 export const fetchMediaDetail = async (
   mediaType: MediaType,
   tmdbId: number,
@@ -145,24 +114,6 @@ export const fetchImdbId = async (
     return undefined;
   }
 };
-
-const toEpisodes = (
-  data: TMDBSeasonDetail,
-  seasonNumber: number,
-): TvEpisode[] =>
-  (data.episodes ?? []).map((episode) => ({
-    id: episode.id,
-    name: episode.name || `Episode ${episode.episode_number ?? ""}`,
-    episodeNumber: episode.episode_number ?? 0,
-    seasonNumber: episode.season_number ?? seasonNumber,
-    airDate: episode.air_date ?? "",
-    overview: episode.overview ?? "",
-    rating: episode.vote_average ?? 0,
-    runtime: episode.runtime ?? 0,
-    stillUrl: episode.still_path
-      ? `${TMDB_IMAGE_BASE_URL}/w300${episode.still_path}`
-      : "",
-  }));
 
 // Reads the TMDB disk copy of a season at once, without waiting for the key
 // load or the network, so a season already fetched for this title draws its

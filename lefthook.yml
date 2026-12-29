@@ -6,3 +6,5 @@ pre-commit:
       stage_fixed: true
     typecheck:
       run: bun typecheck
+    guardrails:
+      run: bun run guardrails

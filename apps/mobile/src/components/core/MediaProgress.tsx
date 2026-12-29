@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { MediaInfo } from "@/components/core/MediaInfo";
-import { Text } from "@/components/ui/text";
+import { Text } from "@/components/ui/Text";
 import { etaSeconds, formatEta, formatSize, formatSpeed } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Movie } from "@/types/movie";

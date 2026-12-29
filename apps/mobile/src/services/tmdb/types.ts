@@ -53,6 +53,11 @@ export interface TMDBMovieDetail {
     episode_number?: number;
   };
   external_ids?: { imdb_id?: string | null };
+  /** Every season with its air date, used to match TVmaze episodes. */
+  seasons?: {
+    season_number?: number;
+    air_date?: string | null;
+  }[];
 }
 
 export interface TMDBEpisode {

@@ -10,7 +10,7 @@ import { join, relative, resolve } from "node:path";
 
 const SRC_ROOT = resolve(import.meta.dir, "../../..");
 const ONBOARDING_PERMISSIONS = "features/onboarding/permissions.ts";
-const CLIP_SAVE = "services/clips/ClipService.ts";
+const CLIP_SAVE = "services/clips/clip-service.ts";
 const FORBIDDEN = [
   {
     name: "Notifications.requestPermissionsAsync",

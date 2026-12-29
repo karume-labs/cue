@@ -1,0 +1,131 @@
+---
+import { NAV_ITEMS } from "@/lib/constants";
+---
+
+<!-- Sibling of the header, not a child: backdrop-blur on the header would
+     otherwise become the anchor for this fixed layer. -->
+<div
+  id="mobile-menu"
+  class="mobile-menu fixed inset-0 z-[60] md:hidden"
+  data-open="false"
+>
+  <div
+    class="mobile-menu-backdrop absolute inset-0 bg-background/70"
+    data-menu-close
+  >
+  </div>
+  <div
+    class="mobile-menu-panel absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col border-l border-border bg-card"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu"
+  >
+    <div
+      class="flex items-center justify-between border-b border-border px-5 py-4"
+    >
+      <span class="font-display text-lg font-bold tracking-tight">Menu</span>
+      <button
+        type="button"
+        id="menu-close"
+        class="flex size-10 items-center justify-center rounded-md border border-border bg-background text-foreground transition-colors hover:bg-muted"
+        aria-label="Close menu"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <nav class="flex-1 overflow-y-auto py-2" aria-label="Mobile">
+      <ul class="flex flex-col">
+        {
+          NAV_ITEMS.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="block px-5 py-3 text-base text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<script>
+  const menu = document.getElementById("mobile-menu");
+  const openButton = document.getElementById("menu-button");
+  const closeButton = document.getElementById("menu-close");
+  if (menu && openButton && closeButton) {
+    const setOpen = (open: boolean) => {
+      menu.dataset.open = String(open);
+      openButton.setAttribute("aria-expanded", String(open));
+      document.documentElement.style.overflow = open ? "hidden" : "";
+      if (open) closeButton.focus();
+      else openButton.focus();
+    };
+    openButton.addEventListener("click", () => setOpen(true));
+    closeButton.addEventListener("click", () => setOpen(false));
+    menu.addEventListener("click", (event) => {
+      if ((event.target as HTMLElement).closest("a, [data-menu-close]")) {
+        setOpen(false);
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.dataset.open === "true") setOpen(false);
+    });
+    // A window widened to the desktop bar hides the sheet: unlock the page.
+    window
+      .matchMedia("(min-width: 768px)")
+      .addEventListener("change", (event) => {
+        if (event.matches && menu.dataset.open === "true") {
+          menu.dataset.open = "false";
+          openButton.setAttribute("aria-expanded", "false");
+          document.documentElement.style.overflow = "";
+        }
+      });
+  }
+</script>
+
+<style>
+  .mobile-menu {
+    visibility: hidden;
+    transition: visibility 0s linear 240ms;
+  }
+  .mobile-menu[data-open="true"] {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .mobile-menu-backdrop {
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+  .mobile-menu[data-open="true"] .mobile-menu-backdrop {
+    opacity: 1;
+  }
+  .mobile-menu-panel {
+    transform: translateX(100%);
+    transition: transform 240ms ease;
+  }
+  .mobile-menu[data-open="true"] .mobile-menu-panel {
+    transform: translateX(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu,
+    .mobile-menu-backdrop,
+    .mobile-menu-panel {
+      transition: none;
+    }
+  }
+</style>

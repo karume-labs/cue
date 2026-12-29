@@ -2,11 +2,11 @@ import Slider from "@react-native-community/slider";
 import { Cast, Square, Volume2, VolumeX } from "lucide-react-native";
 import type React from "react";
 import { View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
-import { PRIMARY } from "@/lib/colors";
+import { FOREGROUND, PRIMARY, withAlpha } from "@/lib/colors";
 
 export interface CastOverlayProps {
   deviceName: string;
@@ -18,7 +18,7 @@ export interface CastOverlayProps {
   onStopCast: () => void;
 }
 
-const CastOverlay: React.FC<CastOverlayProps> = ({
+export const CastOverlay: React.FC<CastOverlayProps> = ({
   deviceName,
   volume,
   onVolumeChange,
@@ -46,10 +46,10 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
           accessibilityLabel="Stop casting"
           className="flex-row items-center gap-1.5 border border-primary/20 bg-primary/20 px-3 py-1.5 rounded-md"
         >
-          <Icon as={Square} size={12} className="text-primary fill-primary" />
           <Text className="text-primary font-bold text-[13px] leading-[18px]">
             Stop
           </Text>
+          <Icon as={Square} size={12} className="text-primary fill-primary" />
         </HelpTouchable>
       </View>
 
@@ -75,7 +75,7 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
           value={volume}
           onSlidingComplete={onVolumeChange}
           minimumTrackTintColor={PRIMARY}
-          maximumTrackTintColor="rgba(255,255,255,0.2)"
+          maximumTrackTintColor={withAlpha(FOREGROUND, 0.2)}
           thumbTintColor={PRIMARY}
         />
         <Text className="text-white/50 text-[13px] leading-[18px] w-8 text-right">
@@ -98,5 +98,3 @@ const CastOverlay: React.FC<CastOverlayProps> = ({
     </View>
   );
 };
-
-export default CastOverlay;

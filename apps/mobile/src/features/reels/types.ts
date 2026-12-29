@@ -35,3 +35,16 @@ export interface ReelEntry {
   season?: number;
   episode?: number;
 }
+
+export interface ReelSlideProps {
+  entry: ReelEntry;
+  height: number;
+  /** Only the slide on screen plays. */
+  active: boolean;
+  paused: boolean;
+  onTogglePaused: () => void;
+  onLike: (entry: ReelEntry) => void;
+  onOpenPlayer: (entry: ReelEntry) => void;
+  /** Opens the whole title from the button shown when the clip ends. */
+  onWatchFull: (entry: ReelEntry) => void;
+}

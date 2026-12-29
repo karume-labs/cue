@@ -1,0 +1,40 @@
+---
+import { PLATFORMS } from "@/components/home/get-the-app-data";
+---
+
+<div class="mt-10 grid gap-px bg-border sm:grid-cols-3" data-stagger>
+  {
+    PLATFORMS.map((platform) => (
+      <div class="flex flex-col bg-card p-8">
+        <div class="flex items-baseline justify-between gap-3">
+          <h3 class="text-lg font-semibold text-foreground">
+            {platform.name}
+          </h3>
+          <span
+            class:list={[
+              "rounded-xs px-2 py-1 text-xs font-semibold",
+              platform.available
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground",
+            ]}
+          >
+            {platform.status}
+          </span>
+        </div>
+        <p class="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+          {platform.detail}
+        </p>
+        {platform.href && (
+          <a
+            href={platform.href}
+            rel="noopener noreferrer"
+            target="_blank"
+            class="mt-6 inline-block rounded-md bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-orchid"
+          >
+            {platform.action}
+          </a>
+        )}
+      </div>
+    ))
+  }
+</div>

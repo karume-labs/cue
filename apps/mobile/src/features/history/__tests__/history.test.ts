@@ -1,19 +1,19 @@
 import { describe, expect, test } from "bun:test";
-import type { Movie } from "@/types/movie";
 import {
   buildHistoryDisplayRows,
   buildHistoryGroups,
   buildHistoryItems,
-} from "../history";
+} from "@/features/history/history";
+import { makeMovie } from "@/lib/test-fixtures";
 
-const show = {
+const show = makeMovie({
   id: "tv:1396",
   mediaType: "tv",
   tmdbId: 1396,
   title: "Breaking Bad",
   runtime: 45,
   genres: ["Drama"],
-} as unknown as Movie;
+});
 
 describe("history display for marked episodes", () => {
   test("auto-marked episodes use the show movie and keep the target in progress", () => {

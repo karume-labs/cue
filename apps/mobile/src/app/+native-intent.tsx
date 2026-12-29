@@ -1,14 +1,16 @@
-import { deepLinkRoute } from "@/lib/deepLinks";
+import { deepLinkRoute } from "@shared/deep-links";
 
 // Routes the app's own cue:// links before Expo Router picks the screen, for
 // both cold and warm starts. One handler means the app opens on the target
 // screen directly instead of the old screen first.
-export function redirectSystemPath({
-  path,
-}: {
+interface RedirectSystemPathArgs {
   path: string;
   initial: boolean;
-}): string {
+}
+
+export const redirectSystemPath = ({
+  path,
+}: RedirectSystemPathArgs): string => {
   try {
     const route = deepLinkRoute(path);
     if (!route) return path;
@@ -19,4 +21,4 @@ export function redirectSystemPath({
   } catch {
     return path;
   }
-}
+};

@@ -1,0 +1,49 @@
+---
+// The block a deep-link landing page shows while it tries to open Cue: one
+// random GIF from public/deeplink/ and a progress bar that fills over
+// DEEPLINK_MIN_OPEN_MS. The GIF and the bar stay up for that whole time, so
+// the wait is never an empty screen even when the app open attempt gives no
+// signal. This component also runs the open flow for the page: the status
+// text, the install check, the fallback message and the Open in Cue retry.
+interface Props {
+  /** The cue:// link the page tries to open. */
+  deepLink: string;
+}
+
+import OpenLinkLoaderScript from "@/components/OpenLinkLoaderScript.astro";
+
+const { deepLink } = Astro.props;
+---
+
+<div
+  id="open-loader"
+  data-deeplink={deepLink}
+  class="mx-auto mt-8 flex w-44 flex-col items-center gap-3"
+>
+  <div
+    class="flex h-44 w-44 items-center justify-center overflow-hidden rounded-lg border border-border bg-card"
+    aria-hidden="true"
+  >
+    <img
+      id="open-gif"
+      alt=""
+      width="176"
+      height="176"
+      decoding="async"
+      class="h-full w-full object-contain"
+    />
+  </div>
+  <div
+    id="open-progress-track"
+    role="progressbar"
+    aria-label="Opening Cue"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+    class="h-2 w-full overflow-hidden rounded-full bg-muted"
+  >
+    <div id="open-progress" class="h-full w-0 rounded-full bg-primary"></div>
+  </div>
+</div>
+
+<OpenLinkLoaderScript />

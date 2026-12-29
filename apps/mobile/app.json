@@ -2,8 +2,8 @@
   "expo": {
     "name": "Cue",
     "slug": "cue",
-    "version": "1.0.13",
-    "orientation": "portrait",
+    "version": "1.0.14",
+    "orientation": "default",
     "icon": "./public/core/icon.png",
     "scheme": "cue",
     "assetBundlePatterns": ["**/*"],
@@ -18,7 +18,7 @@
         "foregroundImage": "public/core/adaptive-icon.png"
       },
       "package": "com.karume_labs.cue",
-      "versionCode": 20,
+      "versionCode": 21,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES",
         "android.permission.CHANGE_WIFI_MULTICAST_STATE",
@@ -27,6 +27,7 @@
     },
     "plugins": [
       "./plugins/with-localhost-cleartext.ts",
+      "./plugins/with-main-activity-return.ts",
       "./plugins/with-all-files-access.ts",
       "./plugins/with-gradle-jvm-args.ts",
       "./plugins/with-release-optimizations.ts",

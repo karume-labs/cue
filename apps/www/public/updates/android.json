@@ -1,38 +1,33 @@
 {
   "app": "cue",
-  "version": "1.0.13",
-  "versionCode": 20,
+  "version": "1.0.14",
+  "versionCode": 21,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-27T18:23:31.711Z",
+  "releasedAt": "2026-12-29T17:44:28.250Z",
   "notes": [
-    "Cue now searches its built-in sources. Type a title and play a result right away; adding a video file or your own media server is optional.",
-    "Buttons follow one rule on every screen and sheet: the main action is on the right and bigger, secondary actions sit on the left, and destructive actions use a dimmed primary tone instead of red.",
-    "Settings source rows put Play or Browse on the right as the main action, with small Check, Edit and Remove buttons on the left.",
-    "Episode actions start with Play and Download episode. The clip sheet keeps Keep moment and Save photo above the keyboard when you write a note.",
-    "Deleting a clip removes its file and frame from Cue storage, unless another clip uses the same file. On startup, Cue clears old clip and photo files with no clip left.",
-    "Settings has a cleaner layout for subtitle preferences, player fit, Cue detail level, theme, backup, storage and TMDB key.",
-    "The site and legal pages describe the built-in search sources, and the new open-source post explains how Cue works."
+    "Back closes modal layers before leaving a screen.",
+    "Pull-to-refresh spinners stay clear of the camera cutout on every screen."
   ],
   "apks": {
     "arm64-v8a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.13/app-arm64-v8a-release.apk",
-      "size": 104043522,
-      "sha256": "079cd15cfeacefc2f139e2928407a6df47ec04eb5846d05af3ef00e247548e31"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-arm64-v8a-release.apk",
+      "size": 104173925,
+      "sha256": "d97ead58acb4923fb9f62ca327dccb6a77b98e6fc18e9aa6a2f62ac48a2764b5"
     },
     "armeabi-v7a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.13/app-armeabi-v7a-release.apk",
-      "size": 41832098,
-      "sha256": "847f47257535b7e86d2f5eb9a5df57612f9954d8322352f5fd8ce9d2a0b3d2ab"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-armeabi-v7a-release.apk",
+      "size": 41962501,
+      "sha256": "33c164d02eb9988e211f8bde88bdea9cc7c71b2e51efc0ca22fe3045ca345dac"
     },
     "x86_64": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.13/app-x86_64-release.apk",
-      "size": 94723617,
-      "sha256": "fe07ed1af01ba2bd58e47c0bcee4b1341931399a9e037acaacbafe05fd2f437c"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-x86_64-release.apk",
+      "size": 111926216,
+      "sha256": "995c88e7fb6cf381ac87abdbfc0e73bb7916d604abcd1159d526b337fcb40df2"
     },
     "universal": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.13/app-universal-release.apk",
-      "size": 223443556,
-      "sha256": "da83ce59eef13f185e78891efaad41303f57c040cdadea78f9a1b5df0bdfccb8"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-universal-release.apk",
+      "size": 240646155,
+      "sha256": "c061d6fd8904cb344a7e2b7c2af4e5d5359d8c9a408ccacb80eaa2aa04db5528"
     }
   }
 }

@@ -15,3 +15,28 @@ export const NOTIFICATION = "#e5484d"; // --color-notification
 // Text-field hint. One neutral grey for both themes, because a theme-switched
 // placeholderTextColor does not repaint the native placeholder.
 export const PLACEHOLDER = "#8A8A93";
+
+export const SHADOW = "#000000"; // Shadows and scrims
+export const BOOST = "#7C3AED"; // Player long-press boost tint
+export const SEEK_TRACK = "rgba(178,62,158,0.25)"; // Player seek track
+export const SWITCH_TRACK_OFF = "#3f1f4a"; // Switch track before it turns on
+export const SWITCH_TRACK_ON = "#b23e9e"; // Switch track when it is on
+
+// Subtitle text colours the user can pick in Settings.
+export const SUBTITLE_COLORS = [
+  { name: "White", hex: FOREGROUND },
+  { name: "Yellow", hex: "#FFEB3B" },
+  { name: "Cyan", hex: "#00BCD4" },
+  { name: "Green", hex: "#4CAF50" },
+  { name: "Red", hex: "#F44336" },
+];
+
+/** A hex token with an alpha value, as an `rgba()` colour. */
+export const withAlpha = (hex: string, alpha: number): string => {
+  const clamped = Math.max(0, Math.min(1, alpha));
+  const value = hex.replace("#", "");
+  const r = parseInt(value.slice(0, 2), 16);
+  const g = parseInt(value.slice(2, 4), 16);
+  const b = parseInt(value.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${clamped})`;
+};

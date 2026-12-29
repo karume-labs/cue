@@ -1,78 +1,24 @@
 import { ArrowUpRight, X } from "lucide-react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { CreditLineContent } from "@/features/credits/components/CreditLineContent";
 import {
-  Image,
-  type ImageSourcePropType,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+  CreditIcon,
+  type CreditLineProps,
+  useCreditLineState,
+} from "@/features/credits/components/CreditLineState";
+import { openCredit } from "@/features/credits/open";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
-import { openCredit } from "../open";
-import { type CreditItem, isAllowedCreditUrl } from "../types";
-
-// The bundled icons. A remote iconUrl wins when the JSON sets one; without
-// either, the first letter of the name stands in, so nothing is ever broken.
-const ICONS: Record<string, ImageSourcePropType> = {
-  pennywise: require("../../../../assets/credits/pennywise.png"),
-  seiyuu: require("../../../../assets/credits/seiyuu.png"),
-  doki: require("../../../../assets/credits/doki.png"),
-  yoink: require("../../../../assets/credits/yoink.png"),
-  karume: require("../../../../assets/credits/karume.png"),
-};
-
-interface CreditLineProps {
-  item: CreditItem;
-  onDismiss?: () => void;
-  /** Compact glass card for the corner of the player. */
-  onVideo?: boolean;
-  /** A row inside the projects list instead of a standalone card. */
-  inList?: boolean;
-  className?: string;
-}
-
-const CreditIcon: React.FC<{
-  item: CreditItem;
-  sizeClass: string;
-  textClass: string;
-}> = ({ item, sizeClass, textClass }) => {
-  const localIcon = item.iconAsset ? ICONS[item.iconAsset] : undefined;
-  const remoteIcon =
-    item.iconUrl && isAllowedCreditUrl(item.iconUrl)
-      ? { uri: item.iconUrl }
-      : undefined;
-
-  // Every logo keeps its own colours and sits directly on the card, with no
-  // tile behind it.
-  return (
-    <View className={`${sizeClass} items-center justify-center`}>
-      {remoteIcon || localIcon ? (
-        <Image
-          source={remoteIcon ?? localIcon}
-          className="w-full h-full"
-          resizeMode="contain"
-        />
-      ) : (
-        <Text className={textClass}>{item.name.slice(0, 1)}</Text>
-      )}
-    </View>
-  );
-};
 
 /**
  * A quiet card for the developer's own projects, shown at rest moments: a
  * small brand label, the project icon, name and tagline, and a link out.
  */
-export const CreditLine: React.FC<CreditLineProps> = ({
-  item,
-  onDismiss,
-  onVideo = false,
-  inList = false,
-  className = "",
-}) => {
-  const label = `From Karume Labs: ${item.name}. ${item.tagline}`;
-
+export const CreditLine = (props: CreditLineProps) => {
+  const state = useCreditLineState(props);
+  const { className, inList, item, label, onDismiss, onVideo } = state;
   if (onVideo) {
     return (
       <View
@@ -100,11 +46,6 @@ export const CreditLine: React.FC<CreditLineProps> = ({
             accessibilityLabel={label}
             className="flex-row items-center gap-2 px-2.5 pb-2"
           >
-            <CreditIcon
-              item={item}
-              sizeClass="size-7"
-              textClass="text-[12px] leading-[16px] font-bold text-muted-foreground"
-            />
             <View className="flex-1">
               <Text
                 numberOfLines={1}
@@ -119,6 +60,11 @@ export const CreditLine: React.FC<CreditLineProps> = ({
                 {item.tagline}
               </Text>
             </View>
+            <CreditIcon
+              item={item}
+              sizeClass="size-7"
+              textClass="text-[12px] leading-[16px] font-bold text-muted-foreground"
+            />
             <View className="size-5 rounded-md bg-secondary items-center justify-center">
               <Icon as={ArrowUpRight} size={12} className="text-primary" />
             </View>
@@ -127,7 +73,6 @@ export const CreditLine: React.FC<CreditLineProps> = ({
       </View>
     );
   }
-
   if (inList) {
     return (
       <TouchableOpacity
@@ -137,11 +82,6 @@ export const CreditLine: React.FC<CreditLineProps> = ({
         accessibilityLabel={label}
         className={`flex-row items-center gap-3 p-4 ${className}`}
       >
-        <CreditIcon
-          item={item}
-          sizeClass="size-10"
-          textClass="text-[15px] leading-[22px] font-bold text-muted-foreground"
-        />
         <View className="flex-1">
           <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
             {item.name}
@@ -153,61 +93,16 @@ export const CreditLine: React.FC<CreditLineProps> = ({
             {item.tagline}
           </Text>
         </View>
+        <CreditIcon
+          item={item}
+          sizeClass="size-10"
+          textClass="text-[15px] leading-[22px] font-bold text-muted-foreground"
+        />
         <View className="size-8 rounded-md bg-muted/70 items-center justify-center">
           <Icon as={ArrowUpRight} size={14} className="text-muted-foreground" />
         </View>
       </TouchableOpacity>
     );
   }
-
-  return (
-    <View
-      className={`overflow-hidden rounded-md border border-primary/20 bg-card ${className}`}
-    >
-      <View className="flex-row items-center justify-between pl-3 pr-2 pt-2 pb-0.5">
-        {onDismiss && (
-          <HelpTouchable
-            onPress={onDismiss}
-            help={HELP.creditDismiss}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Hide this credit"
-            className="size-7 rounded-md bg-muted/60 items-center justify-center"
-          >
-            <Icon as={X} size={12} className="text-muted-foreground" />
-          </HelpTouchable>
-        )}
-      </View>
-      <TouchableOpacity
-        onPress={() => openCredit(item.url)}
-        activeOpacity={0.75}
-        accessibilityRole="link"
-        accessibilityLabel={label}
-        className="flex-row items-center gap-3 px-3 pt-1 pb-3"
-      >
-        <CreditIcon
-          item={item}
-          sizeClass="size-10"
-          textClass="text-[15px] leading-[22px] font-bold text-muted-foreground"
-        />
-        <View className="flex-1">
-          <Text
-            numberOfLines={1}
-            className="text-[15px] leading-[22px] font-semibold text-foreground"
-          >
-            {item.name}
-          </Text>
-          <Text
-            numberOfLines={1}
-            className="mt-0.5 text-[13px] leading-[18px] text-muted-foreground"
-          >
-            {item.tagline}
-          </Text>
-        </View>
-        <View className="size-8 rounded-md bg-primary/15 items-center justify-center">
-          <Icon as={ArrowUpRight} size={14} className="text-primary" />
-        </View>
-      </TouchableOpacity>
-    </View>
-  );
+  return <CreditLineContent state={state} />;
 };

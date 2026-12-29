@@ -5,7 +5,7 @@ interface CastBackdropProps {
 }
 
 // Blurred poster shown behind the player while casting (the TV is the display).
-const CastBackdrop: React.FC<CastBackdropProps> = ({ imageUrl }) => {
+export const CastBackdrop: React.FC<CastBackdropProps> = ({ imageUrl }) => {
   if (!imageUrl) return null;
   return (
     <Image
@@ -16,5 +16,3 @@ const CastBackdrop: React.FC<CastBackdropProps> = ({ imageUrl }) => {
     />
   );
 };
-
-export default CastBackdrop;

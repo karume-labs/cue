@@ -76,7 +76,7 @@ export interface SubtitleOverlayProps {
 // Subtitle preferences - persisted in Zustand + written to DB
 export interface SubtitlePreferences {
   fontSize: number; // sp - default 16
-  color: string; // hex - default "#FFFFFF"
+  color: string; // hex colour, white by default
   backgroundOpacity: number; // 0.0–1.0 - default 0.6
   enabled: boolean;
 }

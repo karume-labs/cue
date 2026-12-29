@@ -1,7 +1,7 @@
 import { Link, Stack } from "expo-router";
 import type React from "react";
 import { View } from "react-native";
-import { Text } from "@/components/ui/text";
+import { Text } from "@/components/ui/Text";
 
 const NotFoundScreen: React.FC = () => {
   return (

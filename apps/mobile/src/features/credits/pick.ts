@@ -1,5 +1,9 @@
-import { DAILY_CAP, dayKey, FIRST_DAY_MS } from "./caps";
-import type { CreditItem, CreditList, CreditPlacement } from "./types";
+import { DAILY_CAP, dayKey, FIRST_DAY_MS } from "@/features/credits/caps";
+import type {
+  CreditItem,
+  CreditList,
+  CreditPlacement,
+} from "@/features/credits/types";
 
 // The quiet-moment rule as one pure function: no store, no React, so it can be
 // reasoned about and tested on its own. gate.ts is the only caller.

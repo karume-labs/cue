@@ -1,0 +1,71 @@
+<script>
+  // Pick the file for the phone that opened the page. The browser cannot
+  // name the CPU of every phone, so the page asks Chromium (Chrome on
+  // Android) for the architecture and bitness. Without an answer it takes
+  // 64-bit ARM: every phone that runs Android 7.0 or newer and came from a
+  // store is 64-bit.
+  const rows = Array.from(
+    document.querySelectorAll("[data-apk-row]"),
+  ) as HTMLElement[];
+  const note = document.querySelector("[data-apk-note]") as HTMLElement | null;
+
+  const show = (row: HTMLElement | undefined, text: string) => {
+    if (!row) return;
+    row
+      .querySelector("[data-apk-badge]")
+      ?.classList.remove("hidden");
+    const link = row.querySelector("a");
+    if (link) link.textContent = "Download for this phone";
+    row.parentElement?.prepend(row);
+    if (note) {
+      note.textContent = text;
+      note.classList.remove("hidden");
+    }
+  };
+
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const androidVersion = Number(
+    navigator.userAgent.match(/Android\s+([0-9]+)/i)?.[1] ?? 0,
+  );
+
+  if (isAndroid) {
+    let key = "arm64-v8a";
+    const data = (
+      navigator as Navigator & {
+        userAgentData?: {
+          getHighEntropyValues?: (hints: string[]) => Promise<{
+            architecture?: string;
+            bitness?: string;
+          }>;
+        };
+      }
+    ).userAgentData;
+    try {
+      const values = await data?.getHighEntropyValues?.([
+        "architecture",
+        "bitness",
+      ]);
+      if (values?.architecture === "x86") key = "x86_64";
+      else if (values?.architecture === "arm" && values.bitness === "32")
+        key = "armeabi-v7a";
+    } catch {
+      // A phone that does not answer keeps the 64-bit ARM file.
+    }
+    const label =
+      key === "x86_64"
+        ? "an Intel or AMD chip"
+        : key === "armeabi-v7a"
+          ? "a 32-bit ARM chip"
+          : "a 64-bit ARM chip";
+    show(
+      rows.find((row) => row.dataset.apkRow === key),
+      androidVersion > 0 && androidVersion < 7
+        ? `This phone runs Android ${androidVersion}. Cue needs Android 7.0 or newer, so the file will not install.`
+        : `This phone has ${label}. The file for it is first in the list, marked Best for this device.`,
+    );
+  } else if (note) {
+    note.textContent =
+      "Open this page on your Android phone and it moves the right file to the top of this list.";
+    note.classList.remove("hidden");
+  }
+</script>

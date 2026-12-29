@@ -12,7 +12,6 @@
       "!node_modules",
       "!dist",
       "!build",
-      "!apps/mobile/src/components/ui/*",
       "!docs/design-system",
       "!apps/www/src/**/*.astro"
     ]
@@ -46,15 +45,6 @@
     }
   },
   "overrides": [
-    {
-      "includes": ["apps/mobile/src/components/ui/**"],
-      "linter": {
-        "enabled": false
-      },
-      "formatter": {
-        "enabled": false
-      }
-    },
     {
       "includes": ["**/global.css", "**/globals.css"],
       "linter": {

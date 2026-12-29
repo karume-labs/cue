@@ -1,6 +1,6 @@
 # Copyright Notice and Takedown Policy
 
-**Last updated: 27 December 2026**
+**Last updated: 28 December 2026**
 
 ## Cue owns no media
 
@@ -13,7 +13,7 @@ the title you search, and is fetched directly from other people's devices by
 your device. Cue is not part of that transfer.
 
 Artwork, titles, descriptions and episode data shown inside the app come from
-public metadata sources (TMDB) and belong to their respective owners. They are
+public metadata sources (TMDB and TVmaze) and belong to their respective owners. They are
 shown to identify content you already chose, not to distribute it.
 
 ## If you believe your rights are infringed

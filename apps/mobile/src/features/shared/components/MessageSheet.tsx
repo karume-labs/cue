@@ -5,13 +5,13 @@ import {
 } from "@gorhom/bottom-sheet";
 import type React from "react";
 import { useCallback } from "react";
-import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
-import { useOverlayRegistration } from "@/lib/overlayGate";
-import { useBottomInset } from "@/lib/safeArea";
-import { useControlledSheet } from "@/lib/useControlledSheet";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
+import { Button } from "@/components/ui/Button";
+import { Text } from "@/components/ui/Text";
+import { useOverlayRegistration } from "@/lib/overlay-gate";
+import { useBottomInset } from "@/lib/safe-area";
+import { useControlledSheet } from "@/lib/use-controlled-sheet";
+import { useThemeColors } from "@/lib/use-theme-colors";
 
 interface MessageSheetProps {
   open: boolean;
@@ -44,7 +44,7 @@ export const MessageSheet: React.FC<MessageSheetProps> = ({
         {...props}
         disappearsOnIndex={-1}
         appearsOnIndex={0}
-        pressBehavior="close"
+        pressBehavior="none"
       />
     ),
     [],
@@ -58,7 +58,7 @@ export const MessageSheet: React.FC<MessageSheetProps> = ({
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
       handleIndicatorStyle={{ backgroundColor: colors.border }}
-      enablePanDownToClose
+      enablePanDownToClose={false}
       onDismiss={() => {
         handleDismiss();
         onOpenChange(false);

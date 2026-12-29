@@ -10,12 +10,12 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
-import { useAppStore } from "@/features/shared/store/useAppStore";
+import { useAppStore } from "@/features/shared/store/use-app-store";
 import { router } from "@/lib/navigation";
 import type { Playlist } from "@/types/playlist";
 
@@ -26,7 +26,10 @@ const PlaylistsScreen = () => {
   const [pendingDelete, setPendingDelete] = useState<Playlist | null>(null);
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      className="flex-1 bg-background"
+    >
       <View className="flex-row items-center gap-3 px-4 pt-3 pb-2">
         <HelpTouchable
           help={HELP.back}
@@ -72,7 +75,7 @@ const PlaylistsScreen = () => {
             <TouchableOpacity
               onPress={() => router.push(`/playlist/${item.id}`)}
               activeOpacity={0.7}
-              className="flex-row items-center gap-3 py-3"
+              className="flex-row items-start gap-3 py-3"
             >
               {cover ? (
                 <ImageBackground

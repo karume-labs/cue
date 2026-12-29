@@ -1,7 +1,7 @@
 import { Star } from "lucide-react-native";
-import { Badge } from "@/components/ui/badge";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Badge } from "@/components/ui/Badge";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 
 interface RatingBadgeProps {
   /** A number, or anything an older cache entry may hold instead. */

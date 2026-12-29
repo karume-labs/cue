@@ -1,9 +1,9 @@
 import { Download } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import { useBottomInset } from "@/lib/safeArea";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { useBottomInset } from "@/lib/safe-area";
 
 interface BulkDownloadBarProps {
   count: number;
@@ -52,10 +52,10 @@ export const BulkDownloadBar = ({
         accessibilityLabel={`Download ${count} selected`}
         className="h-12 rounded-md"
       >
-        <Icon as={Download} size={18} className="text-primary-foreground" />
         <Text className="font-bold text-[15px] leading-[22px]">
           Download ({count})
         </Text>
+        <Icon as={Download} size={18} className="text-primary-foreground" />
       </Button>
     </View>
   );

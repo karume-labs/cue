@@ -6,7 +6,7 @@ import {
   destinationForNotice,
   isBlocking,
   reconcileStatus,
-} from "../state-machine";
+} from "@/features/advanced-search/state-machine";
 
 describe("reconcileStatus", () => {
   test("READY with no model is repaired to a failure", () => {

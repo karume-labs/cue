@@ -1,14 +1,14 @@
 import { Star } from "lucide-react-native";
 import { Linking, TouchableOpacity, View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import { toast } from "@/features/shared/store/toastStore";
-import { useAppStore } from "@/features/shared/store/useAppStore";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { toast } from "@/features/shared/store/toast-store";
+import { useAppStore } from "@/features/shared/store/use-app-store";
 import { REPO_URL, STAR_GUIDE_URL } from "@/lib/constants";
 
 // A gentle card on Home that asks for a GitHub star. It leaves for good once
 // the user says they starred the repo, or when the Settings switch is off.
-const StarRepoNudge = () => {
+export const StarRepoNudge = () => {
   const enabled = useAppStore(
     (state) => state.settings.starNudgeEnabled !== false,
   );
@@ -23,7 +23,7 @@ const StarRepoNudge = () => {
 
   const confirmStarred = () => {
     markRepoStarred();
-    toast("Thanks for starring Cue", "success");
+    toast("Thanks for starring Cue.", "success");
   };
 
   return (
@@ -62,14 +62,14 @@ const StarRepoNudge = () => {
           accessibilityLabel="Star Cue on GitHub"
           className="flex-[1.5] min-h-10 flex-row items-center justify-center gap-2 rounded-md bg-primary px-3"
         >
+          <Text className="text-primary-foreground font-bold text-[13px] leading-[18px]">
+            Star on GitHub
+          </Text>
           <Icon
             as={Star}
             size={14}
             className="text-primary-foreground fill-primary-foreground"
           />
-          <Text className="text-primary-foreground font-bold text-[13px] leading-[18px]">
-            Star on GitHub
-          </Text>
         </TouchableOpacity>
       </View>
 
@@ -92,5 +92,3 @@ const StarRepoNudge = () => {
     </View>
   );
 };
-
-export default StarRepoNudge;

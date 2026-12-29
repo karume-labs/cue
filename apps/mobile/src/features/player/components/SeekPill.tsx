@@ -1,11 +1,11 @@
 import { Play } from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import { Animated, View } from "react-native";
-import { Badge } from "@/components/ui/badge";
-import OutlineProgress from "@/components/ui/outline-progress";
-import { Text } from "@/components/ui/text";
-import { PRIMARY } from "@/lib/colors";
-import type { SeekDirection } from "../hooks/useSeekGestures";
+import { Badge } from "@/components/ui/Badge";
+import { OutlineProgress } from "@/components/ui/OutlineProgress";
+import { Text } from "@/components/ui/Text";
+import type { SeekDirection } from "@/features/player/hooks/use-seek-gestures";
+import { FOREGROUND, PRIMARY } from "@/lib/colors";
 
 interface SeekPillProps {
   anim: Animated.Value;
@@ -17,13 +17,12 @@ interface SeekPillProps {
 
 // One solid arrowhead: the play triangle, turned to point the way the seek
 // goes. No font characters here, so it looks the same on every device.
-const Arrowhead = ({
-  backward,
-  overlap,
-}: {
+interface ArrowheadProps {
   backward: boolean;
   overlap?: boolean;
-}) => (
+}
+
+const Arrowhead = ({ backward, overlap }: ArrowheadProps) => (
   <Play
     size={13}
     color="white"
@@ -41,7 +40,12 @@ const Arrowhead = ({
 // Compact YouTube-style seek badge. It sits on the seek bar at the target
 // time, springs in, pulses each time the delta ticks up, and stays for a
 // moment after release while its outline empties as a countdown.
-const SeekPill = ({ anim, progress, delta, direction }: SeekPillProps) => {
+export const SeekPill = ({
+  anim,
+  progress,
+  delta,
+  direction,
+}: SeekPillProps) => {
   const popAnim = useRef(new Animated.Value(0)).current;
   const prevDelta = useRef(delta);
   const isForward = direction === "forward";
@@ -101,13 +105,13 @@ const SeekPill = ({ anim, progress, delta, direction }: SeekPillProps) => {
       >
         <Badge
           variant="secondary"
-          className="relative overflow-hidden rounded-xs border-white/20 bg-black/75 px-2.5 py-1"
+          className="relative overflow-hidden rounded-full border-white/20 bg-black/75 px-2.5 py-1"
         >
           <OutlineProgress
             progress={progress}
-            radius={8}
+            radius={14}
             color={PRIMARY}
-            trackColor="#FFFFFF"
+            trackColor={FOREGROUND}
             trackOpacity={0.25}
             strokeWidth={1.5}
           />
@@ -131,5 +135,3 @@ const SeekPill = ({ anim, progress, delta, direction }: SeekPillProps) => {
     </Animated.View>
   );
 };
-
-export default SeekPill;

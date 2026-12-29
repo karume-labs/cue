@@ -67,6 +67,13 @@ the builds; `android.json` is served by the site.
   (`expo-intent-launcher` with a `content://` address). The first time, Android
   needs "install unknown apps" for Cue; the dialog offers the settings page.
 - **Finish.** The installer replaces the app and Android starts the new build.
+- **Return from the permission page.** On the onboarding step "Install updates
+  from Cue", the button opens the Android "install unknown apps" page for Cue.
+  Cue checks for the grant every half second. When the switch turns on, Cue
+  comes back to the front and finishes the step by itself. If Android blocks
+  that return, Cue posts an "Install permission granted" notification that
+  opens the app. The waiting mark is saved in app preferences, so the return
+  still works when Android restarts Cue after the grant (Android 11+).
 
 The permission `REQUEST_INSTALL_PACKAGES` is in `app.json`, so a prebuild keeps
 it.

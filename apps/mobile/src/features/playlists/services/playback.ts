@@ -1,4 +1,4 @@
-import { router } from "@/lib/navigation";
+import { pushToPlayer } from "@/features/media/services/pick-source/route-builder";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import type { PlaylistItem } from "@/types/playlist";
 
@@ -20,22 +20,13 @@ export const playPlaylistItems = (
     first.torrent.magnet ??
     magnetFromHash(first.torrent.hash, first.movie.title);
 
-  router.push({
-    pathname: "/player/[type]/[id]",
-    params: {
-      type: first.movie.mediaType,
-      id: first.movie.tmdbId,
-      mode: "stream",
-      magnet: encodeURIComponent(magnet),
-      hash: first.torrent.hash,
-      fileIndex: String(first.episode.fileIndex),
-      ...(first.episode.season != null && {
-        season: String(first.episode.season),
-      }),
-      ...(first.episode.episode != null && {
-        episode: String(first.episode.episode),
-      }),
-      queue: encodeURIComponent(JSON.stringify(queue)),
-    },
+  pushToPlayer(first.movie, {
+    mode: "stream",
+    magnet,
+    hash: first.torrent.hash,
+    fileIndex: first.episode.fileIndex,
+    season: first.episode.season,
+    episode: first.episode.episode,
+    queue,
   });
 };

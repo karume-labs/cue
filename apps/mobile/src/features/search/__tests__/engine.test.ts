@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import type { Movie } from "@/types/movie";
 import {
   matchTitle,
   rankTitles,
   requiredWordHits,
   scoreTitle,
-} from "../engine";
+} from "@/features/search/engine";
+import type { Movie } from "@/types/movie";
 
 // The words of a card, without the rest of the type.
 const movie = (id: string, title: string, year = 2020): Movie =>

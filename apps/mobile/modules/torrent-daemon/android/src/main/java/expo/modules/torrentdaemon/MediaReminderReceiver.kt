@@ -84,6 +84,13 @@ object MediaReminderScheduler {
     at: Long,
   ) {
     ensureChannel(context)
+    val now = System.currentTimeMillis()
+    if (at <= now) {
+      // The moment already passed: a past alarm fires at once, so drop the
+      // record instead of pushing the same reminder again.
+      prefs(context).edit().remove(id).apply()
+      return
+    }
     val json = JSONObject().apply {
       put("id", id)
       put("title", title)

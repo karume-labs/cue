@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: 27 December 2026**
+**Last updated: 28 December 2026**
 
 Cue is an Android application that searches its built-in sources and plays the
 result you pick. This policy explains what the app does with information. It is
@@ -11,9 +11,9 @@ short because the app does very little with it.
 - There is no Cue account, no sign-up and no Cue server that stores your data.
 - Your library, watch history, downloads, clips and notes stay on your device.
 - The app does not contain analytics, advertising or tracking software.
-- The app contacts a public metadata service (TMDB) for posters and episode
-  lists, its built-in search sources to find results, and the peers behind the
-  result you play.
+- The app contacts public metadata services (TMDB and TVmaze) for posters and
+  episode lists, its built-in search sources to find results, and the peers
+  behind the result you play.
 
 ## What is stored on your device
 
@@ -32,9 +32,11 @@ except for files you exported or saved to shared storage yourself.
 
 **Metadata lookups.** When you open or search for a title, the app sends the
 title or identifier to TMDB (the public movie and TV database) to fetch the
-poster, year, genres and episode list. Those requests carry the usual network
-information, such as your IP address, as any web request does. They do not
-include your library, your history or your clips.
+poster, year, genres and episode list. For TV seasons, the app also sends the
+show's IMDb id or name to TVmaze, which adds the episodes TMDB does not list.
+Those requests carry the usual network information, such as your IP address, as
+any web request does. They do not include your library, your history or your
+clips.
 
 **Built-in search sources.** When you search for a title or open a title, Cue
 asks its built-in search sources for results. Those requests carry the title and
@@ -55,8 +57,9 @@ advertising identifier and no account system in the app.
 
 ## Your TMDB key
 
-Posters, cast lists and episode lists come from TMDB, a public film database.
-Cue has no server of its own, so it uses a free key that you make at
+Posters, cast lists and episode lists come from TMDB, a public film database;
+TVmaze adds the episodes TMDB does not list for a season. Cue has no server of
+its own, so it uses a free key that you make at
 themoviedb.org and add during setup. The key is kept in the phone's encrypted
 storage, is used only for those lookups, and can be changed or removed in
 Settings at any time. Removing it from Settings deletes it from the device.

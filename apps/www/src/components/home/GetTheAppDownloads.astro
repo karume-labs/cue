@@ -1,0 +1,70 @@
+---
+import { FILES, hrefFor, sizeFor } from "@/components/home/get-the-app-data";
+import GetTheAppDownloadScript from "@/components/home/GetTheAppDownloadScript.astro";
+---
+
+<h3 class="mt-16 text-lg font-semibold text-foreground">
+  Which file do I download?
+</h3>
+<p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+  A phone runs the native code built for its processor. Take the 64-bit ARM
+  file first. If Android says the file cannot be installed, take the
+  universal file instead: it carries all of them and is the biggest.
+</p>
+<p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+  Each file already carries the code for one processor type only, so it is
+  much smaller than the universal one. A store app looks smaller than these
+  because the store builds a separate file for each phone model. Cue also
+  carries a torrent engine and a video player, so a single file stays bigger
+  than a simple app.
+</p>
+
+<p
+  data-apk-note
+  class="mt-4 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground"
+></p>
+
+<div class="mt-6 overflow-hidden rounded-md border border-border">
+  {
+    FILES.map((item) => (
+      <div
+        data-apk-row={item.key}
+        class="flex flex-col gap-3 border-b border-border bg-card p-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="min-w-0">
+          <p class="flex flex-wrap items-baseline gap-2 text-sm font-semibold text-foreground">
+            {item.label}
+            <span class="font-normal text-muted-foreground">
+              {item.file}
+            </span>
+            <span
+              data-apk-badge
+              class="hidden rounded-xs bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground"
+            >
+              Best for this device
+            </span>
+          </p>
+          <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+            {item.who}
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-4">
+          {sizeFor(item.key) && (
+            <span class="text-sm text-muted-foreground">
+              {sizeFor(item.key)}
+            </span>
+          )}
+          <a
+            href={hrefFor(item.key)}
+            rel="noopener noreferrer"
+            class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-orchid"
+          >
+            Download
+          </a>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<GetTheAppDownloadScript />

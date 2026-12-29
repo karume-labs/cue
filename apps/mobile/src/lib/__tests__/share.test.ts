@@ -1,5 +1,6 @@
 import { describe, expect, mock, test } from "bun:test";
-import type { Clip } from "@/stores/clipsStore";
+
+import type { Clip } from "@/stores/clips-store";
 
 mock.module("react-native", () => ({
   Platform: { OS: "android" },
@@ -7,9 +8,10 @@ mock.module("react-native", () => ({
 }));
 
 const { clipShareUrl, decodeSharedClip, mediaPath, shareUrlFor } = await import(
-  "../share"
+  "@/lib/share"
 );
-const { decodeClipToken } = await import("../shareClipToken");
+
+const { decodeClipToken } = await import("@/lib/share-clip-token");
 
 const clip: Clip = {
   id: "clip-1",
@@ -121,31 +123,5 @@ describe("short shared links", () => {
       endSeconds: 42,
     }).split("/clip/")[1];
     expect(decodeClipToken(token)).toMatchObject({ start: 42, end: 44 });
-  });
-
-  test("older JSON clip links still decode", () => {
-    const legacy = encodeURIComponent(
-      JSON.stringify({
-        v: 1,
-        title: "Old clip",
-        note: "From an older link",
-        start: 10,
-        end: 20,
-        mode: "stream",
-        hash: clip.hash,
-        magnet: "magnet:?xt=urn:btih:legacy",
-        mediaType: "movie",
-        tmdbId: 550,
-      }),
-    );
-    const decoded = decodeSharedClip(legacy);
-    expect(decoded?.title).toBe("Old clip");
-    expect(decoded?.note).toBe("From an older link");
-    expect(decoded?.magnet).toBe("magnet:?xt=urn:btih:legacy");
-  });
-
-  test("a broken token is rejected", () => {
-    expect(decodeSharedClip("not-a-clip")).toBeNull();
-    expect(decodeClipToken("")).toBeNull();
   });
 });

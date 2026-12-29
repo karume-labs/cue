@@ -1,15 +1,18 @@
 ---
+import OpenLinkActions from "@/components/OpenLinkActions.astro";
+import OpenLinkLoader from "@/components/OpenLinkLoader.astro";
+import OpenLinkStatus from "@/components/OpenLinkStatus.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
   type ClipPageInfo,
   openLinkShareMeta,
-} from "@/lib/sharePreview";
+} from "@/lib/share-preview";
 import {
   metaFacts,
   metaTitle,
   posterUrl,
   type ShareMeta,
-} from "@/lib/shareMeta";
+} from "@/lib/share-meta";
 
 interface Props {
   meta?: ShareMeta | null;
@@ -86,241 +89,23 @@ const statusText = valid ? "Checking for Cue…" : invalidMessage;
   noindex
 >
   <section class="mx-auto max-w-2xl px-6 py-16" data-animate>
-    {meta ? (
-      <div class="flex flex-col gap-6 sm:flex-row">
-        {poster && (
-          <img
-            src={poster}
-            alt={`${meta.n} poster`}
-            width="160"
-            height="240"
-            class="h-60 w-40 flex-none rounded-lg border border-border bg-card object-cover"
-          />
-        )}
-        <div class="min-w-0">
-          <p class="text-sm uppercase tracking-widest text-primary">
-            {eyebrow}
-          </p>
-          <h1
-            id="open-title"
-            class="mt-3 font-display text-3xl font-extrabold tracking-tight"
-          >
-            {metaTitle(meta)}
-          </h1>
-          {(facts || genres) && (
-            <p class="mt-2 text-sm text-muted-foreground">
-              {[facts, genres].filter(Boolean).join(" · ")}
-            </p>
-          )}
-          {clipNote && (
-            <p class="mt-4 border-l-2 border-primary pl-3 text-[15px] leading-[22px] text-foreground">
-              {clipNote}
-            </p>
-          )}
-          {overview && (
-            <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {overview}
-            </p>
-          )}
-          {moment && (
-            <p class="mt-3 text-sm text-muted-foreground">Moment {moment}</p>
-          )}
-          <p
-            id="open-status"
-            aria-live="polite"
-            class="mt-6 text-sm text-muted-foreground"
-          >
-            {statusText}
-          </p>
-        </div>
-      </div>
-    ) : (
-      <div class="text-center">
-        <p class="text-sm uppercase tracking-widest text-primary">
-          {clip ? "Shared clip" : "Open in Cue"}
-        </p>
-        <h1
-          id="open-title"
-          class="mt-4 font-display text-3xl font-extrabold tracking-tight"
-        >
-          {heading}
-        </h1>
-        {clipNote && (
-          <p class="mt-4 text-[15px] leading-[22px] text-muted-foreground">
-            {clipNote}
-          </p>
-        )}
-        {!clipNote && valid && fallbackNote && (
-          <p class="mt-4 text-muted-foreground">{fallbackNote}</p>
-        )}
-        {moment && (
-          <p class="mt-3 text-sm text-muted-foreground">Moment {moment}</p>
-        )}
-        <p
-          id="open-status"
-          aria-live="polite"
-          class="mt-4 text-muted-foreground"
-        >
-          {statusText}
-        </p>
-      </div>
-    )}
+    <OpenLinkStatus
+      meta={meta}
+      poster={poster}
+      eyebrow={eyebrow}
+      fallbackEyebrow={clip ? "Shared clip" : "Open in Cue"}
+      heading={heading}
+      facts={facts}
+      genres={genres}
+      overview={overview}
+      clipNote={clipNote}
+      fallbackNote={valid ? fallbackNote : undefined}
+      moment={moment}
+      statusText={statusText}
+    />
 
-    {valid && (
-      <>
-        <div id="open-actions" class="mt-8 flex flex-wrap items-center gap-4">
-          <a
-            id="open-button"
-            href={deepLink}
-            class="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
-          >
-            Open in Cue
-          </a>
-          <p class="text-sm text-muted-foreground">
-            Do not have Cue yet?{" "}
-            <a href="/#get-the-app" class="text-primary hover:underline">
-              Download the APK
-            </a>
-          </p>
-        </div>
-        <div
-          id="open-missing"
-          hidden
-          class="mt-8 rounded-md border border-border bg-card p-6"
-        >
-          <p class="text-sm uppercase tracking-widest text-primary">
-            Cue is not installed
-          </p>
-          <h2 class="mt-2 font-display text-xl font-bold text-foreground">
-            You do not have Cue on this phone
-          </h2>
-          <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Install Cue first to open this link. The download page checks your
-            phone and puts the right APK first.
-          </p>
-          <div class="mt-5 flex flex-wrap items-center gap-4">
-            <a
-              id="go-to-download"
-              href="/#get-the-app"
-              class="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
-            >
-              Go to download
-            </a>
-            <a
-              id="open-anyway"
-              href={deepLink}
-              class="text-sm text-primary hover:underline"
-            >
-              Already have Cue? Open it
-            </a>
-          </div>
-        </div>
-      </>
-    )}
-    {!valid && (
-      <p class="mt-8 text-center text-sm text-muted-foreground">
-        Do not have Cue yet?{" "}
-        <a href="/#get-the-app" class="text-primary hover:underline">
-          Download the APK
-        </a>
-      </p>
-    )}
+    {valid && <OpenLinkLoader deepLink={deepLink} />}
+
+    <OpenLinkActions deepLink={deepLink} visible={valid} />
   </section>
 </BaseLayout>
-
-{valid && (
-  <script is:inline define:vars={{ deepLink }}>
-    const status = document.getElementById("open-status");
-    const actions = document.getElementById("open-actions");
-    const missing = document.getElementById("open-missing");
-
-    let leftPage = false;
-    let fallbackTimer = null;
-
-    const cancelFallback = () => {
-      leftPage = true;
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
-        fallbackTimer = null;
-      }
-    };
-
-    // The app opened when this page goes to the background or goes away.
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") cancelFallback();
-    });
-    window.addEventListener("pagehide", cancelFallback);
-
-    const showMissing = () => {
-      if (actions) actions.hidden = true;
-      if (missing) missing.hidden = false;
-      if (status) {
-        status.textContent =
-          "Cue is not installed on this phone. Install it to open this link.";
-      }
-    };
-
-    const scheduleFallback = () => {
-      if (status) status.textContent = "Opening Cue…";
-      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
-      // The app can take a few seconds to start. The message only shows when
-      // this page is still open and focused after that time.
-      fallbackTimer = window.setTimeout(() => {
-        fallbackTimer = null;
-        if (
-          leftPage ||
-          document.visibilityState !== "visible" ||
-          !document.hasFocus()
-        ) {
-          return;
-        }
-        if (status) {
-          status.textContent =
-            "Cue did not open. If Cue is not installed, download it first, then tap Open in Cue again.";
-        }
-      }, 4500);
-    };
-
-    const openApp = () => {
-      leftPage = false;
-      scheduleFallback();
-      window.location.href = deepLink;
-    };
-
-    // A second tap on Open in Cue gets its own guarded fallback.
-    const openButton = document.getElementById("open-button");
-    if (openButton) {
-      openButton.addEventListener("click", () => {
-        leftPage = false;
-        scheduleFallback();
-      });
-    }
-
-    // Chrome on Android can tell whether Cue is installed. Other browsers can
-    // not check, so they keep the old deep-link attempt and fallback text.
-    const checkInstalled = async () => {
-      if (!/Android/i.test(navigator.userAgent)) return null;
-      if (typeof navigator.getInstalledRelatedApps !== "function") return null;
-      const timeout = new Promise((resolve) => {
-        window.setTimeout(() => resolve(null), 1500);
-      });
-      try {
-        return await Promise.race([
-          navigator.getInstalledRelatedApps(),
-          timeout,
-        ]);
-      } catch {
-        return null;
-      }
-    };
-
-    void (async () => {
-      const apps = await checkInstalled();
-      if (Array.isArray(apps) && apps.length === 0) {
-        showMissing();
-        return;
-      }
-      openApp();
-    })();
-  </script>
-)}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Image, TouchableOpacity, View } from "react-native";
-import { Text } from "@/components/ui/text";
+import { Text } from "@/components/ui/Text";
+import { formatRating } from "@/lib/format";
 import { router } from "@/lib/navigation";
 import type { Movie } from "@/types/movie";
 
@@ -40,14 +41,16 @@ export const MediaInfo = ({
   const cover = movie.medium_cover_image || movie.small_cover_image;
   const openDetail = () =>
     router.push(`/media/${movie.mediaType}/${movie.tmdbId}`);
+  const rating = formatRating(movie.rating);
   const metaParts = [
     movie.year ? String(movie.year) : "",
     movie.mediaType === "tv" ? "TV" : "Movie",
-    movie.rating ? `★ ${movie.rating}` : "",
+    rating ? `★ ${rating}` : "",
   ].filter(Boolean);
 
   return (
-    <View className="flex-row items-center gap-3">
+    // Poster, title and buttons all start at the top edge of the row.
+    <View className="flex-row items-start gap-3">
       <TouchableOpacity
         onPress={openDetail}
         activeOpacity={0.8}

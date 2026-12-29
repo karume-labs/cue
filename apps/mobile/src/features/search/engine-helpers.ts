@@ -1,0 +1,129 @@
+import type { Movie } from "@/types/movie";
+
+export const normalizeQuery = (text: string): string =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+export const isYearWord = (word: string): boolean =>
+  /^(19|20)\d{2}$/.test(word);
+
+export interface TitleMatch {
+  /** Higher is better. 0 means the title does not answer the query. */
+  score: number;
+  /** The whole query sits in the title, as typed. */
+  phrase: boolean;
+  /** Query words that are a whole word of the title. */
+  exactWords: number;
+  /** Query words that are the start of a title word. */
+  prefixWords: number;
+  /** Query words that matched, as a whole word or as a word start. */
+  matchedWords: number;
+  /** Words in the query. */
+  queryWords: number;
+}
+
+export const NO_MATCH: TitleMatch = {
+  score: 0,
+  phrase: false,
+  exactWords: 0,
+  prefixWords: 0,
+  matchedWords: 0,
+  queryWords: 0,
+};
+
+export const requiredWordHits = (queryWords: number): number => {
+  if (queryWords <= 1) return 1;
+  return Math.max(2, Math.ceil(queryWords / 2));
+};
+
+export const matchTitle = (title: string, query: string): TitleMatch => {
+  const q = normalizeQuery(query);
+  if (!q) return NO_MATCH;
+  const t = normalizeQuery(title);
+  if (!t) return NO_MATCH;
+  const queryWords = q.split(" ");
+  const titleWords = t.split(" ");
+  // A year narrows a title ("dune 2021"); it never counts as a title word, and
+  // a query of only a year answers nothing.
+  const matchWords = queryWords.filter((word) => !isYearWord(word));
+  if (matchWords.length === 0) return NO_MATCH;
+
+  let exactWords = 0;
+  let prefixWords = 0;
+  for (const word of matchWords) {
+    if (titleWords.includes(word)) {
+      exactWords += 1;
+      continue;
+    }
+    // A two-letter start says almost nothing ("it" in "It Follows" is a whole
+    // word already), so a word start needs three letters.
+    if (
+      word.length >= 3 &&
+      titleWords.some((candidate) => candidate.startsWith(word))
+    ) {
+      prefixWords += 1;
+    }
+  }
+  const matchedWords = exactWords + prefixWords;
+  const shared = {
+    exactWords,
+    prefixWords,
+    matchedWords,
+    queryWords: matchWords.length,
+  };
+
+  // The whole query, as typed, in the title.
+  if (t === q) return { ...shared, score: 1000, phrase: true };
+  if (t.startsWith(q)) return { ...shared, score: 800, phrase: true };
+  if (t.includes(q)) return { ...shared, score: 600, phrase: true };
+
+  if (matchedWords < requiredWordHits(matchWords.length)) return NO_MATCH;
+
+  // More matched words first, whole words above word starts. The last number
+  // keeps this below every phrase score.
+  return {
+    ...shared,
+    score: 200 + Math.min(exactWords, 6) * 40 + Math.min(prefixWords, 3) * 10,
+    phrase: false,
+  };
+};
+
+export const scoreTitle = (title: string, query: string): number =>
+  matchTitle(title, query).score;
+
+export const yearOf = (movie: Movie): string => (movie.year ?? "").toString();
+
+export const scoreMovie = (
+  movie: Movie,
+  query: string,
+  aliases: string[] = [],
+): number => {
+  let best = scoreTitle(movie.title, query);
+  for (const alias of aliases) {
+    best = Math.max(best, scoreTitle(alias, query));
+  }
+  // A year in the query narrows the same title ("dune 2021").
+  const yearMatch = /\b(19|20)\d{2}\b/.exec(query);
+  if (yearMatch && best > 0) {
+    best += yearOf(movie).startsWith(yearMatch[0]) ? 10 : -5;
+  }
+  return best;
+};
+
+export const rankTitles = <T extends Movie>(
+  items: T[],
+  query: string,
+  aliasesFor: (item: T) => string[] = () => [],
+): T[] => {
+  const q = normalizeQuery(query);
+  if (!q) return items;
+  return items
+    .map((item) => ({ item, score: scoreMovie(item, q, aliasesFor(item)) }))
+    .filter((row) => row.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((row) => row.item);
+};

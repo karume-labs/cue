@@ -6,9 +6,12 @@ export const TMDB_ATTRIBUTION_URL =
   "https://www.themoviedb.org/about/logos-attribution";
 // Guide on the landing page: how to create a TMDB API key. Shown on the
 // onboarding key step and in Settings.
-export const TMDB_GUIDE_URL = "https://cue.karume.one/blog/get-tmdb-key";
+export const TMDB_GUIDE_URL = "https://cue.karume.one/blogs/get-tmdb-key";
+// TVmaze fills the episodes TMDB does not list for a season. Its API terms ask
+// for a credit and a link back: About shows both.
+export const TVMAZE_URL = "https://www.tvmaze.com";
 // There is no key in the build. The user enters it in onboarding and it lives
-// in the secure store (see services/TmdbKeyStore.ts), which is the only read.
+// in the secure store (see services/tmdb-key-store.ts), which is the only read.
 
 // Movies-only torrent source (kept for movie downloads)
 export const YTS_API_BASE_URL = "https://movies-api.accel.li/api/v2";
@@ -40,12 +43,28 @@ export const APP_STORAGE_NAME = "cue-storage-v3";
 // for "install unknown apps". Keep in step with app.json android.package.
 export const APP_PACKAGE = "com.karume_labs.cue";
 
-// The bottom bar floats: 64 high, 12 above the safe area, 16 from each side.
-// A screen in the tabs keeps this much room under its last item.
+// The bottom bar floats: 58 high, 12 above the safe area, 16 from each side.
+// Screens run to the bottom of the window and scroll behind the bar, so this
+// is the clear space under their last item. On wide windows the tabs move to a
+// side rail, so the bottom only keeps the safe area and 16 of air.
 export const TAB_BAR_HEIGHT = 58;
 export const TAB_BAR_MARGIN = 12;
-export const tabBarSpace = (bottomInset: number): number =>
-  TAB_BAR_HEIGHT + TAB_BAR_MARGIN + bottomInset + 16;
+export const tabBarSpace = (bottomInset: number, sideRail = false): number =>
+  sideRail
+    ? bottomInset + 16
+    : TAB_BAR_HEIGHT + TAB_BAR_MARGIN + bottomInset + 16;
+
+// Height of the overlay slot that holds the floating bar at the foot of the
+// window. Screens use `tabContentBottom` to keep their last item reachable.
+export const tabBarReserve = (bottomInset: number): number =>
+  TAB_BAR_HEIGHT + TAB_BAR_MARGIN + bottomInset;
+
+// Air under the last item of a tab screen so it scrolls above the floating
+// bar. With the side rail the system inset and some air are enough.
+export const tabContentBottom = (
+  bottomInset: number,
+  sideRail = false,
+): number => (sideRail ? bottomInset + 24 : tabBarSpace(bottomInset));
 
 // Floating buttons above the tab bar are 48 high. When two are shown together,
 // the upper one starts this far above the lower one so they line up as a column.
@@ -59,6 +78,9 @@ export const GITHUB_URL = "https://github.com/karume-labs";
 // The Cue repository. Stars help other people find the app.
 export const REPO_URL = "https://github.com/karume-labs/cue";
 // Guide on the site: how to star the repo, with screenshots and a video.
-export const STAR_GUIDE_URL = "https://cue.karume.one/blog/how-to-star-cue";
+export const STAR_GUIDE_URL = "https://cue.karume.one/blogs/how-to-star-cue";
+// Guide on the site: why torrents can fail to play (seeds, peers, dead files).
+export const TORRENTING_GUIDE_URL =
+  "https://cue.karume.one/blogs/torrenting-and-piracy";
 export const LINKEDIN_URL = "https://linkedin.com/in/daniel-karume";
 export const TWITTER_URL = "https://twitter.com/karume_lab";

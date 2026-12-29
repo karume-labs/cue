@@ -1,9 +1,9 @@
 import { AlertCircle, ChevronLeft } from "lucide-react-native";
 import { ScrollView, StatusBar, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { router } from "@/lib/navigation";
@@ -12,13 +12,15 @@ import { router } from "@/lib/navigation";
 // promise content that is never coming, so the page says what happened and
 // offers the one action that can fix it. The back button stays, so a dead
 // page can still be left.
+export interface MediaDetailErrorProps {
+  onRetry: () => void;
+  isRetrying?: boolean;
+}
+
 export const MediaDetailError = ({
   onRetry,
   isRetrying = false,
-}: {
-  onRetry: () => void;
-  isRetrying?: boolean;
-}) => {
+}: MediaDetailErrorProps) => {
   const insets = useSafeAreaInsets();
 
   return (
@@ -66,5 +68,3 @@ export const MediaDetailError = ({
     </View>
   );
 };
-
-export default MediaDetailError;

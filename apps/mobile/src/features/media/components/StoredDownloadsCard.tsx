@@ -1,13 +1,15 @@
-import { Download, Trash2 } from "lucide-react-native";
+import { Download, FilePlay, Play, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { downloadFileLabel } from "@/features/downloads/download-file";
+import { playLocalDownload } from "@/features/media/services/pick-source/route-builder";
+import { pickFileToPlay } from "@/features/player/lib/play-file-from-device";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import type { DownloadState } from "@/features/shared/store/types";
 import { PRIMARY } from "@/lib/colors";
-import { DownloadService } from "@/services/downloads/DownloadManager";
-import { episodeLabel } from "@/services/torrents/structure";
+import { DownloadService } from "@/services/downloads/download-manager";
 
 interface StoredDownloadsCardProps {
   downloads: DownloadState[];
@@ -16,7 +18,8 @@ interface StoredDownloadsCardProps {
   exportingId?: string | null;
 }
 
-// "Stored on device": lists completed downloads with Save / Remove actions.
+// "Stored on device": lists completed downloads with Play / Remove / Save
+// actions, plus a file picker for a video kept elsewhere on the phone.
 export const StoredDownloadsCard = ({
   downloads,
   onExport,
@@ -33,24 +36,19 @@ export const StoredDownloadsCard = ({
         Stored on device
       </Text>
       {downloads.map((download) => {
-        const label =
-          episodeLabel(download.movie.torrents?.[0]) ?? "Video file";
+        const label = downloadFileLabel(download) ?? "Video file";
         return (
           <View
             key={download.id}
             className="flex-row items-center justify-between mb-3 last:mb-0"
           >
             <TouchableOpacity
-              onPress={() => onExport(download.id)}
-              disabled={exportingId === download.id}
+              onPress={() => playLocalDownload(download)}
               activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityLabel={`Save ${label} to device`}
+              accessibilityLabel={`Play ${label} from this device`}
               className="flex-row items-center gap-3 flex-1"
             >
-              <View className="size-10 rounded-md bg-primary/10 items-center justify-center">
-                <Icon as={Download} size={16} className="text-primary" />
-              </View>
               <View className="flex-1">
                 <Text
                   className="text-[15px] leading-[22px] font-medium text-foreground"
@@ -63,6 +61,13 @@ export const StoredDownloadsCard = ({
                     ? "With subtitles"
                     : "No subtitles"}
                 </Text>
+              </View>
+              <View className="size-10 rounded-md bg-primary items-center justify-center">
+                <Icon
+                  as={Play}
+                  size={16}
+                  className="text-primary-foreground fill-primary-foreground"
+                />
               </View>
             </TouchableOpacity>
             <View className="flex-row items-center gap-2">
@@ -89,10 +94,10 @@ export const StoredDownloadsCard = ({
                   <ActivityIndicator size="small" color={PRIMARY} />
                 ) : (
                   <>
-                    <Icon as={Download} size={14} className="text-primary" />
                     <Text className="text-primary text-[13px] leading-[18px] font-bold">
                       Save
                     </Text>
+                    <Icon as={Download} size={14} className="text-primary" />
                   </>
                 )}
               </TouchableOpacity>
@@ -100,6 +105,19 @@ export const StoredDownloadsCard = ({
           </View>
         );
       })}
+
+      <TouchableOpacity
+        onPress={() => void pickFileToPlay()}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Import and play a file from this device"
+        className="mt-4 flex-row items-center justify-center gap-2 rounded-md border border-border/60 bg-muted/40 py-2.5"
+      >
+        <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
+          Import and play a file
+        </Text>
+        <Icon as={FilePlay} size={15} className="text-primary" />
+      </TouchableOpacity>
 
       <ConfirmSheet
         open={pendingRemove != null}

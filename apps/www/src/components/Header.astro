@@ -1,5 +1,6 @@
 ---
 import { NAV_ITEMS, SITE_NAME } from "@/lib/constants";
+import HeaderMobileMenu from "@/components/HeaderMobileMenu.astro";
 ---
 
 <!-- Sticky top navigation. Flat canvas plus a hairline rule, no gradients. -->
@@ -22,7 +23,7 @@ import { NAV_ITEMS, SITE_NAME } from "@/lib/constants";
         {SITE_NAME}
       </span>
     </a>
-    <ul class="flex flex-wrap items-center gap-6">
+    <ul class="hidden items-center gap-6 md:flex">
       {
         NAV_ITEMS.map((item) => (
           <li>
@@ -36,5 +37,30 @@ import { NAV_ITEMS, SITE_NAME } from "@/lib/constants";
         ))
       }
     </ul>
+    <!-- Narrow screens: the links live in a sheet that slides in from the
+         right, so only the brand and this button share the bar. -->
+    <button
+      type="button"
+      id="menu-button"
+      class="flex size-10 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-muted md:hidden"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
   </nav>
 </header>
+
+<HeaderMobileMenu />

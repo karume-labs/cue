@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// guardrails-ignore-file no-process-env: release CLI reads CI env values (UPDATE_*, MINIMUM_VERSION_CODE) to build the manifest.
 // Publishes the Android release files for the site and for the in-app updater.
 //
 // What it does:

@@ -1,16 +1,25 @@
 ---
 import OpenLinkPage from "@/components/OpenLinkPage.astro";
-import { movieShareRoute, shareAssetUrl } from "@/lib/sharePreview";
-import { fetchMediaMeta } from "@/lib/tmdbMeta";
+import { SITE_URL } from "@/lib/constants";
+import { ogImageUrl, parseShareMeta } from "@/lib/share-meta";
+import { movieShareRoute, shareAssetUrl } from "@/lib/share-preview";
+import { fetchMediaMeta } from "@/lib/tmdb-meta";
 
 // Rendered per request so the link preview carries the real TMDB title,
 // poster, summary and card for a shared movie.
 export const prerender = false;
 
 const route = movieShareRoute(Astro.params.id);
-const meta =
+// The app puts the poster and title in the `m` parameter, so a share card
+// still shows the poster when the server has no TMDB key.
+const fetched =
   route.valid && route.tmdbId ? await fetchMediaMeta("movie", route.tmdbId) : null;
-const image = meta ? shareAssetUrl(route.imagePath) : undefined;
+const meta = fetched ?? parseShareMeta(Astro.url.searchParams.get("m"));
+const image = fetched
+  ? shareAssetUrl(route.imagePath)
+  : meta
+    ? ogImageUrl(meta, SITE_URL)
+    : undefined;
 const canonical = shareAssetUrl(route.canonicalPath);
 ---
 

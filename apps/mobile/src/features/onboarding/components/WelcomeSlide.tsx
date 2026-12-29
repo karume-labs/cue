@@ -1,12 +1,12 @@
 import { Clapperboard, Download, Film } from "lucide-react-native";
 import { Image, ScrollView, View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import CueBadge from "@/features/cues/CueBadge";
-import { useCuesRow } from "@/features/cues/useCues";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { CueBadge } from "@/features/cues/CueBadge";
+import { useCuesRow } from "@/features/cues/use-cues";
 import { TagSelectionSlide } from "@/features/onboarding/components/TagSelectionSlide";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { useThemeColors } from "@/lib/use-theme-colors";
 
 const FEATURES = [
   { icon: Film, label: "Discover your next favorite film" },

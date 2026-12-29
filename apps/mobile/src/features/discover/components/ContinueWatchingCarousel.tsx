@@ -1,12 +1,12 @@
 import { ChevronRight } from "lucide-react-native";
 import { FlatList, TouchableOpacity, View } from "react-native";
-import MovieCard from "@/components/core/MovieCard";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import { useContinueWatching } from "@/features/discover/hooks/useContinueWatching";
+import { MovieCard } from "@/components/core/MovieCard";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { useContinueWatching } from "@/features/discover/hooks/use-continue-watching";
 import { router } from "@/lib/navigation";
 
-const ContinueWatchingCarousel = () => {
+export const ContinueWatchingCarousel = () => {
   const { movies, resumeTargets, remove } = useContinueWatching();
 
   if (movies.length === 0) {
@@ -56,5 +56,3 @@ const ContinueWatchingCarousel = () => {
     </View>
   );
 };
-
-export default ContinueWatchingCarousel;

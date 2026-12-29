@@ -1,10 +1,11 @@
 import { ChevronRight } from "lucide-react-native";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
+import { toast } from "@/features/shared/store/toast-store";
 import { PRIMARY } from "@/lib/colors";
 import type { MovieTorrent } from "@/types/movie";
 
@@ -16,6 +17,8 @@ export interface TorrentRowProps {
   selected?: boolean;
   onToggle?: (torrent: MovieTorrent) => void;
   onOpenSeason?: (torrent: MovieTorrent) => void;
+  /** True in TV source lists: every row keeps the season chevron. */
+  seasonAction?: boolean;
   indent?: boolean;
   /** True while this torrent's download is starting. */
   busy?: boolean;
@@ -29,16 +32,28 @@ export const TorrentRow = ({
   selected,
   onToggle,
   onOpenSeason,
+  seasonAction = false,
   indent = false,
   busy = false,
 }: TorrentRowProps) => {
-  const meta = [
-    torrent.quality,
-    torrent.size,
-    torrent.seeds ? `${torrent.seeds} seeds` : "",
-  ]
+  const seedsLabel =
+    torrent.seeds > 0
+      ? `${torrent.seeds} seeds`
+      : torrent.seeds === 0
+        ? "0 seeds"
+        : "";
+  const meta = [torrent.quality, torrent.size, seedsLabel]
     .filter(Boolean)
     .join(" • ");
+
+  // The chevron opens a pack's episode list. It stays on every TV source row:
+  // a season or series pack opens the list, any other row is disabled and its
+  // tap says why, so the icon never disappears.
+  const opensSeason =
+    torrent.kind === "series" ||
+    (torrent.kind === "season" && torrent.season != null);
+  const seasonEnabled = opensSeason && !selectionMode;
+  const seasonNumber = torrent.season ?? 1;
 
   return (
     <TouchableOpacity
@@ -75,24 +90,46 @@ export const TorrentRow = ({
         )}
       </View>
       {busy && <ActivityIndicator size="small" color={PRIMARY} />}
-      {!selectionMode &&
-        onOpenSeason &&
-        torrent.kind === "season" &&
-        torrent.season != null && (
-          <HelpTouchable
-            help={HELP.torrentSeason}
-            onPress={() => onOpenSeason(torrent)}
-            activeOpacity={0.7}
-            accessibilityLabel={`View Season ${torrent.season} episodes`}
-            className="size-11 rounded-md bg-muted border border-border/60 items-center justify-center"
-          >
-            <Icon
-              as={ChevronRight}
-              size={18}
-              className="text-muted-foreground"
-            />
-          </HelpTouchable>
-        )}
+      {seasonAction && onOpenSeason && (
+        <HelpTouchable
+          help={HELP.torrentSeason}
+          onPress={() => {
+            if (seasonEnabled) {
+              onOpenSeason(torrent);
+              return;
+            }
+            toast(
+              selectionMode
+                ? "Selection is on. Tap Done, then open the season episodes."
+                : "This source is one episode. Only a season pack has an episode list.",
+              "info",
+            );
+          }}
+          activeOpacity={seasonEnabled ? 0.7 : 1}
+          accessibilityRole="button"
+          accessibilityLabel={
+            seasonEnabled
+              ? `View Season ${seasonNumber} episodes`
+              : "View season episodes"
+          }
+          accessibilityState={{ disabled: !seasonEnabled }}
+          className={`size-11 rounded-md border items-center justify-center ${
+            seasonEnabled
+              ? "bg-muted border-border/60"
+              : "bg-muted/40 border-border/30"
+          }`}
+        >
+          <Icon
+            as={ChevronRight}
+            size={18}
+            className={
+              seasonEnabled
+                ? "text-muted-foreground"
+                : "text-muted-foreground/40"
+            }
+          />
+        </HelpTouchable>
+      )}
     </TouchableOpacity>
   );
 };

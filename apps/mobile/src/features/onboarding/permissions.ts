@@ -1,8 +1,8 @@
-import * as MediaLibrary from "expo-media-library";
+import * as MediaLibrary from "expo-media-library/legacy";
 import * as Notifications from "expo-notifications";
+import type { PermissionSlideType } from "@/features/onboarding/components/PermissionSlide";
 import { onboardingRequestSettingsPermission } from "~/modules/settings-permission";
 import TorrentDaemon from "~/modules/torrent-daemon";
-import type { PermissionSlideType } from "./components/PermissionSlide";
 
 /**
  * Onboarding only. Each slide's single button calls this to ask Android for

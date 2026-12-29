@@ -8,8 +8,8 @@ import {
 } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { formatTime } from "@/lib/format";
@@ -121,5 +121,3 @@ export const RecordingPill = ({
     </View>
   );
 };
-
-export default RecordingPill;

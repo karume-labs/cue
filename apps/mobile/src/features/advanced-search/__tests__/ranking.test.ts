@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { boostFor, fuseRanked, reciprocalRankFusion } from "../ranking";
+import {
+  boostFor,
+  fuseRanked,
+  reciprocalRankFusion,
+} from "@/features/advanced-search/ranking";
 
 describe("reciprocal rank fusion", () => {
   test("a title high in both lists wins", () => {

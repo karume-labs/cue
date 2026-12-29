@@ -15,7 +15,7 @@ export const TIPS: Record<TipId, TipContent> = {
   home: {
     icon: Compass,
     title: "Find something to watch",
-    body: "Search for any title at the top; a mistyped word still finds what you keep. Continue Watching holds what you stopped. Cues are the titles you saved, ready to pick up again. A message with a labelled button such as Undo can be tapped. A plain note has no button and fades on its own.",
+    body: "Search for any title at the top; a mistyped word still finds what you keep. Continue Watching holds what you stopped. Cues are the titles you saved, ready to pick up again. A message with a labelled button such as Undo can be tapped. A plain note has no button and fades on its own. Swipe in from the left or right edge to go back. While you swipe, the screen you came from shows behind this one. Lift your finger to go back, or slide back to the edge to stay.",
   },
   library: {
     icon: Library,
@@ -30,6 +30,6 @@ export const TIPS: Record<TipId, TipContent> = {
   player: {
     icon: Hand,
     title: "The player answers your taps",
-    body: "Tap the picture for the controls. Double tap the middle to play or pause, and double tap a side to jump. Swipe a side for brightness or volume. The scissors open a clip: mark the range, then save the moment or export the video. Short notes on the picture only tell you what changed and fade on their own; they are not buttons.",
+    body: "Tap the picture for the controls. Double tap the middle to play or pause, and double tap a side to jump. Swipe a side for brightness or volume. The scissors open a clip: mark the range, then save the moment or export the video. Short notes on the picture only tell you what changed and fade on their own; they are not buttons. Swipe in from an edge to leave the player.",
   },
 };

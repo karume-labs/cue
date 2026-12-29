@@ -1,8 +1,8 @@
 import { X } from "lucide-react-native";
 import type React from "react";
 import { Image, TouchableOpacity, View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import type { TvEpisode } from "@/types/movie";
@@ -15,7 +15,7 @@ interface UpNextCardProps {
 }
 
 // Netflix-style "Up Next" card with a countdown to auto-play the next episode.
-const UpNextCard: React.FC<UpNextCardProps> = ({
+export const UpNextCard: React.FC<UpNextCardProps> = ({
   episode,
   countdown,
   onDismiss,
@@ -54,7 +54,7 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
               </Text>
             </View>
           )}
-          <View className="flex-1 justify-center">
+          <View className="flex-1">
             <Text
               className="text-white font-bold text-[15px] leading-[22px]"
               numberOfLines={2}
@@ -84,5 +84,3 @@ const UpNextCard: React.FC<UpNextCardProps> = ({
     </View>
   );
 };
-
-export default UpNextCard;

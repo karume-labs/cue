@@ -1,4 +1,4 @@
-import type { AdvancedSearchStatus } from "./state";
+import type { AdvancedSearchStatus } from "@/features/advanced-search/state";
 
 // Pure rules for the Advanced search state machine. Kept apart from the store
 // so they can be tested without a device, and so the download manager, the

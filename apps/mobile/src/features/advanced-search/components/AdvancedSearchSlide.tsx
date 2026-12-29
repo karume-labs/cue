@@ -1,121 +1,42 @@
+import { AdvancedSearchSlideContent } from "@/features/advanced-search/components/AdvancedSearchSlideContent";
+import {
+  type AdvancedSearchSlideProps,
+  useAdvancedSearchSlideState,
+} from "@/features/advanced-search/components/AdvancedSearchSlideState";
+
+export {
+  enableAdvancedSearch,
+  retryAdvancedSearch,
+} from "@/features/advanced-search/components/AdvancedSearchSlideState";
+
 import { Check, Sparkles, WifiOff } from "lucide-react-native";
-import type { ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
-import { AppState, View } from "react-native";
+import { View } from "react-native";
 import { MediaProgress } from "@/components/core/MediaProgress";
-import { PageScroll } from "@/components/layout/PageScroll";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import { advancedSearchDownloader } from "../model/download";
-import { formatModelSize, measureModelBytes } from "../model/manifest";
-import { checkNotificationGrant } from "../notifications";
-import { useAdvancedSearchStore } from "../state";
-
-// The onboarding CTA starts the download. Notifications are asked for first;
-// a "no" never blocks the download.
-export const enableAdvancedSearch = async () => {
-  await checkNotificationGrant();
-  useAdvancedSearchStore.getState().setStatus("DOWNLOADING");
-  void advancedSearchDownloader.start();
-};
-
-export const retryAdvancedSearch = () => {
-  useAdvancedSearchStore.getState().setStatus("DOWNLOADING");
-  void advancedSearchDownloader.start();
-};
-
-interface AdvancedSearchSlideProps {
-  topInset: number;
-  /** Room left for a fixed button bar below the slide, in onboarding. */
-  bottomPadding?: number;
-  /**
-   * Set on the standalone screen a notification opens. It adds one button for
-   * that screen; onboarding leaves it out, because the onboarding CTA acts.
-   */
-  onContinue?: () => void;
-}
-
-const EXAMPLES = ["funny cop show", "anime where the hero is a pirate"];
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { retryAdvancedSearch } from "@/features/advanced-search/components/AdvancedSearchSlideState";
+import { formatModelSize } from "@/features/advanced-search/model/manifest";
 
 /**
  * The onboarding step for Advanced search. It is the ask, the download and the
  * way out, in one place: the user cannot leave while the transfer is healthy,
  * and can always leave after a failure.
  */
-export const AdvancedSearchSlide = ({
-  topInset,
-  bottomPadding = 24,
-  onContinue,
-}: AdvancedSearchSlideProps) => {
-  const status = useAdvancedSearchStore((state) => state.status);
-  const progress = useAdvancedSearchStore((state) => state.progress);
-  const bytes = useAdvancedSearchStore((state) => state.bytes);
-  const totalBytes = useAdvancedSearchStore((state) => state.totalBytes);
-  const lastError = useAdvancedSearchStore((state) => state.lastError);
-  const [size, setSize] = useState(0);
-  const [onCellular, setOnCellular] = useState(false);
-  const [offline, setOffline] = useState(false);
-  const [permissionDenied, _setPermissionDenied] = useState(false);
-  // The exact size, read from the model files before anything is downloaded.
-  useEffect(() => {
-    let alive = true;
-    void measureModelBytes().then((value) => {
-      if (alive) setSize(value);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  // A cellular connection is said out loud before the download starts.
-  useEffect(() => {
-    let alive = true;
-    void (async () => {
-      try {
-        // biome-ignore lint/suspicious/noExplicitAny: optional module
-        const Network: any = require("expo-network");
-        const state = await Network.getNetworkStateAsync();
-        if (!alive) return;
-        setOnCellular(state?.type === Network.NetworkStateType?.CELLULAR);
-        setOffline(state?.isConnected === false);
-      } catch {
-        // No network module: no warning, no block.
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  // The download resumes when the app comes back, and the screen keeps its
-  // place: nothing here depends on being in the foreground.
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (
-        state === "active" &&
-        useAdvancedSearchStore.getState().status === "DOWNLOADING"
-      ) {
-        void advancedSearchDownloader.start();
-      }
-    });
-    return () => subscription.remove();
-  }, []);
-
-  const sizeLabel = useMemo(() => formatModelSize(size), [size]);
-
-  // Every state scrolls: the block is tall on a short screen and taller still
-  // with a large system font, and no button may sit out of reach.
-  const body = (children: ReactNode) => (
-    <PageScroll
-      topPadding={topInset + 24}
-      bottomPadding={bottomPadding}
-      sidePadding={32}
-    >
-      {children}
-    </PageScroll>
-  );
-
+export const AdvancedSearchSlide = (props: AdvancedSearchSlideProps) => {
+  const state = useAdvancedSearchSlideState(props);
+  const {
+    body,
+    bytes,
+    lastError,
+    offline,
+    onContinue,
+    permissionDenied,
+    progress,
+    size,
+    status,
+    totalBytes,
+  } = state;
   if (status === "READY") {
     return body(
       <>
@@ -141,7 +62,6 @@ export const AdvancedSearchSlide = ({
       </>,
     );
   }
-
   if (status === "DOWNLOADING") {
     return body(
       <>
@@ -181,7 +101,6 @@ export const AdvancedSearchSlide = ({
       </>,
     );
   }
-
   if (status === "DOWNLOAD_FAILED") {
     return body(
       <>
@@ -208,62 +127,5 @@ export const AdvancedSearchSlide = ({
       </>,
     );
   }
-
-  // The ask.
-  return body(
-    <>
-      <View className="items-center mb-4">
-        <View className="rounded-md bg-primary/20 items-center justify-center size-20">
-          <Icon as={Sparkles} size={40} className="text-primary" />
-        </View>
-      </View>
-      <Text className="text-3xl font-bold text-foreground text-center mb-2 leading-tight">
-        Search that understands you.
-      </Text>
-      <Text className="text-[15px] leading-[22px] text-muted-foreground text-center mb-5">
-        Advanced search finds a title from a description, not only from its
-        name. It runs on this phone, so it works offline and nothing you type
-        leaves the device.
-      </Text>
-
-      <View className="rounded-md border border-border/60 bg-card px-4 py-3 gap-1">
-        {EXAMPLES.map((example) => (
-          <Text
-            key={example}
-            className="text-[15px] leading-[22px] text-foreground"
-          >
-            “{example}”
-          </Text>
-        ))}
-      </View>
-
-      <Text className="mt-5 text-[13px] leading-[18px] text-muted-foreground text-center">
-        One download of {sizeLabel}, once. You can turn it off in Settings, and
-        the model is deleted then.
-      </Text>
-
-      {onCellular && (
-        <Text className="mt-3 text-[13px] leading-[18px] text-primary text-center">
-          You are on mobile data. {sizeLabel} will use your allowance.
-        </Text>
-      )}
-
-      {onContinue ? (
-        <Button
-          className="mt-8 w-full min-h-12 rounded-md"
-          onPress={enableAdvancedSearch}
-        >
-          <Text className="font-bold text-[17px] leading-[24px] text-primary-foreground">
-            Download
-          </Text>
-        </Button>
-      ) : (
-        <Text className="mt-8 text-[13px] leading-[18px] text-muted-foreground text-center">
-          Tap the button below to download it once.
-        </Text>
-      )}
-    </>,
-  );
+  return <AdvancedSearchSlideContent state={state} />;
 };
-
-export default AdvancedSearchSlide;

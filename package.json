@@ -16,6 +16,8 @@
     "www:preview": "bun run --cwd apps/www preview",
     "typecheck": "bun run --cwd apps/mobile typecheck && bun run --cwd apps/www typecheck",
     "lint": "biome check .",
+    "guardrails": "bun scripts/guardrails.ts",
+    "test": "bun run --cwd apps/mobile test && bun run --cwd apps/www test",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "publish:android": "node scripts/publish-update.mjs"

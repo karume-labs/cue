@@ -24,7 +24,7 @@ export const DOWNLOAD_URL =
   "https://github.com/karume-labs/cue/releases/latest";
 
 /** The newest Android build. Keep in step with apps/mobile/app.json. */
-export const APP_VERSION = "1.0.10";
+export const APP_VERSION = "1.0.14";
 
 /**
  * Where `scripts/publish-update.mjs` puts the APKs and the update file the app
@@ -42,13 +42,13 @@ export const APK_FILES = {
 export const REPO_URL = "https://github.com/karume-labs/cue";
 
 /**
- * Primary navigation. Blog and the legal pages are top-level so they are
+ * Primary navigation. Blogs and the legal pages are top-level so they are
  * reachable from every route and discoverable by crawlers.
  */
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/releases", label: "Releases" },
-  { href: "/blog", label: "Blog" },
+  { href: "/blogs", label: "Blogs" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/copyright", label: "Copyright" },

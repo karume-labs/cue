@@ -26,10 +26,14 @@ kept raising small problems.
   pause, lock the screen controls when you hand the phone to a child.
 - **Fit or fill**, because some films are wider than the screen and some should
   fill it.
+- **Episodes sheet with a quick-scroll bar**, so a season with many episodes
+  takes one drag instead of many swipes.
+- **Earlier episodes caught up in one go**, so starting a long show in the
+  middle does not leave the earlier episodes unwatched.
 
 <Shot
   src={player}
-  alt="The player in landscape: title at the top, seek bar at the bottom and the picture in between."
+  alt="The player in landscape: the title at the top, the control icons on the right, the seek bar at the bottom and the picture in between."
   caption="The player on a phone held sideways. The picture keeps the screen, and the controls come and go with a tap."
 />
 
@@ -39,11 +43,39 @@ Bookmarks, history and playlists came from a simple failure: I could not
 remember what I had watched. It is one screen, it is local, and it never asks
 you to sign in.
 
+On a show card, **Play** does the obvious thing: it resumes the episode you
+were watching, or starts a new show at S1E1. **Download** follows the same rule.
+No episode picker gets in the way. Tap the **poster** when you want the show
+page, where you can choose any season and episode; its Play and Download
+buttons stay fixed at the bottom while the episode list scrolls.
+
 <Shot
   src={library}
-  alt="The library screen: a search field, Continue Watching, the Cues row and a row of suggestions."
+  alt="The Library screen: the title Library at the top, Continue Watching, the Cues row and a Because you watched row."
   caption="The library: what you are watching, the Cues you keep, and what follows from them."
 />
+
+## Earlier episodes
+
+Starting episode 5 of a show usually means you already saw episodes 1 to 4. Cue
+asks once before the player opens: **Mark earlier episodes?** Choose **Mark as
+watched** and the earlier seasons, and the earlier episodes of the current
+season, become watched in Watch History. Choose **Don't mark** and nothing
+changes. Either way the player opens next.
+
+If you always want the same answer, open **Settings** and find **Earlier
+episodes**. **Ask me** shows the sheet each time. **Always mark** marks the
+earlier episodes without asking. **Never mark** goes straight to the player.
+Inside the player, switching episodes or letting Up Next start the next one
+never shows the sheet.
+
+## Help on every icon
+
+Every icon button has a name and a short description. Long-press an icon and its
+name appears for five seconds with a thin countdown line around it. Tap the name
+while it is up to open a help dialog that says what the button does. The long
+press never runs the action; a normal tap does. Screen readers get a **What does
+this do?** action on the same button.
 
 ## Downloads
 
@@ -101,15 +133,16 @@ the film ends or the cast stops.
 ## Messages and what you can tap
 
 Cue has two kinds of short messages. A plain notice is a flat line with a
-status icon. It tells you what just happened, takes only the width its text
-needs, and fades by itself. It has no action, so a tap on it does nothing. The
-short notes over the player picture are the same kind: they fade on their own
-and are not buttons.
+status icon on the left. It tells you what just happened, takes only the width
+its text needs, and fades by itself. It has no action, so a tap on it does
+nothing. The short notes over the player picture are the same kind: they fade
+on their own and are not buttons.
 
-A toast with an action is a raised card with a primary border and a labelled
-button inside it, for example **Undo** after you remove a title from Continue
-Watching or change a bookmark. Tap anywhere on the card to run the action. If
-there is no labelled button, there is nothing to tap.
+A toast with an action is a raised card with a primary border, the status icon
+after the text, and a labelled pill at the right with a chevron, for example
+**Undo** after you remove a title from Continue Watching or change a bookmark.
+Tap anywhere on the card to run the action. If there is no labelled pill, there
+is nothing to tap.
 
 ## What is not here
 

@@ -9,6 +9,8 @@
     "preview": "astro preview",
     "test": "bun test --isolate src",
     "typecheck": "astro check",
+    "lint": "biome check",
+    "format": "biome format",
     "astro": "astro"
   },
   "dependencies": {

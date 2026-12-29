@@ -1,13 +1,14 @@
-import { useLocalSearchParams } from "expo-router";
+import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AdvancedSearchSlide from "@/features/advanced-search/components/AdvancedSearchSlide";
+import { AdvancedSearchSlide } from "@/features/advanced-search/components/AdvancedSearchSlide";
 import { advancedSearchDownloader } from "@/features/advanced-search/model/download";
 import { useAdvancedSearchStore } from "@/features/advanced-search/state";
-import { router } from "@/lib/navigation";
-import { useOnboardingStore } from "@/stores/onboardingStore";
+import { releaseNavigationLock, router } from "@/lib/navigation";
+import { useModalBack } from "@/lib/use-modal-back";
+import { useOnboardingStore } from "@/stores/onboarding-store";
 
 /**
  * The screen a notification opens. It shows the same download view as
@@ -32,7 +33,10 @@ const AdvancedSearchRoute = () => {
     }
   }, [params.retry, status, setStatus]);
 
+  const isFocused = useIsFocused();
   const leave = () => {
+    // A hardware back can arrive before the push transition has finished.
+    releaseNavigationLock();
     if (!hasSeenOnboarding) {
       // Onboarding reads the state and starts after this step.
       router.replace("/");
@@ -41,6 +45,7 @@ const AdvancedSearchRoute = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/settings");
   };
+  useModalBack(isFocused, leave);
 
   return (
     <View className="flex-1 bg-background">

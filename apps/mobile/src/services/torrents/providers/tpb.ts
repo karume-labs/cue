@@ -6,6 +6,7 @@ import { parseQuality, parseSizeBytes } from "@/services/torrents/parsing";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
 interface TpbResult {
+  id: string;
   name: string;
   info_hash: string;
   seeders: string;
@@ -14,8 +15,16 @@ interface TpbResult {
   category: string;
 }
 
+// TPB splits TV in two categories: 205 (TV shows, mostly SD) and 208 (TV
+// shows HD). Carrossel (SBT, 2012) is only in 205, so a 208-only search came
+// back empty. Ask for both and keep whichever answers.
+const TV_CATEGORIES = [205, 208];
+
+const isPlaceholder = (torrent: TpbResult): boolean =>
+  torrent.id === "0" || /^0*$/.test(normalizeInfoHash(torrent.info_hash ?? ""));
+
 // TV / anime / fallback: The Pirate Bay (apibay)
-const fetchTpbTorrents = async (
+const queryTpb = async (
   movie: Movie,
   category?: number,
   season?: number,
@@ -47,23 +56,48 @@ const fetchTpbTorrents = async (
   const matched =
     movie.mediaType === "movie" ? sameMovie(results, movie) : results;
 
-  return matched.slice(0, 25).map((torrent) => {
-    const hash = normalizeInfoHash(torrent.info_hash);
-    const magnet = magnetFromHash(hash, torrent.name);
-    return {
-      url: magnet,
-      magnet,
-      hash,
-      quality: parseQuality(torrent.name),
-      type: "video",
-      seeds: Number(torrent.seeders) || 0,
-      peers: Number(torrent.leechers) || 0,
-      size: formatSize(parseSizeBytes(torrent.size)),
-      size_bytes: parseSizeBytes(torrent.size),
-      date_uploaded: "",
-      date_uploaded_unix: 0,
-    };
-  });
+  // An empty apibay answer is one row named "No results returned" with a
+  // zero hash. It is not a torrent, so never show it as a source.
+  return matched
+    .filter((torrent) => !isPlaceholder(torrent))
+    .slice(0, 25)
+    .map((torrent) => {
+      const hash = normalizeInfoHash(torrent.info_hash);
+      const magnet = magnetFromHash(hash, torrent.name);
+      return {
+        url: magnet,
+        magnet,
+        hash,
+        quality: parseQuality(torrent.name),
+        type: "video",
+        seeds: Number(torrent.seeders) || 0,
+        peers: Number(torrent.leechers) || 0,
+        size: formatSize(parseSizeBytes(torrent.size)),
+        size_bytes: parseSizeBytes(torrent.size),
+        date_uploaded: "",
+        date_uploaded_unix: 0,
+      };
+    });
+};
+
+const fetchTpbTorrents = (
+  movie: Movie,
+  category?: number,
+  season?: number,
+): Promise<MovieTorrent[]> => queryTpb(movie, category, season);
+
+// One slow or dead TV category must not throw away the other category's
+// results, so each query is guarded on its own.
+const fetchTpbTvTorrents = async (
+  movie: Movie,
+  season?: number,
+): Promise<MovieTorrent[]> => {
+  const lists = await Promise.all(
+    TV_CATEGORIES.map((category) =>
+      queryTpb(movie, category, season).catch(() => [] as MovieTorrent[]),
+    ),
+  );
+  return lists.flat();
 };
 
 const pad2 = (n: number): string => String(n).padStart(2, "0");
@@ -87,4 +121,4 @@ const sameMovie = (results: TpbResult[], movie: Movie): TpbResult[] => {
   return kept.length > 0 ? kept : results;
 };
 
-export { fetchTpbTorrents };
+export { fetchTpbTorrents, fetchTpbTvTorrents };

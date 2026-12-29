@@ -1,4 +1,4 @@
-import ClipExporter from "../../../modules/clip-exporter";
+import ClipExporter from "~/modules/clip-exporter";
 
 // A small still at one moment, for the seek bar preview while scrubbing.
 // Every second keeps one file, and the same second is never read twice, so a

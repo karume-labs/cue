@@ -1,4 +1,4 @@
-import { contentUriFor } from "./downloader";
+import { contentUriFor } from "@/features/updates/downloader";
 
 // Android installs an APK only from a content:// address, and only when the app
 // holds the "install unknown apps" right. That right belongs to onboarding, so

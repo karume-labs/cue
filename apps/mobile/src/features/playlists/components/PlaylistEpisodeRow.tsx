@@ -1,8 +1,8 @@
 import { Play, X } from "lucide-react-native";
 import { useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { useSeasonEpisodesQuery } from "@/features/discover/services/queries";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";

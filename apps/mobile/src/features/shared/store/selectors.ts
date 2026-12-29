@@ -1,4 +1,4 @@
-import type { DownloadState } from "./types";
+import type { DownloadState } from "@/features/shared/store/types";
 
 // ── Selectors for per-media download aggregation ─────────────
 // A media title (movie or show) can have several download entries, one per

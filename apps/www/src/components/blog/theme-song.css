@@ -1,0 +1,122 @@
+.theme-song {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    opacity: 0;
+    animation: theme-song-in 0.8s ease 0.6s forwards;
+  }
+
+  .theme-song-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 2.75rem;
+    max-width: 15rem;
+    padding: 0 0.7rem 0 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background-color: color-mix(in oklab, var(--color-card) 88%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--color-foreground);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+    cursor: pointer;
+    transition:
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .theme-song-toggle:hover,
+  .theme-song-toggle:focus-visible {
+    border-color: color-mix(in oklab, var(--color-primary) 55%, transparent);
+    background-color: var(--color-card);
+    outline: none;
+  }
+
+  .theme-song-toggle:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--color-background),
+      0 0 0 4px var(--color-primary);
+  }
+
+  .theme-song-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  .theme-song-bars i {
+    display: block;
+    width: 2.5px;
+    height: 100%;
+    border-radius: 9999px;
+    background-color: var(--color-muted-foreground);
+    transform-origin: bottom;
+    transform: scaleY(0.35);
+    transition: transform 0.3s ease;
+  }
+
+  .theme-song-bars i:nth-child(2) {
+    transform: scaleY(0.65);
+  }
+
+  .theme-song[data-state="playing"] .theme-song-bars i {
+    background-color: var(--color-primary);
+    animation: theme-song-eq 1.5s ease-in-out infinite;
+  }
+
+  .theme-song[data-state="playing"] .theme-song-bars i:nth-child(2) {
+    animation-delay: 0.35s;
+  }
+
+  .theme-song[data-state="playing"] .theme-song-bars i:nth-child(3) {
+    animation-delay: 0.7s;
+  }
+
+  .theme-song-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  .theme-song-title {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-foreground);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .theme-song-sub {
+    margin-top: 0.1rem;
+    color: var(--color-muted-foreground);
+    font-size: 0.66rem;
+    font-weight: 500;
+  }
+
+  .theme-song-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    border-radius: 9999px;
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+  }
+
+  .theme-song-glyph svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }

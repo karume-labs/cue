@@ -1,0 +1,55 @@
+---
+import "@/components/blog/theme-song.css";
+import "@/components/blog/theme-song-states.css";
+
+interface Props {
+  /** YouTube video id of the song. */
+  videoId: string;
+  /** Song title shown in the pill. */
+  title: string;
+  /** Small line under the title. */
+  subtitle?: string;
+}
+
+const { videoId, title, subtitle = "Tap to play" } = Astro.props;
+---
+
+<div
+  class="theme-song"
+  data-theme-song
+  data-video-id={videoId}
+  data-title={title}
+  data-state="loading"
+>
+  <button
+    class="theme-song-toggle"
+    type="button"
+    aria-label={`Play ${title}`}
+    aria-pressed="false"
+  >
+    <span class="theme-song-bars" aria-hidden="true">
+      <i></i><i></i><i></i>
+    </span>
+    <span class="theme-song-text">
+      <span class="theme-song-title">{title}</span>
+      <span class="theme-song-sub">{subtitle}</span>
+    </span>
+    <span class="theme-song-glyph" aria-hidden="true">
+      <svg class="theme-song-play" viewBox="0 0 24 24" fill="none">
+        <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"></path>
+      </svg>
+      <svg class="theme-song-pause" viewBox="0 0 24 24" fill="none">
+        <rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"></rect>
+        <rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"></rect>
+      </svg>
+    </span>
+  </button>
+  {/* The YouTube player is mounted here and kept out of sight: this is a
+      background song, not a video block. */}
+  <div class="theme-song-player" aria-hidden="true"></div>
+</div>
+
+<script>
+  import { initThemeSong } from "@/scripts/theme-song";
+  initThemeSong();
+</script>

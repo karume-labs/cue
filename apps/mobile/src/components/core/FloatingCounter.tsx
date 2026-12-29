@@ -1,6 +1,7 @@
 import type React from "react";
 import { TouchableOpacity } from "react-native";
-import { Text } from "@/components/ui/text";
+import { Text } from "@/components/ui/Text";
+import { SHADOW } from "@/lib/colors";
 
 const SIZE = 56;
 
@@ -19,7 +20,7 @@ export const counterText = (count: number): string =>
 // A round floating button that carries a count. The size is fixed and the
 // digits sit in a fixed-width box with tabular figures, so a changing number
 // never resizes or shifts the button. At 0 it draws nothing.
-const FloatingCounter: React.FC<FloatingCounterProps> = ({
+export const FloatingCounter: React.FC<FloatingCounterProps> = ({
   count,
   onPress,
   bottom,
@@ -39,7 +40,7 @@ const FloatingCounter: React.FC<FloatingCounterProps> = ({
         height: SIZE,
         borderRadius: SIZE / 2,
         elevation: 8,
-        shadowColor: "#000",
+        shadowColor: SHADOW,
         shadowOpacity: 0.35,
         shadowRadius: 10,
         shadowOffset: { width: 0, height: 4 },
@@ -62,5 +63,3 @@ const FloatingCounter: React.FC<FloatingCounterProps> = ({
     </TouchableOpacity>
   );
 };
-
-export default FloatingCounter;

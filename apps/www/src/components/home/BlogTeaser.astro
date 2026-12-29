@@ -18,7 +18,7 @@ const posts = (await getCollection("blog"))
         </h2>
       </div>
       <a
-        href="/blog"
+        href="/blogs"
         class="text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         All posts
@@ -27,7 +27,7 @@ const posts = (await getCollection("blog"))
     <div class="mt-10 grid gap-px bg-border sm:grid-cols-3" data-stagger>
       {
         posts.map((post) => (
-          <a href={`/blog/${post.id}`} class="group bg-card p-8">
+          <a href={`/blogs/${post.id}`} class="group bg-card p-8">
             <p class="text-xs uppercase tracking-widest text-muted-foreground">
               {post.data.date.toISOString().slice(0, 10)} ·{" "}
               {post.data.readingTime}

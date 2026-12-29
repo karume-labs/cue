@@ -1,12 +1,12 @@
 import { FlatList, ScrollView, View } from "react-native";
-import MovieCard, { SkeletonCard } from "@/components/core/MovieCard";
-import { Text } from "@/components/ui/text";
-import { useCueRow } from "@/features/cues/useCues";
+import { MovieCard, SkeletonCard } from "@/components/core/MovieCard";
+import { Text } from "@/components/ui/Text";
+import { useCueRow } from "@/features/cues/use-cues";
 import {
   useRecommendationsQuery,
   useTrendingQuery,
 } from "@/features/discover/services/queries";
-import { useAppStore } from "@/features/shared/store/useAppStore";
+import { useAppStore } from "@/features/shared/store/use-app-store";
 import type { Movie } from "@/types/movie";
 
 // "Explore" fills the Library when the user has only a few bookmarks. It shows
@@ -15,17 +15,14 @@ import type { Movie } from "@/types/movie";
 const CARD_WIDTH = 132;
 const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.5);
 
-const Row = ({
-  title,
-  movies,
-  cueIds,
-  loading,
-}: {
+interface RowProps {
   title: string;
   movies: Movie[];
   cueIds?: Set<string>;
   loading?: boolean;
-}) => {
+}
+
+const Row = ({ title, movies, cueIds, loading }: RowProps) => {
   if (loading) {
     return (
       <View className="mb-6">
@@ -59,7 +56,7 @@ const Row = ({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
         renderItem={({ item }) => (
-          <View style={{ width: 132 }}>
+          <View style={{ width: CARD_WIDTH }}>
             <MovieCard movie={item} isCue={cueIds?.has(item.id)} />
           </View>
         )}
@@ -68,7 +65,11 @@ const Row = ({
   );
 };
 
-const RelatedTo = ({ movie }: { movie: Movie }) => {
+interface RelatedToProps {
+  movie: Movie;
+}
+
+const RelatedTo = ({ movie }: RelatedToProps) => {
   const { data, isLoading, isPending } = useRecommendationsQuery(
     movie.mediaType,
     movie.tmdbId,
@@ -122,5 +123,3 @@ export const ExploreRecommendations = () => {
   if (!seed) return <Trending />;
   return <RelatedTo movie={seed} />;
 };
-
-export default ExploreRecommendations;

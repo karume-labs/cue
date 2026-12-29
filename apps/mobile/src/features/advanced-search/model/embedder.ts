@@ -1,6 +1,6 @@
-import { useAdvancedSearchStore } from "../state";
-import { MODEL_ID } from "./manifest";
-import { modelFile } from "./paths";
+import { MODEL_ID } from "@/features/advanced-search/model/manifest";
+import { modelFile } from "@/features/advanced-search/model/paths";
+import { useAdvancedSearchStore } from "@/features/advanced-search/state";
 
 // The model runner, behind one small interface. Everything above this file
 // asks for a vector and never knows which engine made it, so a build without

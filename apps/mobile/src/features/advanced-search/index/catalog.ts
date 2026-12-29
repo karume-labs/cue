@@ -1,7 +1,7 @@
 import { File } from "expo-file-system";
+import type { TitleDoc } from "@/features/advanced-search/index/docs";
+import { modelDir } from "@/features/advanced-search/model/paths";
 import type { Movie } from "@/types/movie";
-import { modelDir } from "../model/paths";
-import type { TitleDoc } from "./docs";
 
 // The index stores vectors, not titles. This small catalogue keeps the title
 // beside each vector so a semantic hit can be shown as a card, even for a title

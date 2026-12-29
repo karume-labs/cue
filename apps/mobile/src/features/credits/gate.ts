@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { useAppStore } from "@/features/shared/store/useAppStore";
-import { useCreditsStore } from "./creditsStore";
-import { type CreditGateState, pickCredit } from "./pick";
-import type { CreditItem, CreditPlacement } from "./types";
+import { useCreditsStore } from "@/features/credits/credits-store";
+import { type CreditGateState, pickCredit } from "@/features/credits/pick";
+import type { CreditItem, CreditPlacement } from "@/features/credits/types";
+import { useAppStore } from "@/features/shared/store/use-app-store";
 
 // The one gate every surface asks. `pick.ts` holds the rule; this file only
 // wires it to the stores and marks the show.
 
-export type { CreditGateState } from "./pick";
-export { pickCredit } from "./pick";
+export type { CreditGateState } from "@/features/credits/pick";
+export { pickCredit } from "@/features/credits/pick";
 
 export interface SurfaceCredit {
   item: CreditItem | null;

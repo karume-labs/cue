@@ -1,17 +1,21 @@
-import { Directory, File, Paths } from "expo-file-system";
 import { AppState } from "react-native";
+import { saveCatalog } from "@/features/advanced-search/index/catalog";
+import {
+  collectNoteDocs,
+  collectTitleDocs,
+} from "@/features/advanced-search/index/indexer-helpers";
+import {
+  openVectorIndex,
+  savedIndexIds,
+} from "@/features/advanced-search/index/vector-store";
+import { embedText } from "@/features/advanced-search/model/embedder";
+import {
+  advancedSearchState,
+  useAdvancedSearchStore,
+} from "@/features/advanced-search/state";
 import { isPlaybackActive } from "@/features/credits/activity";
-import { getCues } from "@/features/cues/cueData";
-import { useAppStore } from "@/features/shared/store/useAppStore";
-import { cueCacheKey, readCue } from "@/services/tmdb/cueCache";
-import { useCategoriesStore } from "@/stores/categoriesStore";
-import { useClipsStore } from "@/stores/clipsStore";
-import type { Movie } from "@/types/movie";
-import { embedText } from "../model/embedder";
-import { advancedSearchState, useAdvancedSearchStore } from "../state";
-import { saveCatalog } from "./catalog";
-import { buildNoteText, docForMovie, type TitleDoc } from "./docs";
-import { openVectorIndex, savedIndexIds } from "./vectorStore";
+
+export { collectNoteDocs, collectTitleDocs };
 
 // Builds the vector index from the titles the app already holds, in the order
 // that matters: the hand-picked Cues first, then what the user keeps and
@@ -21,7 +25,6 @@ import { openVectorIndex, savedIndexIds } from "./vectorStore";
 
 const BATCH = 8;
 const SAVE_EVERY = 24;
-const MAX_CACHE_FILES = 400;
 
 export interface IndexProgress {
   indexed: number;
@@ -50,124 +53,6 @@ export const indexProgress = (): IndexProgress => progress;
 /** True when the indexer must stop for now. */
 const shouldPause = (): boolean =>
   AppState.currentState !== "active" || isPlaybackActive();
-
-const isMovie = (value: unknown): value is Movie => {
-  if (typeof value !== "object" || value === null) return false;
-  const row = value as Record<string, unknown>;
-  return (
-    typeof row.id === "string" &&
-    row.id.includes(":") &&
-    typeof row.title === "string" &&
-    (row.mediaType === "movie" || row.mediaType === "tv")
-  );
-};
-
-/** Every Movie-shaped object inside a cached TMDB response. */
-const moviesIn = (value: unknown, depth = 0, found: Movie[] = []): Movie[] => {
-  if (depth > 6 || found.length > 400) return found;
-  if (Array.isArray(value)) {
-    for (const item of value) moviesIn(item, depth + 1, found);
-    return found;
-  }
-  if (typeof value !== "object" || value === null) return found;
-  if (isMovie(value)) found.push(value);
-  for (const child of Object.values(value as Record<string, unknown>)) {
-    moviesIn(child, depth + 1, found);
-  }
-  return found;
-};
-
-/** Titles from the TMDB cache folder, which is what the app has already seen. */
-const cachedMovies = (): Movie[] => {
-  try {
-    const dir = new Directory(Paths.cache, "tmdb-cache");
-    if (!dir.exists) return [];
-    const files = dir
-      .list()
-      .filter((entry): entry is File => entry instanceof File)
-      .slice(0, MAX_CACHE_FILES);
-    const movies: Movie[] = [];
-    for (const file of files) {
-      try {
-        const parsed = JSON.parse(file.textSync()) as { data?: unknown };
-        moviesIn(parsed.data, 0, movies);
-      } catch {
-        // One bad file must not stop the scan.
-      }
-    }
-    return movies;
-  } catch (error) {
-    console.warn("[advanced-search] cache scan failed", error);
-    return [];
-  }
-};
-
-/**
- * Every title worth embedding, best first. A title appears once, with the
- * strongest reason it is here.
- */
-export const collectTitleDocs = (): TitleDoc[] => {
-  const docs = new Map<string, TitleDoc>();
-  const add = (
-    movie: Movie | undefined,
-    extras: Parameters<typeof docForMovie>[1],
-  ) => {
-    if (!movie) return;
-    const existing = docs.get(movie.id);
-    if (existing) {
-      if ((extras?.boost ?? 0) > existing.boost) {
-        docs.set(movie.id, docForMovie(movie, extras));
-      }
-      return;
-    }
-    docs.set(movie.id, docForMovie(movie, extras));
-  };
-
-  // 1. The hand-picked shelf, with its aliases and its reason.
-  for (const cue of getCues()) {
-    const movie = readCue<Movie>(cueCacheKey(cue.type, cue.tmdbId));
-    add(movie ?? undefined, {
-      aliases: cue.aliases,
-      franchise: cue.franchise,
-      why: cue.why,
-      boost: 0.004,
-    });
-  }
-
-  // 2. What the user keeps, watches and downloaded.
-  const store = useAppStore.getState();
-  for (const movie of store.bookmarks) add(movie, { boost: 0.003 });
-  for (const entry of Object.values(store.watchHistory)) {
-    add(entry.movie, { boost: 0.002 });
-  }
-  for (const download of Object.values(store.downloads)) {
-    add(download.movie, { boost: 0.001 });
-  }
-
-  // 3. Everything the app has already fetched.
-  for (const movie of cachedMovies()) add(movie, { boost: 0 });
-
-  return [...docs.values()];
-};
-
-/** The notes on clips, as their own small corpus: "note:<id>". */
-export const collectNoteDocs = (): { id: string; text: string }[] => {
-  const clips = useClipsStore.getState().clips;
-  const categories = useCategoriesStore.getState().categories;
-  const nameById = new Map(
-    categories.map((category) => [category.id, category.name]),
-  );
-  return clips
-    .filter((clip) => (clip.note ?? "").trim().length > 0)
-    .map((clip) => ({
-      id: `note:${clip.id}`,
-      text: buildNoteText(
-        clip.title,
-        clip.note ?? "",
-        clip.categoryId ? nameById.get(clip.categoryId) : undefined,
-      ),
-    }));
-};
 
 let running = false;
 

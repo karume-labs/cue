@@ -1,0 +1,68 @@
+---
+interface Props {
+  deepLink: string;
+  visible: boolean;
+}
+
+const { deepLink, visible } = Astro.props;
+---
+
+    {visible && (
+      <>
+        <div id="open-actions" class="mt-8 flex flex-wrap items-center gap-4">
+          <a
+            id="open-button"
+            href={deepLink}
+            class="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
+          >
+            Open in Cue
+          </a>
+          <p class="text-sm text-muted-foreground">
+            Do not have Cue yet?{" "}
+            <a href="/#get-the-app" class="text-primary hover:underline">
+              Download the APK
+            </a>
+          </p>
+        </div>
+        <div
+          id="open-missing"
+          hidden
+          class="mt-8 rounded-md border border-border bg-card p-6"
+        >
+          <p class="text-sm uppercase tracking-widest text-primary">
+            Cue is not installed
+          </p>
+          <h2 class="mt-2 font-display text-xl font-bold text-foreground">
+            You do not have Cue on this phone
+          </h2>
+          <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Install Cue first to open this link. The download page checks your
+            phone and puts the right APK first.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-4">
+            <a
+              id="go-to-download"
+              href="/#get-the-app"
+              class="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
+            >
+              Go to download
+            </a>
+            <a
+              id="open-anyway"
+              href={deepLink}
+              class="text-sm text-primary hover:underline"
+            >
+              Already have Cue? Open it
+            </a>
+          </div>
+        </div>
+      </>
+    )}
+    {!visible && (
+      <p class="mt-8 text-center text-sm text-muted-foreground">
+        Do not have Cue yet?{" "}
+        <a href="/#get-the-app" class="text-primary hover:underline">
+          Download the APK
+        </a>
+      </p>
+    )}

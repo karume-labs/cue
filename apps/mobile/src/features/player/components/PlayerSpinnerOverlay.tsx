@@ -1,30 +1,43 @@
-import { ActivityIndicator, View } from "react-native";
-import { PRIMARY } from "@/lib/colors";
+import { Image, StyleSheet, View } from "react-native";
+import { PlayerLoadingSpinner } from "@/features/player/components/PlayerLoadingSpinner";
 
 interface PlayerSpinnerOverlayProps {
   show: boolean;
   dimmed?: boolean;
+  imageUri?: string;
+  playerFit?: string;
 }
 
-// Full-screen loading overlay while buffering or switching episodes. A spinner
-// only, no text.
-const PlayerSpinnerOverlay: React.FC<PlayerSpinnerOverlayProps> = ({
+// Full-screen loading overlay while buffering or switching episodes. A dimmed
+// episode still or poster fills the player behind a spinner; without art it is
+// the plain spinner over the video (or black while switching).
+export const PlayerSpinnerOverlay: React.FC<PlayerSpinnerOverlayProps> = ({
   show,
   dimmed = false,
+  imageUri,
+  playerFit = "fit",
 }) => {
   if (!show) return null;
+  const raised = dimmed || Boolean(imageUri);
   return (
     <View
-      className={
-        dimmed
-          ? "absolute inset-0 items-center justify-center bg-black/50 z-40"
-          : "absolute inset-0 items-center justify-center"
-      }
+      className={`absolute inset-0 items-center justify-center ${raised ? "z-40" : ""}`}
       pointerEvents="none"
     >
-      <ActivityIndicator size="large" color={PRIMARY} />
+      {imageUri ? (
+        <>
+          <View className="absolute inset-0 bg-black" />
+          <Image
+            source={{ uri: imageUri }}
+            style={StyleSheet.absoluteFill}
+            resizeMode={playerFit === "fill" ? "cover" : "contain"}
+          />
+          <View className="absolute inset-0 bg-black/50" />
+        </>
+      ) : dimmed ? (
+        <View className="absolute inset-0 bg-black/50" />
+      ) : null}
+      <PlayerLoadingSpinner />
     </View>
   );
 };
-
-export default PlayerSpinnerOverlay;

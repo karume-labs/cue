@@ -1,7 +1,7 @@
-import { useAppStore } from "@/features/shared/store/useAppStore";
-import { resolveCompletedFiles } from "@/services/downloads/fileResolver";
+import { useAppStore } from "@/features/shared/store/use-app-store";
+import { resolveCompletedFiles } from "@/services/downloads/file-resolver";
 import { syncDownloadNotifications } from "@/services/downloads/notifications";
-import type { ProgressPoller } from "@/services/downloads/ProgressPoller";
+import type { ProgressPoller } from "@/services/downloads/progress-poller";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import TorrentDaemon from "~/modules/torrent-daemon";
 

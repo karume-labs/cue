@@ -1,7 +1,7 @@
 import { CircleCheck, CircleX } from "lucide-react-native";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/utils";
 
 /** What the check button is doing, or what it last found. */
@@ -54,13 +54,13 @@ export const KeyCheckButton: React.FC<KeyCheckButtonProps> = ({
       accessibilityLabel={busy ? "Checking key" : label}
       accessibilityState={{ busy, disabled: busy || accepted || disabled }}
     >
+      <Text className={cn("font-semibold", rejected && "text-destructive")}>
+        {label}
+      </Text>
       {accepted && (
         <Icon as={CircleCheck} size={18} className="text-primary-foreground" />
       )}
       {rejected && <Icon as={CircleX} size={18} className="text-destructive" />}
-      <Text className={cn("font-semibold", rejected && "text-destructive")}>
-        {label}
-      </Text>
     </Button>
   );
 };

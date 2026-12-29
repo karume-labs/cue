@@ -3,7 +3,7 @@ import {
   getCueDirectoryPath,
   getDownloadsStoragePath,
   hideCueFromGallery,
-} from "@/services/StorageLocation";
+} from "@/services/storage-location";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
 // Starts the native torrent daemon once. The Go side is idempotent, but

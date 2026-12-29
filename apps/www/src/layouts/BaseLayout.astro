@@ -1,13 +1,11 @@
 ---
 import "@/styles/global.css";
-
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
 import SeoHead from "@/components/SeoHead.astro";
 import { SITE_NAME } from "@/lib/constants";
 import type { Faq } from "@/lib/faqs";
 import { type Breadcrumb, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
-
 interface Props {
   title?: string;
   description?: string;
@@ -19,9 +17,6 @@ interface Props {
   canonical?: string;
   noindex?: boolean;
 }
-
-// Shared HTML shell. Every page sets its own title/description so the two
-// legal pages and the landing page each carry distinct, crawlable metadata.
 const {
   title,
   description = SITE_DESCRIPTION,
@@ -35,11 +30,11 @@ const {
 } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_TITLE;
 ---
-
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- Inter is the app's typeface. Loaded from Google Fonts so the site needs
          no font build step; the fallback stack in global.css covers a failure. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,19 +73,11 @@ const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_TITLE;
     <Footer />
     <script>
       import Lenis from "lenis";
-
       const reduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
-
-      // Scroll-in reveals: mark each block visible the first time it enters
-      // the viewport; CSS does the fading. rootMargin pulls the trigger point
-      // above the fold edge so tall sections still fire (a threshold ratio
-      // would starve them, since a section taller than the viewport can never
-      // satisfy a large ratio).
       const blocks = document.querySelectorAll("[data-animate], [data-stagger]");
       const reveal = (el: Element) => el.classList.add("is-visible");
-
       if (reduced || !("IntersectionObserver" in window)) {
         blocks.forEach(reveal);
       } else {
@@ -107,11 +94,6 @@ const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_TITLE;
         );
         blocks.forEach((el) => observer.observe(el));
       }
-
-      // Lenis smooth scrolling, ported from seiyuu's SmoothScrollProvider:
-      // a rAF loop drives the animation, and same-page anchor clicks are
-      // routed through lenis.scrollTo so "#how-it-works" eases instead of
-      // jumping. Skipped under reduced motion, where native scroll wins.
       if (!reduced) {
         const lenis = new Lenis({
           duration: 1.2,
@@ -119,7 +101,6 @@ const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_TITLE;
           smoothWheel: true,
           touchMultiplier: 2,
         });
-
         document.addEventListener(
           "click",
           (event) => {
@@ -144,7 +125,6 @@ const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_TITLE;
           },
           true,
         );
-
         const frame = (time: number) => {
           lenis.raf(time);
           requestAnimationFrame(frame);

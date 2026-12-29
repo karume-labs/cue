@@ -1,7 +1,7 @@
 import type React from "react";
 import { TouchableOpacity, View } from "react-native";
-import { Badge } from "@/components/ui/badge";
-import { Text } from "@/components/ui/text";
+import { Badge } from "@/components/ui/Badge";
+import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/utils";
 
 export const AVAILABLE_TAGS = [

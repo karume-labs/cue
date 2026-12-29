@@ -1,5 +1,8 @@
 import { Directory, File, Paths } from "expo-file-system";
-import { MODEL_FILES, type ModelFileName } from "./manifest";
+import {
+  MODEL_FILES,
+  type ModelFileName,
+} from "@/features/advanced-search/model/manifest";
 
 // Where the model and its index live. Both sit in the app's own folder, not in
 // the cache folder, so "Clear cache" in Settings never deletes them.

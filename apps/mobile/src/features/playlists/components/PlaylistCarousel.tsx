@@ -5,13 +5,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import { useAppStore } from "@/features/shared/store/useAppStore";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { useAppStore } from "@/features/shared/store/use-app-store";
 import { router } from "@/lib/navigation";
 import type { Playlist } from "@/types/playlist";
 
-const PlaylistCard: React.FC<{ playlist: Playlist }> = ({ playlist }) => {
+interface PlaylistCardProps {
+  playlist: Playlist;
+}
+
+const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist }) => {
   const cover = playlist.items[0]?.movie.medium_cover_image;
   const count = playlist.items.length;
 

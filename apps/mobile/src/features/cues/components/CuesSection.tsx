@@ -1,7 +1,7 @@
-import MediaRow from "@/components/core/MediaRow";
-import { useAppStore } from "@/features/shared/store/useAppStore";
+import { MediaRow } from "@/components/core/MediaRow";
+import { useCuesRow } from "@/features/cues/use-cues";
+import { useAppStore } from "@/features/shared/store/use-app-store";
 import { router } from "@/lib/navigation";
-import { useCuesRow } from "../useCues";
 
 // The one Cues shelf: used on Home and in Library. "See all" opens the Cues
 // screen. When Cues are off in Settings, the shelf stays hidden. Both places

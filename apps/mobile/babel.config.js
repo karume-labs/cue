@@ -9,6 +9,7 @@ module.exports = (api) => {
           root: ["./"],
           alias: {
             "@": "./src",
+            "@shared": "../../shared",
             "~": "./",
           },
         },

@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import type React from "react";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { useThemeColors } from "@/lib/use-theme-colors";
 
 const SettingsLayout: React.FC = () => {
   const colors = useThemeColors();

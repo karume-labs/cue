@@ -1,12 +1,16 @@
 import Constants from "expo-constants";
-import type { ApkFile, ApkKey, AppVersion, UpdateManifest } from "./types";
+import { env } from "@/env";
+import type {
+  ApkFile,
+  ApkKey,
+  AppVersion,
+  UpdateManifest,
+} from "@/features/updates/types";
 
 // Where the published update file lives. The site serves it, and the release
 // script writes it (`scripts/publish-update.sh`). A dev build can point it at a
 // local server with EXPO_PUBLIC_UPDATE_MANIFEST_URL.
-export const UPDATE_MANIFEST_URL =
-  process.env.EXPO_PUBLIC_UPDATE_MANIFEST_URL ??
-  "https://cue.karume.one/updates/android.json";
+export const UPDATE_MANIFEST_URL = env.updateManifestURL;
 
 const FETCH_TIMEOUT_MS = 10_000;
 // The launch check runs while the splash is still up. A slow or offline server

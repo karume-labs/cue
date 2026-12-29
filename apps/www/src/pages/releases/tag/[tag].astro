@@ -4,15 +4,15 @@ import {
   formatSize,
   getReleases,
   type SiteRelease,
-} from "@/data/githubReleases";
+} from "@/data/github-releases";
 
-export async function getStaticPaths() {
+export const getStaticPaths = async () => {
   const releases = await getReleases();
   return releases.map((release) => ({
     params: { tag: release.tag },
     props: { release },
   }));
-}
+};
 
 interface Props {
   release: SiteRelease;

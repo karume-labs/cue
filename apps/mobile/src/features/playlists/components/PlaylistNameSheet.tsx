@@ -6,15 +6,15 @@ import {
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
-import { BottomSheetModal } from "@/components/ui/bottom-sheet-modal";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
-import { useKeyboardVisible } from "@/lib/hooks/useKeyboardVisible";
-import { useOverlayRegistration } from "@/lib/overlayGate";
-import { useBottomInset } from "@/lib/safeArea";
-import { useControlledSheet } from "@/lib/useControlledSheet";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Text } from "@/components/ui/Text";
+import { useKeyboardVisible } from "@/lib/hooks/use-keyboard-visible";
+import { useOverlayRegistration } from "@/lib/overlay-gate";
+import { useBottomInset } from "@/lib/safe-area";
+import { useControlledSheet } from "@/lib/use-controlled-sheet";
+import { useThemeColors } from "@/lib/use-theme-colors";
 
 interface PlaylistNameSheetProps {
   open: boolean;
@@ -58,7 +58,7 @@ export const PlaylistNameSheet: React.FC<PlaylistNameSheetProps> = ({
         {...props}
         disappearsOnIndex={-1}
         appearsOnIndex={0}
-        pressBehavior="close"
+        pressBehavior="none"
       />
     ),
     [],
@@ -76,7 +76,7 @@ export const PlaylistNameSheet: React.FC<PlaylistNameSheetProps> = ({
       handleIndicatorStyle={{ backgroundColor: colors.border }}
       keyboardBehavior="interactive"
       android_keyboardInputMode="adjustResize"
-      enablePanDownToClose
+      enablePanDownToClose={false}
       onDismiss={() => {
         handleDismiss();
         onOpenChange(false);

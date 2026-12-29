@@ -1,0 +1,232 @@
+---
+title: "lets all ride this careousel (pause)"
+description: "Why Carrossel showed no sources in Cue, why tapping Play timed out on the dead torrents, and the fixes and clear no-peer message that came next."
+date: 2026-12-29
+readingTime: "5 min read"
+summary: "Carrossel had no sources in Cue. The torrents existed, but Cue asked the wrong shelf and could not read the episode names. Then Play timed out because all six have 0 seeds. Here is the whole fix."
+---
+
+import Shot from "@/components/blog/Shot.astro";
+import ThemeSong from "@/components/blog/ThemeSong.astro";
+import detail from "@/assets/blog/lets-all-ride-this-careousel/carrossel-detail.webp";
+import beforeEmpty from "@/assets/blog/lets-all-ride-this-careousel/before-empty.webp";
+import beforeFakeRow from "@/assets/blog/lets-all-ride-this-careousel/before-fake-row.webp";
+import afterS1E1 from "@/assets/blog/lets-all-ride-this-careousel/after-s1e1.webp";
+import afterAll from "@/assets/blog/lets-all-ride-this-careousel/after-all.webp";
+import playbackTimeout from "@/assets/blog/lets-all-ride-this-careousel/playback-timeout.webp";
+
+<ThemeSong
+  videoId="p38eI_nqU_Y"
+  title="Carro-Céu"
+  subtitle="Carrossel theme"
+/>
+
+I opened *Carrossel* in Cue and the title page looked fine. Poster, year,
+genres, one season. Then I tapped Watch S1E1 and the source list said:
+
+> No sources found for S1E1. Try a season or series pack instead.
+
+I tapped **Show all sources** and got one strange row: **No results returned**.
+
+Carrossel is a Brazilian children's telenovela. SBT showed it from 2012 to
+2013, it has 310 episodes, and it is a remake of the Mexican telenovela
+*Carrusel*. On TMDB it is show 46150. On IMDb it is tt2215338.
+
+<Shot
+  src={detail}
+  alt="The Cue title page for Carrossel, with the poster, the rating 8.1, the year 2012, the genres Drama, Comedy and Family, the synopsis and a Watch S1E1 button."
+  caption="Carrossel on Cue: the title page was fine. The problem was in the source list."
+  narrow
+/>
+
+The torrents exist. I know because I checked. So this is a good bug: the
+sources were there all along, and Cue did not find them. Here is what went
+wrong and what I changed.
+
+## The shelf was wrong
+
+Cue gets TV sources from two indexes: EZTV, by the IMDb id, and The Pirate
+Bay through its API, apibay.
+
+The Pirate Bay keeps TV in two categories:
+
+- **205**: TV shows, mostly SD.
+- **208**: TV shows HD.
+
+Cue asked The Pirate Bay for category 208 only. For Carrossel, EZTV gave
+nothing (its mirrors also failed on the day: one gave a 502, the other a
+redirect). And category 208 had no Carrossel at all.
+
+Category 205 did. I asked apibay directly and six torrents came back:
+
+```text
+$ curl -s "https://apibay.org/q.php?q=Carrossel&cat=208"
+[{"id":"0","name":"No results returned","info_hash":"0000000000000000000000000000000000000000", ...}]
+
+$ curl -s "https://apibay.org/q.php?q=Carrossel&cat=205"
+Carrossel - Capitulo 004 | 381 MB | seeds 0
+Carrossel - Capitulo 003 | 385 MB | seeds 0
+Carrossel - Cap&iacute;tulo 02 | 157 MB | seeds 0
+Carrossel - Cap&iacute;tulo 01 | 136 MB | seeds 0
+Carrossel - Capitulo 001 | 466 MB | seeds 0
+Carrossel - Capitulo 002 | 439 MB | seeds 0
+```
+
+The 208 answer has a second problem in it. When apibay has nothing to
+return, it does not send an empty list. It sends one fake row with id `0`,
+a hash of all zeros, and the name "No results returned". Cue did not drop
+that row. It turned it into a source. That is why Show all sources had a
+row called "No results returned".
+
+<Shot
+  src={beforeEmpty}
+  alt="The Cue source screen before the fix. A chip says S1E1, and the middle of the screen says No sources found for S1E1. Try a season or series pack instead, with a Show all sources button."
+  caption="Before the fix: S1E1 found nothing, and the list did not know why."
+  narrow
+/>
+
+<Shot
+  src={beforeFakeRow}
+  alt="The Cue source screen before the fix after tapping Show all sources. Under the heading OTHER there is one row: No results returned, with Unknown below it."
+  caption="Before the fix: Show all sources listed apibay's placeholder row as if it were a torrent."
+  narrow
+/>
+
+## The episode names were in Portuguese
+
+Fixing the shelf alone was not enough. Look at the names: "Carrossel -
+Capitulo 001", "Carrossel - Cap&iacute;tulo 01". There is no `S01E01` in
+them.
+
+Cue reads TV release names to work out the season and the episode. For
+`S01E01` and packs like `Season 1` or `S01`, it knows the answer. For these
+names it fell through to a rule for anime-style trailing numbers. That rule
+found the number at the end, so it knew "Capitulo 001" was episode 1, but it
+did not know the season. The row went into the "Other" group with no season.
+
+When you choose S1E1, the source list keeps only torrents that match season
+1, episode 1. A row with no season can never match, so all six were dropped
+again. And one name is not even plain text: `Cap&iacute;tulo` is the HTML
+spelling of "Capítulo", with an accent and an entity mixed in.
+
+## What I changed
+
+Two small fixes in the Cue app:
+
+1. **Ask both TV shelves.** The Pirate Bay TV search now asks for category
+   205 and category 208 at the same time. Each category has its own guard,
+   so a slow or dead one cannot throw away the other's results. The fake
+   "No results returned" row is filtered out, so a zero hash can never
+   become a source again.
+2. **Teach the parser the episode words.** The name parser now reads
+   `Capitulo N`, `Capítulo N`, `Episodio N` and `Episódio N`, plus the
+   `&iacute;` entity form. It reads them as season 1, episode N. That
+   matches the S01E01 marker the S1E1 list looks for.
+
+The fix is not special to Carrossel. Any show whose releases sit in the SD
+TV shelf, and any telenovela that numbers its episodes as "Capitulo N",
+gets the same help.
+
+## The logs after the fix
+
+This is the output from the app's torrent search code after the change,
+run on 28 December 2026:
+
+```text
+[log] fetchTpbTvTorrents(Carrossel) -> 6 torrents in 67ms
+[log]   Carrossel - Capitulo 004 | seeds=0 | size=381 MB | 03073e58b1
+[log]   Carrossel - Capitulo 003 | seeds=0 | size=385 MB | 2a0c14d06d
+[log]   Carrossel - Cap&iacute;tulo 02 | seeds=0 | size=157 MB | 0687b4b9d1
+[log]   Carrossel - Cap&iacute;tulo 01 | seeds=0 | size=136 MB | 482feadba0
+[log]   Carrossel - Capitulo 001 | seeds=0 | size=466 MB | 22ec1e214f
+[log]   Carrossel - Capitulo 002 | seeds=0 | size=439 MB | 0936475810
+[log] searchTorrents(Carrossel) -> 6 structured torrents in 690ms
+[log]   Carrossel - Capitulo 004 -> kind=episode season=1 episode=4 label=S01E04 seeds=0 size=381 MB
+[log]   Carrossel - Capitulo 003 -> kind=episode season=1 episode=3 label=S01E03 seeds=0 size=385 MB
+[log]   Carrossel - Cap&iacute;tulo 02 -> kind=episode season=1 episode=2 label=S01E02 seeds=0 size=157 MB
+[log]   Carrossel - Cap&iacute;tulo 01 -> kind=episode season=1 episode=1 label=S01E01 seeds=0 size=136 MB
+[log]   Carrossel - Capitulo 001 -> kind=episode season=1 episode=1 label=S01E01 seeds=0 size=466 MB
+[log]   Carrossel - Capitulo 002 -> kind=episode season=1 episode=2 label=S01E02 seeds=0 size=439 MB
+```
+
+Every row now has `season=1`, an episode number, and a matching S01E01
+style label. On the phone, S1E1 shows two sources, and the full list shows
+six rows under Season 1:
+
+<Shot
+  src={afterS1E1}
+  alt="The Cue source screen after the fix with the S1E1 chip active. Under the heading SEASON 1 there are two rows: S01E01, Unknown, 136 MB and S01E01, Unknown, 466 MB."
+  caption="After the fix: S1E1 lists the two releases of episode 1."
+  narrow
+/>
+
+<Shot
+  src={afterAll}
+  alt="The Cue source screen after the fix, with the season filter cleared. Under SEASON 1 there are six rows: S01E01 twice, S01E02 twice, S01E03 and S01E04, each marked Unknown with a size in MB."
+  caption="After the fix: all six Carrossel torrents, S01E01 to S01E04, under Season 1."
+  narrow
+/>
+
+## The honest part: zero seeds
+
+Every one of the six torrents has **0 seeds** in the index. The uploads are
+from May 2012, and nobody with the file is sharing it right now.
+
+That means Cue can now show the sources, but a tap on one may still sit at
+0% until somebody comes online with the file. Cue cannot make a seed, and it
+cannot bring back an episode nobody kept. The uploads cover episodes 1 to
+4 only; there are no torrents for episodes 5 to 310 on this index. For a
+show like this, the broadcaster's app or a copy someone saved for you is
+still the better door. The full picture of seeds and peers is in
+[Torrenting, piracy and how Cue fits in](/blogs/torrenting-and-piracy).
+
+## What happened when I tapped Play
+
+I tapped a Carrossel S1E1 source to see what would happen. The player opened
+and waited on its spinner. After about a minute it showed **Playback
+unavailable** with a native daemon error, and the log toast repeated the
+same line:
+
+<Shot
+  src={playbackTimeout}
+  alt="The Cue player on a black screen with a spinner and a Playback unavailable sheet. The message says the TorrentDaemon.streamTorrent call was rejected because it timed out waiting for torrent metadata, with a red error toast at the bottom."
+  caption="The player after tapping a Carrossel source: it waited for torrent metadata, then timed out because no peer has the file."
+/>
+
+```text
+[log]   Carrossel - Capitulo 001 -> kind=episode season=1 episode=1 label=S01E01 seeds=0 size=466 MB
+[log]   Carrossel - Cap&iacute;tulo 01 -> kind=episode season=1 episode=1 label=S01E01 seeds=0 size=136 MB
+Call to function 'TorrentDaemon.streamTorrent' has been rejected.
+→ Caused by: go.Universe$proxyerror: timed out waiting for torrent metadata
+```
+
+That was not a crash. The daemon was waiting for the torrent's metadata, and
+metadata can only come from a peer. With 0 seeds and nobody else sharing the
+file, there was no peer to answer. The 60-second timeout was the first point
+where Cue could say the wait had failed.
+
+## What I changed for playback
+
+I could not make Carrossel play when nobody is seeding it, so I fixed the
+parts Cue controls:
+
+1. **Say the seed count out loud.** Source rows now show `0 seeds` instead of
+   leaving it out. Before, a dead Carrossel row only said `Unknown` and `466
+   MB`, which looked like a normal source.
+2. **Skip dead exact releases in auto-pick.** When you tap Play on a show card
+   or the show page, Cue no longer starts a 60-second wait on a 0-seed exact
+   release. If no healthy source exists, it opens the source list instead.
+3. **Show a clear message in the player.** If a dead source still starts (for
+   example from a manual tap), the player now says: *No one is sharing this
+   torrent right now (0 seeds), so it cannot start. Go back and pick another
+   source from the list.* The source is also marked bad for 12 hours so
+   auto-pick does not choose it again.
+4. **Keep the honest limit.** Carrossel's six torrents still cannot play until
+   somebody with the file comes online. If that happens, tapping the source
+   works again, and the bad mark clears when a source delivers bytes.
+
+So the carousel had cars all along. Cue looked on the wrong shelf, could not
+read the names, and then asked the empty seats for a ride. Now it finds the
+six sources, shows that they have 0 seeds, and tells you why playback cannot
+start. The full picture of seeds and peers is in
+[Torrenting, piracy and how Cue fits in](/blogs/torrenting-and-piracy).

@@ -4,10 +4,10 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import MovieCard from "@/components/core/MovieCard";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
-import { useContinueWatching } from "@/features/discover/hooks/useContinueWatching";
+import { MovieCard } from "@/components/core/MovieCard";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { useContinueWatching } from "@/features/discover/hooks/use-continue-watching";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { router } from "@/lib/navigation";
@@ -23,7 +23,7 @@ const ContinueWatchingScreen = () => {
 
   return (
     <View className="flex-1 bg-background">
-      <SafeAreaView edges={["top"]}>
+      <SafeAreaView edges={["top", "left", "right"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
           <HelpTouchable
             help={HELP.back}

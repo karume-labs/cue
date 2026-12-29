@@ -1,7 +1,7 @@
 import { Check } from "lucide-react-native";
 import { View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 
 export type PermissionSlideType =
   | "notifications"
@@ -57,7 +57,7 @@ const PERMISSION_CONTENT: Record<
       "Without it, Cue cannot open the install screen for an update and sends you to Android settings each time.",
     grantedLabel: "App installs allowed",
     actionLabel: "Allow app installs",
-    hint: "Read the two notes above, then tap the button. Android opens the install unknown apps page for Cue. Turn the switch on there, then come back to Cue.",
+    hint: "Read the two notes above, then tap the button. Android opens the install unknown apps page for Cue. Turn the switch on there and confirm any warning. Cue comes back by itself when the permission is on. If it does not, tap the Cue notification.",
   },
 };
 

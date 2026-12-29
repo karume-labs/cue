@@ -1,7 +1,8 @@
 import type { LucideIcon } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { SHADOW } from "@/lib/colors";
 
 interface FloatingSwitchProps {
   /** What the button takes the user to, not the view that is open now. */
@@ -18,7 +19,7 @@ interface FloatingSwitchProps {
 // One button that swaps between two views of the same screen. It sits above the
 // tab bar, so the list keeps the whole screen and there is no row of tabs to
 // read through on a phone.
-const FloatingSwitch = ({
+export const FloatingSwitch = ({
   label,
   icon,
   accessibilityLabel,
@@ -34,18 +35,16 @@ const FloatingSwitch = ({
     style={{
       bottom,
       elevation: 8,
-      shadowColor: "#000",
+      shadowColor: SHADOW,
       shadowOpacity: 0.35,
       shadowRadius: 10,
       shadowOffset: { width: 0, height: 4 },
     }}
   >
-    <Icon as={icon} size={18} className="text-primary-foreground" />
     <Text className="text-primary-foreground text-[15px] leading-[22px] font-semibold">
       {label}
     </Text>
+    <Icon as={icon} size={18} className="text-primary-foreground" />
     {badge && <View className="size-2 rounded-md bg-primary-foreground" />}
   </TouchableOpacity>
 );
-
-export default FloatingSwitch;

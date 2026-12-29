@@ -26,15 +26,15 @@ website. It is the app I wanted, and it is now on my phone.
 
 <Shot
   src={home}
-  alt="The home screen of Cue: a search field, Continue Watching, the Cues row and a row of suggestions."
+  alt="The home screen of Cue: a search field, category chips, Continue Watching, Liked Shows, the Cues row and a row of suggestions."
   caption="The home screen. Everything on it comes from what you searched for, saved or watched."
 />
 
 ## What Cue is, and what it is not
 
-**Cue is** an Android app that searches its built-in sources and plays the
-result you pick, with a library, downloads, history, clips and a small
-handpicked shelf called Cues.
+**Cue is** an Android app that searches its built-in sources and plays a
+result it picks for you, or one you pick yourself, with a library, downloads,
+history, clips and a small handpicked shelf called Cues.
 
 **Cue is not** a place that stores films. There is no Cue catalogue, no Cue
 cloud, and no Cue account. The app ships with its own search sources, so you
@@ -48,12 +48,19 @@ Cue has none of those parts.
 
 ## How it works
 
-1. **You search for a title.** Cue asks a public metadata service (TMDB) for the
-   poster, the year and the episode list, and searches its built-in sources for
-   the video.
-2. **You pick a source.** Cue lists the sources it finds for that title, grouped
-   by episode and with the quality on each row. You tap one. A source is a
-   description of a file and a list of peers who have it.
+1. **You search for a title.** Cue asks public metadata services (TMDB and
+   TVmaze) for the poster, the year and the episode list, and searches its
+   built-in sources for the video.
+2. **Cue picks the source and the episode.** By default Cue picks the best
+   healthy source for your internet speed when you tap Play or Download. On a
+   show card, Play resumes the episode you were watching; a new show starts at
+   S1E1. Download follows the same rule. You never get an episode picker from
+   the card buttons: tap the poster to open the show page, pick any season and
+   episode there, and use the Play and Download buttons fixed at the bottom of
+   that screen. A source is a description of a file and a list of peers who
+   have it. To pick every source yourself, open **Settings → Source picking**
+   and choose **Choose manually**; Cue then opens the source list for the
+   episode it already chose (the one in progress or S1E1).
 3. **The phone connects to those peers.** The bytes come straight from the
    people who have the file to your phone. Cue plays the video while the bytes
    arrive, so you can start within seconds. You can also let it download fully
@@ -115,25 +122,38 @@ makes sense, because the bandwidth bill becomes real. It is not built today.
    the install when Android asks. Android 7.0 or newer (the APK minimum), 64-bit;
    picture-in-picture needs Android 8.0.
 2. **Add a TMDB key.** The app asks for one key on the first screens. It is
-   free, and [this guide](/blog/get-tmdb-key) shows every tap.
-3. **Open it and search.** Type a title. Posters and episode lists come from
-   TMDB, and Cue searches its built-in sources for the video. You do not need to
-   add a source.
-4. **Pick a source.** Tap the title, then choose one of the sources Cue lists.
-   Higher seeds and a smaller file size are the usual signs of a good one.
-5. **Press play.** The player starts while the file arrives. If the stream
-   stutters, give it a few seconds or choose a smaller source.
+   free, and [this guide](/blogs/get-tmdb-key) shows every tap. The onboarding
+   steps after it explain each Android permission in turn. When you allow app
+   installs on the Android page, Cue comes back to setup by itself. If your
+   phone shows a warning first, tick the risk box and tap OK. If Cue does not
+   come back, tap the Cue notification.
+3. **Open it and search.** Type a title. Posters come from TMDB, episode lists
+   from TMDB and TVmaze, and Cue searches its built-in sources for the video.
+   You do not need to add a source.
+4. **Let Cue pick, or pick yourself.** Cue chooses a healthy source that fits
+   your connection by default. If you would rather choose, set **Source
+   picking** to **Choose manually** in Settings; higher seeds and a smaller file
+   size are the usual signs of a good source. On show cards, Play resumes the
+   current episode or starts a new show at S1E1. Tap the poster when you want
+   the show page to choose a different episode.
+5. **Press play.** The player starts while the file arrives. On the show page,
+   Play and Download stay fixed at the bottom, so the actions are always in
+   reach while you read the episode list. If the stream stutters, give it a few
+   seconds or choose a smaller source. If you start an episode in the middle of
+   a show, Cue asks whether to mark the earlier episodes as watched first. You
+   can make that choice once in **Settings → Earlier episodes**. Long-press any
+   icon to see its name; tap the name to read what the button does.
 6. **Download what you love.** Use Download instead of Play for anything you
    want on a plane, a bus, or with no signal. See
-   [Saving storage on Cue](/blog/save-storage) before you fill the phone.
+   [Saving storage on Cue](/blogs/save-storage) before you fill the phone.
 7. **Try the extras.** Clip a scene, keep a moment with a note, and open the
-   Cues shelf. [How the features came to be](/blog/features-and-how) explains
+   Cues shelf. [How the features came to be](/blogs/features-and-how) explains
    them.
 
 <Shot
   src={welcome}
-  alt="The first screen of the app. The title reads Welcome to Cue, and a Next button sits at the bottom."
-  caption="The first screen after the install. Cue ships with its own search sources, so you can search right away."
+  alt="The first screen of the app. The title reads Welcome to Cue, three feature lines and a Handpicked for you list sit above the interest chips, and a Get started button sits at the bottom."
+  caption="The first screen after the install. Pick your interests, then tap Get started. Cue ships with its own search sources, so you can search right away."
 />
 
 ## Toasts: what you can tap
@@ -142,8 +162,9 @@ A plain toast is a compact line with an icon. It takes only the width its text
 needs, fades on its own and has no tap action. It only reports what happened,
 for example that a download started or a title left Continue Watching.
 
-A toast with a labelled button such as **Undo** is clickable. Tap the toast to
-run that action. Short notes over the player picture are plain notes; they fade
-by themselves and are not buttons.
+A toast with a labelled pill such as **Undo** is clickable. The status icon sits
+after the text and the labelled pill sits at the right. Tap the toast to run
+that action. Short notes over the player picture are plain notes; they fade by
+themselves and are not buttons.
 
 That is the whole start. No account, no email, no trial.

@@ -2,7 +2,10 @@ import { withTorrentTimeout } from "@/services/torrents/http";
 import { normalizeInfoHash } from "@/services/torrents/magnet";
 import { fetchEztvTorrents } from "@/services/torrents/providers/eztv";
 import { fetchNyaaTorrents } from "@/services/torrents/providers/nyaa";
-import { fetchTpbTorrents } from "@/services/torrents/providers/tpb";
+import {
+  fetchTpbTorrents,
+  fetchTpbTvTorrents,
+} from "@/services/torrents/providers/tpb";
 import { fetchYtsTorrents } from "@/services/torrents/providers/yts";
 import { structureTorrents } from "@/services/torrents/structure";
 import type { Movie, MovieTorrent } from "@/types/movie";
@@ -62,18 +65,14 @@ export const searchTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
     const maxSeasons = movie.numberOfSeasons ?? 0;
     const seasonQueries = Array.from({ length: maxSeasons }, (_, i) =>
       withTorrentTimeout(
-        fetchTpbTorrents(movie, 208, i + 1),
+        fetchTpbTvTorrents(movie, i + 1),
         EMPTY,
         PROVIDER_TIMEOUT_MS,
       ),
     );
     const [eztv, tpb, seasonResults] = await Promise.all([
       withTorrentTimeout(fetchEztvTorrents(movie), EMPTY, EZTV_TIMEOUT_MS),
-      withTorrentTimeout(
-        fetchTpbTorrents(movie, 208),
-        EMPTY,
-        PROVIDER_TIMEOUT_MS,
-      ),
+      withTorrentTimeout(fetchTpbTvTorrents(movie), EMPTY, PROVIDER_TIMEOUT_MS),
       Promise.all(seasonQueries),
     ]);
     torrents = dedupeTorrents([...eztv, ...tpb, ...seasonResults.flat()]);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BACKGROUND } from "@/lib/colors";
 
 // The native splash draws the same image at expo-splash-screen's default
 // imageWidth of 100 dp, which shows the reel at 152 px on this 416 dpi phone.
@@ -12,8 +13,8 @@ const FADE_MS = 260;
 // readable and does not flash away during a fast start.
 const MIN_SHOW_MS = 1600;
 
-const SPLASH_LOGO = require("@/../public/core/splash-icon.png");
-const KARUME_LOGO = require("@/../assets/credits/karume.png");
+const SPLASH_LOGO = require("~/public/core/splash-icon.png");
+const KARUME_LOGO = require("~/assets/credits/karume.png");
 
 interface BrandSplashProps {
   /** The app is ready, so the overlay can fade straight into the first screen. */
@@ -41,7 +42,7 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
   const [minShown, setMinShown] = useState(false);
   // The splash is always black, in both themes, so nothing flashes when the
   // Android splash hands over to this overlay.
-  const background = "#0A0A0B";
+  const background = BACKGROUND;
 
   // Start the hold timer only once this overlay has laid out and starts to
   // replace the native splash. The old timer started at mount, while the

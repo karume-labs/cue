@@ -29,6 +29,8 @@ A movie/TV streaming and download app for Android, built with Expo and React Nat
 
 The key is not part of the build. It is saved encrypted on the device (`expo-secure-store`) and read from there, so a build has no secret in it and nothing to set before `bun install`.
 
+Episode lists that TMDB leaves incomplete (for example General Hospital Season 1 has only 2 episodes on TMDB) are filled from [TVmaze](https://www.tvmaze.com/), a free public TV database that needs no key. TMDB episodes always stay first; TVmaze only adds episodes TMDB does not list for the season.
+
 ---
 
 ## Architecture

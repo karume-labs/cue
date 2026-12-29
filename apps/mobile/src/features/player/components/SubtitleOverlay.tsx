@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SHADOW, withAlpha } from "@/lib/colors";
 import { findActiveCue, type SubtitleCue } from "@/lib/subtitles";
 
 export interface SubtitleOverlayProps {
@@ -21,7 +22,7 @@ export interface SubtitleOverlayProps {
 // bar. Sits outside PlayerControls so it is always visible while playing, and
 // ignores touches so it never intercepts gestures. The line stays inside the
 // safe area, and fill mode lifts it higher because the picture is cropped.
-const SubtitleOverlay = ({
+export const SubtitleOverlay = ({
   cues,
   currentTime,
   delay,
@@ -58,12 +59,12 @@ const SubtitleOverlay = ({
           textAlign: "center",
           fontFamily: "Inter",
           fontWeight: "500",
-          backgroundColor: `rgba(0, 0, 0, ${backgroundOpacity})`,
+          backgroundColor: withAlpha(SHADOW, backgroundOpacity),
           borderRadius: 6,
           overflow: "hidden",
           paddingHorizontal: 8,
           paddingVertical: 4,
-          textShadowColor: "rgba(0,0,0,0.9)",
+          textShadowColor: withAlpha(SHADOW, 0.9),
           textShadowOffset: { width: 1, height: 1 },
           textShadowRadius: 3,
           maxWidth: "100%",
@@ -74,5 +75,3 @@ const SubtitleOverlay = ({
     </View>
   );
 };
-
-export default SubtitleOverlay;

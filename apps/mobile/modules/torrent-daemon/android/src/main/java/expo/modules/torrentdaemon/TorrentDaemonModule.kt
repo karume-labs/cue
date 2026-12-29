@@ -426,8 +426,19 @@ class TorrentDaemonModule : Module() {
     val launchIntent = context.packageManager
       .getLaunchIntentForPackage(context.packageName)
       ?: return
-    launchIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-    context.startActivity(launchIntent)
+    // Reuse the task already behind Settings (same flags as the install
+    // permission helper), so the app comes back instead of staying in
+    // Settings on MIUI/HyperOS, ColorOS and stock Android.
+    launchIntent.addFlags(
+      Intent.FLAG_ACTIVITY_NEW_TASK or
+        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+        Intent.FLAG_ACTIVITY_SINGLE_TOP,
+    )
+    try {
+      context.startActivity(launchIntent)
+    } catch (_: Exception) {
+      // OEMs that block background activity starts: the user returns with back.
+    }
   }
 
   private fun downloadsJson(downloads: List<Map<String, Any?>>): String {

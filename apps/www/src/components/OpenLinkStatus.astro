@@ -1,0 +1,113 @@
+---
+import { metaTitle, type ShareMeta } from "@/lib/share-meta";
+
+interface Props {
+  meta: ShareMeta | null;
+  poster: string;
+  eyebrow: string;
+  fallbackEyebrow: string;
+  heading: string;
+  facts: string;
+  genres: string;
+  overview: string;
+  clipNote?: string;
+  fallbackNote?: string;
+  moment?: string;
+  statusText: string;
+}
+
+const {
+  meta,
+  poster,
+  eyebrow,
+  fallbackEyebrow,
+  heading,
+  facts,
+  genres,
+  overview,
+  clipNote,
+  fallbackNote,
+  moment,
+  statusText,
+} = Astro.props;
+---
+
+    {meta ? (
+      <div class="flex flex-col gap-6 sm:flex-row">
+        {poster && (
+          <img
+            src={poster}
+            alt={`${meta.n} poster`}
+            width="160"
+            height="240"
+            class="h-60 w-40 flex-none rounded-lg border border-border bg-card object-cover"
+          />
+        )}
+        <div class="min-w-0">
+          <p class="text-sm uppercase tracking-widest text-primary">
+            {eyebrow}
+          </p>
+          <h1
+            id="open-title"
+            class="mt-3 font-display text-3xl font-extrabold tracking-tight"
+          >
+            {metaTitle(meta)}
+          </h1>
+          {(facts || genres) && (
+            <p class="mt-2 text-sm text-muted-foreground">
+              {[facts, genres].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          {clipNote && (
+            <p class="mt-4 border-l-2 border-primary pl-3 text-[15px] leading-[22px] text-foreground">
+              {clipNote}
+            </p>
+          )}
+          {overview && (
+            <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
+              {overview}
+            </p>
+          )}
+          {moment && (
+            <p class="mt-3 text-sm text-muted-foreground">Moment {moment}</p>
+          )}
+          <p
+            id="open-status"
+            aria-live="polite"
+            class="mt-6 text-sm text-muted-foreground"
+          >
+            {statusText}
+          </p>
+        </div>
+      </div>
+    ) : (
+      <div class="text-center">
+        <p class="text-sm uppercase tracking-widest text-primary">
+          {fallbackEyebrow}
+        </p>
+        <h1
+          id="open-title"
+          class="mt-4 font-display text-3xl font-extrabold tracking-tight"
+        >
+          {heading}
+        </h1>
+        {clipNote && (
+          <p class="mt-4 text-[15px] leading-[22px] text-muted-foreground">
+            {clipNote}
+          </p>
+        )}
+        {!clipNote && fallbackNote && (
+          <p class="mt-4 text-muted-foreground">{fallbackNote}</p>
+        )}
+        {moment && (
+          <p class="mt-3 text-sm text-muted-foreground">Moment {moment}</p>
+        )}
+        <p
+          id="open-status"
+          aria-live="polite"
+          class="mt-4 text-muted-foreground"
+        >
+          {statusText}
+        </p>
+      </div>
+    )}

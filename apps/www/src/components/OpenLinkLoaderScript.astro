@@ -1,0 +1,142 @@
+<script>
+  import {
+    DEEPLINK_GIFS,
+    DEEPLINK_MIN_OPEN_MS,
+    deeplinkProgress,
+  } from "@/lib/deeplink-gifs";
+
+  type RelatedAppsNavigator = Navigator & {
+    getInstalledRelatedApps?: () => Promise<unknown[]>;
+  };
+
+  const loader = document.getElementById("open-loader");
+  const deepLink = loader?.dataset.deeplink;
+
+  if (loader && deepLink) {
+    const gif = document.getElementById("open-gif");
+    if (gif instanceof HTMLImageElement && DEEPLINK_GIFS.length > 0) {
+      const pick =
+        DEEPLINK_GIFS[Math.floor(Math.random() * DEEPLINK_GIFS.length)];
+      gif.src = `/deeplink/${pick}`;
+    }
+
+    const bar = document.getElementById("open-progress");
+    const track = document.getElementById("open-progress-track");
+    const status = document.getElementById("open-status");
+    const actions = document.getElementById("open-actions");
+    const missing = document.getElementById("open-missing");
+
+    let frame = 0;
+    let startedAt = 0;
+    const setProgress = (percent: number) => {
+      if (bar) bar.style.width = `${percent}%`;
+      if (track) {
+        track.setAttribute("aria-valuenow", String(Math.round(percent)));
+      }
+    };
+    const restartProgress = () => {
+      cancelAnimationFrame(frame);
+      startedAt = 0;
+      setProgress(0);
+      const step = (now: number) => {
+        // The clock starts on the first visible frame, so a page opened in a
+        // background tab still gives the full 5 seconds once it is seen.
+        if (startedAt === 0) startedAt = now;
+        const percent = deeplinkProgress(now - startedAt);
+        setProgress(percent);
+        if (percent < 100) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    restartProgress();
+
+    let leftPage = false;
+    let fallbackTimer: number | null = null;
+
+    const cancelFallback = () => {
+      leftPage = true;
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+    };
+
+    // The app opened when this page goes to the background or goes away.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") cancelFallback();
+    });
+    window.addEventListener("pagehide", cancelFallback);
+
+    const showMissing = () => {
+      if (actions) actions.hidden = true;
+      if (missing) missing.hidden = false;
+      if (status) {
+        status.textContent =
+          "Cue is not installed on this phone. Install it to open this link.";
+      }
+    };
+
+    const scheduleFallback = () => {
+      if (status) status.textContent = "Opening Cue…";
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      // The app can take a few seconds to start. The message only shows when
+      // this page is still open and focused after that time.
+      fallbackTimer = window.setTimeout(() => {
+        fallbackTimer = null;
+        if (
+          leftPage ||
+          document.visibilityState !== "visible" ||
+          !document.hasFocus()
+        ) {
+          return;
+        }
+        if (status) {
+          status.textContent =
+            "Cue did not open. If Cue is not installed, download it first, then tap Open in Cue again.";
+        }
+      }, DEEPLINK_MIN_OPEN_MS);
+    };
+
+    const openApp = () => {
+      leftPage = false;
+      scheduleFallback();
+      window.location.href = deepLink;
+    };
+
+    // A second tap on Open in Cue gets its own guarded fallback and a fresh bar.
+    const openButton = document.getElementById("open-button");
+    if (openButton) {
+      openButton.addEventListener("click", () => {
+        leftPage = false;
+        restartProgress();
+        scheduleFallback();
+      });
+    }
+
+    // Chrome on Android can tell whether Cue is installed. Other browsers can
+    // not check, so they keep the old deep-link attempt and fallback text.
+    const checkInstalled = async (): Promise<unknown[] | null> => {
+      if (!/Android/i.test(navigator.userAgent)) return null;
+      const related = (navigator as RelatedAppsNavigator)
+        .getInstalledRelatedApps;
+      if (typeof related !== "function") return null;
+      const timeout = new Promise<null>((resolve) => {
+        window.setTimeout(() => resolve(null), 1500);
+      });
+      try {
+        return await Promise.race([related.call(navigator), timeout]);
+      } catch {
+        return null;
+      }
+    };
+
+    void (async () => {
+      const apps = await checkInstalled();
+      if (Array.isArray(apps) && apps.length === 0) {
+        showMissing();
+        return;
+      }
+      openApp();
+    })();
+  }
+</script>

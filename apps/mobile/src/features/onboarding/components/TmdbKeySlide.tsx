@@ -1,8 +1,8 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { Linking, View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Text } from "@/components/ui/Text";
 import { TMDB_API_BASE_URL, TMDB_GUIDE_URL } from "@/lib/constants";
 
 export type KeyCheck = { ok: true } | { ok: false; message: string };
@@ -12,7 +12,7 @@ const CHECK_TIMEOUT_MS = 10_000;
 
 // Sends one real request to TMDB to test the key. The key that is typed is the
 // one that is tested; the saved key and the build key are not used here.
-export async function checkTmdbKey(key: string): Promise<KeyCheck> {
+export const checkTmdbKey = async (key: string): Promise<KeyCheck> => {
   const trimmed = key.trim();
   if (!trimmed) return { ok: false, message: "Enter your TMDB API key." };
   const controller = new AbortController();
@@ -41,7 +41,7 @@ export async function checkTmdbKey(key: string): Promise<KeyCheck> {
   } finally {
     clearTimeout(timer);
   }
-}
+};
 
 export const TMDB_API_SETTINGS_URL = "https://www.themoviedb.org/settings/api";
 
@@ -62,12 +62,12 @@ interface TmdbKeySlideProps {
   onValidKey: (key: string) => void;
   /** True while a check is running, so the onboarding CTA can show it. */
   onCheckingChange: (checking: boolean) => void;
+  onKeyChange?: () => void;
 }
 
-// Onboarding slide that asks for the TMDB key. It has no button of its own:
-// the one onboarding CTA checks the key and moves to the next step.
+// Onboarding slide for the TMDB key: the onboarding CTA checks it.
 export const TmdbKeySlide = forwardRef<TmdbKeySlideHandle, TmdbKeySlideProps>(
-  ({ onValidKey, onCheckingChange }, ref) => {
+  ({ onValidKey, onCheckingChange, onKeyChange }, ref) => {
     const [value, setValue] = useState("");
     const [checking, setChecking] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -125,6 +125,7 @@ export const TmdbKeySlide = forwardRef<TmdbKeySlideHandle, TmdbKeySlideProps>(
           onChangeText={(text) => {
             setValue(text);
             setError(null);
+            onKeyChange?.();
           }}
           placeholder="TMDB API key"
           autoCapitalize="none"
@@ -144,5 +145,4 @@ export const TmdbKeySlide = forwardRef<TmdbKeySlideHandle, TmdbKeySlideProps>(
     );
   },
 );
-
 TmdbKeySlide.displayName = "TmdbKeySlide";

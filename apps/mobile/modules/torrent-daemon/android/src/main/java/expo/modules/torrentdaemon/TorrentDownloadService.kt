@@ -57,6 +57,12 @@ class TorrentDownloadService : Service() {
     // Completion notifications use a separate id range so they survive the
     // foreground notification being removed when the service stops.
     private const val COMPLETE_OFFSET = 1_000_000
+    // Grouped progress: one ongoing summary (foreground, shown in the
+    // HyperIsland as a single Live Update) and one child row per download.
+    // Android's notification shade folds the children under the summary, the
+    // way WhatsApp folds its inbox chats.
+    const val GROUP_KEY = "cue_downloads"
+    private const val SUMMARY_ID = 0x43554500
   }
 
   data class DownloadEntry(
@@ -78,13 +84,13 @@ class TorrentDownloadService : Service() {
 
   private val entries = LinkedHashMap<String, DownloadEntry>()
   private val lastProgress = HashMap<String, Double>()
+  private val lastInfo = HashMap<String, SpeedInfo>()
   // Poster bitmaps by URL (poster with the Cue badge drawn on top). Null
   // marks a download that failed, so it is not tried again every tick.
   private val posterCache = HashMap<String, Bitmap?>()
   private val posterLoading = HashSet<String>()
   private var posterExecutor: java.util.concurrent.ExecutorService? = null
   private var scheduler: ScheduledExecutorService? = null
-  private var foregroundEntryId: String? = null
   private lateinit var prefs: SharedPreferences
 
   override fun onCreate() {
@@ -138,13 +144,11 @@ class TorrentDownloadService : Service() {
 
   private fun ensureForeground() {
     synchronized(entries) {
-      val first = entries.values.firstOrNull() ?: return
-      foregroundEntryId = first.id
-      val progress = lastProgress[first.id] ?: readProgress(first)
+      if (entries.isEmpty()) return
       ServiceCompat.startForeground(
         this,
-        notifId(first),
-        buildProgressNotification(first, progress, readSpeedInfo(first)),
+        SUMMARY_ID,
+        buildSummaryNotification(),
         ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
       )
     }
@@ -164,62 +168,46 @@ class TorrentDownloadService : Service() {
         if (entry.state != "paused" && progress >= 1.0) {
           postCompleted(entry)
           lastProgress.remove(entry.id)
+          lastInfo.remove(entry.id)
           completed.add(entry)
           continue
         }
 
         lastProgress[entry.id] = progress
-        postProgress(entry, progress, readSpeedInfo(entry))
+        val info = readSpeedInfo(entry)
+        lastInfo[entry.id] = info
+        postProgress(entry, progress, info)
       }
 
       completed.forEach { entries.remove(it.id) }
       persistEntriesLocked()
 
-      val first = entries.values.firstOrNull()
-      if (first == null) {
-        foregroundEntryId = null
-      } else if (first.id != foregroundEntryId) {
-        // Re-target the foreground notification to the new first download.
-        foregroundEntryId = first.id
+      // The summary is the one foreground notification: it carries the
+      // aggregate progress that HyperOS shows in the HyperIsland.
+      if (entries.isNotEmpty()) {
         ServiceCompat.startForeground(
           this,
-          notifId(first),
-          buildProgressNotification(
-            first,
-            lastProgress[first.id] ?: readProgress(first),
-            readSpeedInfo(first),
-          ),
+          SUMMARY_ID,
+          buildSummaryNotification(),
           ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
       }
     }
 
     if (entries.isEmpty()) {
+      NotificationManagerCompat.from(this).cancel(SUMMARY_ID)
       stopSelf()
     }
   }
 
   private fun postProgress(entry: DownloadEntry, progress: Double, info: SpeedInfo) {
-    val notification = buildProgressNotification(entry, progress, info)
-    if (entry.id == foregroundEntryId) {
-      ServiceCompat.startForeground(
-        this,
-        notifId(entry),
-        notification,
-        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-      )
-    } else {
-      NotificationManagerCompat.from(this).notify(notifId(entry), notification)
-    }
+    NotificationManagerCompat.from(this)
+      .notify(notifId(entry), buildProgressNotification(entry, progress, info))
   }
 
-  private fun buildProgressNotification(
-    entry: DownloadEntry,
-    progress: Double,
-    info: SpeedInfo,
-  ): Notification {
+  private fun statusText(entry: DownloadEntry, progress: Double, info: SpeedInfo): String {
     val percent = (progress.coerceIn(0.0, 1.0) * 100).toInt()
-    val status = when (entry.state) {
+    return when (entry.state) {
       "queued" -> "Queued"
       "paused" -> "Paused · $percent%"
       "downloading" -> listOfNotNull(
@@ -229,6 +217,90 @@ class TorrentDownloadService : Service() {
       ).joinToString(" · ")
       else -> "$percent%"
     }
+  }
+
+  // The group summary: one ongoing row for all downloads. Its text says how
+  // many are running, and InboxStyle lists each title with its progress, the
+  // same way a mail app lists its unread messages.
+  private fun buildSummaryNotification(): Notification {
+    val list = entries.values.toList()
+    val count = list.size
+    val paused = list.count { it.state == "paused" }
+    val downloading = count - paused
+    val allPaused = count > 0 && downloading == 0
+    val first = list.firstOrNull()
+    val firstProgress = first?.let { lastProgress[it.id] ?: 0.0 } ?: 0.0
+    val firstInfo = first?.let { lastInfo[it.id] ?: SpeedInfo() } ?: SpeedInfo()
+    val average = if (count == 0) 0.0 else list.sumOf { lastProgress[it.id] ?: 0.0 } / count
+    val summaryPercent = (average.coerceIn(0.0, 1.0) * 100).toInt()
+
+    val title = when {
+      count == 0 -> "Downloads"
+      count == 1 && first != null -> "Downloading ${first.title}"
+      else -> "Downloading $count titles"
+    }
+    val text = when {
+      count == 0 -> ""
+      count == 1 && first != null -> {
+        val status = statusText(first, firstProgress, firstInfo)
+        if (first.label.isNotBlank() && first.label != "Movie") "${first.label} · $status" else status
+      }
+      allPaused -> "All paused · $summaryPercent%"
+      paused > 0 -> "$downloading downloading · $paused paused · $summaryPercent%"
+      else -> "$downloading downloading · $summaryPercent%"
+    }
+
+    val inbox = NotificationCompat.InboxStyle().setBigContentTitle(title)
+    val shown = list.take(6)
+    for (entry in shown) {
+      val progress = lastProgress[entry.id] ?: 0.0
+      val info = lastInfo[entry.id] ?: SpeedInfo()
+      inbox.addLine("${entry.title} · ${statusText(entry, progress, info)}")
+    }
+    if (count > shown.size) {
+      inbox.addLine("+${count - shown.size} more")
+    }
+
+    val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+      .setSmallIcon(R.drawable.ic_stat_download)
+      .setContentTitle(title)
+      .setContentText(text)
+      .setStyle(inbox)
+      .setOngoing(!allPaused)
+      .setOnlyAlertOnce(true)
+      .setShowWhen(false)
+      .setPriority(NotificationCompat.PRIORITY_LOW)
+      .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setGroup(GROUP_KEY)
+      .setGroupSummary(true)
+      .setProgress(100, summaryPercent, false)
+
+    if (first != null) {
+      builder.setContentIntent(contentIntent(first))
+    }
+    applyPromotedOngoing(builder)
+    return builder.build()
+  }
+
+  // Ask Android 15+ / 16 to promote this ongoing notification to a Live
+  // Update, which HyperOS shows in the HyperIsland. Ignored on older
+  // releases and when the user turns Live Updates off.
+  private fun applyPromotedOngoing(builder: NotificationCompat.Builder) {
+    if (Build.VERSION.SDK_INT >= 36) {
+      val promoted = Bundle()
+      promoted.putBoolean("android.requestPromotedOngoing", true)
+      builder.addExtras(promoted)
+    }
+  }
+
+  private fun buildProgressNotification(
+    entry: DownloadEntry,
+    progress: Double,
+    info: SpeedInfo,
+  ): Notification {
+    val percent = (progress.coerceIn(0.0, 1.0) * 100).toInt()
+    val status = statusText(entry, progress, info)
     val text =
       if (entry.label.isNotBlank() && entry.label != "Movie") {
         "${entry.label} · $status"
@@ -253,18 +325,12 @@ class TorrentDownloadService : Service() {
         entry.state == "queued",
       )
       .setContentIntent(contentIntent(entry))
+      // Child rows sit under the group summary; the summary is the one row
+      // Android promotes and the one HyperOS shows in the HyperIsland.
+      .setGroup(GROUP_KEY)
 
     applyPoster(builder, entry)
-
-    // Ask Android 15+ / 16 to promote this ongoing download notification to a
-    // Live Update, which HyperOS shows in the HyperIsland. Ignored on older
-    // releases and when the user turns Live Updates off.
-    if (Build.VERSION.SDK_INT >= 36) {
-      val promoted = Bundle()
-      promoted.putBoolean("android.requestPromotedOngoing", true)
-      builder.addExtras(promoted)
-    }
-
+    applyPromotedOngoing(builder)
     return builder.build()
   }
 
@@ -321,6 +387,9 @@ class TorrentDownloadService : Service() {
   }
 
   private fun postCompleted(entry: DownloadEntry) {
+    // Drop the live progress row before posting the completion, so the group
+    // never keeps a finished 100% bar.
+    NotificationManagerCompat.from(this).cancel(notifId(entry))
     val label = entry.label.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""
     val builder = NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_stat_download)
@@ -431,8 +500,11 @@ class TorrentDownloadService : Service() {
     )
   }
 
-  private fun notifId(entry: DownloadEntry): Int =
-    entry.id.hashCode() and 0x7fffffff
+  private fun notifId(entry: DownloadEntry): Int {
+    val id = entry.id.hashCode() and 0x7fffffff
+    // Keep child ids clear of the summary id and of the completion range.
+    return if (id == SUMMARY_ID || id >= COMPLETE_OFFSET) id % COMPLETE_OFFSET else id
+  }
 
   private fun createChannel() {
     val channel = NotificationChannel(

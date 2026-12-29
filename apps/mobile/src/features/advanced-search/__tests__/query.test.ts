@@ -6,7 +6,7 @@ import {
   isShortQuery,
   likeTarget,
   meaningfulTokens,
-} from "../query";
+} from "@/features/advanced-search/query";
 
 describe("neutral queries", () => {
   test("words about the app are neutral", () => {

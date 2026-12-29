@@ -1,7 +1,7 @@
 import type React from "react";
 import { TouchableOpacity, type TouchableOpacityProps } from "react-native";
-import type { HelpContent } from "./types";
-import { useHelpPress } from "./useHelpPress";
+import type { HelpContent } from "@/features/help/types";
+import { useHelpPress } from "@/features/help/use-help-press";
 
 export interface HelpTouchableProps extends TouchableOpacityProps {
   /** Name and description shown on long press. */

@@ -19,6 +19,18 @@ const tagUrl = (version: string) => `${REPO_URL}/releases/tag/v${version}`;
  */
 export const RELEASES: Release[] = [
   {
+    version: "1.0.14",
+    date: "2026-12-29",
+    title: "A cleaner back button and safe pull-to-refresh",
+    summary:
+      "Back closes modal layers before leaving a screen, and pull-to-refresh spinners stay clear of the camera cutout on every screen.",
+    highlights: [
+      "Back closes modal layers before leaving a screen.",
+      "Pull-to-refresh spinners stay clear of the camera cutout on every screen.",
+    ],
+    githubUrl: tagUrl("1.0.14"),
+  },
+  {
     version: "1.0.13",
     date: "2026-12-27",
     title: "Built-in search sources, clearer buttons and cleaner settings",

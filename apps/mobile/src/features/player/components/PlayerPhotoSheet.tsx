@@ -27,6 +27,7 @@ export const PlayerPhotoSheet: React.FC<PlayerPhotoSheetProps> = ({
       message={photo.photoMessage}
       onClose={photo.closePhoto}
       onSave={photo.savePhoto}
+      onAddToCarousel={photo.addToCarousel}
     />
   );
 };

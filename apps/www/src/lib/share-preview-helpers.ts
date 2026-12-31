@@ -1,4 +1,4 @@
-import { decodeClipToken } from "@/lib/share-clip-token";
+import { decodeMomentToken } from "@/lib/share-moment-token";
 import type { MediaType } from "@/lib/tmdb-meta";
 
 export interface CardTarget {
@@ -80,15 +80,15 @@ export const cardTargetForSegments = (
       : null;
   }
 
-  if (kind === "clip" && idPart && segments.length === 2) {
-    const clip = decodeClipToken(idPart);
-    if (!clip?.mediaType || !clip.tmdbId) return null;
+  if (kind === "moment" && idPart && segments.length === 2) {
+    const moment = decodeMomentToken(idPart);
+    if (!moment?.mediaType || !moment.tmdbId) return null;
     const target: CardTarget = {
-      mediaType: clip.mediaType,
-      tmdbId: clip.tmdbId,
+      mediaType: moment.mediaType,
+      tmdbId: moment.tmdbId,
     };
-    if (clip.season != null) target.season = clip.season;
-    if (clip.episode != null) target.episode = clip.episode;
+    if (moment.season != null) target.season = moment.season;
+    if (moment.episode != null) target.episode = moment.episode;
     return target;
   }
 

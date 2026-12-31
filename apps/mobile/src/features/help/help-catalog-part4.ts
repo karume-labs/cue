@@ -11,6 +11,13 @@ export const helpCatalogPart4 = {
     "Share title",
     "Opens the system share sheet with a link to this title's page on the Cue website, plus its title and year.",
   ),
+  detailFocus: (focused: boolean) =>
+    help(
+      focused ? "Exit poster focus" : "Focus on poster",
+      focused
+        ? "Shows the title details and buttons again."
+        : "Shows only the poster in full screen and hides the title details, buttons and bars. Tap the button or the poster to go back.",
+    ),
   detailBookmark: (isBookmarked: boolean) =>
     help(
       isBookmarked ? "Remove from library" : "Save to library",
@@ -77,7 +84,7 @@ export const helpCatalogPart4 = {
         : "Pauses this download. The partial file stays on your device and you can resume it from this button later.",
     ),
 
-  // Clips categories and filters
+  // Moments categories and filters
   categoryEdit: (editing: boolean) =>
     help(
       editing ? "Done editing categories" : "Edit categories",
@@ -87,11 +94,11 @@ export const helpCatalogPart4 = {
     ),
   categoryDelete: help(
     "Delete category",
-    "Asks you to confirm, then deletes this category. Clips in it stay in your clips and become uncategorized.",
+    "Asks you to confirm, then deletes this category. Moments in it stay in your moments and become uncategorized.",
   ),
-  filterClips: help(
-    "Filter clips",
-    "Opens filters for your clips. Choose type (videos or photos), source (yours or from a shared link), liked only, and a category. Press Apply to use them; the corner number shows how many are on.",
+  filterMoments: help(
+    "Filter moments",
+    "Opens filters for your moments. Choose type (videos or photos), source (yours or from a shared link), liked only, and a category. Press Apply to use them; the corner number shows how many are on.",
   ),
   filterHistory: help(
     "Filter watch history",

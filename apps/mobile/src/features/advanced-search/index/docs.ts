@@ -1,12 +1,10 @@
 import type { Movie } from "@/types/movie";
 
-// What gets embedded for one title, and what never does.
+// What gets embedded for one title.
 //
-// Only the story goes in: the names a title answers to, the tagline, the
-// overview, the genres and the franchise. Episode titles, actor names and the
-// user's category names stay out on purpose. They are not what a person
-// describes when they say "funny cop show", and embedding them would make the
-// model answer with noise.
+// The story goes in: the names a title answers to, the tagline, the overview,
+// the genres, the keywords, the franchise and the episode titles with their
+// short descriptions. That lets search find a show by its episodes too.
 
 export interface TitleDoc {
   id: string;
@@ -23,6 +21,8 @@ export interface DocExtras {
   /** The one-line reason a Cue gives for the pick. */
   why?: string;
   boost?: number;
+  keywords?: string[];
+  episodes?: { name: string; overview?: string }[];
 }
 
 const MAX_TEXT = 900;
@@ -45,6 +45,12 @@ export const buildDocText = (movie: Movie, extras: DocExtras = {}): string => {
     extras.why ?? "",
     movie.year ? String(movie.year) : "",
     ...(movie.genres ?? []),
+    ...(movie.keywords ?? []),
+    ...(extras.keywords ?? []),
+    ...(extras.episodes ?? []).flatMap((episode) => [
+      episode.name,
+      clean(episode.overview),
+    ]),
     clean(movie.summary),
     clean(movie.description_full),
   ].filter(Boolean);
@@ -61,7 +67,7 @@ export const docForMovie = (
   boost: extras.boost ?? 0,
 });
 
-/** The text for a clip's note, which is its own small corpus. */
+/** The text for a moment's note, which is its own small corpus. */
 export const buildNoteText = (
   title: string,
   note: string,

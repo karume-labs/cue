@@ -1,5 +1,5 @@
 import type { SubtitleCue } from "@/lib/subtitles";
-import type { PhotoSubtitleOptions } from "@/services/clips/clip-service";
+import type { PhotoSubtitleOptions } from "@/services/moments/moment-service";
 
 export interface PhotoSheetProps {
   /** The moment the photo is taken from. */
@@ -12,6 +12,8 @@ export interface PhotoSheetProps {
   exporting?: boolean;
   message?: string | null;
   onSave: (options: PhotoSubtitleOptions) => void;
+  /** Adds this styled screenshot to the carousel being built. */
+  onAddToCarousel?: (options: PhotoSubtitleOptions) => void;
   onClose: () => void;
 }
 

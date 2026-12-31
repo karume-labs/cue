@@ -40,8 +40,7 @@ export const useGestureHudState = (props: GestureHudProps) => {
   const { visible } = props;
   const useGestureHudStatePartResult = useGestureHudStatePart(props);
   const { anim, colors, insets } = useGestureHudStatePartResult;
-  const { isBrightness, primaryHeight, boostHeight } =
-    useGestureHudStatePartResult;
+  const { isBrightness, fillHeight } = useGestureHudStatePartResult;
   const { knobBottom, LevelIcon, isMutedOrDim } = useGestureHudStatePartResult;
   const { inBoost, handleInteraction, toggleMuteOrDim } =
     useGestureHudStatePartResult;
@@ -66,16 +65,15 @@ export const useGestureHudState = (props: GestureHudProps) => {
   return {
     LevelIcon,
     anim,
-    boostHeight,
     buttonLabel,
     colors,
     inBoost,
     insets,
     isBrightness,
+    fillHeight,
     isMutedOrDim,
     knobBottom,
     pan,
-    primaryHeight,
     toggleMuteOrDim,
     visible,
   };

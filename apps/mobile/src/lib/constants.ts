@@ -43,12 +43,15 @@ export const APP_STORAGE_NAME = "cue-storage-v3";
 // for "install unknown apps". Keep in step with app.json android.package.
 export const APP_PACKAGE = "com.karume_labs.cue";
 
-// The bottom bar floats: 58 high, 12 above the safe area, 16 from each side.
-// Screens run to the bottom of the window and scroll behind the bar, so this
-// is the clear space under their last item. On wide windows the tabs move to a
-// side rail, so the bottom only keeps the safe area and 16 of air.
+// The bottom bar floats: 58 high, 4 above the safe area, and a compact centred
+// pill just wide enough for the four icons. Screens run to the bottom of the
+// window and scroll behind the bar, so this is the clear space under their last
+// item. On wide windows the tabs move to a side rail, so the bottom only keeps
+// the safe area and 16 of air.
 export const TAB_BAR_HEIGHT = 58;
-export const TAB_BAR_MARGIN = 12;
+export const TAB_BAR_WIDTH = 264;
+export const TAB_BAR_PADDING = 8;
+export const TAB_BAR_MARGIN = 4;
 export const tabBarSpace = (bottomInset: number, sideRail = false): number =>
   sideRail
     ? bottomInset + 16

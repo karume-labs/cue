@@ -4,7 +4,7 @@ import type { TimelineMark } from "@/features/player/lib/timeline-marks";
 // progress bars span the full box. Marks and badges use the same inset so
 // they line up with the track and the time they belong to.
 export const TRACK_INSET = 10;
-// A scrub near a clip slides onto it: how close, in pixels.
+// A scrub near a moment slides onto it: how close, in pixels.
 const SNAP_PX = 18;
 
 const trackLengthFor = (trackWidth: number) =>
@@ -82,16 +82,16 @@ export const nearestMarkTime = (
   return before.length > 0 ? before[before.length - 1] : null;
 };
 
-// The clip chevrons stay on screen. When there is no clip to jump to, the
+// The moment chevrons stay on screen. When there is no moment to jump to, the
 // button is dimmed and its tap says why instead of doing nothing.
-export const clipDisabledNote = (
+export const momentDisabledNote = (
   direction: "prev" | "next",
   marks: TimelineMark[],
 ): string => {
   if (marks.length === 0) {
-    return "This episode has no clips yet. Use the Clip button to make one.";
+    return "This episode has no moments yet. Use the Moment button to make one.";
   }
   return direction === "prev"
-    ? "There is no earlier clip in this episode."
-    : "There is no later clip in this episode.";
+    ? "There is no earlier moment in this episode."
+    : "There is no later moment in this episode.";
 };

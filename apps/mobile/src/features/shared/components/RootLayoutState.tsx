@@ -2,18 +2,18 @@ import "@/styles/global.css";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useMemo } from "react";
-import { Uniwind } from "uniwind";
 import { useRootLayoutStatePart3 } from "@/features/shared/components/use-root-layout-state-part-3";
 import { useAppStore } from "@/features/shared/store/use-app-store";
+import { applyAppTheme } from "@/lib/app-theme";
 import { releaseNavigationLock } from "@/lib/navigation";
 import { registerBackgroundTasks } from "@/services/background-tasks";
 
 export { queryClient } from "@/features/shared/components/root-query-client";
 
 // Set the saved theme before the first render. Applying it in an effect made the
-// first pass lay out text with the wrong theme, and chip labels stayed clipped
+// first pass lay out text with the wrong theme, and chip labels stayed momentped
 // until the next re-measure. The store hydrates from MMKV synchronously.
-export const savedTheme = useAppStore.getState().settings?.theme ?? "dark";
+export const savedTheme = useAppStore.getState().settings?.theme ?? "device";
 
 export { RootRouteGuard as RouteGuard } from "@/features/shared/components/RootRouteGuard";
 
@@ -130,4 +130,4 @@ export const useRootLayoutState = RootLayoutState;
 registerBackgroundTasks().catch(() => {});
 SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ fade: true, duration: 220 });
-Uniwind.setTheme(savedTheme);
+applyAppTheme(savedTheme);

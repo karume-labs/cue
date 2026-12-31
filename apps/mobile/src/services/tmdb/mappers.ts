@@ -16,6 +16,11 @@ const genreNamesOf = (item: TMDBResultItem, mediaType: MediaType): string[] => {
     .filter((name): name is string => Boolean(name));
 };
 
+const keywordNamesOf = (detail: TMDBMovieDetail): string[] => {
+  const list = detail.keywords?.results ?? detail.keywords?.keywords ?? [];
+  return list.map((item) => item.name ?? "").filter((name) => name.length > 0);
+};
+
 export const toMovie = (item: TMDBResultItem, mediaType: MediaType): Movie => ({
   id: `${mediaType}:${item.id}`,
   mediaType,
@@ -61,6 +66,7 @@ export const detailToMovie = (
     rating: detail.vote_average ?? 0,
     runtime,
     genres: (detail.genres ?? []).map((genre) => genre.name),
+    keywords: keywordNamesOf(detail),
     summary: detail.overview ?? "",
     description_full: detail.overview ?? "",
     language: detail.original_language ?? "",

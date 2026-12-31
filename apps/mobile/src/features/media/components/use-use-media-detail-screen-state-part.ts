@@ -75,7 +75,7 @@ export const useMediaDetailScreenStatePart = () => {
   } | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
   const exportingRef = useRef<string | null>(null);
-  const [loadingEpisode, setLoadingEpisode] = useState<number | null>(null);
+  const [loadingEpisode, setLoadingEpisode] = useState<string | null>(null);
   const { handleToggleBookmark, handleToggleLiked } =
     useMediaDetailToggles(movie);
   const {

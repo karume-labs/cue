@@ -1,6 +1,4 @@
 import { router as expoRouter } from "expo-router";
-import { destinationForRoute } from "@/lib/navigation-destination";
-import { notifyBack, notifyOpening } from "@/lib/navigation-toast";
 
 // One navigation action at a time. A screen stays tappable while it slides
 // away, so a second tap on a card or header pushes the same screen again and
@@ -33,33 +31,12 @@ const guard = (navigate: () => void) => {
   navigate();
 };
 
-const announce = (href: unknown) => {
-  const destination = destinationForRoute(href);
-  if (destination) notifyOpening(destination);
-};
-
 export const router: typeof expoRouter = {
   ...expoRouter,
-  push: (href, options) =>
-    guard(() => {
-      announce(href);
-      expoRouter.push(href, options);
-    }),
-  replace: (href, options) =>
-    guard(() => {
-      announce(href);
-      expoRouter.replace(href, options);
-    }),
-  navigate: (href, options) =>
-    guard(() => {
-      announce(href);
-      expoRouter.navigate(href, options);
-    }),
-  back: () =>
-    guard(() => {
-      notifyBack();
-      expoRouter.back();
-    }),
+  push: (href, options) => guard(() => expoRouter.push(href, options)),
+  replace: (href, options) => guard(() => expoRouter.replace(href, options)),
+  navigate: (href, options) => guard(() => expoRouter.navigate(href, options)),
+  back: () => guard(() => expoRouter.back()),
   dismiss: (count) => guard(() => expoRouter.dismiss(count)),
   dismissTo: (href, options) =>
     guard(() => expoRouter.dismissTo(href, options)),

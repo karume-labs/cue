@@ -18,13 +18,13 @@ export const prerender = false;
 
 const params = Astro.url.searchParams;
 const raw = params.get("to") ?? "";
-const sharedClip = params.get("clip") ?? "";
+const sharedMoment = params.get("moment") ?? "";
 const path = raw.startsWith("/") ? raw : `/${raw}`;
 
-let clip: { title: string; note?: string } | null = null;
-if (sharedClip) {
+let moment: { title: string; note?: string } | null = null;
+if (sharedMoment) {
   try {
-    const data = JSON.parse(sharedClip) as {
+    const data = JSON.parse(sharedMoment) as {
       v?: number;
       title?: unknown;
       note?: unknown;
@@ -38,26 +38,26 @@ if (sharedClip) {
       typeof data.start === "number" &&
       typeof data.end === "number"
     ) {
-      clip = {
-        title: data.title.trim() || "Shared clip",
+      moment = {
+        title: data.title.trim() || "Shared moment",
         note: typeof data.note === "string" ? data.note.trim() : undefined,
       };
     }
   } catch {
-    clip = null;
+    moment = null;
   }
 }
 
 const invalidPath = raw.startsWith("//") || raw.includes("://");
 const isMediaPath = /^\/media\/(movie|tv)\/\d+\/?$/.test(path);
-const meta = !sharedClip && !invalidPath && isMediaPath
+const meta = !sharedMoment && !invalidPath && isMediaPath
   ? parseShareMeta(params.get("m"))
   : null;
-const validClip = Boolean(sharedClip && clip);
-const validPath = Boolean(!sharedClip && raw && !invalidPath);
-const automatic = validClip || validPath;
-const deepLink = validClip
-  ? `cue://reel?shared=${encodeURIComponent(sharedClip)}`
+const validMoment = Boolean(sharedMoment && moment);
+const validPath = Boolean(!sharedMoment && raw && !invalidPath);
+const automatic = validMoment || validPath;
+const deepLink = validMoment
+  ? `cue://reel?shared=${encodeURIComponent(sharedMoment)}`
   : automatic
     ? `cue://${path.replace(/^\/+/, "")}`
     : "";
@@ -66,13 +66,13 @@ const mediaPoster = meta ? posterUrl(meta.p, "w342") : "";
 
 const shareTitle = meta
   ? metaTitle(meta)
-  : clip
-    ? clip.title
+  : moment
+    ? moment.title
     : "Open in Cue";
 const shareDescription = meta
   ? metaDescription(meta)
-  : clip
-    ? clip.note || "A clip shared from Cue. Open the link to watch it in the app."
+  : moment
+    ? moment.note || "A moment shared from Cue. Open the link to watch it in the app."
     : "Open a shared movie, show or episode in the Cue app.";
 const shareImage = meta ? ogImageUrl(meta, Astro.site ?? "https://cue.karume.one") : undefined;
 const shareImageAlt = meta ? `${metaTitle(meta)} on Cue` : undefined;
@@ -82,17 +82,17 @@ const shareType = meta
     : "video.movie"
   : "website";
 const facts = meta ? metaFacts(meta) : "";
-const heading = clip
-  ? clip.title
+const heading = moment
+  ? moment.title
   : automatic
     ? "Opening Cue…"
     : "This link is not valid.";
-const statusText = !raw && !sharedClip
+const statusText = !raw && !sharedMoment
   ? "Ask for a new link from the Cue app."
-  : validClip
-    ? clip?.note || "The clip opens in the Cue reel."
-    : sharedClip && !validClip
-      ? "This clip link is not valid. Ask for a new link from the Cue app."
+  : validMoment
+    ? moment?.note || "The moment opens in the Cue reel."
+    : sharedMoment && !validMoment
+      ? "This moment link is not valid. Ask for a new link from the Cue app."
       : !automatic
         ? "Ask for a new link from the Cue app."
         : "Checking for Cue…";

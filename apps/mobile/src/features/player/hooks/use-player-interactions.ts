@@ -27,7 +27,7 @@ export const usePlayerInteractions = ({ core, engines }: InteractionsArgs) => {
   );
   const subtitleSheetRef = useRef<BottomSheetModal>(null);
   const castSheetRef = useRef<BottomSheetModal>(null);
-  const clipSheetRef = useRef<BottomSheetModal>(null);
+  const momentSheetRef = useRef<BottomSheetModal>(null);
   // Taps and gestures off: the controls stay up so the lock can be released.
   const [locked, setLocked] = useState(false);
   // Any touch on the player takes the paused credit away at once.
@@ -70,7 +70,7 @@ export const usePlayerInteractions = ({ core, engines }: InteractionsArgs) => {
   return {
     subtitleSheetRef,
     castSheetRef,
-    clipSheetRef,
+    momentSheetRef,
     locked,
     setLocked,
     lastTouch,

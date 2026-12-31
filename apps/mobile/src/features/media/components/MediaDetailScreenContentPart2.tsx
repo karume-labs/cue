@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
+import { MediaFocusButton } from "@/features/media/components/MediaFocusButton";
 import type { useMediaDetailViewState } from "@/features/media/components/use-media-detail-view-state";
 import { router } from "@/lib/navigation";
 import { mediaPath, shareMedia, shareMetaForMovie } from "@/lib/share";
@@ -24,17 +25,25 @@ export const MediaDetailScreenContentPart2 = ({
     topScrolled,
     isBookmarked,
     isLiked,
+    setFocusMode,
   } = state;
+  const iconTone = topScrolled ? "text-foreground" : "text-white";
   return (
     <>
       <HelpTouchable
         help={HELP.back}
         onPress={() => router.back()}
-        className={`absolute left-4 size-10 items-center justify-center rounded-md border border-border/10 ${topScrolled ? "bg-background" : "bg-background/40"}`}
-        style={{ top: insets.top + 12, zIndex: 10 }}
+        className={`absolute left-4 size-10 items-center justify-center rounded-md border ${topScrolled ? "bg-background border-border/40" : "bg-black/45 border-white/15"}`}
+        style={{
+          top: insets.top + 12,
+          zIndex: 10,
+          elevation: topScrolled ? 12 : 0,
+        }}
         hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel="Back"
       >
-        <Icon as={ChevronLeft} size={20} className="text-foreground" />
+        <Icon as={ChevronLeft} size={20} className={iconTone} />
       </HelpTouchable>
 
       <View
@@ -62,17 +71,17 @@ export const MediaDetailScreenContentPart2 = ({
               meta: shareMetaForMovie(movie),
             })
           }
-          className="size-10 items-center justify-center rounded-md border bg-background/40 border-border/10"
+          className="size-10 items-center justify-center rounded-md border bg-black/45 border-white/15"
           hitSlop={8}
           accessibilityLabel={`Share ${movie.title}`}
         >
-          <Icon as={Share2} size={20} className="text-foreground" />
+          <Icon as={Share2} size={20} className="text-white" />
         </HelpTouchable>
         <View className="flex-row items-center gap-2">
           <HelpTouchable
             help={HELP.detailBookmark(isBookmarked)}
             onPress={handleToggleBookmark}
-            className={`size-10 items-center justify-center rounded-md border ${isBookmarked ? "bg-primary/20 border-primary/40" : "bg-background/40 border-border/10"}`}
+            className={`size-10 items-center justify-center rounded-md border ${isBookmarked ? "bg-primary/25 border-primary/40" : "bg-black/45 border-white/15"}`}
             hitSlop={8}
             accessibilityLabel={
               isBookmarked ? "Remove from library" : "Save to library"
@@ -81,15 +90,13 @@ export const MediaDetailScreenContentPart2 = ({
             <Icon
               as={Bookmark}
               size={20}
-              className={
-                isBookmarked ? "text-primary fill-primary" : "text-foreground"
-              }
+              className={isBookmarked ? "text-primary fill-primary" : iconTone}
             />
           </HelpTouchable>
           <HelpTouchable
             help={HELP.detailLike(isLiked)}
             onPress={handleToggleLiked}
-            className={`size-10 items-center justify-center rounded-md border ${isLiked ? "bg-primary/20 border-primary/40" : "bg-background/40 border-border/10"}`}
+            className={`size-10 items-center justify-center rounded-md border ${isLiked ? "bg-primary/25 border-primary/40" : "bg-black/45 border-white/15"}`}
             hitSlop={8}
             accessibilityLabel={
               isLiked ? `Unlike ${movie.title}` : `Like ${movie.title}`
@@ -98,12 +105,11 @@ export const MediaDetailScreenContentPart2 = ({
             <Icon
               as={Heart}
               size={20}
-              className={
-                isLiked ? "text-primary fill-primary" : "text-foreground"
-              }
+              className={isLiked ? "text-primary fill-primary" : iconTone}
             />
           </HelpTouchable>
         </View>
+        <MediaFocusButton onPress={() => setFocusMode(true)} />
       </View>
     </>
   );

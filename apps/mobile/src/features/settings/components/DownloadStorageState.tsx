@@ -70,7 +70,7 @@ export const DownloadStorageState = () => {
       await setCueDirectory(path);
       setCuePath(getCueDirectoryPath() ?? path);
       showNotice(
-        "Cue folder set. media/, clips/, photos/ and backups/ are ready.",
+        "Cue folder set. media/, moments/, photos/ and backups/ are ready.",
         "success",
       );
     } catch (error) {

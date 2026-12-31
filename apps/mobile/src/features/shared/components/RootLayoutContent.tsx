@@ -13,6 +13,7 @@ import { HelpProvider } from "@/features/help";
 import { MarkPreviousEpisodesSheet } from "@/features/media/components/MarkPreviousEpisodesSheet";
 import { SettingsProvider } from "@/features/settings/contexts/SettingsProvider";
 import { OfflineBanner } from "@/features/shared/components/OfflineBanner";
+import { OrientationFade } from "@/features/shared/components/OrientationFade";
 import type { useRootLayoutState } from "@/features/shared/components/RootLayoutState";
 import {
   queryClient,
@@ -75,6 +76,7 @@ export const RootLayoutContent = ({ state }: RootLayoutContentProps) => {
           </QueryClientProvider>
           {/* The offline alert rides on top of the toast stack, at the bottom. */}
           <ToastHost leading={<OfflineBanner />} />
+          <OrientationFade />
           {!splashDone && (
             <BrandSplash
               ready={

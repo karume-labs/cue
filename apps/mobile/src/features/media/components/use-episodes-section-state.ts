@@ -5,6 +5,7 @@ import type {
   SeasonEpisodesSectionHandle,
   SortKey,
 } from "@/features/media/components/SeasonEpisodesSection";
+import { useAllSeasonEpisodes } from "@/features/media/hooks/use-all-season-episodes";
 import type { EpisodeScrubRange } from "@/features/media/hooks/use-episode-scrubber";
 import { watchedSeasonsFor } from "@/features/media/utils/watched-seasons";
 import { useAppStore } from "@/features/shared/store/use-app-store";
@@ -16,8 +17,8 @@ export interface EpisodesSectionProps {
   activeSeason: number | undefined;
   episodes: TvEpisode[] | undefined;
   episodesLoading: boolean;
-  loadingEpisode: number | null;
-  loadingDownloadEpisode?: number | null;
+  loadingEpisode: string | null;
+  loadingDownloadEpisode?: string | null;
   onSelectSeason: (season: number) => void;
   onPlayEpisode: (season: number, episode: number) => void;
   onDownloadEpisode: (episode: TvEpisode) => void;
@@ -73,6 +74,22 @@ export const useEpisodesSectionState = (
     setStatus("all");
     setSortBy("episode");
   }, [targetEpisode]);
+  // A search spans every season; with no search text the selected season is
+  // shown as before.
+  const searchActive = searchQuery.trim().length > 0;
+  const allSeasonEpisodes = useAllSeasonEpisodes(
+    movie.tmdbId,
+    seasons,
+    searchActive && movie.mediaType === "tv",
+  );
+  const listEpisodes = searchActive ? allSeasonEpisodes.episodes : episodes;
+  const listLoading = searchActive
+    ? allSeasonEpisodes.isLoading
+    : episodesLoading;
+  const handleSelectSeason = (season: number) => {
+    setSearchQuery("");
+    onSelectSeason(season);
+  };
   // The toolbar is a control, not fetched data: show it while episodes load so
   // the page does not jump when the list arrives.
   const showToolbar = episodesLoading || (episodes && episodes.length > 0);
@@ -86,10 +103,13 @@ export const useEpisodesSectionState = (
   });
   return {
     activeSeason,
+    allSeasonsSearch: searchActive,
     episodeList,
     episodes,
     episodesLoading,
     getScrollY,
+    listEpisodes,
+    listLoading,
     loadingDownloadEpisode,
     loadingEpisode,
     movie,
@@ -99,7 +119,7 @@ export const useEpisodesSectionState = (
     onPlayEpisode,
     onRevealEpisode,
     onScrubRange,
-    onSelectSeason,
+    onSelectSeason: handleSelectSeason,
     ref,
     scrollToY,
     searchQuery,

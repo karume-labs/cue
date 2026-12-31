@@ -26,7 +26,7 @@ export const FAQS: Faq[] = [
   {
     question: "Is there an account?",
     answer:
-      "No. There is no sign-up, no login, and no Cue server between you and the file. Your library, history, downloads and clips live on your phone. Delete the app and they go with it.",
+      "No. There is no sign-up, no login, and no Cue server between you and the file. Your library, history, downloads and moments live on your phone. Delete the app and they go with it.",
   },
   {
     question: "Is it free?",
@@ -41,7 +41,7 @@ export const FAQS: Faq[] = [
   {
     question: "Does it work offline?",
     answer:
-      "Yes for everything you already have: downloads, your library, history and clips play with no connection. Searching for something new needs the internet, because that is where the files are.",
+      "Yes for everything you already have: downloads, your library, history and moments play with no connection. Searching for something new needs the internet, because that is where the files are.",
   },
   {
     question: "Which phones does it run on?",

@@ -9,13 +9,27 @@ interface MediaHeroContentProps {
 }
 
 export const MediaHeroContent = ({ state }: MediaHeroContentProps) => {
-  const { colors, heroHeight, heroUri, isLight, previewUri } = state;
+  const {
+    colors,
+    heroHeight,
+    heroImageHeight,
+    heroImageTop,
+    heroUri,
+    isLight,
+    previewUri,
+  } = state;
   return (
     <View style={{ height: heroHeight }}>
       {previewUri ? (
         <Image
           source={{ uri: previewUri }}
-          style={{ width: "100%", height: heroHeight }}
+          style={{
+            position: "absolute",
+            top: heroImageTop,
+            left: 0,
+            right: 0,
+            height: heroImageHeight,
+          }}
           resizeMode="cover"
         />
       ) : null}
@@ -24,10 +38,10 @@ export const MediaHeroContent = ({ state }: MediaHeroContentProps) => {
           source={{ uri: heroUri }}
           style={{
             position: "absolute",
-            top: 0,
+            top: heroImageTop,
             left: 0,
             right: 0,
-            height: heroHeight,
+            height: heroImageHeight,
           }}
           resizeMode="cover"
           fadeDuration={180}
@@ -50,8 +64,8 @@ export const MediaHeroContent = ({ state }: MediaHeroContentProps) => {
         colors={
           isLight
             ? [
-                `${colors.background}F2`,
-                `${colors.background}A6`,
+                `${colors.background}E6`,
+                `${colors.background}99`,
                 `${colors.background}00`,
               ]
             : [`${BACKGROUND}F2`, `${BACKGROUND}A6`, `${BACKGROUND}00`]
@@ -72,9 +86,8 @@ export const MediaHeroContent = ({ state }: MediaHeroContentProps) => {
           isLight
             ? [
                 `${colors.background}00`,
-                `${colors.background}0D`,
-                `${colors.background}80`,
-                `${colors.background}E6`,
+                `${colors.background}00`,
+                `${colors.background}CC`,
                 colors.background,
               ]
             : [
@@ -84,7 +97,7 @@ export const MediaHeroContent = ({ state }: MediaHeroContentProps) => {
                 BACKGROUND,
               ]
         }
-        locations={isLight ? [0, 0.3, 0.55, 0.78, 1] : [0, 0.45, 0.78, 1]}
+        locations={isLight ? [0, 0.62, 0.86, 1] : [0, 0.45, 0.78, 1]}
         style={{
           position: "absolute",
           top: 0,

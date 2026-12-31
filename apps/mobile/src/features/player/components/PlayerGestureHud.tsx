@@ -1,6 +1,7 @@
-import { forwardRef, useImperativeHandle } from "react";
+import { forwardRef, useEffect, useImperativeHandle } from "react";
 import { GestureHud } from "@/features/player/components/GestureHud";
 import { useGestureHud } from "@/features/player/hooks/use-gesture-hud";
+import { usePlayerBoostStore } from "@/features/player/lib/player-boost";
 
 export interface PlayerGestureHudHandle {
   /** Show the HUD on one side at the given level. */
@@ -23,7 +24,12 @@ export const PlayerGestureHud = forwardRef<
   PlayerGestureHudHandle,
   PlayerGestureHudProps
 >(({ onAnnounce }, ref) => {
-  const { side, percent, visible, show, update, hide, awake } = useGestureHud();
+  const { side, percent, visible, show, update, hide, hideNow, awake } =
+    useGestureHud();
+  const warningVisible = usePlayerBoostStore((s) => s.warningVisible);
+  useEffect(() => {
+    if (warningVisible) hideNow();
+  }, [warningVisible, hideNow]);
 
   useImperativeHandle(ref, () => ({ show, update, hide, awake }), [
     show,

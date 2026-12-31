@@ -82,9 +82,9 @@ export const BASE_SLIDES: OnboardingSlide[] = [
   },
   {
     id: "gallery",
-    title: "Save clips and photos to your gallery.",
+    title: "Save moments and photos to your gallery.",
     description:
-      "Allow Cue to save clips, photos and screenshots to a Cue album in your photo library, so you can share them from your phone.",
+      "Allow Cue to save moments, photos and screenshots to a Cue album in your photo library, so you can share them from your phone.",
     type: "gallery",
     icon: HardDriveDownload,
     permission: "mediaLibrary",
@@ -101,7 +101,7 @@ export const BASE_SLIDES: OnboardingSlide[] = [
     id: "allFiles",
     title: "Let Cue use your storage.",
     description:
-      "Cue keeps downloads, clips, photos and backups in one Cue folder so they survive an app uninstall.",
+      "Cue keeps downloads, moments, photos and backups in one Cue folder so they survive an app uninstall.",
     type: "allFiles",
     icon: HardDrive,
     permission: "allFiles",
@@ -110,7 +110,7 @@ export const BASE_SLIDES: OnboardingSlide[] = [
     id: "storage",
     title: "Where your files live.",
     description:
-      "Cue saves downloads, clips, photos and backups in one Cue folder on this device. Cue picks the folder for you. You can still allow saving to your gallery so a clip can leave the app, and change both later.",
+      "Cue saves downloads, moments, photos and backups in one Cue folder on this device. Cue picks the folder for you. You can still allow saving to your gallery so a moment can leave the app, and change both later.",
     type: "storage",
     icon: HardDriveDownload,
   },

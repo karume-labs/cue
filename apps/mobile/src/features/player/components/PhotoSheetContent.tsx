@@ -3,6 +3,8 @@ import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { Button } from "@/components/ui/Button";
 import { SheetCloseButton } from "@/components/ui/SheetCloseButton";
 import { Text } from "@/components/ui/Text";
+import { HELP } from "@/features/help/catalog";
+import { CarouselTray } from "@/features/photo-carousel/CarouselTray";
 import { PhotoSheetContentPart5 } from "@/features/player/components/PhotoSheetContentPart5";
 import type { usePhotoSheetState } from "@/features/player/components/PhotoSheetState";
 import { BORDER, POPOVER } from "@/lib/colors";
@@ -18,6 +20,7 @@ export const PhotoSheetContent = ({ state }: PhotoSheetContentProps) => {
     color,
     exporting,
     fontSize,
+    onAddToCarousel,
     onClose,
     onSave,
     overlayId,
@@ -28,6 +31,13 @@ export const PhotoSheetContent = ({ state }: PhotoSheetContentProps) => {
     sheetRef,
     snapPoints,
   } = state;
+  const options = {
+    lines: selectedLines,
+    fontSize,
+    color,
+    backgroundOpacity,
+    position,
+  };
   return (
     <BottomSheetModal
       ref={sheetRef}
@@ -43,27 +53,47 @@ export const PhotoSheetContent = ({ state }: PhotoSheetContentProps) => {
     >
       <View style={{ flex: 1, paddingBottom: sheetBottom }}>
         <PhotoSheetContentPart5 state={state} />
-        <View className="flex-row items-stretch gap-3 border-t border-border/40 px-5 pt-3">
+        <CarouselTray />
+        <View className="flex-row items-stretch gap-2 border-t border-border/40 px-5 pt-3">
           <SheetCloseButton
-            className="flex-1"
+            label="Cancel"
+            className="flex-1 px-2"
             onPress={() => sheetRef.current?.dismiss()}
           />
+          {onAddToCarousel ? (
+            <Button
+              variant="outline"
+              help={HELP.carouselAdd}
+              className="flex-[1.4] min-h-12 rounded-md px-2"
+              disabled={exporting}
+              onPress={() => onAddToCarousel(options)}
+            >
+              <Text
+                numberOfLines={1}
+                className="text-[14px] leading-[20px] font-semibold text-foreground"
+              >
+                Add to carousel
+              </Text>
+            </Button>
+          ) : null}
           <Button
-            onPress={() =>
-              onSave({
-                lines: selectedLines,
-                fontSize,
-                color,
-                backgroundOpacity,
-                position,
-              })
-            }
+            onPress={() => onSave(options)}
             loading={exporting}
             disabled={exporting}
             accessibilityLabel="Save the photo"
-            className="flex-[1.5] min-h-12 rounded-md"
+            className={
+              onAddToCarousel
+                ? "flex-[1.25] min-h-12 rounded-md px-2"
+                : "flex-[1.5] min-h-12 rounded-md"
+            }
           >
-            <Text className="text-[16px] leading-[22px] font-bold">
+            <Text
+              className={
+                onAddToCarousel
+                  ? "text-[14px] leading-[20px] font-bold"
+                  : "text-[16px] leading-[22px] font-bold"
+              }
+            >
               Save photo
             </Text>
           </Button>

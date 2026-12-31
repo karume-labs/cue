@@ -1,11 +1,11 @@
 import { create } from "zustand";
 
 // Short messages shown over the bottom of the app. Every action that changes
-// something quietly (a bookmark, a download, a clip) says so here, so the user
+// something quietly (a bookmark, a download, a moment) says so here, so the user
 // always knows what happened without a dialog. Up to three toasts stack at
 // once; a new toast past that pops the oldest one to make room.
 
-export type ToastKind = "info" | "success" | "error";
+export type ToastKind = "info" | "success" | "error" | "warning";
 
 export interface ToastAction {
   label: string;

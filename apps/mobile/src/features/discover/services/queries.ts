@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { isDescriptiveQuery } from "@/features/advanced-search/query";
 import { discoverKeys } from "@/features/discover/services/queries-helpers";
 import {
   fetchDiscoverPage,
@@ -11,6 +12,7 @@ import {
   recommendationsFor,
   trending,
 } from "@/services/tmdb/endpoints";
+import { searchByKeyword } from "@/services/tmdb/keyword-search";
 import type { MediaType } from "@/types/movie";
 
 export {
@@ -51,6 +53,17 @@ export const useDiscoverMoviesInfiniteQuery = (
       }
       return undefined;
     },
+  });
+};
+
+// Titles tagged with the keyword that best matches a short query. This adds
+// shows and movies that match a keyword even when their title does not.
+export const useKeywordSearchQuery = (query: string, enabled: boolean) => {
+  return useQuery({
+    queryKey: [...discoverKeys.lists(), "keyword", query] as const,
+    queryFn: () => searchByKeyword(query),
+    enabled: enabled && Boolean(query) && !isDescriptiveQuery(query),
+    staleTime: 5 * 60_000,
   });
 };
 

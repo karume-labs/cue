@@ -3,7 +3,7 @@ import type { ReelEntry } from "@/features/reels/types";
 import { watchFullLabel, watchFullTarget } from "@/features/reels/watch-full";
 
 const entry = (patch: Partial<ReelEntry>): ReelEntry => ({
-  id: "clip-1",
+  id: "moment-1",
   title: "Rio",
   start: 120,
   end: 150,
@@ -12,7 +12,7 @@ const entry = (patch: Partial<ReelEntry>): ReelEntry => ({
 });
 
 describe("watchFullTarget", () => {
-  test("a stream movie opens the full movie in the player without a clip start", () => {
+  test("a stream movie opens the full movie in the player without a moment start", () => {
     const target = watchFullTarget(
       entry({ mediaType: "movie", tmdbId: 550, mode: "stream", hash: "abc" }),
     );
@@ -33,7 +33,7 @@ describe("watchFullTarget", () => {
     expect(target.params.startAt).toBeUndefined();
   });
 
-  test("a local episode keeps its episode and file, with no clip start", () => {
+  test("a local episode keeps its episode and file, with no moment start", () => {
     const target = watchFullTarget(
       entry({
         mediaType: "tv",
@@ -43,7 +43,7 @@ describe("watchFullTarget", () => {
         fileIndex: 4,
         mode: "local",
         downloadId: "movie:1:xyz",
-        path: "/clips/cut.mp4",
+        path: "/moments/cut.mp4",
       }),
     );
     expect(target).toEqual({
@@ -61,7 +61,7 @@ describe("watchFullTarget", () => {
     });
   });
 
-  test("a clip without a source opens the title page", () => {
+  test("a moment without a source opens the title page", () => {
     expect(
       watchFullTarget(
         entry({
@@ -69,7 +69,7 @@ describe("watchFullTarget", () => {
           tmdbId: 1396,
           season: 2,
           episode: 3,
-          path: "/clips/cut.mp4",
+          path: "/moments/cut.mp4",
         }),
         1234,
       ),
@@ -82,7 +82,7 @@ describe("watchFullTarget", () => {
     });
     expect(
       watchFullTarget(
-        entry({ mediaType: "movie", tmdbId: 550, path: "/clips/cut.mp4" }),
+        entry({ mediaType: "movie", tmdbId: 550, path: "/moments/cut.mp4" }),
       ),
     ).toEqual({
       kind: "detail",
@@ -93,7 +93,7 @@ describe("watchFullTarget", () => {
     });
   });
 
-  test("a clip with no title has no end button", () => {
+  test("a moment with no title has no end button", () => {
     expect(watchFullTarget(entry({ mode: "stream", hash: "abc" }))).toBeNull();
     expect(watchFullLabel({ tmdbId: 0 })).toBeNull();
   });

@@ -2,7 +2,7 @@ import {
   Clapperboard,
   Maximize,
   Minimize,
-  Scissors,
+  Pin,
   Subtitles,
 } from "lucide-react-native";
 import { Icon } from "@/components/ui/Icon";
@@ -19,30 +19,33 @@ export const PlayerTopBarSideButtons: React.FC<
   PlayerTopBarSideButtonsProps
 > = ({ controls }) => {
   const {
-    onClip,
+    onMoment,
     ended,
     onToggleResize,
     isFill = false,
     onOpenSubtitles,
     onOpenReels,
     onControlsInteract,
+    locked = false,
   } = controls;
 
   return (
     <>
-      {onClip && !ended && (
+      {onMoment && !ended && (
         <HelpTouchable
-          onPress={onClip}
-          help={HELP.playerClip}
+          disabled={locked}
+          onPress={onMoment}
+          help={HELP.playerMoment}
           accessibilityRole="button"
-          accessibilityLabel="Clip this moment"
+          accessibilityLabel="Mark this moment"
           className={`${BUTTON_BASE} size-10`}
         >
-          <Icon as={Scissors} size={18} className="text-white" />
+          <Icon as={Pin} size={18} className="text-white" />
         </HelpTouchable>
       )}
       {onToggleResize && (
         <HelpTouchable
+          disabled={locked}
           onPress={onToggleResize}
           help={HELP.playerFit(isFill)}
           accessibilityRole="button"
@@ -59,6 +62,7 @@ export const PlayerTopBarSideButtons: React.FC<
         </HelpTouchable>
       )}
       <HelpTouchable
+        disabled={locked}
         onPress={onOpenSubtitles}
         help={HELP.playerSubtitles}
         accessibilityRole="button"
@@ -69,6 +73,7 @@ export const PlayerTopBarSideButtons: React.FC<
       </HelpTouchable>
       {onOpenReels && (
         <HelpTouchable
+          disabled={locked}
           onPress={() => {
             onOpenReels();
             onControlsInteract();

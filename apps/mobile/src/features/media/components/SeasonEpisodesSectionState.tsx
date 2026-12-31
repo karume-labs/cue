@@ -70,7 +70,7 @@ export const SeasonEpisodesSectionState = (
     useSeasonEpisodesSectionStatePart2Result;
   const { onPlayEpisode, onDownloadEpisode, onOpenSources } =
     useSeasonEpisodesSectionStatePart2Result;
-  const { searchQuery, status, targetEpisode } =
+  const { searchQuery, showSeasonBadge, status, targetEpisode } =
     useSeasonEpisodesSectionStatePart2Result;
   const { setWatched, mediaId, actionEpisode } =
     useSeasonEpisodesSectionStatePart2Result;
@@ -111,6 +111,7 @@ export const SeasonEpisodesSectionState = (
     scrubber,
     searchQuery,
     season,
+    showSeasonBadge,
     setActionEpisode,
     setWatched,
     status,

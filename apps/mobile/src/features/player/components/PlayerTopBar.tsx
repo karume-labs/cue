@@ -51,7 +51,7 @@ export const PlayerTopBar: React.FC<PlayerTopBarProps> = ({
       </Text>
       <View
         className="flex-row items-center gap-3"
-        pointerEvents={showControls ? "auto" : "none"}
+        pointerEvents={showControls || controls.locked ? "auto" : "none"}
       >
         <PlayerTopBarPrimaryButtons controls={controls} />
         <PlayerTopBarSideButtons controls={controls} />

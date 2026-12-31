@@ -2,8 +2,8 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { useScrubThumbnail } from "@/features/player/hooks/use-scrub-thumbnail";
 import {
-  clipDisabledNote,
   markLayoutAt,
+  momentDisabledNote,
   nearestMarkTime,
   snapTargetTime,
   TRACK_INSET,
@@ -32,13 +32,10 @@ export const usePlayerScrubState = ({
   onControlsInteract,
   thumbnailSource,
 }: UsePlayerScrubStateArgs) => {
-  // The seek bar only reports a drag position here; the video moves on release.
   const [scrubbing, setScrubbing] = useState(false);
   const [scrubTime, setScrubTime] = useState(0);
   const [trackWidth, setTrackWidth] = useState(0);
-  // The timeline time badges are as wide as their text, so each one is
-  // measured to keep it centered on its point of the track. The starting
-  // sizes match `00:00` and `+10s`, so the first frame is already in place.
+  // Time badges are measured so they stay centred on the track point.
   const [scrubBadgeWidth, setScrubBadgeWidth] = useState(56);
   const [seekBadgeWidth, setSeekBadgeWidth] = useState(72);
   const { thumb, thumbLoading } = useScrubThumbnail({
@@ -59,8 +56,7 @@ export const usePlayerScrubState = ({
       Math.max(0, trackWidth - previewWidth),
     ),
   );
-  // Both time badges sit on the timeline at the seeked time, centered on it
-  // and kept inside the track at the ends, like YouTube's time badge.
+  // Both time badges sit at the seeked time, kept inside the track.
   const scrubBadgeLeft = Math.max(
     0,
     Math.min(
@@ -88,8 +84,8 @@ export const usePlayerScrubState = ({
     onControlsInteract();
   };
 
-  const prevClipTarget = nearestMark("prev");
-  const nextClipTarget = nearestMark("next");
+  const prevMomentTarget = nearestMark("prev");
+  const nextMomentTarget = nearestMark("next");
 
   const onSlidingStart = (value: number) => {
     setScrubTime(value);
@@ -114,6 +110,11 @@ export const usePlayerScrubState = ({
     onSeek(snapped);
     onControlsInteract();
   };
+  // Ends the scrub without seeking; the precise seek strip owns the seek.
+  const cancelScrub = () => {
+    setScrubbing(false);
+    onControlsInteract();
+  };
 
   return {
     scrubbing,
@@ -136,12 +137,13 @@ export const usePlayerScrubState = ({
     seekBadgeLeft,
     marks,
     markLayoutAt,
-    prevClipTarget,
-    nextClipTarget,
+    prevMomentTarget,
+    nextMomentTarget,
     jumpToMark,
-    clipDisabledNote,
+    momentDisabledNote,
     onSlidingStart,
     onValueChange,
     onSlidingComplete,
+    cancelScrub,
   };
 };

@@ -1,8 +1,12 @@
 import type { ForwardedRef } from "react";
 import { useCallback, useEffect } from "react";
 import type { BottomSheetModal } from "@/components/ui/BottomSheetModal";
+import {
+  episodeIsWatched,
+  episodeKeyOf,
+  episodeProgressFor,
+} from "@/features/media/components/season-episode-helpers";
 import { useEpisodeScrubber } from "@/features/media/hooks/use-episode-scrubber";
-import { watchKeyFor } from "@/features/media/services/pick-source/next-episode";
 import type { EpisodesSheetProps } from "@/features/player/components/episodes-sheet-props";
 import { useEpisodesSheetStatePart } from "@/features/player/components/use-episodes-sheet-state-part";
 import type { TvEpisode } from "@/types/movie";
@@ -31,7 +35,7 @@ export const EpisodesSheetState = (
   const { insets, sheetScrollRef, scrollY } = useEpisodesSheetStatePartResult;
   const { overlayId, sheetBottom, snapPoints } =
     useEpisodesSheetStatePartResult;
-  const { stickySeasons, renderBackdrop, seasons } =
+  const { stickySeasons, renderBackdrop, seasons, searching } =
     useEpisodesSheetStatePartResult;
   const { watchedSeasons, rows } = useEpisodesSheetStatePartResult;
   // biome-ignore lint/correctness/useExhaustiveDependencies: refs and state setters are stable; the dependency list is intentional.
@@ -42,6 +46,7 @@ export const EpisodesSheetState = (
   }, []);
   const scrubber = useEpisodeScrubber({
     episodes: rows,
+    showSeason: searching,
     getScrollY,
     scrollToY,
   });
@@ -51,29 +56,25 @@ export const EpisodesSheetState = (
     if (rows.length < 8) setScrubbing(false);
   }, [rows.length]);
 
-  const progressFor = (episode: TvEpisode): number | undefined => {
-    const entry =
-      watchHistory[watchKeyFor(mediaId, activeSeason, episode.episodeNumber)];
-    if (!entry?.currentTime) return undefined;
-    const runtime =
-      (episode.runtime > 0 ? episode.runtime : (movie.runtime ?? 0)) * 60;
-    if (runtime <= 0) return undefined;
-    return Math.min(100, (entry.currentTime / runtime) * 100);
-  };
+  const progressFor = (episode: TvEpisode): number | undefined =>
+    episodeProgressFor(episode, {
+      mediaId,
+      season: activeSeason,
+      movie,
+      watchHistory,
+    });
 
-  const isWatched = (episode: TvEpisode): boolean => {
-    const entry =
-      watchHistory[watchKeyFor(mediaId, activeSeason, episode.episodeNumber)];
-    if (!entry) return false;
-    if (entry.watched) return true;
-    const runtime =
-      (episode.runtime > 0 ? episode.runtime : (movie.runtime ?? 0)) * 60;
-    return runtime > 0 && entry.currentTime / runtime >= 0.95;
-  };
+  const isWatched = (episode: TvEpisode): boolean =>
+    episodeIsWatched(episode, {
+      mediaId,
+      season: activeSeason,
+      movie,
+      watchHistory,
+    });
 
   const pick = (episode: TvEpisode) => {
     if (picking != null) return;
-    setPicking(episode.episodeNumber);
+    setPicking(episodeKeyOf(episode, activeSeason));
     // The parent swaps the source; the sheet closes right away so the video
     // stays visible and its spinner says the switch is in progress.
     onSelect(episode.seasonNumber ?? activeSeason, episode.episodeNumber);
@@ -102,6 +103,7 @@ export const EpisodesSheetState = (
     scrollY,
     scrubber,
     scrubbing,
+    searching,
     searchQuery,
     seasons,
     setActionEpisode,

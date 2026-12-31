@@ -41,9 +41,9 @@ export const helpCatalogPart1 = {
         ? "Unlocks the picture so taps, swipes, pinches and double taps work again. Tap once to unlock."
         : "Locks the picture so taps, swipes, pinches and double taps do nothing. The controls stay on screen while locked. Tap again to unlock them.",
     ),
-  playerClip: help(
-    "Clip this moment",
-    "Opens the Clip editor with the current moment as the start. Let the video play or set the end, then keep the note, save a photo or export a short clip. The video keeps playing behind the sheet. Hidden when the video ends.",
+  playerMoment: help(
+    "Mark this moment",
+    "Opens the Moment editor with the current moment as the start. Let the video play or set the end, then keep the note, save a photo or export a short moment. The video keeps playing behind the sheet. Hidden when the video ends.",
   ),
   playerFit: (isFill: boolean) =>
     help(
@@ -58,7 +58,7 @@ export const helpCatalogPart1 = {
   ),
   playerReels: help(
     "Reels view",
-    "Switches between the player and the reels view. If you opened the player from a reel, it returns to that reel. Otherwise it opens the reel on a clip from this title when one exists, so you can keep watching in the reel.",
+    "Switches between the player and the reels view. If you opened the player from a reel, it returns to that reel. Otherwise it opens the reel on a moment from this title when one exists, so you can keep watching in the reel.",
   ),
 
   // Player: centre
@@ -75,13 +75,17 @@ export const helpCatalogPart1 = {
   ),
 
   // Player: bottom bar
-  playerPrevClip: help(
-    "Previous clip",
-    "Jumps back to the start of the clip marker before the current time. It stays on screen and is disabled when there is no earlier clip. The markers sit above the seek bar.",
+  playerPrevMoment: help(
+    "Previous moment",
+    "Jumps back to the start of the moment marker before the current time. It stays on screen and is disabled when there is no earlier moment. The markers sit above the seek bar.",
   ),
-  playerNextClip: help(
-    "Next clip",
-    "Jumps forward to the start of the next clip marker. It stays on screen and is disabled when there is no later clip. The markers sit above the seek bar.",
+  playerNextMoment: help(
+    "Next moment",
+    "Jumps forward to the start of the next moment marker. It stays on screen and is disabled when there is no later moment. The markers sit above the seek bar.",
+  ),
+  playerPreciseSeek: help(
+    "Precise seek",
+    "Opens the filmstrip with frame thumbnails, a fixed centre playhead and your moments marked with pins. You can also open it while scrubbing the timeline by pulling up. Use the arrow buttons to step one second at a time, or Play to resume from the selected time.",
   ),
   playerTime: (showRemaining: boolean) =>
     help(
@@ -90,6 +94,24 @@ export const helpCatalogPart1 = {
         ? "Shows the total length of the video instead of the time left. Tap again to go back to the countdown. While you drag the seek bar, this clock follows your finger."
         : "Shows the time left in the video instead of the total length. Tap again to see the total. While you drag the seek bar, this clock follows your finger.",
     ),
+
+  // Player: precise seek filmstrip
+  preciseEarlier: help(
+    "Back one second",
+    "Moves the selected time one second earlier and scrolls the filmstrip to match. The left arrow button is the arrow-key alternative to the pull gesture.",
+  ),
+  preciseLater: help(
+    "Forward one second",
+    "Moves the selected time one second later and scrolls the filmstrip to match. The right arrow button is the arrow-key alternative to the pull gesture.",
+  ),
+  precisePlay: help(
+    "Play",
+    "Closes the filmstrip and resumes the video from the selected time. Tapping the video does the same.",
+  ),
+  preciseClose: help(
+    "Close precise seek",
+    "Closes the filmstrip and keeps the video paused at the selected time. Swiping down on the filmstrip also closes it.",
+  ),
 
   // Player: cast overlay
   castStop: help(
@@ -109,14 +131,14 @@ export const helpCatalogPart1 = {
     help(
       muted ? "Unmute" : "Mute",
       muted
-        ? "Turns the sound back on at the level from before the mute. The slider beside this button sets the volume; slide past 100% for a volume boost when the device allows it."
-        : "Mutes the sound and saves the current level. Tap again to put the level back. The slider beside this button sets the volume; slide past 100% for a volume boost when the device allows it.",
+        ? "Turns the sound back on at the level from before the mute. The slider beside this button sets the volume and goes up to 200% for a boost. Values over 100% can harm your device."
+        : "Mutes the sound and saves the current level. Tap again to put the level back. The slider beside this button sets the volume and goes up to 200% for a boost. Values over 100% can harm your device.",
     ),
   gestureBrightnessToggle: (dimmed: boolean) =>
     help(
       dimmed ? "Restore brightness" : "Dim screen",
       dimmed
-        ? "Puts the screen brightness back to the level from before the dim. The slider beside this button sets the brightness."
-        : "Dims the screen to 5% and saves the current brightness. Tap again to put the level back. The slider beside this button sets the brightness.",
+        ? "Puts the screen brightness back to the level from before the dim. The slider beside this button sets the brightness and goes up to 200% for a boost. Values over 100% can harm your device."
+        : "Dims the screen to 5% and saves the current brightness. Tap again to put the level back. The slider beside this button sets the brightness and goes up to 200% for a boost. Values over 100% can harm your device.",
     ),
 } as const;

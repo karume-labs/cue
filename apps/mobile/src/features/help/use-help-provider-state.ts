@@ -37,7 +37,7 @@ export const useHelpProviderState = (props: HelpProviderProps) => {
   const isTabScreen =
     pathname.startsWith("/discover") ||
     pathname.startsWith("/library") ||
-    pathname.startsWith("/clips") ||
+    pathname.startsWith("/moments") ||
     pathname.startsWith("/settings");
   const tipBottom = inPlayer
     ? insets.bottom + 148

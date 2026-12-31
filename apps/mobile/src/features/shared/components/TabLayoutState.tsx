@@ -1,31 +1,30 @@
 import { StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { notifyOpening } from "@/lib/navigation-toast";
+import { showLongPressHint } from "@/lib/long-press-feedback";
 import { SIDE_RAIL_WIDTH, useResponsive } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/use-theme-colors";
 
-const TAB_DESTINATIONS: Record<string, string> = {
+const TAB_LABELS: Record<string, string> = {
   discover: "Home",
   library: "Library",
-  clips: "Clips",
+  moments: "Moments",
   settings: "Settings",
 };
 
 interface TabListenersProps {
   route: { name: string };
-  navigation: { isFocused: () => boolean };
 }
 
-// Every tab button - the bottom bar and the side rail - announces its screen.
-export const tabPressListeners = ({
-  route,
-  navigation,
-}: TabListenersProps) => ({
-  tabPress: () => {
-    if (navigation.isFocused()) return;
-    const destination = TAB_DESTINATIONS[route.name];
-    if (destination) notifyOpening(destination);
-  },
+// A long press on a tab shows its label and gives a short vibration. The bar
+// has icons only, so this tells the user which tab is under their finger.
+export const announceTabLabel = (routeName: string) => {
+  const label = TAB_LABELS[routeName];
+  if (!label) return;
+  showLongPressHint(label);
+};
+
+export const tabLongPressListeners = ({ route }: TabListenersProps) => ({
+  tabLongPress: () => announceTabLabel(route.name),
 });
 
 // The slot only positions the bar: the bar itself keeps its own absolute

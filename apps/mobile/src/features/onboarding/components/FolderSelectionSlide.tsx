@@ -2,8 +2,8 @@ import {
   Check,
   Clapperboard,
   Image as ImageIcon,
+  Pin,
   Save,
-  Scissors,
 } from "lucide-react-native";
 import { View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
@@ -32,12 +32,12 @@ export const FolderSelectionSlide = () => {
             </Text>
           </View>
           <View className="flex-row items-center gap-2">
-            <Icon as={Scissors} size={14} className="text-primary" />
+            <Icon as={Pin} size={14} className="text-primary" />
             <Text className="text-[15px] leading-[22px] font-medium text-foreground">
-              clips/
+              moments/
             </Text>
             <Text className="text-[15px] leading-[22px] text-muted-foreground">
-              saved video clips
+              saved video moments
             </Text>
           </View>
           <View className="flex-row items-center gap-2">

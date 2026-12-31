@@ -1,18 +1,22 @@
 import { useState } from "react";
 import type { PlayerRoute } from "@/features/player/hooks/use-player-route";
 import {
-  addPlayerClip,
+  addPlayerMoment,
   savePlayerPhotoFile,
-} from "@/features/player/lib/player-clips";
+} from "@/features/player/lib/player-moments";
 import type { useTimedNotice } from "@/lib/hooks/use-timed-notice";
-import type { PhotoSubtitleOptions } from "@/services/clips/clip-service";
-import { useClipsStore } from "@/stores/clips-store";
+import type { PhotoSubtitleOptions } from "@/services/moments/moment-service";
+import {
+  type CarouselBase,
+  useCarouselDraftStore,
+} from "@/stores/carousel-draft-store";
+import { useMomentsStore } from "@/stores/moments-store";
 
 interface UsePlayerPhotoFlowArgs {
   route: PlayerRoute;
   title: string;
   videoSource: string | null;
-  clipNote: string;
+  momentNote: string;
   playerNote: ReturnType<typeof useTimedNotice>;
 }
 
@@ -20,7 +24,7 @@ export const usePlayerPhotoFlow = ({
   route,
   title,
   videoSource,
-  clipNote,
+  momentNote,
   playerNote,
 }: UsePlayerPhotoFlowArgs) => {
   // The photo editor: mounts only while it is open, so each photo starts with
@@ -40,15 +44,55 @@ export const usePlayerPhotoFlow = ({
     setPhotoMessage(null);
   };
 
+  const carouselBase = (): CarouselBase => ({
+    mediaId: route.mediaId,
+    mediaType: route.mediaType,
+    tmdbId: route.tmdbId,
+    title,
+    season: route.activeSeason,
+    episode: route.activeEpisodeNum,
+    note: momentNote.trim() || undefined,
+    mode: route.mode,
+    magnet: route.magnet,
+    hash: route.hash,
+    downloadId: route.downloadId,
+    fileIndex: route.activeFileIndex,
+  });
+
+  const addToCarousel = async (options: PhotoSubtitleOptions) => {
+    if (!videoSource || photoFrameTime == null || photoExporting) return;
+    setPhotoExporting(true);
+    setPhotoMessage("Adding to carousel…");
+    const at = photoFrameTime;
+    try {
+      const result = await savePlayerPhotoFile(videoSource, at, title, options);
+      const count = useCarouselDraftStore.getState().addShot(carouselBase(), {
+        path: result.path,
+        galleryUri: result.galleryUri,
+        frameSeconds: at,
+      });
+      setPhotoFrameTime(null);
+      setPhotoMessage(null);
+      playerNote.showNotice(
+        `Shot added to carousel (${count}). Seek to the next frame and take another photo.`,
+      );
+    } catch (error) {
+      console.error("Photo export failed:", error);
+      setPhotoMessage("The photo could not be saved. Try again.");
+    } finally {
+      setPhotoExporting(false);
+    }
+  };
+
   const savePhoto = async (options: PhotoSubtitleOptions) => {
     if (!videoSource || photoFrameTime == null || photoExporting) return;
     setPhotoExporting(true);
     setPhotoMessage("Saving the photo…");
     const at = photoFrameTime;
-    const entry = addPlayerClip({
+    const entry = addPlayerMoment({
       route,
       title,
-      note: clipNote,
+      note: momentNote,
       startSeconds: at,
       endSeconds: at,
       exported: true,
@@ -56,7 +100,7 @@ export const usePlayerPhotoFlow = ({
     });
     try {
       const result = await savePlayerPhotoFile(videoSource, at, title, options);
-      const store = useClipsStore.getState();
+      const store = useMomentsStore.getState();
       store.setPath(entry.id, result.path, result.galleryUri);
       store.setFrame(entry.id, `file://${result.path}`, at);
       setPhotoFrameTime(null);
@@ -68,7 +112,7 @@ export const usePlayerPhotoFlow = ({
       );
     } catch (error) {
       console.error("Photo export failed:", error);
-      useClipsStore.getState().removeClip(entry.id);
+      useMomentsStore.getState().removeMoment(entry.id);
       setPhotoMessage("The photo could not be saved. Try again.");
     } finally {
       setPhotoExporting(false);
@@ -82,5 +126,6 @@ export const usePlayerPhotoFlow = ({
     openPhoto,
     closePhoto,
     savePhoto,
+    addToCarousel,
   };
 };

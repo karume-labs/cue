@@ -1,10 +1,15 @@
-import { StyleSheet, View } from "react-native";
+import { Animated, Platform, StyleSheet, type ViewStyle } from "react-native";
 import Video, {
   type OnPictureInPictureStatusChangedData,
 } from "react-native-video";
 import type { usePlaybackSession } from "@/features/player/hooks/use-playback-session";
 import type { usePlaybackState } from "@/features/player/hooks/use-playback-state";
 import type { useSubtitleSession } from "@/features/player/hooks/use-subtitle-session";
+import { usePlayerBoostStore } from "@/features/player/lib/player-boost";
+import {
+  brightnessGainForPercent,
+  volumeGainForPercent,
+} from "@/features/player/lib/player-boost-values";
 
 type VideoProps = React.ComponentProps<typeof Video>;
 
@@ -25,6 +30,7 @@ interface PlayerVideoLayerProps {
   onPictureInPictureStatusChanged: (
     data: OnPictureInPictureStatusChangedData,
   ) => void;
+  preciseShift?: Animated.Value;
 }
 
 export const PlayerVideoLayer: React.FC<PlayerVideoLayerProps> = ({
@@ -42,17 +48,29 @@ export const PlayerVideoLayer: React.FC<PlayerVideoLayerProps> = ({
   imageUri,
   subtitleStyle,
   onPictureInPictureStatusChanged,
+  preciseShift,
 }) => {
+  const volumeGain = usePlayerBoostStore((s) =>
+    volumeGainForPercent(s.volumePercent),
+  );
+  const brightnessPercent = usePlayerBoostStore((s) => s.brightnessPercent);
+  const brightnessGain = brightnessGainForPercent(brightnessPercent);
+  const useFilter = Platform.OS === "android" && brightnessGain > 1;
+  const boostStyle: ViewStyle | undefined = useFilter
+    ? { filter: [{ brightness: brightnessGain }] }
+    : undefined;
   if (!state.videoSource || isCasting) return null;
 
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
       // A PiP round trip can leave the surface blank. This tiny change
       // makes the system draw it again, without reloading the video.
       style={[
         StyleSheet.absoluteFill,
         { opacity: pipRevision % 2 === 0 ? 1 : 0.999 },
+        boostStyle,
+        preciseShift ? { transform: [{ translateY: preciseShift }] } : null,
       ]}
     >
       <Video
@@ -84,6 +102,8 @@ export const PlayerVideoLayer: React.FC<PlayerVideoLayerProps> = ({
           !orientationReady
         }
         rate={state.rate}
+        volume={volumeGain}
+        brightnessBoost={Platform.OS === "ios" ? brightnessGain : undefined}
         selectedTextTrack={subs.videoTextTrack}
         subtitleStyle={subtitleStyle}
         playInBackground
@@ -100,6 +120,6 @@ export const PlayerVideoLayer: React.FC<PlayerVideoLayerProps> = ({
         onLoadStart={() => state.setIsBuffering(true)}
         progressUpdateInterval={1000}
       />
-    </View>
+    </Animated.View>
   );
 };

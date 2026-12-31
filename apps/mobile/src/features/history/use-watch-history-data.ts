@@ -1,5 +1,9 @@
 import { useMemo } from "react";
 import {
+  docsFromMovies,
+  useAdvancedSearch,
+} from "@/features/advanced-search/use-advanced-search";
+import {
   activeHistoryFilterCount,
   buildHistoryDisplayRows,
   buildHistoryGroups,
@@ -11,6 +15,7 @@ import {
 } from "@/features/history/history";
 import { selectDownloadStatesSignature } from "@/features/shared/store/selectors";
 import { useAppStore } from "@/features/shared/store/use-app-store";
+import type { Movie } from "@/types/movie";
 
 export const useWatchHistoryData = (filters: HistoryFilters, query: string) => {
   const watchHistory = useAppStore((state) => state.watchHistory);
@@ -48,9 +53,24 @@ export const useWatchHistoryData = (filters: HistoryFilters, query: string) => {
       ),
     [allItems, globalMode],
   );
+  // Semantic search runs on the titles the user has in History only. The
+  // model returns movie ids; groups that hold one of those titles stay.
+  const historyDocs = useMemo(() => {
+    const byId = new Map<string, Movie>();
+    for (const item of allItems) {
+      if (!byId.has(item.movie.id)) byId.set(item.movie.id, item.movie);
+    }
+    return docsFromMovies([...byId.values()]);
+  }, [allItems]);
+  const advanced = useAdvancedSearch({ query, docs: historyDocs });
+  const semanticMovieIds = useMemo(
+    () => (advanced.semantic ? new Set(advanced.ids) : undefined),
+    [advanced.semantic, advanced.ids],
+  );
   const groups = useMemo(
-    () => filterAndSortHistoryGroups(allGroups, filters, query),
-    [allGroups, filters, query],
+    () =>
+      filterAndSortHistoryGroups(allGroups, filters, query, semanticMovieIds),
+    [allGroups, filters, query, semanticMovieIds],
   );
   const rows = useMemo(
     () => buildHistoryDisplayRows(groups, globalMode, overrides),
@@ -77,5 +97,6 @@ export const useWatchHistoryData = (filters: HistoryFilters, query: string) => {
     rows,
     genres,
     isFiltered,
+    semanticSearching: advanced.searching,
   };
 };

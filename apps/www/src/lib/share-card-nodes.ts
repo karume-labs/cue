@@ -35,7 +35,7 @@ export const textNode = (
 ): Node => node(tag, style, value);
 
 // Bottom strip shared by every card: Cue on the left, Karume Labs on the
-// right, the site address in the middle, like the clip watermark.
+// right, the site address in the middle, like the moment watermark.
 export const brandBanner = (): Node =>
   node(
     "div",

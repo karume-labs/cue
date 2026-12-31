@@ -1,3 +1,7 @@
+import {
+  episodeKeyOf,
+  episodeSeasonOf,
+} from "@/features/media/components/season-episode-helpers";
 import type { UseMediaDetailActionsOptions } from "@/features/media/hooks/media-detail-actions-types";
 import { useMediaDetailActionsPart2 } from "@/features/media/hooks/use-use-media-detail-actions-part-2";
 import {
@@ -37,16 +41,18 @@ export const useMediaDetailActions = (props: UseMediaDetailActionsOptions) => {
           : undefined))
       : undefined;
   const handleDownloadEpisode = async (episode: TvEpisode) => {
-    if (movie?.mediaType !== "tv" || activeSeason == null) return;
+    if (movie?.mediaType !== "tv") return;
     if (isUnreleased(movie) || !hasAired(episode.airDate)) return;
     // Show the row spinner at once, while the source is still being resolved.
     if (downloadEpisodeRef.current != null) return;
-    downloadEpisodeRef.current = episode.episodeNumber;
-    setLoadingDownloadEpisode(episode.episodeNumber);
+    const season = episodeSeasonOf(episode, activeSeason);
+    const key = episodeKeyOf(episode, activeSeason);
+    downloadEpisodeRef.current = key;
+    setLoadingDownloadEpisode(key);
     try {
       const result = await downloadEpisode(
         movie,
-        activeSeason,
+        season,
         episode.episodeNumber,
         preferredQuality,
       );
@@ -68,10 +74,10 @@ export const useMediaDetailActions = (props: UseMediaDetailActionsOptions) => {
   };
 
   const handleOpenEpisodeSources = (episode: TvEpisode) => {
-    if (movie?.mediaType !== "tv" || activeSeason == null) return;
+    if (movie?.mediaType !== "tv") return;
     if (isUnreleased(movie) || !hasAired(episode.airDate)) return;
     openSources(movie, "stream", {
-      season: activeSeason,
+      season: episodeSeasonOf(episode, activeSeason),
       episode: episode.episodeNumber,
     });
   };

@@ -43,7 +43,7 @@ export interface AppSettings {
   playerFit: "fit" | "fill";
   /** How often the curated picks take a slot in a row. */
   cuesLevel: CueLevel;
-  /** App colour theme. The player and its sheets stay dark in both. */
+  /** App colour theme. Device follows the phone's light or dark setting. */
   theme: ThemeMode;
   /** Show small credits for the developer's other projects, at rest moments. */
   creditsEnabled: boolean;
@@ -64,7 +64,7 @@ export interface AppSettings {
 }
 
 export type PreviousEpisodesChoice = "ask" | "always" | "never";
-export type ThemeMode = "light" | "dark";
+export type ThemeMode = "device" | "light" | "dark";
 
 export interface WatchHistoryEntry {
   currentTime: number;

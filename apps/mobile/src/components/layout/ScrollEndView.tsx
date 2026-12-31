@@ -40,7 +40,7 @@ interface ScrollEndProviderProps {
   children: ReactNode;
 }
 
-const ScrollEndProvider = ({ children }: ScrollEndProviderProps) => {
+export const ScrollEndProvider = ({ children }: ScrollEndProviderProps) => {
   const listeners = useRef(new Set<ScrollEndListener>());
   const signal = useMemo<ScrollEndSignal>(
     () => ({
@@ -62,6 +62,8 @@ const ScrollEndProvider = ({ children }: ScrollEndProviderProps) => {
     </ScrollEndContext.Provider>
   );
 };
+
+export const useScrollEndSignal = () => useContext(ScrollEndContext);
 
 const ReportedScrollView = forwardRef<ScrollView, ScrollViewProps>(
   ({ onScroll, scrollEventThrottle, ...rest }, ref) => {

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useMediaDetailScreenStatePart2 } from "@/features/media/components/use-use-media-detail-screen-state-part-2";
 import { useMediaDetailActions } from "@/features/media/hooks/use-media-detail-actions";
 
@@ -7,6 +8,7 @@ export {
 } from "@/features/media/components/media-detail-params";
 
 export const useMediaDetailScreenState = () => {
+  const [focusMode, setFocusMode] = useState(false);
   const useMediaDetailScreenStatePart2Result = useMediaDetailScreenStatePart2();
   const { mediaType, tmdbId, mediaId } = useMediaDetailScreenStatePart2Result;
   const { insets, movie, isLoading } = useMediaDetailScreenStatePart2Result;
@@ -79,6 +81,7 @@ export const useMediaDetailScreenState = () => {
     exportResult,
     exportingId,
     exportingRef,
+    focusMode,
     getScrollY,
     handleDownloadEpisode,
     handleDownloadPress,
@@ -118,6 +121,7 @@ export const useMediaDetailScreenState = () => {
     setEpisodeCount,
     setExportResult,
     setExportingId,
+    setFocusMode,
     setTopScrolled,
     tmdbId,
     topScrolled,

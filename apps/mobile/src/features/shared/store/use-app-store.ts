@@ -36,7 +36,7 @@ export const useAppStore = create<AppState>()(
         preferredQuality: "720p",
         playerFit: "fit",
         cuesLevel: "standard",
-        theme: "dark",
+        theme: "device",
         creditsEnabled: true,
         watchHistoryEnabled: true,
         historyViewMode: "show",

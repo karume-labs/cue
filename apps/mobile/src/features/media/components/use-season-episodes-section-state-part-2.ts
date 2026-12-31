@@ -22,6 +22,7 @@ export const useSeasonEpisodesSectionStatePart2 = (
     onDownloadEpisode,
     onOpenSources,
     searchQuery,
+    showSeasonBadge,
     status = "all",
     targetEpisode,
     onRevealEpisode,
@@ -91,6 +92,7 @@ export const useSeasonEpisodesSectionStatePart2 = (
   }, [targetEpisode, targetIndex, visibleCount, revealTarget]);
   const scrubber = useEpisodeScrubber({
     episodes: processedEpisodes,
+    showSeason: showSeasonBadge,
     getScrollY: getScrollY ?? noScroll,
     scrollToY: scrollToY ?? ignoreScroll,
     onNeedIndex: (index) => {
@@ -118,6 +120,7 @@ export const useSeasonEpisodesSectionStatePart2 = (
     onDownloadEpisode,
     onOpenSources,
     searchQuery,
+    showSeasonBadge,
     status,
     targetEpisode,
     setWatched,

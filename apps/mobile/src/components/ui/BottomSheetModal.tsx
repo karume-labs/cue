@@ -118,7 +118,7 @@ const SheetModalComponent = <T = never>(
     <GorhomBottomSheetModal
       {...rest}
       // v5 turns dynamic sizing on by default, which adds a content-height
-      // detent on top of the snap points and opens the sheet clipped to a
+      // detent on top of the snap points and opens the sheet momentped to a
       // tiny strip. A sheet with snap points uses them; a sheet without any
       // keeps dynamic sizing unless it chose a value itself.
       enableDynamicSizing={rest.enableDynamicSizing ?? rest.snapPoints == null}

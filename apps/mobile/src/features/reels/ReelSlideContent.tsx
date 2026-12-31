@@ -1,4 +1,4 @@
-import { Check, Download, Heart, Maximize, Share2 } from "lucide-react-native";
+import { Download, Heart, Maximize, Share2 } from "lucide-react-native";
 import { ActivityIndicator, View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
 import { HelpTouchable } from "@/features/help";
@@ -22,6 +22,8 @@ export const ReelSlideContent = ({ state }: ReelSlideContentProps) => {
     isPhoto,
     onLike,
     onOpenPlayer,
+    onPeep,
+    photoIndex,
     saved,
     saving,
   } = state;
@@ -41,12 +43,23 @@ export const ReelSlideContent = ({ state }: ReelSlideContentProps) => {
             help={HELP.reelShare}
             onPress={handleShare}
             accessibilityRole="button"
-            accessibilityLabel="Share this clip"
+            accessibilityLabel="Share this moment"
             className="size-11 items-center justify-center rounded-md bg-black/50"
           >
             <Icon as={Share2} size={20} className="text-white" />
           </HelpTouchable>
         ) : null}
+        {isPhoto && (
+          <HelpTouchable
+            help={HELP.reelPeep}
+            onPress={() => onPeep(entry, photoIndex)}
+            accessibilityRole="button"
+            accessibilityLabel="View photo full screen"
+            className="size-11 items-center justify-center rounded-md bg-black/50"
+          >
+            <Icon as={Maximize} size={20} className="text-white" />
+          </HelpTouchable>
+        )}
         <HelpTouchable
           help={HELP.reelLike(entry.liked)}
           onPress={() => onLike(entry)}
@@ -70,17 +83,13 @@ export const ReelSlideContent = ({ state }: ReelSlideContentProps) => {
             onPress={handleSave}
             disabled={saving || saved}
             accessibilityRole="button"
-            accessibilityLabel={saved ? "Clip saved" : "Save the clip"}
+            accessibilityLabel={saved ? "Moment saved" : "Save the moment"}
             className="size-11 items-center justify-center rounded-md bg-black/50"
           >
             {saving ? (
               <ActivityIndicator size="small" color={PRIMARY} />
             ) : (
-              <Icon
-                as={saved ? Check : Download}
-                size={20}
-                className="text-white"
-              />
+              <Icon as={Download} size={20} className="text-white" />
             )}
           </HelpTouchable>
         )}

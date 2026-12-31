@@ -1,4 +1,4 @@
-import { ChevronLeft, ListVideo, Trash2 } from "lucide-react-native";
+import { ListVideo, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import {
   FlatList,
@@ -10,6 +10,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { BackButton } from "@/components/ui/BackButton";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
@@ -30,14 +31,8 @@ const PlaylistsScreen = () => {
       edges={["top", "left", "right"]}
       className="flex-1 bg-background"
     >
-      <View className="flex-row items-center gap-3 px-4 pt-3 pb-2">
-        <HelpTouchable
-          help={HELP.back}
-          onPress={() => router.back()}
-          hitSlop={8}
-        >
-          <Icon as={ChevronLeft} size={22} className="text-foreground" />
-        </HelpTouchable>
+      <View className="flex-row items-center gap-3 px-4 py-3">
+        <BackButton />
         <Text variant="title" className="text-foreground">
           Playlists
         </Text>

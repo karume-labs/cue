@@ -1,13 +1,16 @@
-import { type ClipTokenPayload, decodeClipToken } from "@/lib/share-clip-token";
+import {
+  decodeMomentToken,
+  type MomentTokenPayload,
+} from "@/lib/share-moment-token";
 import { magnetFromHash } from "@/services/torrents/magnet";
 
-export interface SharedClipPayload {
+export interface SharedMomentPayload {
   v: 1;
   title: string;
   note?: string;
   start: number;
   end: number;
-  /** Always "video" on a link: a photo clip plays as a short moment. */
+  /** Always "video" on a link: a photo moment plays as a short moment. */
   kind?: "video" | "photo";
   mode?: string;
   magnet?: string;
@@ -29,13 +32,13 @@ export const safeDecodeURIComponent = (value: string): string => {
 };
 
 export const sharedPayloadFromToken = (
-  token: ClipTokenPayload,
-): SharedClipPayload => {
+  token: MomentTokenPayload,
+): SharedMomentPayload => {
   const start = Math.max(0, token.start);
   const end = Math.max(start + 1, token.end);
-  const payload: SharedClipPayload = {
+  const payload: SharedMomentPayload = {
     v: 1,
-    title: token.title || "Shared clip",
+    title: token.title || "Shared moment",
     note: token.note?.trim() || undefined,
     start,
     end,
@@ -55,23 +58,25 @@ export const sharedPayloadFromToken = (
   return payload;
 };
 
-export const decodeSharedClip = (value: string): SharedClipPayload | null => {
+export const decodeSharedMoment = (
+  value: string,
+): SharedMomentPayload | null => {
   if (!value) return null;
   const trimmed = value.trim();
 
   // New links carry the compact token. Older links carry encoded JSON; keep
-  // reading those so clips already in chats still open.
+  // reading those so moments already in chats still open.
   const token =
-    decodeClipToken(trimmed) ??
+    decodeMomentToken(trimmed) ??
     (trimmed.includes("%")
-      ? decodeClipToken(safeDecodeURIComponent(trimmed))
+      ? decodeMomentToken(safeDecodeURIComponent(trimmed))
       : null);
   if (token) return sharedPayloadFromToken(token);
 
   try {
     let raw = trimmed;
     if (!raw.trimStart().startsWith("{")) raw = safeDecodeURIComponent(raw);
-    const data = JSON.parse(raw) as Partial<SharedClipPayload>;
+    const data = JSON.parse(raw) as Partial<SharedMomentPayload>;
     if (
       data?.v !== 1 ||
       typeof data.title !== "string" ||
@@ -84,10 +89,10 @@ export const decodeSharedClip = (value: string): SharedClipPayload | null => {
     }
     return {
       ...data,
-      title: data.title.trim() || "Shared clip",
+      title: data.title.trim() || "Shared moment",
       start: Math.max(0, data.start),
       end: Math.max(data.start + 1, data.end),
-    } as SharedClipPayload;
+    } as SharedMomentPayload;
   } catch {
     return null;
   }

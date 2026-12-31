@@ -8,6 +8,7 @@ export const filterAndSortHistoryGroups = (
   groups: HistoryGroup[],
   filters: HistoryFilters,
   query: string,
+  semanticMovieIds?: ReadonlySet<string>,
 ): HistoryGroup[] => {
   const filtered = groups.filter((group) => {
     if (
@@ -26,7 +27,11 @@ export const filterAndSortHistoryGroups = (
     ) {
       return false;
     }
-    return matchesGroupQuery(group, query);
+    const semanticHit =
+      semanticMovieIds != null &&
+      (semanticMovieIds.has(group.movie.id) ||
+        group.items.some((item) => semanticMovieIds.has(item.movie.id)));
+    return matchesGroupQuery(group, query) || semanticHit;
   });
 
   return [...filtered].sort((a, b) => {

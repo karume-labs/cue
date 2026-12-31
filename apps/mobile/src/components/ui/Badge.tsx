@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
   cn(
-    // No overflow-hidden: a badge is sized by its text, and clipping it hid the
+    // No overflow-hidden: a badge is sized by its text, and momentping it hid the
     // last letters when the font was measured before it loaded.
     "border-border group shrink-0 flex-row items-center justify-center gap-1 rounded-xs border px-2 py-0.5",
     Platform.select({

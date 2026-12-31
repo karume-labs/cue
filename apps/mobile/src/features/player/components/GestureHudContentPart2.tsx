@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { Icon } from "@/components/ui/Icon";
@@ -22,15 +23,14 @@ export const GestureHudContentPart2 = ({
 }: GestureHudContentPart2Props) => {
   const {
     LevelIcon,
-    boostHeight,
     buttonLabel,
     colors,
+    fillHeight,
     inBoost,
     isBrightness,
     isMutedOrDim,
     knobBottom,
     pan,
-    primaryHeight,
     toggleMuteOrDim,
   } = state;
   return (
@@ -82,29 +82,31 @@ export const GestureHudContentPart2 = ({
               overflow: "hidden",
             }}
           >
-            {primaryHeight > 0 && (
+            {fillHeight > 0 && (
               <View
                 style={{
                   position: "absolute",
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  height: primaryHeight,
-                  backgroundColor: colors.primary,
+                  height: fillHeight,
+                  overflow: "hidden",
                 }}
-              />
-            )}
-            {boostHeight > 0 && (
-              <View
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  bottom: primaryHeight,
-                  height: boostHeight,
-                  backgroundColor: BOOST_COLOR,
-                }}
-              />
+              >
+                <LinearGradient
+                  colors={[colors.primary, colors.primary, BOOST_COLOR]}
+                  locations={[0, 0.5, 1]}
+                  start={{ x: 0.5, y: 1 }}
+                  end={{ x: 0.5, y: 0 }}
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    bottom: 0,
+                    width: TRACK_WIDTH,
+                    height: TRACK_HEIGHT,
+                  }}
+                />
+              </View>
             )}
           </View>
           <View

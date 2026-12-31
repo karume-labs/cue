@@ -6,7 +6,7 @@ import {
 } from "zustand/middleware";
 import { storage } from "@/features/shared/store/storage";
 
-// Categories the user makes for clips ("Funny", "Fight scenes").
+// Categories the user makes for moments ("Funny", "Fight scenes").
 // An item keeps the id, so a rename shows up everywhere at once.
 
 const zustandStorage: StateStorage = {

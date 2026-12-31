@@ -5,7 +5,7 @@ import TorrentDaemon from "~/modules/torrent-daemon";
 // The user picks one "Cue" folder on shared/external storage. All app data
 // lives in fixed subfolders so it survives uninstalls:
 //   media/    downloaded movies and shows
-//   clips/    saved video clips
+//   moments/    saved video moments
 //   photos/   saved photos
 //   backups/  automatic library backups
 //
@@ -17,13 +17,13 @@ const INTERNAL_DOWNLOADS_DIR = "downloads";
 const INTERNAL_CUE_DIR = "Cue";
 
 export const MEDIA_DIR_NAME = "media";
-export const CLIPS_DIR_NAME = "clips";
+export const MOMENTS_DIR_NAME = "moments";
 export const PHOTOS_DIR_NAME = "photos";
 export const BACKUPS_DIR_NAME = "backups";
 
 export const CUE_SUBDIRECTORIES = [
   MEDIA_DIR_NAME,
-  CLIPS_DIR_NAME,
+  MOMENTS_DIR_NAME,
   PHOTOS_DIR_NAME,
   BACKUPS_DIR_NAME,
 ] as const;
@@ -71,7 +71,7 @@ export const setCueDirectory = async (path: string): Promise<void> => {
 
 // The Cue folder holds downloads and app exports, not the user's photos.
 // Without .nomedia the phone gallery lists torrent images and every video in
-// media/ or clips/, and after an app update Android scans the tree again.
+// media/ or moments/, and after an app update Android scans the tree again.
 export const hideCueFromGallery = async (cuePath: string): Promise<void> => {
   const dirs = [
     cuePath,
@@ -104,8 +104,8 @@ export const setDefaultCueDirectory = async (): Promise<string> => {
 export const getMediaDirectoryPath = (): string | undefined =>
   getCueSubdirectoryPath(MEDIA_DIR_NAME);
 
-export const getClipsDirectoryPath = (): string | undefined =>
-  getCueSubdirectoryPath(CLIPS_DIR_NAME);
+export const getMomentsDirectoryPath = (): string | undefined =>
+  getCueSubdirectoryPath(MOMENTS_DIR_NAME);
 
 export const getPhotosDirectoryPath = (): string | undefined =>
   getCueSubdirectoryPath(PHOTOS_DIR_NAME);

@@ -48,15 +48,9 @@ export const MediaHeroContentPart2 = ({
         {genres.map((genre) => (
           <View
             key={genre}
-            className={
-              isLight
-                ? "bg-background/80 border border-border rounded-xs px-3 py-1"
-                : "bg-white/10 border border-white/20 rounded-xs px-3 py-1"
-            }
+            className="bg-black/45 border border-white/15 rounded-xs px-3 py-1"
           >
-            <Text
-              className={`text-[13px] leading-[18px] font-medium ${isLight ? "text-foreground" : "text-white"}`}
-            >
+            <Text className="text-[13px] leading-[18px] font-medium text-white">
               {genre}
             </Text>
           </View>

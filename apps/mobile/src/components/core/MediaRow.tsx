@@ -1,8 +1,7 @@
-import { ChevronRight } from "lucide-react-native";
 import { useMemo } from "react";
-import { FlatList, ScrollView, TouchableOpacity, View } from "react-native";
+import { FlatList, ScrollView, View } from "react-native";
 import { CARD_WIDTH, MediaCard } from "@/components/core/MediaCard";
-import { Icon } from "@/components/ui/Icon";
+import { SeeMoreButton } from "@/components/core/SeeMoreButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import type { Movie } from "@/types/movie";
@@ -13,7 +12,7 @@ interface MediaRowProps {
   loading?: boolean;
   /** Ids of the titles that are Cues, to draw the label. */
   cueIds?: Set<string>;
-  /** Shows a "See all" link in the header. */
+  /** Shows a "See more" button in the header. */
   onSeeAll?: () => void;
 }
 
@@ -36,23 +35,10 @@ export const MediaRow = ({
           {title}
         </Text>
         {onSeeAll && (
-          <TouchableOpacity
+          <SeeMoreButton
             onPress={onSeeAll}
-            hitSlop={8}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={`See all ${title}`}
-            className="flex-row items-center gap-0.5 rounded-md border border-border/60 bg-muted/40 px-3 py-1.5"
-          >
-            <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
-              See more
-            </Text>
-            <Icon
-              as={ChevronRight}
-              size={14}
-              className="text-muted-foreground"
-            />
-          </TouchableOpacity>
+            accessibilityLabel={`See more ${title}`}
+          />
         )}
       </View>
       {loading ? (
@@ -78,13 +64,13 @@ export const MediaRow = ({
               >
                 {/* Same 30 dp title box as MediaCard: two 13 dp lines. */}
                 <View className="h-[30px] justify-center gap-1">
-                  <View className="h-[13px] w-4/5 rounded-md bg-background/25" />
-                  <View className="h-[13px] w-3/5 rounded-md bg-background/25" />
+                  <View className="h-[13px] w-4/5 rounded-md bg-foreground/10" />
+                  <View className="h-[13px] w-3/5 rounded-md bg-foreground/10" />
                 </View>
                 <View className="flex-row items-center justify-between">
-                  <View className="h-[18px] w-8 rounded-md bg-background/25" />
+                  <View className="h-[18px] w-8 rounded-md bg-foreground/10" />
                   {/* RatingBadge: 24 dp tall, rounded-xs, about 56 dp wide. */}
-                  <View className="h-6 w-14 rounded-xs bg-background/25" />
+                  <View className="h-6 w-14 rounded-xs bg-foreground/10" />
                 </View>
               </View>
             </View>

@@ -1,6 +1,7 @@
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FloatingCounter } from "@/components/core/FloatingCounter";
+import { BackButton } from "@/components/ui/BackButton";
 import { RefreshControl } from "@/components/ui/RefreshControl";
 import { Text } from "@/components/ui/Text";
 import { DownloadSettingsSheet } from "@/features/downloads/components/DownloadSettingsSheet";
@@ -50,6 +51,14 @@ export const DownloadsScreenContent = ({
       className="flex-1 bg-background"
       style={{ flex: 1 }}
     >
+      {!embedded && (
+        <View className="flex-row items-center gap-3 px-4 py-3">
+          <BackButton />
+          <Text variant="title" className="text-foreground">
+            Downloads
+          </Text>
+        </View>
+      )}
       {/* Two plain lists with a state switch instead of a native pager: the
           pager mounted two scenes and could delay the first paint of the
           nested Downloads screen. */}

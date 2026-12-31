@@ -1,16 +1,12 @@
-import { ChevronLeft } from "lucide-react-native";
 import { FlatList, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { MovieCard } from "@/components/core/MovieCard";
-import { Icon } from "@/components/ui/Icon";
+import { BackButton } from "@/components/ui/BackButton";
 import { Text } from "@/components/ui/Text";
-import { HelpTouchable } from "@/features/help";
-import { HELP } from "@/features/help/catalog";
 import { useAppStore } from "@/features/shared/store/use-app-store";
-import { router } from "@/lib/navigation";
 import { useResponsive } from "@/lib/responsive";
 
 // The full Liked Shows list: every title behind the "See more" button on the
@@ -25,16 +21,7 @@ const LikedShowsScreen = () => {
     <View className="flex-1 bg-background">
       <SafeAreaView edges={["top", "left", "right"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <HelpTouchable
-            help={HELP.back}
-            onPress={() => router.back()}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            className="size-10 items-center justify-center rounded-md bg-muted border border-border/60"
-          >
-            <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </HelpTouchable>
+          <BackButton />
           <Text variant="title" className="text-foreground flex-1">
             Liked Shows
           </Text>

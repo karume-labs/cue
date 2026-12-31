@@ -1,22 +1,23 @@
 import type { BottomTabBar } from "expo-router/build/react-navigation/bottom-tabs";
 import type React from "react";
-import type { ColorValue } from "react-native";
 import { Animated, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { styles } from "@/features/shared/components/TabLayoutState";
+import { TabIcon } from "@/features/shared/components/TabIcon";
+import {
+  announceTabLabel,
+  styles,
+} from "@/features/shared/components/TabLayoutState";
 import { SHADOW } from "@/lib/colors";
 import { SIDE_RAIL_GUTTER, SIDE_RAIL_WIDTH } from "@/lib/responsive";
 import { tabBarShift } from "@/lib/tab-bar-scroll";
 import { useThemeColors } from "@/lib/use-theme-colors";
 
-interface TabBarIconProps {
-  color: ColorValue;
-  focused: boolean;
-  size: number;
+interface TabOptions {
+  title?: string;
 }
 
-// Four tabs: Home, Library, Clips, Settings. Downloads moved inside the
-// Library screen and Clips took its slot (I1-I3). The bar is a rounded card
+// Four tabs: Home, Library, Moments, Settings. Downloads moved inside the
+// Library screen and Moments took its slot (I1-I3). The bar is a rounded card
 // with a shadow, icon only, no labels. It floats over the screen like the
 // bottom bar, and tab screens keep clear space so their last item stays
 // reachable.
@@ -33,13 +34,9 @@ export const SideRail: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
 }) => {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const visible = state.routes.filter((route) => {
-    if (route.name === "downloads") return false;
-    const options = descriptors[route.key]?.options as
-      | { href?: unknown }
-      | undefined;
-    return options?.href !== null;
-  });
+  const visible = state.routes.filter(
+    (route) => route.name !== "downloads" && route.name !== "search",
+  );
   // Keep the rail clear of a side camera cutout or notch.
   const gutter = SIDE_RAIL_GUTTER + insets.left;
   return (
@@ -64,7 +61,7 @@ export const SideRail: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
         style={{
           width: SIDE_RAIL_WIDTH,
           paddingVertical: 10,
-          paddingHorizontal: 12,
+          paddingHorizontal: 10,
           gap: 4,
           alignItems: "center",
           borderRadius: 14,
@@ -81,10 +78,7 @@ export const SideRail: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
         {visible.map((route) => {
           const focused = state.routes[state.index]?.key === route.key;
           const options = descriptors[route.key]?.options as
-            | {
-                title?: string;
-                tabBarIcon?: (props: TabBarIconProps) => React.ReactNode;
-              }
+            | TabOptions
             | undefined;
           const color = focused ? colors.primary : colors.mutedForeground;
           return (
@@ -100,6 +94,7 @@ export const SideRail: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
                   navigation.navigate(route.name as never);
                 }
               }}
+              onLongPress={() => announceTabLabel(route.name)}
               accessibilityRole="button"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={options?.title ?? route.name}
@@ -110,7 +105,12 @@ export const SideRail: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
                 justifyContent: "center",
               }}
             >
-              {options?.tabBarIcon?.({ color, focused, size: 23 })}
+              <TabIcon
+                name={route.name}
+                color={color}
+                focused={focused}
+                vertical
+              />
             </Pressable>
           );
         })}

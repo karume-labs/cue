@@ -1,7 +1,6 @@
 import "@/styles/global.css";
 import { useEffect } from "react";
 import { AppState } from "react-native";
-import { Uniwind } from "uniwind";
 import { startIndexing } from "@/features/advanced-search/index/indexer";
 import { reconcileAdvancedSearch } from "@/features/advanced-search/model/download";
 import { loadEmbedder } from "@/features/advanced-search/model/embedder";
@@ -32,19 +31,6 @@ export const useRootLayoutStatePart2 = () => {
   useEffect(() => {
     void resyncReleaseReminders(useAppStore.getState().releaseReminders ?? {});
   }, []);
-
-  // Theme choice: the same value drives the CSS variables and the native chrome.
-  // setTheme also calls Appearance.setColorScheme, which makes Android redraw the
-  // window, so the call is timed and logged to keep the cost visible.
-  useEffect(() => {
-    const _start = Date.now();
-    // The Settings buttons already switched the theme in the press handler, in
-    // the same batch as the store write. Setting it again here would notify
-    // every styled component a second time for nothing.
-    if (Uniwind.currentTheme !== theme) {
-      Uniwind.setTheme(theme);
-    }
-  }, [theme]);
 
   // Credits: the saved list (or the one in the APK) is in place at once. A
   // refresh runs once, a few seconds after the first screen, and only when the

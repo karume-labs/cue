@@ -6,7 +6,9 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AnimatedScrollEndView } from "@/components/layout/AnimatedScrollEndView";
 import { ScrollEndView } from "@/components/layout/ScrollEndView";
 import { RefreshControl } from "@/components/ui/RefreshControl";
 import { useResponsive } from "@/lib/responsive";
@@ -23,6 +25,10 @@ interface ResponsivePanesProps {
   /** Scroll props for the main pane (on narrow screens, for the one scroll). */
   mainScrollProps?: ScrollViewProps;
   mainRef?: RefObject<ScrollView | null>;
+  /** Writes the main scroll offset on the UI thread for sticky headers. */
+  mainScrollOffset?: SharedValue<number>;
+  /** Plain-number scroll callback for JS work beside the UI offset. */
+  onMainScroll?: (offsetY: number, viewHeight: number) => void;
   /** Width of the secondary pane when the two sit side by side. */
   sideWidth?: number;
   /** Padding at the bottom of the scroll content. */
@@ -43,6 +49,8 @@ export const ResponsivePanes: React.FC<ResponsivePanesProps> = ({
   side,
   mainScrollProps,
   mainRef,
+  mainScrollOffset,
+  onMainScroll,
   sideWidth = SIDE_PANE_WIDTH,
   bottomPadding = 24,
   mainContentStyle,
@@ -57,41 +65,39 @@ export const ResponsivePanes: React.FC<ResponsivePanesProps> = ({
   const refreshControl = onRefresh ? (
     <RefreshControl refreshing={refreshing ?? false} onRefresh={onRefresh} />
   ) : undefined;
+  const scrollProps = {
+    ref: mainRef,
+    showsVerticalScrollIndicator: false,
+    style: styles.main,
+    contentContainerStyle: [{ paddingBottom: bottomPadding }, mainContentStyle],
+    refreshControl,
+    ...mainScrollProps,
+  };
+  const renderMain = (children: ReactNode) =>
+    mainScrollOffset && onMainScroll ? (
+      <AnimatedScrollEndView
+        {...scrollProps}
+        scrollOffset={mainScrollOffset}
+        onScrollOffset={onMainScroll}
+      >
+        {children}
+      </AnimatedScrollEndView>
+    ) : (
+      <ScrollEndView {...scrollProps}>{children}</ScrollEndView>
+    );
 
   if (!split) {
-    return (
-      <ScrollEndView
-        ref={mainRef}
-        showsVerticalScrollIndicator={false}
-        style={styles.main}
-        contentContainerStyle={[
-          { paddingBottom: bottomPadding },
-          mainContentStyle,
-        ]}
-        refreshControl={refreshControl}
-        {...mainScrollProps}
-      >
+    return renderMain(
+      <>
         {main}
         {side}
-      </ScrollEndView>
+      </>,
     );
   }
 
   return (
     <View style={styles.row}>
-      <ScrollEndView
-        ref={mainRef}
-        showsVerticalScrollIndicator={false}
-        style={styles.main}
-        contentContainerStyle={[
-          { paddingBottom: bottomPadding },
-          mainContentStyle,
-        ]}
-        refreshControl={refreshControl}
-        {...mainScrollProps}
-      >
-        {main}
-      </ScrollEndView>
+      {renderMain(main)}
       <View
         style={[
           styles.side,

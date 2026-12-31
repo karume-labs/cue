@@ -2,6 +2,11 @@ import { View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import type { useSeasonEpisodesSectionState } from "@/features/media/components/SeasonEpisodesSectionState";
+import {
+  episodeKeyOf,
+  episodeSeasonOf,
+  episodeWatchedToast,
+} from "@/features/media/components/season-episode-helpers";
 import { watchKeyFor } from "@/features/media/services/pick-source/next-episode";
 import { hasAired } from "@/features/media/utils/release";
 import { toast } from "@/features/shared/store/toast-store";
@@ -32,6 +37,7 @@ export const SeasonEpisodesSectionContentPart2 = ({
     searchQuery,
     season,
     setWatched,
+    showSeasonBadge = false,
     status,
     targetEpisode,
     targetRowRef,
@@ -44,11 +50,15 @@ export const SeasonEpisodesSectionContentPart2 = ({
           // An episode whose air date is in the future has no source to play or
           // download, so its row offers only the date.
           const aired = hasAired(episode.airDate);
-          const isTarget = targetEpisode?.episode === episode.episodeNumber;
+          const episodeSeason = episodeSeasonOf(episode, season);
+          const episodeKey = episodeKeyOf(episode, season);
+          const isTarget =
+            targetEpisode?.episode === episode.episodeNumber &&
+            episodeSeason === season;
           const isHighlighted = highlightedEpisode === episode.episodeNumber;
           return (
             <View
-              key={String(episode.id)}
+              key={`${episodeSeason}-${episode.id}`}
               ref={isTarget ? targetRowRef : undefined}
               onLayout={(event) => {
                 scrubber.onRowLayout(index, event);
@@ -63,27 +73,35 @@ export const SeasonEpisodesSectionContentPart2 = ({
                     ? () => clearHighlight(episode.episodeNumber)
                     : undefined
                 }
-                loading={loadingEpisode === episode.episodeNumber}
-                downloading={loadingDownloadEpisode === episode.episodeNumber}
+                loading={loadingEpisode === episodeKey}
+                downloading={loadingDownloadEpisode === episodeKey}
                 progress={progressFor(episode)}
                 onPlay={() => onPlayEpisode(episode)}
                 onMore={() => openActions(episode)}
                 watched={isWatched(episode)}
                 notAired={!aired}
+                showSeason={showSeasonBadge}
                 onToggleWatched={
                   mediaId
                     ? () => {
                         const next = !isWatched(episode);
                         setWatched(
-                          watchKeyFor(mediaId, season, episode.episodeNumber),
+                          watchKeyFor(
+                            mediaId,
+                            episodeSeason,
+                            episode.episodeNumber,
+                          ),
                           next,
                           movie ?? undefined,
                           runtimeSecondsFor(episode),
                         );
                         toast(
-                          next
-                            ? `Episode ${episode.episodeNumber} marked watched.`
-                            : `Episode ${episode.episodeNumber} marked unwatched.`,
+                          episodeWatchedToast(
+                            episode,
+                            season,
+                            Boolean(showSeasonBadge),
+                            next,
+                          ),
                           "success",
                         );
                       }

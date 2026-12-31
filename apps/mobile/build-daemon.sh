@@ -18,11 +18,12 @@ go mod tidy
 go get -tool golang.org/x/mobile/cmd/gobind
 go get golang.org/x/mobile/bind
 
-echo "Compiling for Android (AAR)..."
+echo "Compiling for Android (arm64 devices, x86_64 emulator) (AAR)..."
 mkdir -p ../modules/torrent-daemon/android/libs
 # -std=gnu11: newer GCCs default to C23, where `bool` is a keyword that
 # conflicts with go-libutp's `typedef uint8 bool;`.
-CGO_CFLAGS="-std=gnu11" gomobile bind -target=android/arm64 -androidapi 23 -ldflags "-s -w -extldflags=-Wl,-z,max-page-size=16384" -o ../modules/torrent-daemon/android/libs/daemon.aar ./
+# android/arm64: real devices. android/amd64: x86_64 emulators.
+CGO_CFLAGS="-std=gnu11" gomobile bind -target=android/arm64,android/amd64 -androidapi 23 -ldflags "-s -w -extldflags=-Wl,-z,max-page-size=16384" -o ../modules/torrent-daemon/android/libs/daemon.aar ./
 
 if [ "$(uname -s)" = "Darwin" ]; then
     echo "Compiling for iOS (Framework)..."

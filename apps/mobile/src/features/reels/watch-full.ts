@@ -1,9 +1,9 @@
 import type { ReelEntry } from "@/features/reels/types";
 import { magnetFromHash } from "@/services/torrents/magnet";
 
-// What the end-of-clip button opens: the full title the moment came from.
-// A clip with a known source opens the player on the whole title with no clip
-// start time, so the saved place or the start of the title applies. A clip
+// What the end-of-moment button opens: the full title the moment came from.
+// A moment with a known source opens the player on the whole title with no moment
+// start time, so the saved place or the start of the title applies. A moment
 // without its own source opens the title page instead.
 export type WatchFullTarget =
   | {
@@ -11,7 +11,7 @@ export type WatchFullTarget =
       label: string;
       mediaType: "movie" | "tv";
       tmdbId: number;
-      /** Player route params for the title, with no clip start time. */
+      /** Player route params for the title, with no moment start time. */
       params: Record<string, string>;
     }
   | {
@@ -23,7 +23,7 @@ export type WatchFullTarget =
       params: Record<string, string>;
     };
 
-/** Button label for the full title, or null when the clip has no title. */
+/** Button label for the full title, or null when the moment has no title. */
 export const watchFullLabel = (
   entry: Pick<ReelEntry, "mediaType" | "tmdbId" | "season" | "episode">,
 ): string | null => {
@@ -78,7 +78,7 @@ export const watchFullTarget = (
     return { kind: "player", label, mediaType, tmdbId, params: localParams };
   }
 
-  // The clip kept no source: open the title page so the user can pick one.
+  // The moment kept no source: open the title page so the user can pick one.
   const detailParams: Record<string, string> = {};
   if (mediaType === "tv" && entry.season != null && entry.episode != null) {
     detailParams.season = String(entry.season);

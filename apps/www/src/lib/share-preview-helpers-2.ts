@@ -7,7 +7,7 @@ import {
   type ShareMeta,
 } from "@/lib/share-meta";
 
-export interface ClipPageInfo {
+export interface MomentPageInfo {
   title: string;
   note?: string;
   start?: number;
@@ -29,30 +29,30 @@ export interface ShareTag {
 
 export const openLinkShareMeta = ({
   meta = null,
-  clip = null,
+  moment = null,
   valid,
   fallbackTitle,
   fallbackNote,
   imageAlt,
 }: {
   meta?: ShareMeta | null;
-  clip?: ClipPageInfo | null;
+  moment?: MomentPageInfo | null;
   valid: boolean;
   fallbackTitle?: string;
   fallbackNote?: string;
   imageAlt?: string;
 }): OpenLinkShareMeta => {
-  const clipNote = clip?.note?.trim() || undefined;
-  const clipTitle = clip?.title?.trim() || undefined;
+  const momentNote = moment?.note?.trim() || undefined;
+  const momentTitle = moment?.title?.trim() || undefined;
   const title = meta
     ? metaTitle(meta)
-    : clipTitle || (valid ? fallbackTitle || "Open in Cue" : "Open in Cue");
+    : momentTitle || (valid ? fallbackTitle || "Open in Cue" : "Open in Cue");
   const description = meta
-    ? metaDescription(meta, clipNote)
-    : clipNote ||
+    ? metaDescription(meta, momentNote)
+    : momentNote ||
       fallbackNote ||
-      (clip
-        ? "A clip shared from Cue. Open the link to watch it in the app."
+      (moment
+        ? "A moment shared from Cue. Open the link to watch it in the app."
         : "Open a shared movie, show or episode in the Cue app.");
   const alt = imageAlt ?? (meta ? `${metaTitle(meta)} on Cue` : undefined);
   const ogType = meta

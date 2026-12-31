@@ -7,7 +7,7 @@ import type { Movie } from "@/types/movie";
 // Hero art height follows the current window, so it fits portrait phones,
 // short landscape screens and tablets alike.
 export const heroHeightFor = (windowHeight: number): number =>
-  Math.round(windowHeight * 0.62);
+  Math.round(windowHeight * 0.72);
 
 export interface MediaHeroProps {
   movie: Movie;
@@ -20,9 +20,12 @@ export const useMediaHeroState = ({ movie }: MediaHeroProps) => {
   const { height } = useWindowDimensions();
   const isLight = theme === "light";
   // The title block sits at the top of the art; on a short window the hero
-  // grows so the whole block still fits over the picture.
+  // grows so the whole block still fits over the picture. The poster starts
+  // below the status bar so its top is not cut off at the screen edge.
   const titleTop = insets.top + 68;
-  const heroHeight = Math.max(heroHeightFor(height), titleTop + 148);
+  const heroImageTop = insets.top + 16;
+  const heroImageHeight = Math.max(heroHeightFor(height), titleTop + 148);
+  const heroHeight = heroImageHeight + heroImageTop;
 
   const releaseYear = movie.year ? movie.year.toString() : "";
   const runtimeFormatted =
@@ -45,6 +48,8 @@ export const useMediaHeroState = ({ movie }: MediaHeroProps) => {
     colors,
     genres,
     heroHeight,
+    heroImageHeight,
+    heroImageTop,
     heroUri,
     isLight,
     movie,

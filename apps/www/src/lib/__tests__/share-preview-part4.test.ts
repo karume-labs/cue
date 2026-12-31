@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
   buildShareTags,
-  clipShareRoute,
+  momentShareRoute,
   openLinkShareMeta,
   type ShareTag,
 } from "@/lib/share-preview";
@@ -12,11 +12,11 @@ const tagContent = (tags: ShareTag[], key: string): string | undefined =>
   tags.find((tag) => tag.name === key)?.content;
 
 describe("OG tags and preview routes (part 4)", () => {
-  test("an invalid clip route has no card URL and default OG tags", () => {
-    const route = clipShareRoute("not-a-token");
+  test("an invalid moment route has no card URL and default OG tags", () => {
+    const route = momentShareRoute("not-a-token");
     expect(route.valid).toBe(false);
     expect(route.payload).toBeNull();
-    expect(route.clip).toBeNull();
+    expect(route.moment).toBeNull();
     expect(route.imagePath).toBeUndefined();
     expect(route.canonicalPath).toBeUndefined();
     expect(route.deepLink).toBe("");
@@ -31,7 +31,7 @@ describe("OG tags and preview routes (part 4)", () => {
     const tags = buildShareTags({
       title: "Open in Cue · Cue",
       description: share.description,
-      canonical: new URL("https://cue.karume.one/clip/not-a-token"),
+      canonical: new URL("https://cue.karume.one/moment/not-a-token"),
     });
     expect(tagContent(tags, "og:image")).toBe(
       "https://cue.karume.one/og.png?v=3",

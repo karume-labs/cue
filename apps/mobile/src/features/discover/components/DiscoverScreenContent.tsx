@@ -6,7 +6,6 @@ import { ContinueWatchingCarousel } from "@/features/discover/components/Continu
 import { DiscoverScreenContentPart2 } from "@/features/discover/components/DiscoverScreenContentPart2";
 import { StarRepoNudge } from "@/features/discover/components/StarRepoNudge";
 import type { useDiscoverScreenState } from "@/features/discover/components/use-discover-screen-state";
-import { ScreenTip } from "@/features/onboarding/components/ScreenTip";
 import { router } from "@/lib/navigation";
 
 interface DiscoverScreenContentProps {
@@ -63,9 +62,9 @@ export const DiscoverScreenContent = ({
         refreshing={isRefetching}
         onRefresh={refetch}
         cueIds={gridBlend.cues}
+        Footer={!debouncedQuery ? <StarRepoNudge /> : undefined}
         Header={
           <>
-            {!debouncedQuery && <StarRepoNudge />}
             <ContinueWatchingCarousel />
             {!debouncedQuery && likedShows.length > 0 && (
               <MediaRow
@@ -86,7 +85,6 @@ export const DiscoverScreenContent = ({
           </>
         }
       />
-      <ScreenTip tipId="home" path="/discover" />
     </SafeAreaView>
   );
 };

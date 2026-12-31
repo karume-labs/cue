@@ -16,6 +16,7 @@ import type { Movie } from "@/types/movie";
 
 export interface BrowseMoviesGridProps {
   Header?: ReactNode;
+  Footer?: ReactNode;
   movies?: Movie[];
   isLoading?: boolean;
   isError?: boolean;
@@ -37,6 +38,7 @@ interface GridItemProps {
 
 export const BrowseMoviesGridState = ({
   Header,
+  Footer,
   movies = [],
   isLoading,
   isError,
@@ -112,6 +114,7 @@ export const BrowseMoviesGridState = ({
   // pull control stays on the skeleton view, so the spinner keeps running.
   return {
     Header,
+    Footer,
     bottomSpace,
     cellHeight,
     cellStyle,

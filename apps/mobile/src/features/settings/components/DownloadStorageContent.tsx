@@ -67,7 +67,7 @@ export const DownloadStorageContent = ({
               Cue Folder
             </Text>
             <Text className="mt-2 text-[15px] leading-[22px] text-muted-foreground">
-              Downloads, clips, photos and backups stay in one folder on this
+              Downloads, moments, photos and backups stay in one folder on this
               device. A folder on shared storage survives an uninstall.
             </Text>
 
@@ -83,8 +83,8 @@ export const DownloadStorageContent = ({
               </Text>
               {cuePath && (
                 <Text className="text-[13px] leading-[18px] text-primary mt-1">
-                  Downloads are in {MEDIA_DIR_NAME}/, clips in clips/, photos in
-                  photos/, backups in backups/.
+                  Downloads are in {MEDIA_DIR_NAME}/, moments in moments/,
+                  photos in photos/, backups in backups/.
                 </Text>
               )}
               {isShared && !cuePath && (

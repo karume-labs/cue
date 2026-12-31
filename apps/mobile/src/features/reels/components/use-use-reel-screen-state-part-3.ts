@@ -8,7 +8,7 @@ export const useReelScreenStatePart3 = () => {
   const useReelScreenStatePart2Result = useReelScreenStatePart2();
   const { likedOnly, startId, sharedData } = useReelScreenStatePart2Result;
   const { height, insets, isFocused } = useReelScreenStatePart2Result;
-  const { setClipLiked, addClip, entries } = useReelScreenStatePart2Result;
+  const { setMomentLiked, addMoment, entries } = useReelScreenStatePart2Result;
   const { likedById, pages } = useReelScreenStatePart2Result;
   const initialIndex = Math.max(
     0,
@@ -20,7 +20,7 @@ export const useReelScreenStatePart3 = () => {
 
   const handleAddShared = useCallback(() => {
     if (!sharedData || sharedAdded) return;
-    addClip({
+    addMoment({
       mediaId: `${sharedData.mediaType ?? "movie"}:${sharedData.tmdbId ?? 0}`,
       mediaType: sharedData.mediaType,
       tmdbId: sharedData.tmdbId,
@@ -41,8 +41,8 @@ export const useReelScreenStatePart3 = () => {
       origin: "shared",
     });
     setSharedAdded(true);
-    toast("Added to your clips.", "success");
-  }, [addClip, sharedAdded, sharedData]);
+    toast("Added to your moments.", "success");
+  }, [addMoment, sharedAdded, sharedData]);
   const startedHashes = useRef(new Set<string>());
 
   const trackHash = useCallback((entry: ReelEntry) => {
@@ -73,9 +73,9 @@ export const useReelScreenStatePart3 = () => {
   const toggleLike = useCallback(
     (entry: ReelEntry) => {
       const next = !(likedById.get(entry.id) ?? entry.liked);
-      setClipLiked(entry.id, next);
+      setMomentLiked(entry.id, next);
     },
-    [likedById, setClipLiked],
+    [likedById, setMomentLiked],
   );
   return {
     likedOnly,

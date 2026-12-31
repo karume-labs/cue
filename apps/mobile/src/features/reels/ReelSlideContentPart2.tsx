@@ -36,7 +36,7 @@ export const ReelSlideContentPart2 = ({
             style={{ gap: 10, maxWidth: 320 }}
           >
             <Text className="text-[13px] leading-[18px] font-semibold text-white/80">
-              End of clip
+              End of moment
             </Text>
             <HelpTouchable
               help={HELP.reelWatchFull}

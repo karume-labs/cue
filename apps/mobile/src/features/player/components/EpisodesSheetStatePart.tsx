@@ -3,7 +3,14 @@ import type {
   BottomSheetScrollViewMethods,
 } from "@gorhom/bottom-sheet";
 import { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { useStickyActiveList } from "@/components/ui/StickyActiveItem";
@@ -12,6 +19,8 @@ import type {
   EpisodeStatusFilter,
   SortKey,
 } from "@/features/media/components/SeasonEpisodesSection";
+import { useAllSeasonEpisodes } from "@/features/media/hooks/use-all-season-episodes";
+import { showSeasonNumbers } from "@/features/media/utils/show-seasons";
 import type { EpisodesSheetProps } from "@/features/player/components/episodes-sheet-props";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 import { setOverlayOpen } from "@/lib/overlay-gate";
@@ -22,17 +31,22 @@ import type { TvEpisode } from "@/types/movie";
 export const EpisodesSheetStatePart = (props: EpisodesSheetProps) => {
   const { movie, initialSeason } = props;
   const [activeSeason, setActiveSeason] = useState(initialSeason);
-  const { data: episodes, isLoading } = useSeasonEpisodesQuery(
-    movie.tmdbId,
-    activeSeason,
-  );
-
+  const seasons = useMemo(() => {
+    const known = showSeasonNumbers(movie);
+    return known.length > 0 ? known : [initialSeason];
+  }, [movie, initialSeason]);
   const [searchQuery, setSearchQuery] = useState("");
+  const searching = searchQuery.trim().length > 0;
+  const { data: activeEpisodes, isLoading: activeLoading } =
+    useSeasonEpisodesQuery(movie.tmdbId, activeSeason);
+  const allSeasons = useAllSeasonEpisodes(movie.tmdbId, seasons, searching);
+  const episodes = searching ? allSeasons.episodes : activeEpisodes;
+  const isLoading = searching ? allSeasons.isLoading : activeLoading;
   const [sortBy, setSortBy] = useState<SortKey>("episode");
   const [status, setStatus] = useState<EpisodeStatusFilter>("all");
   // The episode whose source is being resolved, so its row shows a spinner
   // and a second tap does not start a second switch.
-  const [picking, setPicking] = useState<number | null>(null);
+  const [picking, setPicking] = useState<string | null>(null);
   const watchHistory = useAppStore((store) => store.watchHistory);
   const setWatched = useAppStore((store) => store.setWatched);
   const preferredQuality = useAppStore(
@@ -41,7 +55,7 @@ export const EpisodesSheetStatePart = (props: EpisodesSheetProps) => {
   const mediaId = `${movie.mediaType}:${movie.tmdbId}`;
   const [actionEpisode, setActionEpisode] = useState<TvEpisode | null>(null);
   const actionsSheetRef = useRef<BottomSheetModal>(null);
-  const [downloadingEpisode, setDownloadingEpisode] = useState<number | null>(
+  const [downloadingEpisode, setDownloadingEpisode] = useState<string | null>(
     null,
   );
   const [scrubbing, setScrubbing] = useState(false);
@@ -78,6 +92,8 @@ export const EpisodesSheetStatePart = (props: EpisodesSheetProps) => {
   return {
     activeSeason,
     setActiveSeason,
+    seasons,
+    searching,
     episodes,
     isLoading,
     searchQuery,

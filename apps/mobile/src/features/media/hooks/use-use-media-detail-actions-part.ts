@@ -14,9 +14,9 @@ export const useMediaDetailActionsPart = (
   const [isPlayLoading, setIsPlayLoading] = useState(false);
   const [isDownloadLoading, setIsDownloadLoading] = useState(false);
   const [loadingDownloadEpisode, setLoadingDownloadEpisode] = useState<
-    number | null
+    string | null
   >(null);
-  const downloadEpisodeRef = useRef<number | null>(null);
+  const downloadEpisodeRef = useRef<string | null>(null);
 
   // "Watch Now" follows the season the user selected, not the last watched
   // episode from a different season.

@@ -27,7 +27,7 @@ export const StarRepoNudge = () => {
   };
 
   return (
-    <View className="mx-4 mt-2 rounded-md border border-primary/30 bg-card p-4">
+    <View className="mx-4 mt-4 mb-4 rounded-md border border-primary/30 bg-card p-4">
       <View className="flex-row items-start gap-3">
         <View className="size-10 rounded-md bg-primary/15 items-center justify-center">
           <Icon as={Star} size={20} className="text-primary fill-primary" />

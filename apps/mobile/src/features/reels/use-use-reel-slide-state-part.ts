@@ -1,17 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Share } from "react-native";
+import {
+  Animated,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Share,
+  useWindowDimensions,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { VideoRef } from "react-native-video";
-import { saveMomentFile } from "@/features/clips/save-moment";
+import { photoUri as toPhotoUri } from "@/features/moments/moment-photo-uris";
+import { saveMomentFile } from "@/features/moments/save-moment";
 import type { ReelSlideProps } from "@/features/reels/types";
 import { useReelSource } from "@/features/reels/use-reel-source";
 import { watchFullLabel } from "@/features/reels/watch-full";
 
 export const useReelSlideStatePart = (props: ReelSlideProps) => {
   const { entry, active } = props;
+  const { width: photoWidth } = useWindowDimensions();
   // The details and the actions stay above the phone's navigation bar.
   const insets = useSafeAreaInsets();
   const bottomOffset = insets.bottom + 16;
+  const photoDotsTop = insets.top + 56;
   const videoRef = useRef<VideoRef>(null);
   const isPhoto = entry.kind === "photo";
   const photoUri =
@@ -25,6 +34,7 @@ export const useReelSlideStatePart = (props: ReelSlideProps) => {
   );
   const [position, setPosition] = useState(entry.start);
   const [duration, setDuration] = useState(0);
+  const [photoIndex, setPhotoIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(Boolean(entry.path));
   // The moment reached its end: playback stops and the full-title button shows.
@@ -39,7 +49,7 @@ export const useReelSlideStatePart = (props: ReelSlideProps) => {
       await saveMomentFile(entry);
       setSaved(true);
     } catch {
-      // The source is gone or the cut failed: the moment stays in Clips.
+      // The source is gone or the cut failed: the moment stays in Moments.
     } finally {
       setSaving(false);
     }
@@ -58,12 +68,28 @@ export const useReelSlideStatePart = (props: ReelSlideProps) => {
   const total = rangeEnd != null ? rangeEnd - rangeStart : duration;
   const elapsed = Math.max(0, Math.min(position - rangeStart, total || 0));
   const fullLabel = isPhoto ? null : watchFullLabel(entry);
+  const photoUris = isPhoto
+    ? entry.photos?.length
+      ? entry.photos.map(toPhotoUri)
+      : photoUri
+        ? [photoUri]
+        : entry.poster
+          ? [entry.poster]
+          : []
+    : [];
+  const handlePhotoScrollEnd = (
+    event: NativeSyntheticEvent<NativeScrollEvent>,
+  ) => {
+    const next = Math.round(event.nativeEvent.contentOffset.x / photoWidth);
+    setPhotoIndex(Math.min(Math.max(0, next), photoUris.length - 1));
+  };
 
   // Start each showing from the moment, not from the beginning of the film.
   useEffect(() => {
     if (active) {
       setEnded(false);
       setPosition(rangeStart);
+      setPhotoIndex(0);
       videoRef.current?.seek(rangeStart);
     }
   }, [active, rangeStart]);
@@ -71,7 +97,12 @@ export const useReelSlideStatePart = (props: ReelSlideProps) => {
     bottomOffset,
     videoRef,
     isPhoto,
+    photoDotsTop,
+    photoIndex,
     photoUri,
+    photoUris,
+    photoWidth,
+    handlePhotoScrollEnd,
     uri,
     error,
     loading,

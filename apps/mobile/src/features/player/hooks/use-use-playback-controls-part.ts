@@ -24,6 +24,7 @@ export const usePlaybackControlsPart = (props: PlaybackControlsOptions) => {
     currentTimeRef,
     lastSavedTime,
     setCurrentTime,
+    setIsMediaReady,
     setPlayableDuration,
     setDuration,
     setPlaybackError,
@@ -61,6 +62,7 @@ export const usePlaybackControlsPart = (props: PlaybackControlsOptions) => {
       });
       return;
     }
+    setIsMediaReady(true);
     onPlaybackStarted?.();
   };
 
@@ -87,6 +89,7 @@ export const usePlaybackControlsPart = (props: PlaybackControlsOptions) => {
     saveProgress(currentTimeRef.current);
     if (queueItems.length > 1 && queueIndex < queueItems.length - 1) {
       const nextIndex = queueIndex + 1;
+      setIsMediaReady(false);
       setQueueIndex(nextIndex);
       setResumeMode("resume");
       setEnded(false);
@@ -107,6 +110,7 @@ export const usePlaybackControlsPart = (props: PlaybackControlsOptions) => {
     queueIndex,
     setCurrentTime,
     setEnded,
+    setIsMediaReady,
     setIsPlaying,
     setQueueIndex,
     setResumeMode,

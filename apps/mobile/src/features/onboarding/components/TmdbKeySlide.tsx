@@ -135,7 +135,7 @@ export const TmdbKeySlide = forwardRef<TmdbKeySlideHandle, TmdbKeySlideProps>(
         />
         {error && (
           <Text
-            className="text-[15px] leading-[22px] text-destructive/80"
+            className="text-[15px] leading-[22px] text-muted-foreground"
             accessibilityLiveRegion="polite"
           >
             {error}

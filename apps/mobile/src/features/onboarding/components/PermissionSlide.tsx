@@ -36,15 +36,15 @@ const PERMISSION_CONTENT: Record<
     hint: "Read the two notes above, then tap the button. Android opens this app's settings page. Turn the switch on there, then come back to Cue.",
   },
   mediaLibrary: {
-    why: "Cue saves clips, photos and screenshots to a Cue album in your photo library, so you can share them from your phone or find them in Gallery.",
+    why: "Cue saves moments, photos and screenshots to a Cue album in your photo library, so you can share them from your phone or find them in Gallery.",
     without:
-      "Without it, clips and photos stay in app storage and can't be saved to your gallery.",
+      "Without it, moments and photos stay in app storage and can't be saved to your gallery.",
     grantedLabel: "Photo library access granted",
     actionLabel: "Allow photo access",
     hint: "Read the two notes above, then tap the button. Android shows one dialog and you tap Allow.",
   },
   allFiles: {
-    why: "Cue keeps downloads, clips and backups in one Cue folder on your phone's storage, so they survive an app uninstall.",
+    why: "Cue keeps downloads, moments and backups in one Cue folder on your phone's storage, so they survive an app uninstall.",
     without:
       "Without it, Cue falls back to its private storage, and your files are removed when you uninstall the app.",
     grantedLabel: "Files access granted",

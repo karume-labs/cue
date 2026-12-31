@@ -1,8 +1,6 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
-
-import { encodeClipToken } from "@/lib/share-clip-token";
-
 import type { ShareMeta } from "@/lib/share-meta";
+import { encodeMomentToken } from "@/lib/share-moment-token";
 
 const rendered: (ShareMeta | null)[] = [];
 
@@ -85,25 +83,25 @@ describe("share card routes (part 3)", () => {
     globalThis.fetch = originalFetch;
   });
 
-  test("clip card path reads the media ids and episode from the token", async () => {
+  test("moment card path reads the media ids and episode from the token", async () => {
     apiResponses.set("/tv/702", {
-      name: "Clip Show",
+      name: "Moment Show",
       first_air_date: "2012-04-05",
       episode_run_time: [44],
       vote_average: 8.1,
       genres: [{ name: "Mystery" }],
-      overview: "Clip show overview",
-      poster_path: "/clip-show-poster.jpg",
-      backdrop_path: "/clip-show-backdrop.jpg",
+      overview: "Moment show overview",
+      poster_path: "/moment-show-poster.jpg",
+      backdrop_path: "/moment-show-backdrop.jpg",
     });
     apiResponses.set("/tv/702/season/3/episode/4", {
       runtime: 49,
       vote_average: 9,
-      overview: "Clip episode overview",
-      still_path: "/clip-episode-still.jpg",
+      overview: "Moment episode overview",
+      still_path: "/moment-episode-still.jpg",
     });
-    const token = encodeClipToken({
-      title: "Clip Title",
+    const token = encodeMomentToken({
+      title: "Moment Title",
       note: "A note",
       start: 30,
       end: 40,
@@ -115,18 +113,18 @@ describe("share card routes (part 3)", () => {
       episode: 4,
     });
 
-    const card = await requestCard(`clip/${token}`);
+    const card = await requestCard(`moment/${token}`);
 
     expect(card).toEqual({
-      n: "Clip Show · S3E4",
+      n: "Moment Show · S3E4",
       k: "tv",
       y: 2012,
       r: 9,
       d: 49,
       g: "Mystery",
-      o: "Clip episode overview",
-      p: "/clip-show-poster.jpg",
-      b: "/clip-episode-still.jpg",
+      o: "Moment episode overview",
+      p: "/moment-show-poster.jpg",
+      b: "/moment-episode-still.jpg",
     });
     expect(fetchPaths).toEqual(["/3/tv/702", "/3/tv/702/season/3/episode/4"]);
   });

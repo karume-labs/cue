@@ -3,7 +3,7 @@ import { PlayerFailoverSheet } from "@/features/player/components/PlayerFailover
 import { usePlaybackFailover } from "@/features/player/hooks/use-playback-failover";
 import type { usePlaybackSession } from "@/features/player/hooks/use-playback-session";
 import type { usePlaybackState } from "@/features/player/hooks/use-playback-state";
-import type { usePlayerClipRecording } from "@/features/player/hooks/use-player-clip-recording";
+import type { usePlayerMomentRecording } from "@/features/player/hooks/use-player-moment-recording";
 import type { PlayerRoute } from "@/features/player/hooks/use-player-route";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
@@ -14,7 +14,7 @@ interface PlayerDialogsProps {
   movie: Movie | undefined;
   state: ReturnType<typeof usePlaybackState>;
   session: ReturnType<typeof usePlaybackSession>;
-  recording: ReturnType<typeof usePlayerClipRecording>;
+  recording: ReturnType<typeof usePlayerMomentRecording>;
   onTipVisibilityChange: (visible: boolean) => void;
 }
 
@@ -55,26 +55,26 @@ export const PlayerDialogs: React.FC<PlayerDialogsProps> = ({
       />
 
       <ConfirmSheet
-        open={recording.confirmDiscardClip}
+        open={recording.confirmDiscardMoment}
         title="Discard the recording?"
         message="It has not been saved, so the marked moments are lost. The video keeps playing."
         actions={[
           {
             label: "Keep recording",
             variant: "outline",
-            onPress: () => recording.setConfirmDiscardClip(false),
+            onPress: () => recording.setConfirmDiscardMoment(false),
           },
           {
             label: "Discard",
             variant: "destructive",
             onPress: () => {
-              recording.setConfirmDiscardClip(false);
+              recording.setConfirmDiscardMoment(false);
               recording.clearMarks();
             },
           },
         ]}
         onOpenChange={(open) => {
-          if (!open) recording.setConfirmDiscardClip(false);
+          if (!open) recording.setConfirmDiscardMoment(false);
         }}
       />
 

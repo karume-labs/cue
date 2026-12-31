@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SOURCE_PICK_MODES } from "@/features/settings/components/source-pick-options";
 import { useSettings } from "@/features/settings/contexts/SettingsProvider";
+import { useSettingsSearch } from "@/features/settings/search/use-settings-search";
 import type { SourcePickMode } from "@/features/shared/store/types";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 import { useResponsive } from "@/lib/responsive";
@@ -38,6 +39,11 @@ export const FITS = [
 ] as const;
 
 export const THEMES = [
+  {
+    value: "device",
+    label: "Device",
+    hint: "Follows your phone's light or dark setting.",
+  },
   { value: "dark", label: "Dark" },
   { value: "light", label: "Light" },
 ] as const;
@@ -70,11 +76,12 @@ export const useSettingsScreenState = () => {
   const insets = useSafeAreaInsets();
   const { sideRail } = useResponsive();
   const tabScroll = useTabBarScroll();
+  const search = useSettingsSearch();
   const [subtitleOpen, setSubtitleOpen] = useState(false);
   const preferredQuality = settings.preferredQuality ?? "720p";
   const playerFit = settings.playerFit ?? "fit";
   const cuesLevel = settings.cuesLevel ?? "standard";
-  const theme = settings.theme ?? "dark";
+  const theme = settings.theme ?? "device";
   const earlierEpisodes = settings.markPreviousEpisodes ?? "ask";
   const helpersEnabled = settings.helpersEnabled !== false;
   const sourcePickMode: SourcePickMode =
@@ -93,7 +100,7 @@ export const useSettingsScreenState = () => {
   const cuesLabel =
     LEVELS.find((option) => option.value === cuesLevel)?.label ?? "Standard";
   const themeLabel =
-    THEMES.find((option) => option.value === theme)?.label ?? "Dark";
+    THEMES.find((option) => option.value === theme)?.label ?? "Device";
   const sourcePickLabel =
     SOURCE_PICK_MODES.find((option) => option.value === sourcePickMode)
       ?.label ?? "Auto pick";
@@ -120,6 +127,7 @@ export const useSettingsScreenState = () => {
     preferredQuality,
     resetHiddenCues,
     resetOnboarding,
+    search,
     setOfflineMode,
     setSubtitleOpen,
     setTipsEnabled,

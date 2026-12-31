@@ -1,20 +1,19 @@
 import { describe, expect, mock, test } from "bun:test";
 
-import type { Clip } from "@/stores/clips-store";
+import type { Moment } from "@/stores/moments-store";
 
 mock.module("react-native", () => ({
   Platform: { OS: "android" },
   Share: { share: async () => ({ action: "sharedAction" }) },
 }));
 
-const { clipShareUrl, decodeSharedClip, mediaPath, shareUrlFor } = await import(
-  "@/lib/share"
-);
+const { momentShareUrl, decodeSharedMoment, mediaPath, shareUrlFor } =
+  await import("@/lib/share");
 
-const { decodeClipToken } = await import("@/lib/share-clip-token");
+const { decodeMomentToken } = await import("@/lib/share-moment-token");
 
-const clip: Clip = {
-  id: "clip-1",
+const moment: Moment = {
+  id: "moment-1",
   mediaId: "movie:550",
   mediaType: "movie",
   tmdbId: 550,
@@ -59,38 +58,38 @@ describe("short shared links", () => {
     );
   });
 
-  test("a clip shares a short token path without the magnet", () => {
-    const link = clipShareUrl(clip);
-    expect(link.startsWith("https://cue.karume.one/clip/")).toBe(true);
+  test("a moment shares a short token path without the magnet", () => {
+    const link = momentShareUrl(moment);
+    expect(link.startsWith("https://cue.karume.one/moment/")).toBe(true);
     expect(link.length).toBeLessThan(180);
     expect(link).not.toContain("magnet");
     expect(link).not.toContain("?");
 
-    const token = link.split("/clip/")[1];
-    expect(decodeClipToken(token)).toEqual({
+    const token = link.split("/moment/")[1];
+    expect(decodeMomentToken(token)).toEqual({
       title: "Fight Club",
       note: "The first rule",
       start: 120.25,
       end: 138.5,
       mode: "stream",
-      hash: clip.hash,
+      hash: moment.hash,
       fileIndex: 2,
       mediaType: "movie",
       tmdbId: 550,
     });
 
-    const decoded = decodeSharedClip(token);
+    const decoded = decodeSharedMoment(token);
     expect(decoded?.title).toBe("Fight Club");
     expect(decoded?.start).toBe(120.25);
     expect(decoded?.end).toBe(138.5);
-    expect(decoded?.hash).toBe(clip.hash);
+    expect(decoded?.hash).toBe(moment.hash);
     expect(decoded?.magnet).toContain("magnet:?xt=urn:btih:");
-    expect(decoded?.magnet).toContain(clip.hash);
+    expect(decoded?.magnet).toContain(moment.hash);
   });
 
-  test("an episode clip keeps its show ids and range", () => {
-    const token = clipShareUrl({
-      ...clip,
+  test("an episode moment keeps its show ids and range", () => {
+    const token = momentShareUrl({
+      ...moment,
       mediaType: "tv",
       tmdbId: 1396,
       title: "Breaking Bad",
@@ -101,8 +100,8 @@ describe("short shared links", () => {
       fileIndex: undefined,
       downloadId: "tv:1396:abc",
       note: undefined,
-    }).split("/clip/")[1];
-    expect(decodeClipToken(token)).toMatchObject({
+    }).split("/moment/")[1];
+    expect(decodeMomentToken(token)).toMatchObject({
       title: "Breaking Bad",
       mediaType: "tv",
       tmdbId: 1396,
@@ -115,13 +114,13 @@ describe("short shared links", () => {
     });
   });
 
-  test("a photo clip shares a two second moment", () => {
-    const token = clipShareUrl({
-      ...clip,
+  test("a photo moment shares a two second moment", () => {
+    const token = momentShareUrl({
+      ...moment,
       kind: "photo",
       startSeconds: 42,
       endSeconds: 42,
-    }).split("/clip/")[1];
-    expect(decodeClipToken(token)).toMatchObject({ start: 42, end: 44 });
+    }).split("/moment/")[1];
+    expect(decodeMomentToken(token)).toMatchObject({ start: 42, end: 44 });
   });
 });

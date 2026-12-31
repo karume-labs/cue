@@ -13,8 +13,6 @@ interface PlayerStatusOverlaysProps {
   lastTouch: number;
   upNext: ReturnType<typeof useUpNext>;
   route: PlayerRoute;
-  imageUri?: string;
-  playerFit: string;
 }
 
 export const PlayerStatusOverlays: React.FC<PlayerStatusOverlaysProps> = ({
@@ -24,8 +22,6 @@ export const PlayerStatusOverlays: React.FC<PlayerStatusOverlaysProps> = ({
   lastTouch,
   upNext,
   route,
-  imageUri,
-  playerFit,
 }) => {
   const { nextEpisode } = upNext;
 
@@ -37,8 +33,6 @@ export const PlayerStatusOverlays: React.FC<PlayerStatusOverlaysProps> = ({
           (state.isPreparing || state.isBuffering || stalled) &&
           !cast.isCasting
         }
-        imageUri={imageUri}
-        playerFit={playerFit}
       />
 
       <PausedCredit
@@ -62,12 +56,7 @@ export const PlayerStatusOverlays: React.FC<PlayerStatusOverlaysProps> = ({
         />
       )}
 
-      <PlayerSpinnerOverlay
-        show={route.isSwitchLoading}
-        dimmed
-        imageUri={imageUri}
-        playerFit={playerFit}
-      />
+      <PlayerSpinnerOverlay show={route.isSwitchLoading} dimmed />
     </>
   );
 };

@@ -82,3 +82,56 @@ It reports the file-size backlog as warnings. Pass `--strict` to include warning
 `.agents/guardrails/` is a copy of the canonical `/mnt/p5/CODEINE/guardrails` source. After
 the source changes, re-copy `rules/`, `examples/`, `AGENTS.md` and `README.MD`, and copy the
 skill into `.agents/skills/karume-guardrails/`. Do not edit the mirror in place.
+
+## Android emulator
+
+The dedicated AVD is `expo_test` (Android 16 / API 36, x86_64, google_apis, no
+Google account) with its SDK in `/opt/android-sdk` (reproducible via
+`lite-emul8a/setup.sh`). A physical phone may also be attached, so
+always target the emulator explicitly with `-s emulator-5554` (or
+`ANDROID_SERIAL=emulator-5554`).
+
+```sh
+emu                 # normal window (host GPU)
+emu --headless      # no window, for agents/CI
+emu --safe          # fallback: software GPU if host GPU fails
+adb -s emulator-5554 emu kill
+```
+
+Wait for boot and verify rendering:
+
+```sh
+adb -s emulator-5554 wait-for-device
+until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 1; done
+adb -s emulator-5554 shell getprop ro.product.model       # sdk_gphone64_x86_64
+adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP
+adb -s emulator-5554 exec-out screencap -p > /tmp/emu_check.png
+```
+
+Run Expo against the emulator:
+
+```sh
+cd <expo-project>
+bunx expo run:android --device expo_test --all-arch   # native debug build for all ABIs
+bunx expo start                            # JS-only; press a to open Android
+```
+
+- This project contains custom native modules (MMKV, nitro, video, etc.) and no
+  `expo-dev-client` dependency in `apps/mobile/package.json`: add/build a
+  development client for emulator testing; Expo Go cannot run it. Ensure the
+  debug APK includes the native `.so` libraries for `x86_64`.
+- Expo CLI picks the first adb device; with a phone attached, `a` opens on the
+  phone even if `ANDROID_SERIAL=emulator-5554` is set. Disconnect the phone for the
+  run, or open Metro's `exp://...` URL on the emulator:
+  `adb -s emulator-5554 shell am start -a android.intent.action.VIEW -d "exp://<host>:<port>"`.
+- Keep ADB local-only: never run `adb tcpip` or bind ADB to `0.0.0.0`.
+
+Agent rules:
+
+- Read the UI hierarchy instead of guessing from screenshots:
+  `adb -s emulator-5554 shell uiautomator dump /sdcard/window.xml` then
+  `adb -s emulator-5554 shell cat /sdcard/window.xml`.
+- Give pressable/testable components stable `testID` props so they can be targeted
+  in the UI tree.
+- After a crash, blank screen, or native error, read logcat before retrying:
+  `adb -s emulator-5554 logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS" | tail -n 100`.

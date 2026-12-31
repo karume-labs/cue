@@ -29,11 +29,11 @@ export const SkeletonCard = ({ height }: SkeletonCardProps) => {
           year + rating, and the two quick-action buttons at the bottom. */}
       <View
         pointerEvents="none"
-        className="absolute top-2.5 right-2.5 size-9 rounded-md bg-background/25"
+        className="absolute top-2.5 right-2.5 size-9 rounded-md bg-foreground/10"
       />
       <View
         pointerEvents="none"
-        className="absolute top-14 right-2.5 size-9 rounded-md bg-background/25"
+        className="absolute top-14 right-2.5 size-9 rounded-md bg-foreground/10"
       />
       <View
         pointerEvents="none"
@@ -41,17 +41,17 @@ export const SkeletonCard = ({ height }: SkeletonCardProps) => {
       >
         {/* The loaded title box is 36 dp: two 18 dp lines. */}
         <View className="h-9 justify-center gap-1">
-          <View className="h-[14px] w-4/5 rounded-md bg-background/25" />
-          <View className="h-[14px] w-3/5 rounded-md bg-background/25" />
+          <View className="h-[14px] w-4/5 rounded-md bg-foreground/10" />
+          <View className="h-[14px] w-3/5 rounded-md bg-foreground/10" />
         </View>
         <View className="flex-row items-center justify-between">
-          <View className="h-[18px] w-10 rounded-md bg-background/25" />
+          <View className="h-[18px] w-10 rounded-md bg-foreground/10" />
           {/* RatingBadge: 24 dp tall, rounded-xs, about 56 dp wide. */}
-          <View className="h-6 w-14 rounded-xs bg-background/25" />
+          <View className="h-6 w-14 rounded-xs bg-foreground/10" />
         </View>
         <View className="flex-row gap-2 mt-0.5">
-          <View className="h-9 flex-1 rounded-md bg-background/25" />
-          <View className="h-9 flex-[1.5] rounded-md bg-background/25" />
+          <View className="h-9 flex-1 rounded-md bg-foreground/10" />
+          <View className="h-9 flex-[1.5] rounded-md bg-foreground/10" />
         </View>
       </View>
     </View>

@@ -7,6 +7,7 @@ export interface DownloadManager {
   bulkAction: Promise<void> | null;
   pendingStarts: Map<string, () => Promise<void>>;
   activeStarts: Set<string>;
+  offlinePaused: Set<string>;
   oneAtATime: () => boolean;
   hasRunningDownload: () => boolean;
   holdSlot(key: string, task: () => Promise<void>): Promise<void>;
@@ -20,6 +21,8 @@ export interface DownloadManager {
   queueResume(downloadId: string): void;
   enforceDownloadMode(): Promise<void>;
   ensureDaemonStarted(): Promise<void>;
+  pauseForOffline(): Promise<void>;
+  resumeAfterWifi(): Promise<void>;
   startTorrentDownload(
     movie: Movie,
     torrent: MovieTorrent,

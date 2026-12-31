@@ -2,9 +2,9 @@ import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { decodeSharedClip } from "@/lib/share";
+import { decodeSharedMoment } from "@/lib/share";
 import { useCategoriesStore } from "@/stores/categories-store";
-import { useClipsStore } from "@/stores/clips-store";
+import { useMomentsStore } from "@/stores/moments-store";
 
 export const useReelScreenStatePart = () => {
   const params = useLocalSearchParams<{
@@ -29,8 +29,8 @@ export const useReelScreenStatePart = () => {
       ? params.origin
       : null;
   const startId = typeof params.start === "string" ? params.start : undefined;
-  // A clip shared by link carries its own data. It opens first in the reel,
-  // and can be kept in the user's own clips.
+  // A moment shared by link carries its own data. It opens first in the reel,
+  // and can be kept in the user's own moments.
   const sharedRaw =
     typeof params.shared === "string"
       ? params.shared
@@ -38,7 +38,7 @@ export const useReelScreenStatePart = () => {
         ? params.shared[0]
         : undefined;
   const sharedData = useMemo(
-    () => (sharedRaw ? decodeSharedClip(sharedRaw) : null),
+    () => (sharedRaw ? decodeSharedMoment(sharedRaw) : null),
     [sharedRaw],
   );
 
@@ -47,9 +47,9 @@ export const useReelScreenStatePart = () => {
   // A player pushed over the reel pauses it and frees its video; coming back
   // resolves the source again so the reel keeps playing.
   const isFocused = useIsFocused();
-  const clips = useClipsStore((store) => store.clips);
-  const setClipLiked = useClipsStore((store) => store.setLiked);
-  const addClip = useClipsStore((store) => store.addClip);
+  const moments = useMomentsStore((store) => store.moments);
+  const setMomentLiked = useMomentsStore((store) => store.setLiked);
+  const addMoment = useMomentsStore((store) => store.addMoment);
   const categories = useCategoriesStore((store) => store.categories);
 
   const categoryNameById = useMemo(
@@ -70,9 +70,9 @@ export const useReelScreenStatePart = () => {
     height,
     insets,
     isFocused,
-    clips,
-    setClipLiked,
-    addClip,
+    moments,
+    setMomentLiked,
+    addMoment,
     categoryNameById,
   };
 };

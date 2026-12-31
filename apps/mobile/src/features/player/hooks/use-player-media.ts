@@ -14,7 +14,6 @@ interface PlayerMediaOptions {
   mediaId: string;
   downloadId?: string;
   activeSeason?: number;
-  activeEpisodeNum?: number;
 }
 
 // Resolves the movie being played. Local playback must not depend on the
@@ -29,7 +28,6 @@ export const usePlayerMedia = (options: PlayerMediaOptions) => {
     mediaId,
     downloadId,
     activeSeason,
-    activeEpisodeNum,
   } = options;
   const localDownloadMovie = useAppStore((state) =>
     isLocal && downloadId ? state.downloads[downloadId]?.movie : undefined,
@@ -59,21 +57,5 @@ export const usePlayerMedia = (options: PlayerMediaOptions) => {
 
   const movie = localMovie ?? queryMovie;
 
-  // Loading backdrop: the episode still when the episode list already holds
-  // it, else the poster, else nothing (the plain spinner).
-  const activeEpisode =
-    mediaType === "tv" && activeEpisodeNum != null && seasonEpisodes
-      ? seasonEpisodes.find(
-          (episode) => episode.episodeNumber === activeEpisodeNum,
-        )
-      : undefined;
-  const loadingImageUri =
-    activeEpisode?.stillUrl ||
-    movie?.large_cover_image ||
-    movie?.background_image ||
-    movie?.medium_cover_image ||
-    movie?.small_cover_image ||
-    undefined;
-
-  return { movie, seasonEpisodes, isQueryLoading, loadingImageUri };
+  return { movie, seasonEpisodes, isQueryLoading };
 };

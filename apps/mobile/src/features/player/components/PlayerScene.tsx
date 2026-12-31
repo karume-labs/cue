@@ -1,13 +1,15 @@
-import { View } from "react-native";
+import { useRef } from "react";
+import { Animated, View } from "react-native";
 import { PlayerInteractionStack } from "@/features/player/components/PlayerInteractionStack";
+import { PlayerLoadGate } from "@/features/player/components/PlayerLoadGate";
 import { PlayerSheetStack } from "@/features/player/components/PlayerSheetStack";
 import { PlayerSpinnerOverlay } from "@/features/player/components/PlayerSpinnerOverlay";
 import { PlayerUnavailable } from "@/features/player/components/PlayerUnavailable";
 import { PlayerVideoLayer } from "@/features/player/components/PlayerVideoLayer";
-import type { usePlayerClips } from "@/features/player/hooks/use-player-clips";
 import type { usePlayerCore } from "@/features/player/hooks/use-player-core";
 import type { usePlayerEngines } from "@/features/player/hooks/use-player-engines";
 import type { usePlayerInteractions } from "@/features/player/hooks/use-player-interactions";
+import type { usePlayerMoments } from "@/features/player/hooks/use-player-moments";
 import type { usePlayerPresentation } from "@/features/player/hooks/use-player-presentation";
 
 interface PlayerSceneProps {
@@ -15,7 +17,7 @@ interface PlayerSceneProps {
   engines: ReturnType<typeof usePlayerEngines>;
   presentation: ReturnType<typeof usePlayerPresentation>;
   interactions: ReturnType<typeof usePlayerInteractions>;
-  clips: ReturnType<typeof usePlayerClips>;
+  moments: ReturnType<typeof usePlayerMoments>;
 }
 
 export const PlayerScene: React.FC<PlayerSceneProps> = ({
@@ -23,9 +25,12 @@ export const PlayerScene: React.FC<PlayerSceneProps> = ({
   engines,
   presentation,
   interactions,
-  clips,
+  moments,
 }) => {
   const { route, orientationReady, media, state, playerFit, videoKey } = core;
+  // Shared lift: the video, controls and filmstrip all read this value, so the
+  // pull reveal moves them together at 60fps.
+  const preciseShift = useRef(new Animated.Value(0)).current;
   const { subs, cast, session } = engines;
   const { metaTitle, artist, subtitleStyle } = presentation;
   const { setLastTouch, tipVisible, handlePictureInPictureStatusChanged } =
@@ -51,12 +56,18 @@ export const PlayerScene: React.FC<PlayerSceneProps> = ({
       imageUri={media.movie?.large_cover_image}
       subtitleStyle={subtitleStyle}
       onPictureInPictureStatusChanged={handlePictureInPictureStatusChanged}
+      preciseShift={preciseShift}
     />
   );
 
   if (!orientationReady) {
     // Black until landscape, with the player still mounted for PiP.
-    return <View className="flex-1 bg-black">{videoLayer}</View>;
+    return (
+      <View className="flex-1 bg-black">
+        {videoLayer}
+        {!state.isMediaReady && <PlayerLoadGate />}
+      </View>
+    );
   }
 
   // Local playback resolves its movie from persisted state, so never block on
@@ -73,16 +84,13 @@ export const PlayerScene: React.FC<PlayerSceneProps> = ({
     return (
       <View className="flex-1 bg-black">
         {videoLayer}
-        <PlayerSpinnerOverlay
-          show
-          imageUri={media.loadingImageUri}
-          playerFit={playerFit}
-        />
+        <PlayerSpinnerOverlay show />
+        <PlayerLoadGate />
       </View>
     );
   }
 
-  const stackProps = { core, engines, presentation, interactions, clips };
+  const stackProps = { core, engines, presentation, interactions, moments };
 
   return (
     <View
@@ -90,7 +98,7 @@ export const PlayerScene: React.FC<PlayerSceneProps> = ({
       onTouchStart={() => setLastTouch(Date.now())}
     >
       {videoLayer}
-      <PlayerInteractionStack {...stackProps} />
+      <PlayerInteractionStack {...stackProps} preciseShift={preciseShift} />
       <PlayerSheetStack {...stackProps} />
     </View>
   );

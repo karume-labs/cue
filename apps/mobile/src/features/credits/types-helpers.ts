@@ -5,7 +5,7 @@ export const CREDIT_SCHEMA_VERSION = 1;
 export const CREDIT_PLACEMENTS = [
   "player_paused",
   "library_empty",
-  "clips_empty",
+  "moments_empty",
   "search_idle",
   "settings",
   "about",

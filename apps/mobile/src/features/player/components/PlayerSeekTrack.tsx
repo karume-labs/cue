@@ -37,7 +37,7 @@ export const PlayerSeekTrack: React.FC<PlayerSeekTrackProps> = ({
         }}
       />
 
-      {/* Clips above the bar, in the clip colour. */}
+      {/* Moments above the bar, in the moment colour. */}
       {trackWidth > 0 && marks.length > 0 && (
         <View
           pointerEvents="none"

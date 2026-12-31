@@ -38,15 +38,15 @@ export const OnboardingScreenContentPart3 = ({
       <FolderSelectionSlide />
 
       {/* Gallery access is explained here and asked for again
-                      when a clip is saved. */}
+                      when a moment is saved. */}
       <View className="mt-4 rounded-md border border-border/60 bg-card px-4 py-3">
         <Text className="text-[15px] leading-[22px] font-semibold text-foreground">
-          Save clips to your gallery
+          Save moments to your gallery
         </Text>
         <Text className="text-[13px] leading-[18px] text-muted-foreground">
           {galleryAllowed
-            ? "Allowed. Clips go to a Cue album."
-            : "Not allowed. You can allow it later when you save a clip."}
+            ? "Allowed. Moments go to a Cue album."
+            : "Not allowed. You can allow it later when you save a moment."}
         </Text>
       </View>
     </PageScroll>

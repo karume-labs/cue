@@ -1,11 +1,8 @@
-import { ChevronLeft } from "lucide-react-native";
 import { ScrollView, StatusBar, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BackButton } from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
-import { HelpTouchable } from "@/features/help";
-import { HELP } from "@/features/help/catalog";
 import { AboutScreenContentPart2 } from "@/features/settings/components/AboutScreenContentPart2";
 import { AboutScreenContentPart3 } from "@/features/settings/components/AboutScreenContentPart3";
 import { AboutScreenContentPart4 } from "@/features/settings/components/AboutScreenContentPart4";
@@ -17,7 +14,6 @@ import {
   sizeLabel,
   startDownload,
 } from "@/features/updates/service";
-import { router } from "@/lib/navigation";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 
 interface AboutScreenContentProps {
@@ -31,13 +27,7 @@ export const AboutScreenContent = ({ state }: AboutScreenContentProps) => {
       <StatusBar translucent backgroundColor="transparent" />
       <SafeAreaView edges={["top", "left", "right"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <HelpTouchable
-            help={HELP.back}
-            onPress={() => router.back()}
-            className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
-          >
-            <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </HelpTouchable>
+          <BackButton />
           <Text variant="title" className="text-foreground">
             About
           </Text>

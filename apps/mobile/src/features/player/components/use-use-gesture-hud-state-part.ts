@@ -1,9 +1,7 @@
-import * as Brightness from "expo-brightness";
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef } from "react";
 import { Animated, Easing } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { VolumeManager } from "react-native-volume-manager";
 import {
   clamp,
   DIM_PERCENT,
@@ -14,9 +12,10 @@ import {
   TRACK_HEIGHT,
 } from "@/features/player/components/gesture-hud-state-values";
 import {
-  markPlayerBrightnessChanged,
-  markPlayerVolumeChanged,
-} from "@/features/player/lib/player-system-levels";
+  setPlayerBrightnessPercent,
+  setPlayerVolumePercent,
+} from "@/features/player/lib/player-boost";
+import { MAX_BOOST_PERCENT } from "@/features/player/lib/player-boost-values";
 import { useThemeColors } from "@/lib/use-theme-colors";
 
 export const useGestureHudStatePart = (props: GestureHudProps) => {
@@ -38,11 +37,9 @@ export const useGestureHudStatePart = (props: GestureHudProps) => {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const isBrightness = side === "brightness";
-  const max = isBrightness ? 100 : 200;
+  const max = MAX_BOOST_PERCENT;
   const clampedPercent = clamp(percent, 0, max);
-  const primaryHeight = (Math.min(clampedPercent, 100) / max) * TRACK_HEIGHT;
-  const boostHeight = Math.max(0, (clampedPercent - 100) / max) * TRACK_HEIGHT;
-  const fillHeight = primaryHeight + boostHeight;
+  const fillHeight = (clampedPercent / max) * TRACK_HEIGHT;
   const knobBottom = clamp(
     fillHeight - KNOB_SIZE / 2,
     0,
@@ -75,17 +72,8 @@ export const useGestureHudStatePart = (props: GestureHudProps) => {
   }, [visible, anim]);
 
   const applyLevel = (value: number) => {
-    const native = value / 100;
-    if (isBrightness) {
-      const level = Math.min(1, native);
-      markPlayerBrightnessChanged(level);
-      Brightness.setBrightnessAsync(level).catch(() => {});
-    } else {
-      markPlayerVolumeChanged();
-      // Values over 1 ask the device for volume boost; a device that cannot
-      // do it clamps silently.
-      VolumeManager.setVolume(native).catch(() => {});
-    }
+    if (isBrightness) setPlayerBrightnessPercent(value);
+    else setPlayerVolumePercent(value);
   };
 
   const handleInteraction = (y: number) => {
@@ -105,7 +93,7 @@ export const useGestureHudStatePart = (props: GestureHudProps) => {
       savedRef.current = null;
       onPercentChange?.(saved);
       applyLevel(saved);
-      onAnnounce?.(isBrightness ? "Brightness restored." : "Sound restored.");
+      onAnnounce?.(isBrightness ? "Undimmed." : "Unmuted.");
     } else {
       savedRef.current = {
         side,
@@ -114,7 +102,7 @@ export const useGestureHudStatePart = (props: GestureHudProps) => {
       const low = isBrightness ? DIM_PERCENT : 0;
       onPercentChange?.(low);
       applyLevel(low);
-      onAnnounce?.(isBrightness ? "Screen dimmed." : "Sound muted.");
+      onAnnounce?.(isBrightness ? "Dimmed." : "Muted.");
     }
     onRequestHide?.();
   };
@@ -123,8 +111,7 @@ export const useGestureHudStatePart = (props: GestureHudProps) => {
     colors,
     insets,
     isBrightness,
-    primaryHeight,
-    boostHeight,
+    fillHeight,
     knobBottom,
     LevelIcon,
     isMutedOrDim,

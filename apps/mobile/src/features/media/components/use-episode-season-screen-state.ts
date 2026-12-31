@@ -1,3 +1,7 @@
+import {
+  episodeKeyOf,
+  episodeSeasonOf,
+} from "@/features/media/components/season-episode-helpers";
 import { useEpisodeSeasonScreenStatePart } from "@/features/media/components/use-use-episode-season-screen-state-part";
 import {
   findFileForEpisode,
@@ -29,10 +33,12 @@ export const useEpisodeSeasonScreenState = () => {
     useEpisodeSeasonScreenStatePartResult;
   const { setEpisodeCount, getScrollY, scrollToY } =
     useEpisodeSeasonScreenStatePartResult;
+  const { listLoading, searching } = useEpisodeSeasonScreenStatePartResult;
   const handlePlay = async (episode: TvEpisode) => {
     if (!movie) return;
     if (!hasAired(episode.airDate)) return;
-    const seasonNum = episode.seasonNumber ?? season;
+    const seasonNum = episodeSeasonOf(episode, season);
+    const loadingKey = episodeKeyOf(episode, season);
 
     const local = findLocalEpisodeDownload(
       movie,
@@ -51,7 +57,7 @@ export const useEpisodeSeasonScreenState = () => {
     }
 
     if (packHash) {
-      setLoadingEpisode(episode.episodeNumber);
+      setLoadingEpisode(loadingKey);
       try {
         await ensureTorrentDaemon();
         const torrent: MovieTorrent = {
@@ -67,10 +73,14 @@ export const useEpisodeSeasonScreenState = () => {
           date_uploaded: "",
           date_uploaded_unix: 0,
           kind: "season",
-          season,
+          season: seasonNum,
         };
         const files = await probeTorrentFiles(torrent, movie.title);
-        const file = findFileForEpisode(files, season, episode.episodeNumber);
+        const file = findFileForEpisode(
+          files,
+          seasonNum,
+          episode.episodeNumber,
+        );
         if (file) {
           const magnet =
             torrent.magnet ?? magnetFromHash(torrent.hash, movie.title);
@@ -79,7 +89,7 @@ export const useEpisodeSeasonScreenState = () => {
             magnet,
             hash: torrent.hash,
             fileIndex: file.index,
-            season,
+            season: seasonNum,
             episode: episode.episodeNumber,
           });
           return;
@@ -93,8 +103,7 @@ export const useEpisodeSeasonScreenState = () => {
 
     await playEpisode(movie, seasonNum, episode.episodeNumber, {
       preferredQuality,
-      onLoading: (loading) =>
-        setLoadingEpisode(loading ? episode.episodeNumber : null),
+      onLoading: (loading) => setLoadingEpisode(loading ? loadingKey : null),
     });
   };
   return {
@@ -106,11 +115,13 @@ export const useEpisodeSeasonScreenState = () => {
     insets,
     isError,
     isLoading,
+    listLoading,
     loadingEpisode,
     movie,
     scrollRef,
     scrollToY,
     scrollY,
+    searching,
     searchQuery,
     season,
     setEpisodeCount,

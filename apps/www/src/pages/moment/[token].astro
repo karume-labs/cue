@@ -1,0 +1,30 @@
+---
+import OpenLinkPage from "@/components/OpenLinkPage.astro";
+import { momentShareRoute, shareAssetUrl } from "@/lib/share-preview";
+import { fetchMediaMeta } from "@/lib/tmdb-meta";
+
+// A shared moment link is /moment/<compact token>. The token holds the moment
+// range, title, note and media ids; the preview art and details come from TMDB.
+export const prerender = false;
+
+const route = momentShareRoute(Astro.params.token);
+const meta =
+  route.payload?.mediaType && route.payload.tmdbId
+    ? await fetchMediaMeta(route.payload.mediaType, route.payload.tmdbId, {
+        season: route.payload.season,
+        episode: route.payload.episode,
+      })
+    : null;
+const image = shareAssetUrl(route.imagePath);
+const canonical = shareAssetUrl(route.canonicalPath);
+---
+
+<OpenLinkPage
+  meta={meta}
+  moment={route.moment}
+  deepLink={route.deepLink}
+  valid={route.valid}
+  image={image}
+  canonical={canonical}
+  invalidMessage={route.invalidMessage}
+/>

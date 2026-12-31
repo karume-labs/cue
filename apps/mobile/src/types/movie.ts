@@ -55,6 +55,8 @@ export interface Movie {
   rating: number; // 0–10
   runtime: number; // minutes (movie runtime / avg episode runtime for TV)
   genres: string[];
+  /** TMDB keywords, when the detail record has them. */
+  keywords?: string[];
   summary: string;
   description_full: string;
   language: string;

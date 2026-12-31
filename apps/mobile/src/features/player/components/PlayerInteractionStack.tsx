@@ -1,22 +1,26 @@
+import type { Animated } from "react-native";
 import { PlayerCastDeviceSheet } from "@/features/player/components/PlayerCastDeviceSheet";
 import { PlayerCastLayer } from "@/features/player/components/PlayerCastLayer";
 import { PlayerControlsLayer } from "@/features/player/components/PlayerControlsLayer";
 import { PlayerGestureHud } from "@/features/player/components/PlayerGestureHud";
 import { PlayerGestureLayer } from "@/features/player/components/PlayerGestureLayer";
+import { PlayerLoadGate } from "@/features/player/components/PlayerLoadGate";
 import { PlayerStatusNote } from "@/features/player/components/PlayerStatusNote";
 import { PlayerStatusOverlays } from "@/features/player/components/PlayerStatusOverlays";
-import type { usePlayerClips } from "@/features/player/hooks/use-player-clips";
 import type { usePlayerCore } from "@/features/player/hooks/use-player-core";
 import type { usePlayerEngines } from "@/features/player/hooks/use-player-engines";
 import type { usePlayerInteractions } from "@/features/player/hooks/use-player-interactions";
+import type { usePlayerMoments } from "@/features/player/hooks/use-player-moments";
 import type { usePlayerPresentation } from "@/features/player/hooks/use-player-presentation";
+import { toast } from "@/features/shared/store/toast-store";
 
 interface PlayerInteractionStackProps {
   core: ReturnType<typeof usePlayerCore>;
   engines: ReturnType<typeof usePlayerEngines>;
   presentation: ReturnType<typeof usePlayerPresentation>;
   interactions: ReturnType<typeof usePlayerInteractions>;
-  clips: ReturnType<typeof usePlayerClips>;
+  moments: ReturnType<typeof usePlayerMoments>;
+  preciseShift?: Animated.Value;
 }
 
 export const PlayerInteractionStack: React.FC<PlayerInteractionStackProps> = ({
@@ -24,7 +28,8 @@ export const PlayerInteractionStack: React.FC<PlayerInteractionStackProps> = ({
   engines,
   presentation,
   interactions,
-  clips,
+  moments,
+  preciseShift,
 }) => {
   const { route, colors, state, controls, hudRef, playerNote } = core;
   const { playerFit, updateSettings } = core;
@@ -33,14 +38,28 @@ export const PlayerInteractionStack: React.FC<PlayerInteractionStackProps> = ({
   const {
     subtitleSheetRef,
     castSheetRef,
-    clipSheetRef,
+    momentSheetRef,
     locked,
     setLocked,
     lastTouch,
     openReels,
     handleSeek,
   } = interactions;
-  const { recording, stalled, timelineMarks } = clips;
+  const { recording, stalled, timelineMarks } = moments;
+  const playerLocked =
+    state.isPreparing || route.isSwitchLoading || !state.isMediaReady;
+  const applyLock = (next: boolean) => {
+    setLocked(next);
+    controls.interactControls();
+    toast(
+      next ? "Controls locked" : "Controls unlocked",
+      next ? "warning" : "info",
+      {
+        label: next ? "Tap to unlock" : "Tap to lock",
+        onPress: () => applyLock(!next),
+      },
+    );
+  };
 
   return (
     <>
@@ -69,8 +88,6 @@ export const PlayerInteractionStack: React.FC<PlayerInteractionStackProps> = ({
         lastTouch={lastTouch}
         upNext={upNext}
         route={route}
-        imageUri={core.media.loadingImageUri}
-        playerFit={core.playerFit}
       />
 
       <PlayerGestureLayer
@@ -79,6 +96,7 @@ export const PlayerInteractionStack: React.FC<PlayerInteractionStackProps> = ({
         session={session}
         seeks={seeks}
         locked={locked}
+        onLockedTap={() => applyLock(true)}
         playerFit={playerFit}
         updateSettings={updateSettings}
         playerNote={playerNote}
@@ -95,10 +113,8 @@ export const PlayerInteractionStack: React.FC<PlayerInteractionStackProps> = ({
         playerFit={playerFit}
         showCast={canCast}
         canOpenEpisodes={route.mediaType === "tv"}
-        onLockToggle={() => {
-          setLocked((value) => !value);
-          controls.interactControls();
-        }}
+        loading={playerLocked}
+        onLockToggle={() => applyLock(!locked)}
         onSeek={handleSeek}
         onToggleResize={() => {
           const next = playerFit === "fill" ? "fit" : "fill";
@@ -108,9 +124,9 @@ export const PlayerInteractionStack: React.FC<PlayerInteractionStackProps> = ({
           state.setIsPlaying(false);
           subtitleSheetRef.current?.present();
         }}
-        onClip={() => {
+        onMoment={() => {
           recording.startNew(state.currentTime);
-          clipSheetRef.current?.present();
+          momentSheetRef.current?.present();
         }}
         onOpenEpisodes={() => {
           state.setIsPlaying(false);
@@ -118,7 +134,10 @@ export const PlayerInteractionStack: React.FC<PlayerInteractionStackProps> = ({
         }}
         onOpenReels={openReels}
         onOpenCast={() => castSheetRef.current?.present()}
+        preciseShift={preciseShift}
       />
+
+      {playerLocked && <PlayerLoadGate />}
 
       <PlayerCastDeviceSheet
         sheetRef={castSheetRef}

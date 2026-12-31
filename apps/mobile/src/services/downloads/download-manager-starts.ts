@@ -14,6 +14,7 @@ export const startTorrentDownload = async (
 ) => {
   const key = downloadKey(movie, torrent, opts?.fileIndex);
   const magnet = torrent.magnet ?? magnetFromHash(torrent.hash, movie.title);
+  manager.offlinePaused.delete(key);
 
   // Optimistic: the download row appears as queued before the daemon is
   // asked to start, so tapping Download gives feedback at once.
@@ -57,6 +58,7 @@ export const startTorrentFilesDownload = async (
   // Optimistic rows first; the daemon call follows.
   for (const file of files) {
     const key = downloadKey(movie, torrent, file.index);
+    manager.offlinePaused.delete(key);
     useAppStore.getState().updateDownloadState(key, {
       id: key,
       movie: { ...movie, torrents: [torrent] },

@@ -9,12 +9,13 @@ import { runMonthlyCuesResetIfDue } from "@/features/cues/monthly-reset";
 import { useRootLayoutStatePart2 } from "@/features/shared/components/use-root-layout-state-part-2";
 import { router } from "@/lib/navigation";
 import { runStartupBackups } from "@/services/background-tasks";
-import { cleanupOrphanClipFiles } from "@/services/clips/clip-service";
 import { DownloadService } from "@/services/downloads/download-manager";
+import { watchDownloadNetwork } from "@/services/downloads/download-network-watch";
+import { cleanupOrphanMomentFiles } from "@/services/moments/moment-service";
 import { measureThroughput } from "@/services/network/throughput";
 import { NOTIFICATION_ROUTE_KEY } from "@/services/notification-service";
 import { StreamService } from "@/services/stream-service";
-import { useClipsStore } from "@/stores/clips-store";
+import { useMomentsStore } from "@/stores/moments-store";
 
 export const useRootLayoutStatePart3 = () => {
   const useRootLayoutStatePart2Result = useRootLayoutStatePart2();
@@ -31,9 +32,10 @@ export const useRootLayoutStatePart3 = () => {
     // Clear files left behind by a stream that was cut off by a crash or a
     // swipe-away. Nothing else runs this, so the files would stay forever.
     StreamService.cleanupOrphanedStreamData();
-    // Drop clip, photo and frame files that old deletes left behind.
-    cleanupOrphanClipFiles(useClipsStore.getState().clips);
+    // Drop moment, photo and frame files that old deletes left behind.
+    cleanupOrphanMomentFiles(useMomentsStore.getState().moments);
     void measureThroughput();
+    const stopNetworkWatch = watchDownloadNetwork(DownloadService);
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
         runMonthlyCuesResetIfDue();
@@ -44,7 +46,10 @@ export const useRootLayoutStatePart3 = () => {
         void measureThroughput();
       }
     });
-    return () => subscription.remove();
+    return () => {
+      subscription.remove();
+      stopNetworkWatch();
+    };
   }, []);
 
   // Tapping a notification navigates to the route it carried (e.g. the media

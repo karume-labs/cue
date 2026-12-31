@@ -4,10 +4,12 @@ import { PlayerSeekBar } from "@/features/player/components/PlayerSeekBar";
 import { PlayerTimeRow } from "@/features/player/components/PlayerTimeRow";
 import type { PlayerControlsProps } from "@/features/player/components/player-controls-types";
 import type { usePlayerScrubState } from "@/features/player/hooks/use-player-scrub-state";
+import type { usePreciseSeek } from "@/features/player/hooks/use-precise-seek";
 
 interface PlayerBottomBarProps {
   controls: PlayerControlsProps;
   scrub: ReturnType<typeof usePlayerScrubState>;
+  precise: ReturnType<typeof usePreciseSeek>;
   showRemaining: boolean;
   onToggleShowRemaining: () => void;
 }
@@ -15,6 +17,7 @@ interface PlayerBottomBarProps {
 export const PlayerBottomBar: React.FC<PlayerBottomBarProps> = ({
   controls,
   scrub,
+  precise,
   showRemaining,
   onToggleShowRemaining,
 }) => {
@@ -32,8 +35,9 @@ export const PlayerBottomBar: React.FC<PlayerBottomBarProps> = ({
         scrub={scrub}
         showRemaining={showRemaining}
         onToggleShowRemaining={onToggleShowRemaining}
+        onPreciseSeek={precise.openManual}
       />
-      <PlayerSeekBar controls={controls} scrub={scrub} />
+      <PlayerSeekBar controls={controls} scrub={scrub} precise={precise} />
     </View>
   );
 };

@@ -12,8 +12,10 @@ import { DarkTheme, DefaultTheme } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState, BackHandler } from "react-native";
+import { useUniwind } from "uniwind";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 import { useUpdatesStore } from "@/features/updates/store";
+import { applyAppTheme } from "@/lib/app-theme";
 import { closeTopSheet } from "@/lib/sheet-back";
 import { useThemeColors } from "@/lib/use-theme-colors";
 import { scheduleWidgetSync } from "@/services/widgets/widget-sync";
@@ -73,7 +75,13 @@ export const useRootLayoutStatePart = () => {
   // The launch gate owns the screen while a hard block or a launch prompt is
   // open. The screens stay unmounted until the user updates or skips.
   const pendingLaunchGate = launchPrompt || (launchBlocked && hardBlocked);
-  const theme = useAppStore((state) => state.settings.theme ?? "dark");
+  const storedTheme = useAppStore((state) => state.settings.theme ?? "device");
+  // The resolved theme follows the phone in Device mode, so the navigation
+  // theme and status bar always match the colors on screen.
+  const { theme } = useUniwind();
+  useEffect(() => {
+    applyAppTheme(storedTheme);
+  }, [storedTheme]);
 
   const creditsEnabled = useAppStore(
     (state) => state.settings.creditsEnabled ?? true,

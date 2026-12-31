@@ -12,22 +12,22 @@ export const helpCatalogPart5 = {
     "Stops every stream this reel opened and goes back to the screen before it. The same cleanup runs when you use the back gesture.",
   ),
   reelShare: help(
-    "Share this clip",
-    "Opens the system share sheet with this clip's title, note and Cue web link. Shown only when the clip has a share link.",
+    "Share this moment",
+    "Opens the system share sheet with this moment's title, note and Cue web link. Shown only when the moment has a share link.",
   ),
   reelLike: (liked: boolean) =>
     help(
       liked ? "Remove from liked" : "Like this moment",
       liked
-        ? "Removes this moment from your liked clips and turns the heart white. A double tap does nothing to a moment that is already liked."
-        : "Adds this moment to your liked clips and fills the heart. Double-tapping the video also likes it.",
+        ? "Removes this moment from your liked moments and turns the heart white. A double tap does nothing to a moment that is already liked."
+        : "Adds this moment to your liked moments and fills the heart. Double-tapping the video also likes it.",
     ),
   reelSave: (saved: boolean) =>
     help(
-      saved ? "Clip saved" : "Save the clip",
+      saved ? "Moment saved" : "Save the moment",
       saved
-        ? "This moment is already saved from the reel. The button is disabled and shows a tick."
-        : "Saves this moment to your device gallery and keeps it in Clips. The button spins while Cue cuts the clip, then shows a tick.",
+        ? "This moment is already saved from the reel. The button is disabled and shows the download icon."
+        : "Saves this moment to your device gallery and keeps it in Moments. The button spins while Cue cuts the moment, then shows the download icon again.",
     ),
   reelOpenPlayer: help(
     "Open in the player",
@@ -35,7 +35,7 @@ export const helpCatalogPart5 = {
   ),
   reelWatchFull: help(
     "Watch the full title",
-    "Shown when a clip ends. Opens the whole movie or episode in the player, or its title page when the clip has no source, so you can watch all of it instead of only this moment.",
+    "Shown when a moment ends. Opens the whole movie or episode in the player, or its title page when the moment has no source, so you can watch all of it instead of only this moment.",
   ),
 
   // Subtitles and photo editor
@@ -90,6 +90,32 @@ export const helpCatalogPart5 = {
   photoMoveUp: help(
     "Move subtitles up",
     "Moves the subtitle text on this photo 5% higher from the bottom edge. The highest it can go is 80% from the bottom.",
+  ),
+
+  // Full screen photo viewer
+  photoViewerExit: help(
+    "Exit full screen",
+    "Leaves the full screen photo view and returns to the screen before it, for example the reel or the title page. Tap the photo to hide or show the controls.",
+  ),
+  photoViewerDownload: help(
+    "Download photo",
+    "Saves the photo you are viewing to your phone gallery. A remote poster downloads first; a local photo is copied to the gallery.",
+  ),
+  reelPeep: help(
+    "View photo full screen",
+    "Opens the photo in the full screen viewer. Swipe between carousel photos, pinch or double tap to zoom, and tap once to hide or show the controls.",
+  ),
+  carouselAdd: help(
+    "Add to carousel",
+    "Saves this shot into the carousel you are building. Close the sheet, seek to the next frame, and take another screenshot. Finish the carousel from the bar at the top.",
+  ),
+  carouselFinish: help(
+    "Finish carousel",
+    "Saves all the shots in this carousel as one photo entry. Open it in the reel to swipe through the photos or view them full screen.",
+  ),
+  carouselDiscard: help(
+    "Discard carousel",
+    "Removes every shot in the carousel you are building. Photos already saved to your gallery stay there.",
   ),
 
   // Offline notice

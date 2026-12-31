@@ -1,8 +1,8 @@
 import { RecordingPill } from "@/features/player/components/RecordingPill";
-import type { usePlayerClipRecording } from "@/features/player/hooks/use-player-clip-recording";
+import type { usePlayerMomentRecording } from "@/features/player/hooks/use-player-moment-recording";
 
 interface RecordingPillLayerProps {
-  recording: ReturnType<typeof usePlayerClipRecording>;
+  recording: ReturnType<typeof usePlayerMomentRecording>;
   currentTime: number;
   duration: number;
   isPlaying: boolean;
@@ -22,8 +22,8 @@ export const RecordingPillLayer: React.FC<RecordingPillLayerProps> = ({
   onStop,
   onDiscard,
 }) => {
-  if (!recording.clipMinimised || recording.clipStart == null) return null;
-  const startAt = recording.clipStart;
+  if (!recording.momentMinimised || recording.momentStart == null) return null;
+  const startAt = recording.momentStart;
 
   return (
     <RecordingPill

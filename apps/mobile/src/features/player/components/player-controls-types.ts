@@ -10,6 +10,8 @@ export interface PlayerControlsProps {
   duration: number;
   playableDuration: number;
   showControls: boolean;
+  /** True while the media loads: the controls show but ignore touches. */
+  loading?: boolean;
   rate: number;
   onPlayPause: () => void;
   onReplay: () => void;
@@ -17,8 +19,8 @@ export interface PlayerControlsProps {
   onSeek: (time: number) => void;
   onBack: () => void;
   onOpenSubtitles: () => void;
-  /** Starts clip mode at the current position (G1). */
-  onClip?: () => void;
+  /** Starts moment mode at the current position (G1). */
+  onMoment?: () => void;
   onOpenEpisodes?: () => void;
   /** Switches to the reels view (or back to the reel it was opened from). */
   onOpenReels?: () => void;
@@ -30,7 +32,7 @@ export interface PlayerControlsProps {
   /** True when the video fills the screen and crops the edges. */
   isFill?: boolean;
   onToggleResize?: () => void;
-  /** Clips drawn on the seek bar. */
+  /** Moments drawn on the seek bar. */
   marks?: TimelineMark[];
   /** True when taps and gestures are locked. */
   locked?: boolean;
@@ -44,4 +46,6 @@ export interface PlayerControlsProps {
   seekDirection?: SeekDirection;
   seekPillAnim?: Animated.Value;
   seekPillProgress?: Animated.Value;
+  /** Shared lift for the video and timeline while precise seek is open. */
+  preciseShift?: Animated.Value;
 }

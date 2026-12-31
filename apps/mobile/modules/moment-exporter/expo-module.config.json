@@ -1,0 +1,7 @@
+{
+  "name": "MomentExporter",
+  "platforms": ["android"],
+  "android": {
+    "modules": ["expo.modules.momentexporter.MomentExporterModule"]
+  }
+}

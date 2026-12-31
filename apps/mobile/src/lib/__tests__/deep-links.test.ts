@@ -58,7 +58,7 @@ describe("deepLinkRoute", () => {
     });
   });
 
-  test("a shared clip link with a timeframe opens the reels view", () => {
+  test("a shared moment link with a timeframe opens the reels view", () => {
     const token = "abc+123/xyz=";
     expect(
       deepLinkRoute(`cue://reel?shared=${encodeURIComponent(token)}`),
@@ -66,9 +66,9 @@ describe("deepLinkRoute", () => {
       pathname: "/reel",
       params: { shared: token },
     });
-    expect(deepLinkRoute("cue://reel?start=clip-1")).toEqual({
+    expect(deepLinkRoute("cue://reel?start=moment-1")).toEqual({
       pathname: "/reel",
-      params: { start: "clip-1" },
+      params: { start: "moment-1" },
     });
   });
 

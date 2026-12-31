@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, Heart, Plus } from "lucide-react-native";
+import { ChevronLeft, Heart, Plus } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
@@ -48,7 +48,7 @@ export const ReelScreenContentPart2 = ({
         </HelpTouchable>
         <View className="flex-1 flex-row items-center" style={{ gap: 6 }}>
           <Text className="text-[13px] leading-[18px] font-semibold text-white">
-            Clips
+            Moments
           </Text>
           {likedOnly && (
             <Icon
@@ -72,7 +72,7 @@ export const ReelScreenContentPart2 = ({
         </Text>
       </View>
 
-      {sharedData && current?.id === "shared-clip" && (
+      {sharedData && current?.id === "shared-moment" && (
         <View
           className="absolute left-0 right-0 items-center px-4"
           style={{ top: insets.top + 60 }}
@@ -83,7 +83,7 @@ export const ReelScreenContentPart2 = ({
             disabled={sharedAdded}
             accessibilityRole="button"
             accessibilityLabel={
-              sharedAdded ? "Added to your clips" : "Add to my clips"
+              sharedAdded ? "Added to your moments" : "Add to my moments"
             }
             className={`flex-row items-center rounded-md px-4 h-10 ${
               sharedAdded ? "bg-black/60" : "bg-primary"
@@ -95,10 +95,10 @@ export const ReelScreenContentPart2 = ({
                 sharedAdded ? "text-white" : "text-primary-foreground"
               }`}
             >
-              {sharedAdded ? "Added to your clips" : "Add to my clips"}
+              {sharedAdded ? "Added to your moments" : "Add to my moments"}
             </Text>
             <Icon
-              as={sharedAdded ? Check : Plus}
+              as={Plus}
               size={16}
               className={sharedAdded ? "text-white" : "text-primary-foreground"}
             />

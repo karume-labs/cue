@@ -44,7 +44,8 @@ export const useMediaDetailActionsPart2 = (
     await playEpisode(movie, season, episode, {
       preferredQuality,
       resume,
-      onLoading: (loading) => setLoadingEpisode(loading ? episode : null),
+      onLoading: (loading) =>
+        setLoadingEpisode(loading ? `${season}:${episode}` : null),
     });
   };
 
@@ -88,7 +89,9 @@ export const useMediaDetailActionsPart2 = (
         preferredQuality,
         resume: savedTimeFor(target.season, target.episode) > 0,
         onLoading: (loading) =>
-          setLoadingEpisode(loading ? target.episode : null),
+          setLoadingEpisode(
+            loading ? `${target.season}:${target.episode}` : null,
+          ),
       });
     } finally {
       setIsPlayLoading(false);

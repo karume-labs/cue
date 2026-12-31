@@ -1,5 +1,5 @@
-// Marks drawn on the player seek bar: one per clip of this episode, above the
-// bar in the clip colour. A clip always has a length, so every mark has one.
+// Marks drawn on the player seek bar: one per moment of this episode, above the
+// bar in the moment colour. A moment always has a length, so every mark has one.
 
 export interface TimelineMark {
   start: number;
@@ -17,16 +17,16 @@ const safe = (value: number) =>
 // Keeps only the marks that are inside the video, and cuts the ones that run
 // past the end. A starting point at or after the end is dropped.
 export const buildTimelineMarks = (params: {
-  clips: MarkInput[];
+  moments: MarkInput[];
   duration: number;
 }): TimelineMark[] => {
-  const { clips, duration } = params;
+  const { moments, duration } = params;
   if (!(duration > 0)) return [];
   const marks: TimelineMark[] = [];
-  for (const clip of clips) {
-    const start = safe(clip.start);
+  for (const moment of moments) {
+    const start = safe(moment.start);
     if (start >= duration) continue;
-    const end = Math.min(duration, Math.max(start, safe(clip.end ?? start)));
+    const end = Math.min(duration, Math.max(start, safe(moment.end ?? start)));
     marks.push({ start, end });
   }
   return marks;

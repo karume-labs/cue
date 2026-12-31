@@ -19,13 +19,13 @@ export const MediaDetailSkeletonContentPart3 = ({
       <HelpTouchable
         help={HELP.back}
         onPress={() => router.back()}
-        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
+        className="absolute left-4 size-10 bg-black/45 items-center justify-center rounded-md border border-white/15"
         style={{ top: insets.top + 12, zIndex: 10 }}
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel="Go back"
       >
-        <Icon as={ChevronLeft} size={20} className="text-foreground" />
+        <Icon as={ChevronLeft} size={20} className="text-white" />
       </HelpTouchable>
 
       {/* Same slots as the loaded share, bookmark and like buttons. */}
@@ -34,15 +34,15 @@ export const MediaDetailSkeletonContentPart3 = ({
         className="absolute right-4 flex-row items-center gap-2"
         style={{ top: insets.top + 12, zIndex: 10 }}
       >
-        <View className="size-10 items-center justify-center rounded-md border bg-background/40 border-border/10">
-          <Icon as={Share2} size={20} className="text-foreground" />
+        <View className="size-10 items-center justify-center rounded-md border bg-black/45 border-white/15">
+          <Icon as={Share2} size={20} className="text-white" />
         </View>
         <View className="flex-row items-center gap-2">
-          <View className="size-10 items-center justify-center rounded-md border bg-background/40 border-border/10">
-            <Icon as={Bookmark} size={20} className="text-foreground" />
+          <View className="size-10 items-center justify-center rounded-md border bg-black/45 border-white/15">
+            <Icon as={Bookmark} size={20} className="text-white" />
           </View>
-          <View className="size-10 items-center justify-center rounded-md border bg-background/40 border-border/10">
-            <Icon as={Heart} size={20} className="text-foreground" />
+          <View className="size-10 items-center justify-center rounded-md border bg-black/45 border-white/15">
+            <Icon as={Heart} size={20} className="text-white" />
           </View>
         </View>
       </View>

@@ -4,7 +4,7 @@ import { useReelScreenState } from "@/features/reels/components/use-reel-screen-
 import { hardwareBack } from "@/lib/navigation";
 import { useModalBack } from "@/lib/use-modal-back";
 
-// The clips the user kept, one moment per page, the way a short video app
+// The moments the user kept, one moment per page, the way a short video app
 // shows them: swipe up for the next one, tap to pause, double tap to like.
 // The same moment opens in the full player from the button at the right.
 const ReelScreen = () => {

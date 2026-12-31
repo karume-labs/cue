@@ -20,7 +20,7 @@ You are solely responsible for:
   servers you add, and for having the legal right to access the content they
   point to;
 - complying with the copyright and other laws that apply where you live;
-- any content you download, stream, clip, export or share using the app.
+- any content you download, stream, save as a moment, export or share using the app.
 
 Cue has no way to check what a source contains and does not do so. If you do not
 have the right to a piece of content, do not use the app to access it.
@@ -57,7 +57,7 @@ app, which is zero.
 
 ## 7. Your content and your device
 
-You keep all rights to your own clips, notes and files. You are responsible for
+You keep all rights to your own moments, notes and files. You are responsible for
 backing up anything you want to keep: the app stores data on your device and
 removing it removes that data.
 

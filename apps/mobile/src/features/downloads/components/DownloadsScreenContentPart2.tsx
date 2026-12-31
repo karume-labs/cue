@@ -7,7 +7,6 @@ import { ToggleDownloadStatus } from "@/features/downloads/components/ToggleDown
 import type { useDownloadsScreenState } from "@/features/downloads/components/use-downloads-screen-state";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
-import { notifyOpening } from "@/lib/navigation-toast";
 
 interface DownloadsScreenContentPart2Props {
   state: ReturnType<typeof useDownloadsScreenState>;
@@ -38,9 +37,6 @@ export const DownloadsScreenContentPart2 = ({
             const next = value === "completed" ? 1 : 0;
             if (next === index) return;
             setIndex(next);
-            notifyOpening(
-              next === 1 ? "Completed Downloads" : "Active Downloads",
-            );
           }}
           className="w-full"
         >

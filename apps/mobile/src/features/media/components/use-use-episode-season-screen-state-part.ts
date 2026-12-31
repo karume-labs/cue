@@ -11,6 +11,11 @@ import type {
   SeasonEpisodesSectionHandle,
   SortKey,
 } from "@/features/media/components/SeasonEpisodesSection";
+import { useAllSeasonEpisodes } from "@/features/media/hooks/use-all-season-episodes";
+import {
+  seasonsWith,
+  showSeasonNumbers,
+} from "@/features/media/utils/show-seasons";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 import type { MediaType } from "@/types/movie";
 
@@ -48,17 +53,24 @@ export const useEpisodeSeasonScreenStatePart = () => {
   }, [rawMagnet]);
 
   const { data: movie } = useMovieDetailsQuery(mediaType, tmdbId);
-  const {
-    data: episodes,
-    isLoading,
-    isError,
-  } = useSeasonEpisodesQuery(tmdbId, season);
   const preferredQuality = useAppStore(
     (state) => state.settings.preferredQuality ?? "720p",
   );
-  const [loadingEpisode, setLoadingEpisode] = useState<number | null>(null);
-
+  const [loadingEpisode, setLoadingEpisode] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const searching = searchQuery.trim().length > 0;
+  const seasons = useMemo(
+    () => seasonsWith(showSeasonNumbers(movie), season),
+    [movie, season],
+  );
+  const {
+    data: activeEpisodes,
+    isLoading,
+    isError,
+  } = useSeasonEpisodesQuery(tmdbId, season);
+  const allSeasons = useAllSeasonEpisodes(tmdbId, seasons, searching);
+  const episodes = searching ? allSeasons.episodes : activeEpisodes;
+  const listLoading = searching ? allSeasons.isLoading : isLoading;
   const [sortBy, setSortBy] = useState<SortKey>("episode");
   const [status, setStatus] = useState<EpisodeStatusFilter>("all");
   const insets = useSafeAreaInsets();
@@ -82,6 +94,8 @@ export const useEpisodeSeasonScreenStatePart = () => {
     movie,
     episodes,
     isLoading,
+    listLoading,
+    searching,
     isError,
     preferredQuality,
     loadingEpisode,

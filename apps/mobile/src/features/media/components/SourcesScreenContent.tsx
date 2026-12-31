@@ -1,6 +1,7 @@
-import { ChevronLeft, X } from "lucide-react-native";
+import { X } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BackButton } from "@/components/ui/BackButton";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
@@ -9,7 +10,6 @@ import { HELP } from "@/features/help/catalog";
 import { BulkDownloadBar } from "@/features/media/components/BulkDownloadBar";
 import { SourcesScreenContentPart2 } from "@/features/media/components/SourcesScreenContentPart2";
 import type { useSourcesScreenState } from "@/features/media/components/use-sources-screen-state";
-import { router } from "@/lib/navigation";
 
 interface SourcesScreenContentProps {
   state: ReturnType<typeof useSourcesScreenState>;
@@ -44,13 +44,7 @@ export const SourcesScreenContent = ({ state }: SourcesScreenContentProps) => {
     >
       {/* Header */}
       <View className="flex-row items-center px-4 py-3 gap-3 border-b border-border/40 bg-background">
-        <HelpTouchable
-          help={HELP.back}
-          onPress={() => router.back()}
-          className="size-10 bg-muted items-center justify-center rounded-md border border-border/10"
-        >
-          <Icon as={ChevronLeft} size={20} className="text-foreground" />
-        </HelpTouchable>
+        <BackButton />
         <View className="flex-1">
           <Text
             className="text-foreground font-bold text-[17px] leading-[24px]"

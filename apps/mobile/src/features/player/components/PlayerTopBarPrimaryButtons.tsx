@@ -40,6 +40,7 @@ export const PlayerTopBarPrimaryButtons: React.FC<
         // The device list is the app's own sheet, so the icon is the app's
         // own too: one face for every button in this bar.
         <HelpTouchable
+          disabled={locked}
           onPress={() => {
             onOpenCast?.();
             onControlsInteract();
@@ -54,6 +55,7 @@ export const PlayerTopBarPrimaryButtons: React.FC<
       )}
       {onPip && Platform.OS === "android" && (
         <HelpTouchable
+          disabled={locked}
           onPress={onPip}
           help={HELP.playerPip}
           accessibilityRole="button"
@@ -65,6 +67,7 @@ export const PlayerTopBarPrimaryButtons: React.FC<
       )}
       {!ended && (
         <HelpTouchable
+          disabled={locked}
           onPress={onCycleRate}
           help={HELP.playerSpeed(rate)}
           accessibilityRole="button"
@@ -79,6 +82,7 @@ export const PlayerTopBarPrimaryButtons: React.FC<
       )}
       {onOpenEpisodes && !ended && (
         <HelpTouchable
+          disabled={locked}
           onPress={onOpenEpisodes}
           help={HELP.playerEpisodes}
           accessibilityRole="button"

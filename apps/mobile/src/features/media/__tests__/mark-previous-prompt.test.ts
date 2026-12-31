@@ -52,7 +52,7 @@ const setMode = (markPreviousEpisodes: "ask" | "always" | "never") => {
 describe("Earlier episodes prompt", () => {
   beforeEach(() => {
     marks.length = 0;
-    useMarkPromptStore.setState({ pending: null });
+    useMarkPromptStore.setState({ pending: null, editingSettings: false });
   });
 
   test("Always marks earlier episodes and skips the sheet", async () => {
@@ -107,5 +107,37 @@ describe("Earlier episodes prompt", () => {
     expect(opened).toBe(1);
     await Promise.resolve();
     expect(marks).toEqual([{ season: 2, episode: 3 }]);
+  });
+
+  test("Keeps the prompt pending while the user changes the setting", () => {
+    setMode("ask");
+    requestEpisodePlay({
+      movie: show,
+      season: 2,
+      episode: 3,
+      onProceed: () => {},
+    });
+    useMarkPromptStore.getState().editSettings();
+    expect(useMarkPromptStore.getState().editingSettings).toBe(true);
+    expect(useMarkPromptStore.getState().pending).not.toBeNull();
+    useMarkPromptStore.getState().resumeAfterSettings();
+    expect(useMarkPromptStore.getState().editingSettings).toBe(false);
+    expect(useMarkPromptStore.getState().pending).not.toBeNull();
+  });
+
+  test("Back closes the prompt without opening the player", () => {
+    setMode("ask");
+    let opened = 0;
+    requestEpisodePlay({
+      movie: show,
+      season: 2,
+      episode: 3,
+      onProceed: () => {
+        opened += 1;
+      },
+    });
+    useMarkPromptStore.getState().cancel();
+    expect(useMarkPromptStore.getState().pending).toBeNull();
+    expect(opened).toBe(0);
   });
 });

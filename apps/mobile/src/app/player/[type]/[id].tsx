@@ -1,8 +1,8 @@
 import { PlayerScene } from "@/features/player/components/PlayerScene";
-import { usePlayerClips } from "@/features/player/hooks/use-player-clips";
 import { usePlayerCore } from "@/features/player/hooks/use-player-core";
 import { usePlayerEngines } from "@/features/player/hooks/use-player-engines";
 import { usePlayerInteractions } from "@/features/player/hooks/use-player-interactions";
+import { usePlayerMoments } from "@/features/player/hooks/use-player-moments";
 import { usePlayerPresentation } from "@/features/player/hooks/use-player-presentation";
 
 const PlayerDetailScreen = () => {
@@ -10,7 +10,7 @@ const PlayerDetailScreen = () => {
   const engines = usePlayerEngines(core);
   const presentation = usePlayerPresentation({ core, engines });
   const interactions = usePlayerInteractions({ core, engines });
-  const clips = usePlayerClips({ core, presentation, interactions });
+  const moments = usePlayerMoments({ core, presentation, interactions });
 
   return (
     <PlayerScene
@@ -18,7 +18,7 @@ const PlayerDetailScreen = () => {
       engines={engines}
       presentation={presentation}
       interactions={interactions}
-      clips={clips}
+      moments={moments}
     />
   );
 };

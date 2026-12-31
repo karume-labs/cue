@@ -3,6 +3,11 @@ import { Text } from "@/components/ui/Text";
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import { EpisodesSearchToolbar } from "@/features/media/components/EpisodesSearchToolbar";
 import { EpisodeRowSkeleton } from "@/features/media/components/SeasonEpisodesSection";
+import {
+  episodeKeyOf,
+  episodeSeasonOf,
+  episodeWatchedToast,
+} from "@/features/media/components/season-episode-helpers";
 import { watchKeyFor } from "@/features/media/services/pick-source/next-episode";
 import type { useEpisodesSheetState } from "@/features/player/components/EpisodesSheetState";
 import { toast } from "@/features/shared/store/toast-store";
@@ -28,6 +33,7 @@ export const EpisodesSheetContentPart2 = ({
     progressFor,
     rows,
     scrubber,
+    searching,
     searchQuery,
     setActionEpisode,
     setRailTop,
@@ -81,42 +87,54 @@ export const EpisodesSheetContentPart2 = ({
           }}
           className="px-6"
         >
-          {rows.map((episode, index) => (
-            <View
-              key={String(episode.id)}
-              onLayout={(event) => scrubber.onRowLayout(index, event)}
-            >
-              <EpisodeRow
-                episode={episode}
-                loading={picking === episode.episodeNumber}
-                downloading={downloadingEpisode === episode.episodeNumber}
-                progress={progressFor(episode)}
-                watched={isWatched(episode)}
-                onPlay={() => pick(episode)}
-                onMore={() => {
-                  setActionEpisode(episode);
-                  actionsSheetRef.current?.present();
-                }}
-                onToggleWatched={() => {
-                  const next = !isWatched(episode);
-                  setWatched(
-                    watchKeyFor(mediaId, activeSeason, episode.episodeNumber),
-                    next,
-                    movie,
-                    (episode.runtime > 0
-                      ? episode.runtime
-                      : (movie.runtime ?? 0)) * 60,
-                  );
-                  toast(
-                    next
-                      ? `Episode ${episode.episodeNumber} marked watched.`
-                      : `Episode ${episode.episodeNumber} marked unwatched.`,
-                    "success",
-                  );
-                }}
-              />
-            </View>
-          ))}
+          {rows.map((episode, index) => {
+            const episodeSeason = episodeSeasonOf(episode, activeSeason);
+            const episodeKey = episodeKeyOf(episode, activeSeason);
+            return (
+              <View
+                key={`${episodeSeason}-${episode.id}`}
+                onLayout={(event) => scrubber.onRowLayout(index, event)}
+              >
+                <EpisodeRow
+                  episode={episode}
+                  loading={picking === episodeKey}
+                  downloading={downloadingEpisode === episodeKey}
+                  progress={progressFor(episode)}
+                  watched={isWatched(episode)}
+                  showSeason={searching}
+                  onPlay={() => pick(episode)}
+                  onMore={() => {
+                    setActionEpisode(episode);
+                    actionsSheetRef.current?.present();
+                  }}
+                  onToggleWatched={() => {
+                    const next = !isWatched(episode);
+                    setWatched(
+                      watchKeyFor(
+                        mediaId,
+                        episodeSeason,
+                        episode.episodeNumber,
+                      ),
+                      next,
+                      movie,
+                      (episode.runtime > 0
+                        ? episode.runtime
+                        : (movie.runtime ?? 0)) * 60,
+                    );
+                    toast(
+                      episodeWatchedToast(
+                        episode,
+                        activeSeason,
+                        searching,
+                        next,
+                      ),
+                      "success",
+                    );
+                  }}
+                />
+              </View>
+            );
+          })}
         </View>
       )}
     </>

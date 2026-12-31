@@ -44,14 +44,14 @@ clear.
 - **Episodes** opens the episode picker. This button appears for series only.
 - **Lock** stops taps and gestures on the picture. The controls stay up so you
   can tap **Unlock** to release them.
-- **Clip** opens the clip editor at the current moment: mark the range, then
-  save it with a note or export it as a short video.
+- **Mark this moment** opens the Moment editor at the current moment: mark the
+  range, then save it with a note or export it as a short video.
 - **Fit / Fill** switches the picture between fitting the screen and filling
   it. The icon changes to show the next choice. Pinching the picture does the
   same thing.
 - **Subtitles** opens the subtitle track list, sync delay and position controls.
 - **Reels view** switches between the player and the reels view. It opens the
-  reel on a clip from this title when one exists.
+  reel on a moment from this title when one exists.
 - **Play / Pause** sits in the middle. At the end of a video it becomes
   **Watch again**.
 - **Elapsed time** sits at the left of the bottom bar.
@@ -59,9 +59,10 @@ clear.
 - **Time left / total** sits at the right. Tap it to switch between the time
   left and the full duration.
 
-Two small buttons sit in the bottom bar: **Prev clip** and **Next clip**. They
-jump to the previous or next saved mark. They stay on screen in every episode:
-when there is no clip to jump to, the button is dimmed and a tap says why.
+Two small buttons sit in the bottom bar: **Previous moment** and **Next
+moment**. They jump to the previous or next saved mark. They stay on screen in
+every episode: when there is no moment to jump to, the button is dimmed and a
+tap says why.
 
 ## The Episodes sheet
 
@@ -102,7 +103,7 @@ play the next one never show the sheet.
 ## Short notes are not buttons
 
 The small lines that appear over the picture are passive notes. They say that
-a change landed: Fit or Fill, a saved clip, or where to allow the brightness
+a change landed: Fit or Fill, a saved moment, or where to allow the brightness
 permission. They fill only the space the text needs and fade on their own.
 They have no tap action, so tap the picture instead to show or hide the
 controls. Messages with a labelled button such as **Undo** use the action toast
@@ -112,14 +113,14 @@ style outside the player; those can be tapped.
 
 There are no labels sitting on the picture all the time. When the controls are
 visible, long-press any icon in the top bar, the centre play button, the time,
-or the clip jump buttons. Its name appears above the seek bar for five seconds,
+or the moment jump buttons. Its name appears above the seek bar for five seconds,
 with a thin line counting down around it. The same long press works on every
 icon button in the rest of the app.
 
 <Shot
   src={longPress}
-  alt="The player with the controls visible and a small label reading Clip this moment above the seek bar after a long-press on the scissors icon."
-  caption="Long-press the scissors icon and the label Clip this moment appears with a countdown around it. Tap the label while it is up to read what the button does."
+  alt="The player with the controls visible and a small label reading Mark this moment above the seek bar after a long-press on the Moment button."
+  caption="Long-press the Moment button and the label Mark this moment appears with a countdown around it. Tap the label while it is up to read what the button does."
 />
 
 Tap the label while it is up to open a short help dialog that says what the
@@ -235,11 +236,11 @@ video moves to that position when you let go.
   caption="Scrubbing: the preview still and time follow your finger, and the video moves when you release."
 />
 
-If the episode has saved clips, thin marks sit on the seek bar
-and the scrubber snaps to them when you get close. The **Prev clip** and
-**Next clip** buttons in the bottom bar jump between the same marks without
-scrubbing. With no clip in that direction, the button is dimmed and a tap says
-why.
+If the episode has saved moments, thin marks sit on the seek bar
+and the scrubber snaps to them when you get close. The **Previous moment** and
+**Next moment** buttons in the bottom bar jump between the same marks without
+scrubbing. With no moment in that direction, the button is dimmed and a tap
+says why.
 
 ## A quick reminder
 

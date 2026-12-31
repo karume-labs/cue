@@ -1,12 +1,10 @@
-import { ChevronLeft } from "lucide-react-native";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { MovieCard, SkeletonCard } from "@/components/core/MovieCard";
+import { BackButton } from "@/components/ui/BackButton";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import type { useCuesScreenState } from "@/features/cues/components/use-cues-screen-state";
 import { HOW_IT_WORKS } from "@/features/cues/components/use-cues-screen-state";
-import { HelpTouchable } from "@/features/help";
-import { HELP } from "@/features/help/catalog";
 import { router } from "@/lib/navigation";
 
 interface CuesScreenContentProps {
@@ -30,16 +28,7 @@ export const CuesScreenContent = ({ state }: CuesScreenContentProps) => {
         className="flex-row items-center gap-3 px-4"
         style={{ paddingTop: insets.top + 12 }}
       >
-        <HelpTouchable
-          help={HELP.back}
-          onPress={() => router.back()}
-          activeOpacity={0.7}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          className="size-10 items-center justify-center rounded-md bg-muted border border-border/60"
-        >
-          <Icon as={ChevronLeft} size={20} className="text-foreground" />
-        </HelpTouchable>
+        <BackButton />
         <Text variant="title" className="text-foreground">
           Cues
         </Text>

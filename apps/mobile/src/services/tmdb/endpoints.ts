@@ -93,7 +93,7 @@ export const fetchMediaDetail = async (
   tmdbId: number,
 ): Promise<Movie> => {
   const data = await tmdbFetch<TMDBMovieDetail>(`/${mediaType}/${tmdbId}`, {
-    append_to_response: "external_ids",
+    append_to_response: "external_ids,keywords",
   });
   return detailToMovie(data, mediaType);
 };

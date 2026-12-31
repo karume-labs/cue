@@ -18,10 +18,8 @@ interface SearchFieldProps {
 }
 
 /**
- * The one search input. The Search page and the other search fields use it, so
- * the placeholder, the clear button and the theme behaviour cannot drift.
- * The box is the root: an extra wrapper with `flex-1` around it took the height
- * from the text and squeezed the field to about 34 dp.
+ * The one search input. Every search bar in the app uses it, so the height,
+ * placeholder, clear button and theme behaviour cannot drift.
  */
 export const SearchField = ({
   value,

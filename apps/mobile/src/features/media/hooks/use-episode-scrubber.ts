@@ -16,6 +16,8 @@ export interface EpisodeScrubRange {
 interface UseEpisodeScrubberOptions {
   /** Episodes in the order the list shows them. */
   episodes: TvEpisode[];
+  /** Use SxEy in the bubble when the list spans several seasons. */
+  showSeason?: boolean;
   /** Current scroll offset of the scroll view that holds the rows. */
   getScrollY: () => number;
   /** Moves that scroll view to a content offset. */
@@ -37,6 +39,7 @@ const ALIGN_RATIO = 0.3;
 // moved or new row reports its layout again.
 export const useEpisodeScrubber = ({
   episodes,
+  showSeason = false,
   getScrollY,
   scrollToY,
   onNeedIndex,
@@ -48,6 +51,7 @@ export const useEpisodeScrubber = ({
   const pendingIndex = useRef<number | null>(null);
   const optionsRef = useRef({
     episodes,
+    showSeason,
     getScrollY,
     scrollToY,
     onNeedIndex,
@@ -55,6 +59,7 @@ export const useEpisodeScrubber = ({
   });
   optionsRef.current = {
     episodes,
+    showSeason,
     getScrollY,
     scrollToY,
     onNeedIndex,
@@ -107,8 +112,12 @@ export const useEpisodeScrubber = ({
     },
     /** Bubble text for the item at a 0-based index, for example "E12". */
     labelAt: (index: number) => {
-      const episode = optionsRef.current.episodes[index];
-      return episode ? `E${episode.episodeNumber}` : "";
+      const { episodes: list, showSeason: withSeason } = optionsRef.current;
+      const episode = list[index];
+      if (!episode) return "";
+      return withSeason
+        ? `S${episode.seasonNumber}E${episode.episodeNumber}`
+        : `E${episode.episodeNumber}`;
     },
     /** Moves the row at a 0-based index into view. */
     jumpTo: (index: number, animated: boolean) => {

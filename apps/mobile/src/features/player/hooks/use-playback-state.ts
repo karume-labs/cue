@@ -34,6 +34,7 @@ export const usePlaybackState = (
 
   const [videoSource, setVideoSource] = useState<string | null>(null);
   const [isPreparing, setIsPreparing] = useState(true);
+  const [isMediaReady, setIsMediaReady] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [ended, setEnded] = useState(false);
@@ -70,6 +71,8 @@ export const usePlaybackState = (
     setVideoSource,
     isPreparing,
     setIsPreparing,
+    isMediaReady,
+    setIsMediaReady,
     isBuffering,
     setIsBuffering,
     isPlaying,

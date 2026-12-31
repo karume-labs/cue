@@ -19,7 +19,15 @@ export interface MarkPromptRequest {
 
 interface MarkPromptState {
   pending: MarkPromptRequest | null;
+  /** True while the user is on Settings to change the Earlier episodes choice. */
+  editingSettings: boolean;
   request: (request: MarkPromptRequest) => void;
+  /** Keeps the prompt pending but hides its sheet while Settings is open. */
+  editSettings: () => void;
+  /** Shows the pending prompt again when the user returns to the show. */
+  resumeAfterSettings: () => void;
+  /** Closes the prompt without a choice and without opening the player. */
+  cancel: () => void;
   /** The user chose: true marks earlier episodes, false leaves them alone. */
   resolve: (mark: boolean) => void;
 }
@@ -36,6 +44,7 @@ const markInBackground = (request: MarkPromptRequest, mark: boolean) => {
 
 export const useMarkPromptStore = create<MarkPromptState>((set, get) => ({
   pending: null,
+  editingSettings: false,
   request: (request) => {
     const { movie, season, episode } = request;
     const hasEarlier = movie.mediaType === "tv" && (season > 1 || episode > 1);
@@ -51,12 +60,22 @@ export const useMarkPromptStore = create<MarkPromptState>((set, get) => ({
     }
     // One prompt at a time: a second tap while it is open is ignored.
     if (get().pending) return;
-    set({ pending: request });
+    set({ pending: request, editingSettings: false });
+  },
+  editSettings: () => {
+    if (get().pending) set({ editingSettings: true });
+  },
+  resumeAfterSettings: () => {
+    set({ editingSettings: false });
+  },
+  cancel: () => {
+    if (get().editingSettings) return;
+    set({ pending: null });
   },
   resolve: (mark) => {
     const request = get().pending;
     if (!request) return;
-    set({ pending: null });
+    set({ pending: null, editingSettings: false });
     markInBackground(request, mark);
     request.onProceed();
   },

@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { Pressable } from "react-native";
 import { GestureLayer } from "@/features/player/components/GestureLayer";
 import type { PlayerGestureHudHandle } from "@/features/player/components/PlayerGestureHud";
 import type { useControlsVisibility } from "@/features/player/hooks/use-controls-visibility";
@@ -15,6 +16,7 @@ interface PlayerGestureLayerProps {
   session: ReturnType<typeof usePlaybackSession>;
   seeks: ReturnType<typeof useSeekGestures>;
   locked: boolean;
+  onLockedTap: () => void;
   playerFit: string;
   updateSettings: UpdateSettings;
   playerNote: ReturnType<typeof useTimedNotice>;
@@ -26,11 +28,22 @@ export const PlayerGestureLayer: React.FC<PlayerGestureLayerProps> = ({
   session,
   seeks,
   locked,
+  onLockedTap,
   playerFit,
   updateSettings,
   playerNote,
 }) => {
-  if (locked) return null;
+  if (locked) {
+    // Every touch while locked lands here and warns with a way to unlock.
+    return (
+      // z-20 sits above the controls layer (z-10), so a disabled button can
+      // never swallow the tap before the locked warning shows.
+      <Pressable
+        className="absolute inset-0 z-20 bg-transparent"
+        onPress={onLockedTap}
+      />
+    );
+  }
 
   return (
     <GestureLayer

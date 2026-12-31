@@ -11,6 +11,7 @@ import {
   type WatchHistoryEntry,
 } from "@/features/shared/store/types";
 import { APP_STORAGE_NAME } from "@/lib/constants";
+import { isThemeMode } from "@/lib/theme-mode";
 
 const isValidHistoryViewMode = (
   value: unknown,
@@ -36,7 +37,7 @@ const zustandStorage: StateStorage = {
 export const appStorePersistOptions: PersistOptions<AppState> = {
   name: APP_STORAGE_NAME,
   storage: createJSONStorage(() => zustandStorage),
-  version: 17,
+  version: 18,
   migrate: (persistedState, version) => {
     const state = {
       ...((persistedState ?? {}) as Partial<AppState> & {
@@ -53,8 +54,17 @@ export const appStorePersistOptions: PersistOptions<AppState> = {
     if (version < 5) {
       prefs.fontSize = DEFAULT_SUBTITLE_PREFS.fontSize;
     }
+    const savedTheme = state.settings?.theme;
     const settings = {
       ...state.settings,
+      // v18 adds Device as the default theme. Old dark was the default, so
+      // old installs that still have it move to Device; light stays light.
+      theme:
+        version < 18 && savedTheme !== "light"
+          ? "device"
+          : isThemeMode(savedTheme)
+            ? savedTheme
+            : "device",
       subtitlePrefs: prefs,
       preferredQuality: state.settings?.preferredQuality ?? "720p",
       playerFit: state.settings?.playerFit ?? "fit",

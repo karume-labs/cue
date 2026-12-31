@@ -87,7 +87,7 @@ describe("share card routes (part 4)", () => {
     for (const path of [
       "movie/abc",
       "tv/701/s1e2/extra",
-      "clip/not-a-token",
+      "moment/not-a-token",
       "unknown/1",
     ]) {
       const card = await requestCard(path);

@@ -21,7 +21,7 @@ export const SHORT_WINDOW_HEIGHT = 680;
 
 // The left side rail replaces the bottom tabs on expanded windows. It floats
 // over the screen content, so screens keep the full width and stay centred.
-export const SIDE_RAIL_WIDTH = 76;
+export const SIDE_RAIL_WIDTH = 68;
 export const SIDE_RAIL_GUTTER = 12;
 
 export const breakpointFor = (width: number): Breakpoint => {

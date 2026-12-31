@@ -1,4 +1,9 @@
 import { EpisodeActionsSheet } from "@/features/media/components/EpisodeActionsSheet";
+import {
+  episodeKeyOf,
+  episodeSeasonOf,
+  episodeWatchedToast,
+} from "@/features/media/components/season-episode-helpers";
 import { downloadEpisode } from "@/features/media/services/pick-source/download-actions";
 import { watchKeyFor } from "@/features/media/services/pick-source/next-episode";
 import { EpisodesSheetContentPart4 } from "@/features/player/components/EpisodesSheetContentPart4";
@@ -20,6 +25,7 @@ export const EpisodesSheetContent = ({ state }: EpisodesSheetContentProps) => {
     movie,
     pick,
     preferredQuality,
+    searching,
     setActionEpisode,
     setDownloadingEpisode,
     setWatched,
@@ -39,10 +45,11 @@ export const EpisodesSheetContent = ({ state }: EpisodesSheetContentProps) => {
         onDownload={() => {
           if (!actionEpisode || downloadingEpisode != null) return;
           const target = actionEpisode;
-          setDownloadingEpisode(target.episodeNumber);
+          const season = episodeSeasonOf(target, activeSeason);
+          setDownloadingEpisode(episodeKeyOf(target, activeSeason));
           void downloadEpisode(
             movie,
-            activeSeason,
+            season,
             target.episodeNumber,
             preferredQuality,
           )
@@ -71,7 +78,7 @@ export const EpisodesSheetContent = ({ state }: EpisodesSheetContentProps) => {
                 setWatched(
                   watchKeyFor(
                     mediaId,
-                    activeSeason,
+                    episodeSeasonOf(actionEpisode, activeSeason),
                     actionEpisode.episodeNumber,
                   ),
                   next,
@@ -81,9 +88,12 @@ export const EpisodesSheetContent = ({ state }: EpisodesSheetContentProps) => {
                     : (movie.runtime ?? 0)) * 60,
                 );
                 toast(
-                  next
-                    ? `Episode ${actionEpisode.episodeNumber} marked watched.`
-                    : `Episode ${actionEpisode.episodeNumber} marked unwatched.`,
+                  episodeWatchedToast(
+                    actionEpisode,
+                    activeSeason,
+                    searching,
+                    next,
+                  ),
                   "success",
                 );
               }

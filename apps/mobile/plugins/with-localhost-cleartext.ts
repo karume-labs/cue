@@ -43,13 +43,32 @@ const withLocalhostCleartext: ConfigPlugin = (config) => {
         "xml",
       );
       fs.mkdirSync(resXmlDir, { recursive: true });
-      fs.copyFileSync(
-        path.join(
-          config.modRequest.projectRoot,
-          "plugins",
-          NETWORK_SECURITY_CONFIG,
-        ),
-        path.join(resXmlDir, NETWORK_SECURITY_CONFIG),
+      const sourcePath = path.join(
+        config.modRequest.projectRoot,
+        "plugins",
+        NETWORK_SECURITY_CONFIG,
+      );
+      const source = fs.readFileSync(sourcePath, "utf8");
+      fs.writeFileSync(path.join(resXmlDir, NETWORK_SECURITY_CONFIG), source);
+
+      // Debug builds also need cleartext to 10.0.2.2, the Android emulator's
+      // alias for the host, to load the Metro bundle.
+      const debugXmlDir = path.join(
+        config.modRequest.platformProjectRoot,
+        "app",
+        "src",
+        "debug",
+        "res",
+        "xml",
+      );
+      fs.mkdirSync(debugXmlDir, { recursive: true });
+      const debugSource = source.replace(
+        "    </domain-config>",
+        '        <domain includeSubdomains="false">10.0.2.2</domain>\n    </domain-config>',
+      );
+      fs.writeFileSync(
+        path.join(debugXmlDir, NETWORK_SECURITY_CONFIG),
+        debugSource,
       );
       return config;
     },

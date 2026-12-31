@@ -52,7 +52,7 @@ export const SubtitlePreferencesSheetContent = ({
           <SubtitlePreferencesSheetContentPart2 state={state} />
 
           {/* Preview Section */}
-          <View className="mt-auto items-center justify-center p-6 bg-background/50 border border-border/50 rounded-md">
+          <View className="mt-auto items-center justify-center p-6 bg-muted border border-border/50 rounded-md">
             <Text
               style={{
                 fontSize: subtitlePrefs.fontSize,

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "NODE_NO_WARNINGS=1 expo start --dev-client",
     "start": "NODE_NO_WARNINGS=1 expo start",
-    "android": "expo prebuild --clean && expo run:android",
+    "android": "expo prebuild --clean && expo run:android --all-arch",
     "build:go": "./build-daemon.sh",
     "build:mobile": "expo prebuild --clean && ./android/gradlew -p android assembleRelease",
     "build": "bun run build:go && bun run build:mobile",

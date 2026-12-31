@@ -34,7 +34,7 @@ export const MediaDetailError = ({
       <HelpTouchable
         help={HELP.back}
         onPress={() => router.back()}
-        className="absolute left-4 size-10 bg-background/40 items-center justify-center rounded-md border border-border/10"
+        className="absolute left-4 size-10 bg-muted items-center justify-center rounded-md border border-border/60"
         style={{ top: insets.top + 12, zIndex: 10 }}
         hitSlop={8}
         accessibilityRole="button"

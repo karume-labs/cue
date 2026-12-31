@@ -1,4 +1,9 @@
-import { AlertCircle, CheckCircle2, Info } from "lucide-react-native";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Info,
+  TriangleAlert,
+} from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import { Animated, Easing, View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
@@ -77,7 +82,9 @@ export const ToastRowState = ({
       ? CheckCircle2
       : toast.kind === "error"
         ? AlertCircle
-        : Info;
+        : toast.kind === "warning"
+          ? TriangleAlert
+          : Info;
   const iconClass =
     toast.kind === "success"
       ? "text-primary"

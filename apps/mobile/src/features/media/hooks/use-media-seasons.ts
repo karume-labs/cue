@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSeasonEpisodesQuery } from "@/features/discover/services/queries";
+import { showSeasonNumbers } from "@/features/media/utils/show-seasons";
 import type { WatchHistoryEntry } from "@/features/shared/store/types";
 import type { Movie, TvEpisode } from "@/types/movie";
 
@@ -32,30 +33,7 @@ export const useMediaSeasons = ({
     undefined,
   );
 
-  const seasons = useMemo(() => {
-    if (movie?.mediaType !== "tv") return [];
-    const tmdbSeasons = movie.numberOfSeasons ?? 0;
-    const fromTorrents =
-      tmdbSeasons > 0
-        ? Math.max(
-            0,
-            ...(movie.torrents ?? [])
-              .map((torrent) => torrent.season)
-              .filter(
-                (season): season is number =>
-                  season != null && season > 0 && season <= tmdbSeasons,
-              ),
-          )
-        : Math.max(
-            0,
-            ...(movie.torrents ?? [])
-              .map((torrent) => torrent.season)
-              .filter((season): season is number => season != null),
-          );
-    const count = Math.max(tmdbSeasons, fromTorrents);
-    if (count <= 0) return [];
-    return Array.from({ length: count }, (_, index) => index + 1);
-  }, [movie]);
+  const seasons = useMemo(() => showSeasonNumbers(movie), [movie]);
 
   // Default the inline episode list to the most recently watched season, or the
   // first season if the show was never watched.

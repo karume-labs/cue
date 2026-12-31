@@ -8,6 +8,7 @@ import { syncDownloadNotifications } from "@/services/downloads/notifications";
 
 export const pauseAllDownloads = async (manager: DownloadManager) => {
   if (manager.bulkAction) return manager.bulkAction;
+  manager.offlinePaused.clear();
   const active = Object.values(useAppStore.getState().downloads).filter(
     (download) =>
       download.state === "downloading" || download.state === "queued",
@@ -35,6 +36,7 @@ export const pauseAllDownloads = async (manager: DownloadManager) => {
 
 export const resumeAllDownloads = async (manager: DownloadManager) => {
   if (manager.bulkAction) return manager.bulkAction;
+  manager.offlinePaused.clear();
   const paused = Object.values(useAppStore.getState().downloads).filter(
     (download) => download.state === "paused",
   );

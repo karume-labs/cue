@@ -12,7 +12,7 @@ import { SOCIAL_LINKS } from "@/lib/socials";
 export const SITE_TITLE = "Cue - Your shows and library, played on your phone";
 
 export const SITE_DESCRIPTION =
-  "Cue is an Android app for films, shows, clips and photos: search a title, stream or download it, and keep your library, history and clips on your phone. No account, no media server, nothing in the middle.";
+  "Cue is an Android app for films, shows, moments and photos: search a title, stream or download it, and keep your library, history and moments on your phone. No account, no media server, nothing in the middle.";
 
 export const SITE_KEYWORDS = [
   "Cue",
@@ -23,7 +23,7 @@ export const SITE_KEYWORDS = [
   "torrent streaming",
   "offline player",
   "open source media player",
-  "clips",
+  "moments",
   "Android",
 ];
 

@@ -1,15 +1,11 @@
-import { ChevronLeft } from "lucide-react-native";
 import { StatusBar, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Icon } from "@/components/ui/Icon";
+import { BackButton } from "@/components/ui/BackButton";
 import { QuickScrollBar } from "@/components/ui/QuickScrollBar";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
-import { HelpTouchable } from "@/features/help";
-import { HELP } from "@/features/help/catalog";
 import { EpisodeSeasonScreenContentPart2 } from "@/features/media/components/EpisodeSeasonScreenContentPart2";
 import type { useEpisodeSeasonScreenState } from "@/features/media/components/use-episode-season-screen-state";
-import { router } from "@/lib/navigation";
 
 interface EpisodeSeasonScreenContentProps {
   state: ReturnType<typeof useEpisodeSeasonScreenState>;
@@ -37,13 +33,7 @@ export const EpisodeSeasonScreenContent = ({
         {/* Header. The title block sets its own height: the subtitle was being
           drawn under the search bar below it. */}
         <View className="flex-row items-center px-4 py-3 gap-3 border-b border-border/40 bg-background">
-          <HelpTouchable
-            help={HELP.back}
-            onPress={() => router.back()}
-            className="size-10 bg-muted items-center justify-center rounded-md border border-border/10"
-          >
-            <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </HelpTouchable>
+          <BackButton />
           <View className="flex-1 justify-center">
             {/* The loaded title is 17/24 text. */}
             {movie?.title ? (
@@ -71,7 +61,7 @@ export const EpisodeSeasonScreenContent = ({
         count={episodeCount}
         labelForIndex={(index) => episodesRef.current?.labelAt(index) ?? ""}
         onScrub={(index, phase) => episodesRef.current?.jumpTo(index, phase)}
-        topInset={insets.top + 73}
+        topInset={insets.top + 145}
         bottomInset={insets.bottom + 20}
         rightOffset={insets.right}
       />

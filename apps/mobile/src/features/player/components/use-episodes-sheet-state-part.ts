@@ -1,12 +1,13 @@
 import { useMemo } from "react";
-import { watchKeyFor } from "@/features/media/services/pick-source/next-episode";
+import { processEpisodes } from "@/features/media/components/season-episode-helpers";
 import type { EpisodesSheetProps } from "@/features/player/components/episodes-sheet-props";
 import { useEpisodesSheetStatePart2 } from "@/features/player/components/use-episodes-sheet-state-part-2";
 
 export const useEpisodesSheetStatePart = (props: EpisodesSheetProps) => {
   const useEpisodesSheetStatePart2Result = useEpisodesSheetStatePart2(props);
-  const { movie, onSelect, activeSeason } = useEpisodesSheetStatePart2Result;
-  const { setActiveSeason, episodes, isLoading } =
+  const { movie, onSelect, activeSeason, searching } =
+    useEpisodesSheetStatePart2Result;
+  const { setActiveSeason, seasons, episodes, isLoading } =
     useEpisodesSheetStatePart2Result;
   const { searchQuery, setSearchQuery, sortBy } =
     useEpisodesSheetStatePart2Result;
@@ -24,69 +25,38 @@ export const useEpisodesSheetStatePart = (props: EpisodesSheetProps) => {
   const { insets, sheetScrollRef, scrollY } = useEpisodesSheetStatePart2Result;
   const { overlayId, sheetBottom, snapPoints } =
     useEpisodesSheetStatePart2Result;
-  const { stickySeasons, renderBackdrop, seasons } =
+  const { stickySeasons, renderBackdrop, watchedSeasons } =
     useEpisodesSheetStatePart2Result;
-  const { watchedSeasons } = useEpisodesSheetStatePart2Result;
-  const rows = useMemo(() => {
-    if (!episodes) return [];
-    let result = [...episodes];
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
-      result = result.filter(
-        (ep) =>
-          ep.name?.toLowerCase().includes(q) ||
-          String(ep.episodeNumber).includes(q) ||
-          (ep.airDate ?? "").includes(q),
-      );
-    }
-    if (status !== "all") {
-      result = result.filter((ep) => {
-        const entry =
-          watchHistory[watchKeyFor(mediaId, activeSeason, ep.episodeNumber)];
-        let watched = false;
-        if (entry) {
-          if (entry.watched) {
-            watched = true;
-          } else {
-            const runtime =
-              (ep.runtime > 0 ? ep.runtime : (movie.runtime ?? 0)) * 60;
-            watched = runtime > 0 && entry.currentTime / runtime >= 0.95;
-          }
-        }
-        return status === "watched" ? watched : !watched;
-      });
-    }
-    switch (sortBy) {
-      case "rating":
-        result.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-        break;
-      case "date":
-        result.sort(
-          (a, b) =>
-            (b.airDate ?? "").localeCompare(a.airDate ?? "") ||
-            b.episodeNumber - a.episodeNumber,
-        );
-        break;
-      default:
-        result.sort((a, b) => a.episodeNumber - b.episodeNumber);
-        break;
-    }
-    return result;
-  }, [
-    episodes,
-    searchQuery,
-    sortBy,
-    status,
-    watchHistory,
-    mediaId,
-    activeSeason,
-    movie.runtime,
-  ]);
+  const rows = useMemo(
+    () =>
+      processEpisodes({
+        episodes,
+        searchQuery,
+        status,
+        sortBy,
+        mediaId,
+        season: activeSeason,
+        watchHistory,
+        movie,
+      }),
+    [
+      episodes,
+      searchQuery,
+      sortBy,
+      status,
+      watchHistory,
+      mediaId,
+      activeSeason,
+      movie,
+    ],
+  );
   return {
     movie,
     onSelect,
     activeSeason,
     setActiveSeason,
+    seasons,
+    searching,
     episodes,
     isLoading,
     searchQuery,
@@ -118,7 +88,6 @@ export const useEpisodesSheetStatePart = (props: EpisodesSheetProps) => {
     snapPoints,
     stickySeasons,
     renderBackdrop,
-    seasons,
     watchedSeasons,
     rows,
   };

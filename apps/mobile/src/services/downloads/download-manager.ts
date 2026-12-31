@@ -2,6 +2,7 @@ import { useAppStore } from "@/features/shared/store/use-app-store";
 import * as bulkOps from "@/services/downloads/download-manager-bulk";
 import * as controlOps from "@/services/downloads/download-manager-controls";
 import * as modeOps from "@/services/downloads/download-manager-mode";
+import * as networkOps from "@/services/downloads/download-manager-network";
 import * as runtimeOps from "@/services/downloads/download-manager-runtime";
 import * as startOps from "@/services/downloads/download-manager-starts";
 import * as taskOps from "@/services/downloads/download-manager-tasks";
@@ -17,6 +18,7 @@ export class DownloadManager {
   bulkAction: Promise<void> | null = null;
   pendingStarts = new Map<string, () => Promise<void>>();
   activeStarts = new Set<string>();
+  offlinePaused = new Set<string>();
   oneAtATime = (): boolean =>
     useAppStore.getState().settings.downloadMode === "oneAtATime";
   hasRunningDownload = (): boolean =>
@@ -96,6 +98,14 @@ export class DownloadManager {
 
   async cancelDownload(downloadId: string) {
     return await controlOps.cancelDownload(this, downloadId);
+  }
+
+  async pauseForOffline() {
+    return await networkOps.pauseForOffline(this);
+  }
+
+  async resumeAfterWifi() {
+    return await networkOps.resumeAfterWifi(this);
   }
 
   async pauseAllDownloads() {

@@ -3,6 +3,7 @@ import { Animated, Image, Pressable, StyleSheet, View } from "react-native";
 import Video from "react-native-video";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
+import { ReelSlidePhotoCarousel } from "@/features/reels/ReelSlidePhotoCarousel";
 import type { useReelSlideState } from "@/features/reels/use-reel-slide-state";
 import { FOREGROUND } from "@/lib/colors";
 
@@ -26,6 +27,7 @@ export const ReelSlideContentPart3 = ({
     loading,
     paused,
     photoUri,
+    photoUris,
     rangeEnd,
     rangeStart,
     setDuration,
@@ -34,6 +36,9 @@ export const ReelSlideContentPart3 = ({
     uri,
     videoRef,
   } = state;
+  if (isPhoto && photoUris.length > 1) {
+    return <ReelSlidePhotoCarousel state={state} />;
+  }
   return (
     <Pressable
       onPress={handlePress}

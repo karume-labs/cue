@@ -35,6 +35,7 @@ export const PhotoSheetState = (props: PhotoSheetProps) => {
     exporting = false,
     message,
     onSave,
+    onAddToCarousel,
     onClose,
   } = props;
   const usePhotoSheetStatePartResult = usePhotoSheetStatePart(props);
@@ -72,6 +73,7 @@ export const PhotoSheetState = (props: PhotoSheetProps) => {
     jumpLine,
     message,
     offset,
+    onAddToCarousel,
     onClose,
     onSave,
     overlayId,

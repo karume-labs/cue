@@ -4,7 +4,7 @@ import { normalizeQuery } from "@/features/search/engine";
 //
 // The user asked for one rule above all: a query made of neutral words must not
 // return semantic guesses. "episode", "actor", "category", "season 2" and
-// "clips" describe the app, not a story, so they are answered by the
+// "moments" describe the app, not a story, so they are answered by the
 // keyword engine alone. The same list keeps episode titles, actor names and
 // category names out of the embedded corpus (see index/docs.ts).
 
@@ -23,8 +23,8 @@ const NEUTRAL_WORDS = new Set([
   "cast",
   "category",
   "categories",
-  "clip",
-  "clips",
+  "moment",
+  "moments",
   "episode",
   "episodes",
   "film",

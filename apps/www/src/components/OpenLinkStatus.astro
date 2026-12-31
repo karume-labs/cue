@@ -10,9 +10,9 @@ interface Props {
   facts: string;
   genres: string;
   overview: string;
-  clipNote?: string;
+  momentNote?: string;
   fallbackNote?: string;
-  moment?: string;
+  range?: string;
   statusText: string;
 }
 
@@ -25,9 +25,9 @@ const {
   facts,
   genres,
   overview,
-  clipNote,
+  momentNote,
   fallbackNote,
-  moment,
+  range,
   statusText,
 } = Astro.props;
 ---
@@ -58,9 +58,9 @@ const {
               {[facts, genres].filter(Boolean).join(" · ")}
             </p>
           )}
-          {clipNote && (
+          {momentNote && (
             <p class="mt-4 border-l-2 border-primary pl-3 text-[15px] leading-[22px] text-foreground">
-              {clipNote}
+              {momentNote}
             </p>
           )}
           {overview && (
@@ -68,8 +68,8 @@ const {
               {overview}
             </p>
           )}
-          {moment && (
-            <p class="mt-3 text-sm text-muted-foreground">Moment {moment}</p>
+          {range && (
+            <p class="mt-3 text-sm text-muted-foreground">Moment {range}</p>
           )}
           <p
             id="open-status"
@@ -91,16 +91,16 @@ const {
         >
           {heading}
         </h1>
-        {clipNote && (
+        {momentNote && (
           <p class="mt-4 text-[15px] leading-[22px] text-muted-foreground">
-            {clipNote}
+            {momentNote}
           </p>
         )}
-        {!clipNote && fallbackNote && (
+        {!momentNote && fallbackNote && (
           <p class="mt-4 text-muted-foreground">{fallbackNote}</p>
         )}
-        {moment && (
-          <p class="mt-3 text-sm text-muted-foreground">Moment {moment}</p>
+        {range && (
+          <p class="mt-3 text-sm text-muted-foreground">Moment {range}</p>
         )}
         <p
           id="open-status"

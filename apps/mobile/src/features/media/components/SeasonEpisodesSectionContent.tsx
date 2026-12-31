@@ -1,6 +1,10 @@
 import { EpisodeActionsSheet } from "@/features/media/components/EpisodeActionsSheet";
 import { SeasonEpisodesSectionContentPart2 } from "@/features/media/components/SeasonEpisodesSectionContentPart2";
 import type { useSeasonEpisodesSectionState } from "@/features/media/components/SeasonEpisodesSectionState";
+import {
+  episodeSeasonOf,
+  episodeWatchedToast,
+} from "@/features/media/components/season-episode-helpers";
 import { watchKeyFor } from "@/features/media/services/pick-source/next-episode";
 import { hasAired } from "@/features/media/utils/release";
 import { toast } from "@/features/shared/store/toast-store";
@@ -25,6 +29,7 @@ export const SeasonEpisodesSectionContent = ({
     season,
     setActionEpisode,
     setWatched,
+    showSeasonBadge = false,
   } = state;
   return (
     <>
@@ -57,15 +62,22 @@ export const SeasonEpisodesSectionContent = ({
             ? () => {
                 const next = !isWatched(actionEpisode);
                 setWatched(
-                  watchKeyFor(mediaId, season, actionEpisode.episodeNumber),
+                  watchKeyFor(
+                    mediaId,
+                    episodeSeasonOf(actionEpisode, season),
+                    actionEpisode.episodeNumber,
+                  ),
                   next,
                   movie ?? undefined,
                   runtimeSecondsFor(actionEpisode),
                 );
                 toast(
-                  next
-                    ? `Episode ${actionEpisode.episodeNumber} marked watched.`
-                    : `Episode ${actionEpisode.episodeNumber} marked unwatched.`,
+                  episodeWatchedToast(
+                    actionEpisode,
+                    season,
+                    Boolean(showSeasonBadge),
+                    next,
+                  ),
                   "success",
                 );
               }

@@ -1,7 +1,6 @@
 import * as DocumentPicker from "expo-document-picker";
 import { toast } from "@/features/shared/store/toast-store";
 import { router } from "@/lib/navigation";
-import { notifyOpening } from "@/lib/navigation-toast";
 
 // Title shown in the player for a file the user picked from this device. The
 // extension is dropped, like a title: "Inception.mp4" becomes "Inception".
@@ -34,7 +33,6 @@ export const pickFileToPlay = async (): Promise<boolean> => {
     // Copy the picked file into the app cache: the raw content:// URI has no
     // read permission when the native player opens it later, and the cache
     // copy gives the player a file:// URI the app owns.
-    notifyOpening("file picker");
     const result = await DocumentPicker.getDocumentAsync({
       type: "video/*",
       copyToCacheDirectory: true,

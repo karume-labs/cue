@@ -109,7 +109,7 @@ export const renderShareCard = (meta: ShareMeta | null): ImageResponse => {
             "div",
           ),
           textNode(
-            "Open in Cue to watch shared movies, shows and clips.",
+            "Open in Cue to watch shared movies, shows and moments.",
             { color: "#a1a1aa", fontSize: 24 },
             "div",
           ),

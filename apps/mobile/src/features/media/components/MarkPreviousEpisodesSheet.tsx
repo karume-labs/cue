@@ -3,13 +3,14 @@ import {
   type BottomSheetBackdropProps,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
-import { CheckCheck, EyeOff } from "lucide-react-native";
+import { Check, X } from "lucide-react-native";
 import { useCallback, useEffect, useRef } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { useMarkPromptStore } from "@/features/media/mark-previous-prompt";
+import { router } from "@/lib/navigation";
 import { useBottomInset } from "@/lib/safe-area";
 import { useThemeColors } from "@/lib/use-theme-colors";
 
@@ -33,6 +34,7 @@ const promptBody = (season: number, episode: number): string => {
 // The player opens after the user marks the earlier episodes or skips them.
 export const MarkPreviousEpisodesSheet = () => {
   const pending = useMarkPromptStore((state) => state.pending);
+  const editingSettings = useMarkPromptStore((state) => state.editingSettings);
   const resolve = useMarkPromptStore((state) => state.resolve);
   const colors = useThemeColors();
   const sheetBottom = useBottomInset();
@@ -41,16 +43,22 @@ export const MarkPreviousEpisodesSheet = () => {
   // its status then stays "dismissing", and every later present() draws
   // nothing. So dismiss() runs only while the sheet is really open.
   const isPresented = useRef(false);
+  const visible = Boolean(pending && !editingSettings);
 
   useEffect(() => {
-    if (pending && !isPresented.current) {
+    if (visible && !isPresented.current) {
       isPresented.current = true;
       sheetRef.current?.present();
-    } else if (!pending && isPresented.current) {
+    } else if (!visible && isPresented.current) {
       isPresented.current = false;
       sheetRef.current?.dismiss();
     }
-  }, [pending]);
+  }, [visible]);
+
+  const openSettings = () => {
+    useMarkPromptStore.getState().editSettings();
+    router.push("/settings");
+  };
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -69,19 +77,15 @@ export const MarkPreviousEpisodesSheet = () => {
       ref={sheetRef}
       enableDynamicSizing
       enablePanDownToClose={false}
-      dismissOnBack={false}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
       handleIndicatorStyle={{ backgroundColor: colors.border }}
       onDismiss={() => {
         isPresented.current = false;
-        // Closing without a choice must never skip the prompt and open the
-        // player. If the sheet is dismissed while a choice is pending, open
-        // it again so the user still gets both buttons.
-        if (useMarkPromptStore.getState().pending) {
-          isPresented.current = true;
-          sheetRef.current?.present();
-        }
+        // Back closes the sheet without a choice, so the player does not open.
+        // The prompt is kept only while the user is away in Settings.
+        const state = useMarkPromptStore.getState();
+        if (state.pending && !state.editingSettings) state.cancel();
       }}
     >
       <BottomSheetView
@@ -107,11 +111,7 @@ export const MarkPreviousEpisodesSheet = () => {
             <Text className="text-primary-foreground text-[15px] leading-[22px] font-bold">
               Mark as watched
             </Text>
-            <Icon
-              as={CheckCheck}
-              size={18}
-              className="text-primary-foreground"
-            />
+            <Icon as={Check} size={18} className="text-primary-foreground" />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => resolve(false)}
@@ -123,12 +123,20 @@ export const MarkPreviousEpisodesSheet = () => {
             <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
               Don&apos;t mark
             </Text>
-            <Icon as={EyeOff} size={18} className="text-foreground" />
+            <Icon as={X} size={18} className="text-foreground" />
           </TouchableOpacity>
         </View>
         <Text className="text-[12px] leading-[16px] text-muted-foreground">
-          You can set Cue to always or never mark them in Settings › Earlier
-          episodes.
+          You can set Cue to always or never mark them in{" "}
+          <Text
+            onPress={openSettings}
+            accessibilityRole="link"
+            accessibilityLabel="Open Earlier episodes settings"
+            className="font-semibold text-primary underline"
+          >
+            Settings › Earlier episodes
+          </Text>
+          .
         </Text>
       </BottomSheetView>
     </BottomSheetModal>

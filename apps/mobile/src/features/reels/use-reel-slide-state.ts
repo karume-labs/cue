@@ -14,11 +14,15 @@ export const useReelSlideState = (props: ReelSlideProps) => {
     onTogglePaused,
     onLike,
     onOpenPlayer,
+    onPeep,
     onWatchFull,
   } = props;
   const useReelSlideStatePartResult = useReelSlideStatePart(props);
   const { bottomOffset, videoRef, isPhoto } = useReelSlideStatePartResult;
-  const { photoUri, uri, error } = useReelSlideStatePartResult;
+  const { photoUri, photoUris, photoIndex, photoWidth, photoDotsTop } =
+    useReelSlideStatePartResult;
+  const { handlePhotoScrollEnd } = useReelSlideStatePartResult;
+  const { uri, error } = useReelSlideStatePartResult;
   const { loading, setPosition, duration } = useReelSlideStatePartResult;
   const { setDuration, saving, saved } = useReelSlideStatePartResult;
   const { ended, setEnded, heartAnim } = useReelSlideStatePartResult;
@@ -84,9 +88,15 @@ export const useReelSlideState = (props: ReelSlideProps) => {
     loading,
     onLike,
     onOpenPlayer,
+    onPeep,
     onWatchFull,
     paused,
+    photoDotsTop,
+    photoIndex,
     photoUri,
+    photoUris,
+    photoWidth,
+    handlePhotoScrollEnd,
     rangeEnd,
     rangeStart,
     saved,

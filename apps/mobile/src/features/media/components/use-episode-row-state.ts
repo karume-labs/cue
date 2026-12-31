@@ -21,6 +21,8 @@ export interface EpisodeRowProps {
   highlighted?: boolean;
   /** Called when the deep-link flash has finished. */
   onFlashEnd?: () => void;
+  /** Show the season in the thumbnail badge, for example S2E3. */
+  showSeason?: boolean;
 }
 
 export const useEpisodeRowState = ({
@@ -35,6 +37,7 @@ export const useEpisodeRowState = ({
   notAired,
   highlighted = false,
   onFlashEnd,
+  showSeason = false,
 }: EpisodeRowProps) => {
   return {
     downloading,
@@ -47,6 +50,7 @@ export const useEpisodeRowState = ({
     onPlay,
     onToggleWatched,
     progress,
+    showSeason,
     watched,
   };
 };

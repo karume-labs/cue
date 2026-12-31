@@ -1,8 +1,6 @@
-import { X } from "lucide-react-native";
 import type { ForwardedRef } from "react";
 import { TouchableOpacity } from "react-native";
 import type { BottomSheetModal } from "@/components/ui/BottomSheetModal";
-import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 
 export const dismissSheet = (ref: ForwardedRef<BottomSheetModal>) => {
@@ -29,11 +27,10 @@ export const SheetCloseButton = ({
     activeOpacity={0.75}
     accessibilityRole="button"
     accessibilityLabel={accessibilityLabel ?? label}
-    className={`h-12 flex-row items-center justify-center gap-2 rounded-md bg-muted px-4 ${className}`}
+    className={`h-12 items-center justify-center rounded-md bg-muted px-4 ${className}`}
   >
     <Text className="text-foreground text-[15px] leading-[22px] font-bold">
       {label}
     </Text>
-    <Icon as={X} size={18} className="text-foreground" />
   </TouchableOpacity>
 );

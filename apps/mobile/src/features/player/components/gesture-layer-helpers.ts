@@ -2,10 +2,12 @@
 // the second tap must not toggle the controls on top of the first one.
 export const DOUBLE_TAP_WINDOW_MS = 250;
 
-// Swipes map to a VLC-style 0-200% range. The native brightness/volume APIs
-// only accept 0-1, so anything above 100% shows on the HUD but is clamped when
-// written to the OS.
-export const MAX_PERCENT = 200;
+import { MAX_BOOST_PERCENT } from "@/features/player/lib/player-boost-values";
+
+// Swipes map to a VLC-style 0-200% range for volume and brightness. Values
+// above 100% are the boost range: the device level stays at its maximum and
+// the player adds the extra gain or a bright veil.
+export const MAX_PERCENT = MAX_BOOST_PERCENT;
 
 // A swipe that starts in the top band is a pull-down for the status bar, so it
 // must not change a level. The band covers the status bar plus a finger margin.
@@ -54,6 +56,5 @@ export interface GestureLayerProps {
 export const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
-// Brightness stops at 100%; volume goes to 200% for the boost range.
-export const maxPercentFor = (side: SwipeSide) =>
-  side === "brightness" ? 100 : MAX_PERCENT;
+// Both brightness and volume go to 200% for the boost range.
+export const maxPercentFor = (_side: SwipeSide) => MAX_PERCENT;

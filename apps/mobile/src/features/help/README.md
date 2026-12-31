@@ -98,19 +98,19 @@ Open a screen reader's custom actions on any wrapped button and choose "What doe
                 ),
               })` — accessibility label: `isResolving ? "Loading" : isOffline ? "Play" : (resumeTarget && movie.mediaType === "tv") || isInProgress ? "Resume" : "Watch"`
 
-### `src/features/clips/CategorySheet.tsx`
+### `src/features/moments/CategorySheet.tsx`
 
 - [x] line 154: `HELP.categoryEdit(editing)` — accessibility label: `editing ? "Done editing categories" : "Edit categories"`
 - [x] line 250: `HELP.categoryDelete` — accessibility label: `` `Delete category ${category.name}` ``
 
-### `src/features/clips/components/ClipCard.tsx`
+### `src/features/moments/components/MomentCard.tsx`
 
-- [x] line 109: `HELP.clipPlay(isPhoto)` — accessibility label: `isPhoto ? "Open photo" : "Play clip"`
-- [x] line 122: `HELP.clipMore` — accessibility label: `` `More actions for ${clip.title}` ``
+- [x] line 109: `HELP.momentPlay(isPhoto)` — accessibility label: `isPhoto ? "Open photo" : "Play moment"`
+- [x] line 122: `HELP.momentMore` — accessibility label: `` `More actions for ${moment.title}` ``
 
-### `src/features/clips/components/ClipsFilterButton.tsx`
+### `src/features/moments/components/MomentsFilterButton.tsx`
 
-- [x] line 125: `HELP.filterClips` — accessibility label: `Filter clips`
+- [x] line 125: `HELP.filterMoments` — accessibility label: `Filter moments`
 
 ### `src/features/credits/components/CreditLine.tsx`
 
@@ -187,8 +187,8 @@ Open a screen reader's custom actions on any wrapped button and choose "What doe
 
 ### `src/features/player/components/PlayerTimeRow.tsx`
 
-- [x] line 51: `HELP.playerPrevClip` — accessibility label: `Previous clip`
-- [x] line 68: `HELP.playerNextClip` — accessibility label: `Next clip`
+- [x] line 51: `HELP.playerPrevMoment` — accessibility label: `Previous moment`
+- [x] line 68: `HELP.playerNextMoment` — accessibility label: `Next moment`
 - [x] line 80: `HELP.playerTime(showRemaining)` — accessibility label: `showRemaining ? "Show total time" : "Show time left"`
 
 ### `src/features/player/components/PlayerTopBar.tsx`
@@ -205,7 +205,7 @@ Open a screen reader's custom actions on any wrapped button and choose "What doe
 
 ### `src/features/player/components/PlayerTopBarSideButtons.tsx`
 
-- [x] line 36: `HELP.playerClip` — accessibility label: `Clip this moment`
+- [x] line 36: `HELP.playerMoment` — accessibility label: `Mark this moment`
 - [x] line 47: `HELP.playerFit(isFill)` — accessibility label: `isFill ? "Fit video in the screen" : "Fill the screen"`
 - [x] line 63: `HELP.playerSubtitles` — accessibility label: `Subtitles`
 - [x] line 76: `HELP.playerReels` — accessibility label: `Reels view`
@@ -215,7 +215,7 @@ Open a screen reader's custom actions on any wrapped button and choose "What doe
 - [x] line 52: `HELP.recordingOpen` — accessibility label: `` `Open the recording, ${formatTime(elapsed)} so far` ``
 - [x] line 69: `HELP.recordingPlayPause(paused)` — accessibility label: `paused ? "Resume the recording" : "Pause the recording"`
 - [x] line 84: `HELP.recordingDiscard` — accessibility label: `Discard the recording`
-- [x] line 93: `HELP.recordingStop` — accessibility label: `Stop the recording and open the clip`
+- [x] line 93: `HELP.recordingStop` — accessibility label: `Stop the recording and open the moment`
 - [x] line 105: `HELP.recordingExpand(expanded)` — accessibility label: `expanded ? "Hide the recording controls" : "Show the recording controls"`
 
 ### `src/features/player/components/SubtitleSheet.tsx`
@@ -236,9 +236,9 @@ Open a screen reader's custom actions on any wrapped button and choose "What doe
 ### `src/features/reels/ReelSlide.tsx`
 
 - [x] line 256: `HELP.reelWatchFull` — accessibility label: `fullLabel`
-- [x] line 336: `HELP.reelShare` — accessibility label: `Share this clip`
+- [x] line 336: `HELP.reelShare` — accessibility label: `Share this moment`
 - [x] line 346: `HELP.reelLike(entry.liked)` — accessibility label: `entry.liked ? "Remove from liked" : "Like this moment"`
-- [x] line 364: `HELP.reelSave(saved)` — accessibility label: `saved ? "Clip saved" : "Save the clip"`
+- [x] line 364: `HELP.reelSave(saved)` — accessibility label: `saved ? "Moment saved" : "Save the moment"`
 - [x] line 384: `HELP.reelOpenPlayer` — accessibility label: `Open in the player`
 
 ### `src/features/search/SearchField.tsx`
@@ -257,6 +257,6 @@ Open a screen reader's custom actions on any wrapped button and choose "What doe
 - [x] line 61: `HELP.offlineDismiss` — accessibility label: `Dismiss the offline notice`
 ## Scope notes
 
-- Image and title tap targets that are not icon buttons were left alone: clip and history thumbnails, `MediaInfo` poster rows, and the Subtitle Preferences colour swatches.
+- Image and title tap targets that are not icon buttons were left alone: moment and history thumbnails, `MediaInfo` poster rows, and the Subtitle Preferences colour swatches.
 - Icon-and-text buttons (for example Play, Apply, Reset and sheet choices) keep their visible labels; help was also added to the player speed and time buttons, the cast stop button and the recording pill controls.
 - No icon button had a competing long-press action. Long press on a movie card or media row still opens the Cue menu, and long press on the player picture still starts the seek gesture; those are not icon buttons and were preserved.

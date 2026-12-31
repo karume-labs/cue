@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { encodeClipToken } from "@/lib/share-clip-token";
+import { encodeMomentToken } from "@/lib/share-moment-token";
 
 import { cardTargetForSegments, tvShareRoute } from "@/lib/share-preview";
 
 describe("card path targets", () => {
-  test("movie, show, episode and clip segments map to their TMDB request", () => {
+  test("movie, show, episode and moment segments map to their TMDB request", () => {
     expect(cardTargetForSegments(["movie", "550"])).toEqual({
       mediaType: "movie",
       tmdbId: 550,
@@ -27,8 +27,8 @@ describe("card path targets", () => {
       episode: 3,
     });
 
-    const tvClip = encodeClipToken({
-      title: "Show clip",
+    const tvMoment = encodeMomentToken({
+      title: "Show moment",
       start: 10,
       end: 20,
       mediaType: "tv",
@@ -36,21 +36,21 @@ describe("card path targets", () => {
       season: 2,
       episode: 3,
     });
-    expect(cardTargetForSegments(["clip", tvClip])).toEqual({
+    expect(cardTargetForSegments(["moment", tvMoment])).toEqual({
       mediaType: "tv",
       tmdbId: 1396,
       season: 2,
       episode: 3,
     });
 
-    const movieClip = encodeClipToken({
-      title: "Movie clip",
+    const movieMoment = encodeMomentToken({
+      title: "Movie moment",
       start: 10,
       end: 20,
       mediaType: "movie",
       tmdbId: 550,
     });
-    expect(cardTargetForSegments(["clip", movieClip])).toEqual({
+    expect(cardTargetForSegments(["moment", movieMoment])).toEqual({
       mediaType: "movie",
       tmdbId: 550,
     });
@@ -65,7 +65,7 @@ describe("card path targets", () => {
       ["tv", "1396", "e3"],
       ["tv", "1396", "s0e3"],
       ["tv", "1396", "s2e3", "extra"],
-      ["clip", "not-a-token"],
+      ["moment", "not-a-token"],
       ["unknown", "1"],
     ];
     for (const segments of badPaths) {

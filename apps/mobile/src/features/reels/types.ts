@@ -1,4 +1,4 @@
-// One moment in the reel: a clip, flattened so the reel screen and its slide
+// One moment in the reel: a moment, flattened so the reel screen and its slide
 // do not have to know which store the item came from.
 
 export interface ReelEntry {
@@ -19,7 +19,9 @@ export interface ReelEntry {
   poster?: string;
   /** "photo" shows a still image page instead of a video. */
   kind?: "video" | "photo";
-  /** How to reach the file: a cut clip, a photo, or the film the moment came from. */
+  /** Every photo of a carousel moment, in order. Missing means one photo. */
+  photos?: string[];
+  /** How to reach the file: a cut moment, a photo, or the film the moment came from. */
   path?: string;
   galleryUri?: string;
   mode?: string;
@@ -27,7 +29,7 @@ export interface ReelEntry {
   hash?: string;
   downloadId?: string;
   fileIndex?: number;
-  /** A link that plays this clip in Cue, for the share button. */
+  /** A link that plays this moment in Cue, for the share button. */
   shareUrl?: string;
   /** Where the expand button sends the user. */
   mediaType?: "movie" | "tv";
@@ -45,6 +47,8 @@ export interface ReelSlideProps {
   onTogglePaused: () => void;
   onLike: (entry: ReelEntry) => void;
   onOpenPlayer: (entry: ReelEntry) => void;
-  /** Opens the whole title from the button shown when the clip ends. */
+  /** Opens the full screen photo viewer at the current carousel photo. */
+  onPeep: (entry: ReelEntry, photoIndex: number) => void;
+  /** Opens the whole title from the button shown when the moment ends. */
   onWatchFull: (entry: ReelEntry) => void;
 }

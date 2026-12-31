@@ -1,26 +1,26 @@
 import { useMemo, useState } from "react";
-import { episodeLabel } from "@/features/clips/group-by-media";
+import { episodeLabel } from "@/features/moments/group-by-media";
 import { useReelScreenStatePart } from "@/features/reels/components/use-use-reel-screen-state-part";
 import type { ReelEntry } from "@/features/reels/types";
 import { normalizeQuery } from "@/features/search/engine";
 import { formatTime } from "@/lib/format";
-import { clipShareUrl } from "@/lib/share";
-import type { Clip } from "@/stores/clips-store";
+import { momentShareUrl } from "@/lib/share";
+import type { Moment } from "@/stores/moments-store";
 
 export const useReelScreenStatePart2 = () => {
   const useReelScreenStatePartResult = useReelScreenStatePart();
   const { query, categoryFilter, likedOnly } = useReelScreenStatePartResult;
   const { kindFilter, originFilter, startId } = useReelScreenStatePartResult;
   const { sharedData, height, insets } = useReelScreenStatePartResult;
-  const { isFocused, clips, setClipLiked } = useReelScreenStatePartResult;
-  const { addClip, categoryNameById } = useReelScreenStatePartResult;
+  const { isFocused, moments, setMomentLiked } = useReelScreenStatePartResult;
+  const { addMoment, categoryNameById } = useReelScreenStatePartResult;
   const [entries] = useState<ReelEntry[]>(() => {
     const searchText = normalizeQuery(query);
     const name = (id?: string) => (id ? categoryNameById.get(id) : undefined);
     const matches = (text: string) =>
       !searchText || normalizeQuery(text).includes(searchText);
 
-    const toEntry = (item: Clip): ReelEntry => ({
+    const toEntry = (item: Moment): ReelEntry => ({
       id: item.id,
       title: item.title,
       note: item.note?.trim() || undefined,
@@ -34,12 +34,13 @@ export const useReelScreenStatePart2 = () => {
         .filter(Boolean)
         .join(" · "),
       kind: item.kind,
-      // A cut clip already holds only its own seconds; a moment without a file
+      photos: item.photos?.map((photo) => photo.path),
+      // A cut moment already holds only its own seconds; a moment without a file
       // of its own plays the marked range out of the original instead.
       start: item.path ? 0 : item.startSeconds,
       end: item.path ? undefined : item.endSeconds,
       liked: Boolean(item.liked),
-      shareUrl: clipShareUrl(item),
+      shareUrl: momentShareUrl(item),
       poster: item.frameUri,
       path: item.path || undefined,
       galleryUri: item.galleryUri,
@@ -54,7 +55,7 @@ export const useReelScreenStatePart2 = () => {
       episode: item.episode,
     });
 
-    const list = clips
+    const list = moments
       .filter((item) => {
         if (categoryFilter && item.categoryId !== categoryFilter) return false;
         if (likedOnly && !item.liked) return false;
@@ -70,7 +71,7 @@ export const useReelScreenStatePart2 = () => {
 
     if (sharedData) {
       const sharedEntry: ReelEntry = {
-        id: "shared-clip",
+        id: "shared-moment",
         title: sharedData.title,
         note: sharedData.note,
         label: [
@@ -102,9 +103,9 @@ export const useReelScreenStatePart2 = () => {
   // even when the same moment was liked from the list.
   const likedById = useMemo(() => {
     const map = new Map<string, boolean>();
-    for (const item of clips) map.set(item.id, Boolean(item.liked));
+    for (const item of moments) map.set(item.id, Boolean(item.liked));
     return map;
-  }, [clips]);
+  }, [moments]);
 
   const pages = useMemo(
     () =>
@@ -121,8 +122,8 @@ export const useReelScreenStatePart2 = () => {
     height,
     insets,
     isFocused,
-    setClipLiked,
-    addClip,
+    setMomentLiked,
+    addMoment,
     entries,
     likedById,
     pages,

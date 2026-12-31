@@ -1,7 +1,6 @@
-import { ChevronRight } from "lucide-react-native";
-import { FlatList, TouchableOpacity, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { MovieCard } from "@/components/core/MovieCard";
-import { Icon } from "@/components/ui/Icon";
+import { SeeMoreButton } from "@/components/core/SeeMoreButton";
 import { Text } from "@/components/ui/Text";
 import { useContinueWatching } from "@/features/discover/hooks/use-continue-watching";
 import { router } from "@/lib/navigation";
@@ -19,19 +18,10 @@ export const ContinueWatchingCarousel = () => {
         <Text variant="headline" className="text-foreground">
           Continue Watching
         </Text>
-        <TouchableOpacity
+        <SeeMoreButton
           onPress={() => router.push("/continue-watching")}
-          hitSlop={8}
-          activeOpacity={0.7}
-          accessibilityRole="button"
           accessibilityLabel="See more Continue Watching"
-          className="flex-row items-center gap-0.5 rounded-md border border-border/60 bg-muted/40 px-3 py-1.5"
-        >
-          <Text className="text-[13px] leading-[18px] font-semibold text-foreground">
-            See more
-          </Text>
-          <Icon as={ChevronRight} size={14} className="text-muted-foreground" />
-        </TouchableOpacity>
+        />
       </View>
 
       <FlatList

@@ -7,5 +7,5 @@ export interface UseMediaDetailActionsOptions {
   activeSeason: number | undefined;
   activeEpisodes: TvEpisode[] | undefined;
   preferredQuality: string;
-  setLoadingEpisode: (episode: number | null) => void;
+  setLoadingEpisode: (key: string | null) => void;
 }

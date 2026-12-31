@@ -6,9 +6,10 @@ import {
 } from "@/features/advanced-search/index/docs";
 import { getCues } from "@/features/cues/cue-data";
 import { useAppStore } from "@/features/shared/store/use-app-store";
+import { readCachedEpisodes } from "@/services/tmdb/cached-episodes";
 import { cueCacheKey, readCue } from "@/services/tmdb/cue-cache";
 import { useCategoriesStore } from "@/stores/categories-store";
-import { useClipsStore } from "@/stores/clips-store";
+import { useMomentsStore } from "@/stores/moments-store";
 import type { Movie } from "@/types/movie";
 
 export const MAX_CACHE_FILES = 400;
@@ -68,19 +69,23 @@ export const cachedMovies = (): Movie[] => {
 
 export const collectTitleDocs = (): TitleDoc[] => {
   const docs = new Map<string, TitleDoc>();
+  const episodesByShow = readCachedEpisodes();
   const add = (
     movie: Movie | undefined,
     extras: Parameters<typeof docForMovie>[1],
   ) => {
     if (!movie) return;
+    const episodes =
+      movie.mediaType === "tv" ? episodesByShow.get(movie.tmdbId) : undefined;
+    const build = docForMovie(movie, { ...extras, episodes });
     const existing = docs.get(movie.id);
     if (existing) {
       if ((extras?.boost ?? 0) > existing.boost) {
-        docs.set(movie.id, docForMovie(movie, extras));
+        docs.set(movie.id, build);
       }
       return;
     }
-    docs.set(movie.id, docForMovie(movie, extras));
+    docs.set(movie.id, build);
   };
 
   // 1. The hand-picked shelf, with its aliases and its reason.
@@ -111,19 +116,19 @@ export const collectTitleDocs = (): TitleDoc[] => {
 };
 
 export const collectNoteDocs = (): { id: string; text: string }[] => {
-  const clips = useClipsStore.getState().clips;
+  const moments = useMomentsStore.getState().moments;
   const categories = useCategoriesStore.getState().categories;
   const nameById = new Map(
     categories.map((category) => [category.id, category.name]),
   );
-  return clips
-    .filter((clip) => (clip.note ?? "").trim().length > 0)
-    .map((clip) => ({
-      id: `note:${clip.id}`,
+  return moments
+    .filter((moment) => (moment.note ?? "").trim().length > 0)
+    .map((moment) => ({
+      id: `note:${moment.id}`,
       text: buildNoteText(
-        clip.title,
-        clip.note ?? "",
-        clip.categoryId ? nameById.get(clip.categoryId) : undefined,
+        moment.title,
+        moment.note ?? "",
+        moment.categoryId ? nameById.get(moment.categoryId) : undefined,
       ),
     }));
 };

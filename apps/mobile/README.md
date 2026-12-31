@@ -168,7 +168,7 @@ bun run build:install-apk   # build + install in one go
 | --- | --- |
 | `dev` | Start the Expo dev server with the dev client |
 | `start` | Start the Expo dev server |
-| `android` | `expo prebuild --clean` then build & run on an Android device |
+| `android` | `expo prebuild --clean` then build & run on an Android device for all ABIs |
 | `ios` | `expo run:ios` (macOS + Xcode required) |
 | `build:go` | Build the Go torrent daemon into `daemon.aar` (requires Go + `gomobile`) |
 | `build:mobile` | `expo prebuild --clean` + Gradle `assembleRelease` → release APK |

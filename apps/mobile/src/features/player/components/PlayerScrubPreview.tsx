@@ -75,7 +75,7 @@ export const PlayerScrubPreview: React.FC<PlayerScrubPreviewProps> = ({
         </Text>
         {scrub.marks.some((mark) => mark.start === scrubTime) && (
           <Text className="text-white/70 text-[11px] leading-[14px] text-center">
-            Clip marker
+            Moment marker
           </Text>
         )}
       </View>

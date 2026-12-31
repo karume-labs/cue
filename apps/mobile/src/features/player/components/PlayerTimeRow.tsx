@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import { ChevronLeft, ChevronRight, Film } from "lucide-react-native";
 import { View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
@@ -15,6 +15,7 @@ interface PlayerTimeRowProps {
   scrub: ReturnType<typeof usePlayerScrubState>;
   showRemaining: boolean;
   onToggleShowRemaining: () => void;
+  onPreciseSeek: () => void;
 }
 
 export const PlayerTimeRow: React.FC<PlayerTimeRowProps> = ({
@@ -22,14 +23,15 @@ export const PlayerTimeRow: React.FC<PlayerTimeRowProps> = ({
   scrub,
   showRemaining,
   onToggleShowRemaining,
+  onPreciseSeek,
 }) => {
   const { duration } = controls;
   const {
     previewTime,
-    prevClipTarget,
-    nextClipTarget,
+    prevMomentTarget,
+    nextMomentTarget,
     jumpToMark,
-    clipDisabledNote,
+    momentDisabledNote,
     marks,
   } = scrub;
 
@@ -38,39 +40,48 @@ export const PlayerTimeRow: React.FC<PlayerTimeRowProps> = ({
       <Text className="text-white font-medium text-[15px] leading-[22px]">
         {formatTime(previewTime)}
       </Text>
-      {/* Previous and next clip: always shown, disabled with a note when the episode has no clip there. */}
+      {/* Previous and next moment: always shown, disabled with a note when the episode has no moment there. */}
       <View className="flex-row items-center gap-2">
         <HelpTouchable
+          onPress={onPreciseSeek}
+          help={HELP.playerPreciseSeek}
+          accessibilityRole="button"
+          accessibilityLabel="Precise seek"
+          className={`${BUTTON_BASE} size-8`}
+        >
+          <Icon as={Film} size={16} className="text-white" />
+        </HelpTouchable>
+        <HelpTouchable
           onPress={() => {
-            if (prevClipTarget == null) {
-              toast(clipDisabledNote("prev", marks), "info");
+            if (prevMomentTarget == null) {
+              toast(momentDisabledNote("prev", marks), "info");
               return;
             }
             jumpToMark("prev");
           }}
-          help={HELP.playerPrevClip}
+          help={HELP.playerPrevMoment}
           accessibilityRole="button"
-          accessibilityLabel="Previous clip"
-          accessibilityState={{ disabled: prevClipTarget == null }}
-          activeOpacity={prevClipTarget == null ? 1 : 0.7}
-          className={`${BUTTON_BASE} size-8 ${prevClipTarget == null ? "opacity-40" : ""}`}
+          accessibilityLabel="Previous moment"
+          accessibilityState={{ disabled: prevMomentTarget == null }}
+          activeOpacity={prevMomentTarget == null ? 1 : 0.7}
+          className={`${BUTTON_BASE} size-8 ${prevMomentTarget == null ? "opacity-40" : ""}`}
         >
           <Icon as={ChevronLeft} size={16} className="text-white" />
         </HelpTouchable>
         <HelpTouchable
           onPress={() => {
-            if (nextClipTarget == null) {
-              toast(clipDisabledNote("next", marks), "info");
+            if (nextMomentTarget == null) {
+              toast(momentDisabledNote("next", marks), "info");
               return;
             }
             jumpToMark("next");
           }}
-          help={HELP.playerNextClip}
+          help={HELP.playerNextMoment}
           accessibilityRole="button"
-          accessibilityLabel="Next clip"
-          accessibilityState={{ disabled: nextClipTarget == null }}
-          activeOpacity={nextClipTarget == null ? 1 : 0.7}
-          className={`${BUTTON_BASE} size-8 ${nextClipTarget == null ? "opacity-40" : ""}`}
+          accessibilityLabel="Next moment"
+          accessibilityState={{ disabled: nextMomentTarget == null }}
+          activeOpacity={nextMomentTarget == null ? 1 : 0.7}
+          className={`${BUTTON_BASE} size-8 ${nextMomentTarget == null ? "opacity-40" : ""}`}
         >
           <Icon as={ChevronRight} size={16} className="text-white" />
         </HelpTouchable>

@@ -1,18 +1,18 @@
 import { describe, expect, mock, test } from "bun:test";
 
-import type { Clip } from "@/stores/clips-store";
+import type { Moment } from "@/stores/moments-store";
 
 mock.module("react-native", () => ({
   Platform: { OS: "android" },
   Share: { share: async () => ({ action: "sharedAction" }) },
 }));
 
-const { decodeSharedClip } = await import("@/lib/share");
+const { decodeSharedMoment } = await import("@/lib/share");
 
-const { decodeClipToken } = await import("@/lib/share-clip-token");
+const { decodeMomentToken } = await import("@/lib/share-moment-token");
 
-const clip: Clip = {
-  id: "clip-1",
+const moment: Moment = {
+  id: "moment-1",
   mediaId: "movie:550",
   mediaType: "movie",
   tmdbId: 550,
@@ -32,29 +32,29 @@ const clip: Clip = {
 };
 
 describe("short shared links (part 2)", () => {
-  test("older JSON clip links still decode", () => {
+  test("older JSON moment links still decode", () => {
     const legacy = encodeURIComponent(
       JSON.stringify({
         v: 1,
-        title: "Old clip",
+        title: "Old moment",
         note: "From an older link",
         start: 10,
         end: 20,
         mode: "stream",
-        hash: clip.hash,
+        hash: moment.hash,
         magnet: "magnet:?xt=urn:btih:legacy",
         mediaType: "movie",
         tmdbId: 550,
       }),
     );
-    const decoded = decodeSharedClip(legacy);
-    expect(decoded?.title).toBe("Old clip");
+    const decoded = decodeSharedMoment(legacy);
+    expect(decoded?.title).toBe("Old moment");
     expect(decoded?.note).toBe("From an older link");
     expect(decoded?.magnet).toBe("magnet:?xt=urn:btih:legacy");
   });
 
   test("a broken token is rejected", () => {
-    expect(decodeSharedClip("not-a-clip")).toBeNull();
-    expect(decodeClipToken("")).toBeNull();
+    expect(decodeSharedMoment("not-a-moment")).toBeNull();
+    expect(decodeMomentToken("")).toBeNull();
   });
 });

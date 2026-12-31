@@ -2,10 +2,12 @@ import { useCallback } from "react";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { useReelScreenStatePart3 } from "@/features/reels/components/use-use-reel-screen-state-part-3";
 import type { ReelEntry } from "@/features/reels/types";
+import { useReelPhotoViewer } from "@/features/reels/use-reel-photo-viewer";
 import { watchFullTarget } from "@/features/reels/watch-full";
 import { router } from "@/lib/navigation";
 
 export const useReelScreenState = () => {
+  const photoViewer = useReelPhotoViewer();
   const useReelScreenStatePart3Result = useReelScreenStatePart3();
   const { likedOnly, sharedData, height } = useReelScreenStatePart3Result;
   const { insets, isFocused, pages } = useReelScreenStatePart3Result;
@@ -53,7 +55,7 @@ export const useReelScreenState = () => {
     }
   }, []);
 
-  // The end-of-clip button opens the whole title, not the clip timeframe.
+  // The end-of-moment button opens the whole title, not the moment timeframe.
   const openWatchFull = useCallback((entry: ReelEntry) => {
     const target = watchFullTarget(entry);
     if (!target) return;
@@ -100,9 +102,12 @@ export const useReelScreenState = () => {
     insets,
     isFocused,
     likedOnly,
+    openPeep: photoViewer.openPeep,
     openPlayer,
     openWatchFull,
     pages,
+    photoViewer: photoViewer.viewer,
+    closePeep: photoViewer.closePeep,
     paused,
     setPaused,
     sharedAdded,

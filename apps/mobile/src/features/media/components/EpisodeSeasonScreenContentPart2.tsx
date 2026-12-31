@@ -20,11 +20,13 @@ export const EpisodeSeasonScreenContentPart2 = ({
     insets,
     isError,
     isLoading,
+    listLoading,
     loadingEpisode,
     movie,
     scrollRef,
     scrollToY,
     scrollY,
+    searching,
     searchQuery,
     season,
     setEpisodeCount,
@@ -67,7 +69,7 @@ export const EpisodeSeasonScreenContentPart2 = ({
             status={status}
           />
         </ScrollView>
-      ) : isError || !episodes || episodes.length === 0 ? (
+      ) : isError || (!searching && (!episodes || episodes.length === 0)) ? (
         <View className="flex-1 items-center justify-center px-8 gap-2">
           <Text className="text-foreground font-bold text-[17px] leading-[24px]">
             No episode info
@@ -90,25 +92,29 @@ export const EpisodeSeasonScreenContentPart2 = ({
             paddingHorizontal: 20,
             paddingBottom: insets.bottom + 24,
           }}
+          stickyHeaderIndices={[0]}
           showsVerticalScrollIndicator={false}
         >
-          <EpisodesSearchToolbar
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            status={status}
-            onStatusChange={setStatus}
-          />
+          <View className="-mx-5 -mt-3 border-b border-border/40 bg-background px-5 pt-3 pb-1">
+            <EpisodesSearchToolbar
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              status={status}
+              onStatusChange={setStatus}
+            />
+          </View>
           <SeasonEpisodesSection
             ref={episodesRef}
             movie={movie ?? null}
             season={season}
             episodes={episodes}
-            isLoading={false}
+            isLoading={listLoading}
             loadingEpisode={loadingEpisode}
             onPlayEpisode={(episode) => handlePlay(episode)}
             searchQuery={searchQuery}
+            showSeasonBadge={searching}
             sortBy={sortBy}
             status={status}
             onEpisodeCountChange={setEpisodeCount}

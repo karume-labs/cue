@@ -25,6 +25,8 @@ export const useMediaDetailSkeletonState = ({
   // width. `w-full` inside a scroll view measured 0 and the block was not drawn.
   const { width, height } = useWindowDimensions();
   const contentWidth = width - insets.left - insets.right;
-  const heroHeight = Math.max(heroHeightFor(height), insets.top + 68 + 148);
+  const heroImageTop = insets.top + 16;
+  const heroHeight =
+    Math.max(heroHeightFor(height), insets.top + 68 + 148) + heroImageTop;
   return { contentWidth, heroHeight, insets, mediaType };
 };

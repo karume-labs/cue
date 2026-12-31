@@ -13,7 +13,8 @@ interface MediaDetailScreenContentProps {
 export const MediaDetailScreenContent = ({
   state,
 }: MediaDetailScreenContentProps) => {
-  const { episodeCount, episodesInView, episodesRef, insets } = state;
+  const { episodeCount, episodesInView, episodesRef, focusMode, insets } =
+    state;
   const { splitPanes } = state;
   return (
     <View className="flex-1 bg-background">
@@ -22,8 +23,8 @@ export const MediaDetailScreenContent = ({
         count={episodeCount}
         labelForIndex={(index) => episodesRef.current?.labelAt(index) ?? ""}
         onScrub={(index, phase) => episodesRef.current?.jumpTo(index, phase)}
-        visible={episodesInView}
-        topInset={insets.top + 56}
+        visible={episodesInView && !focusMode}
+        topInset={insets.top + 224}
         bottomInset={insets.bottom + 84}
         rightOffset={insets.right + (splitPanes ? SIDE_PANE_WIDTH : 0)}
       />

@@ -3,14 +3,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 // Permission prompts belong to onboarding, with one deliberate exception: the
-// clip save flow asks for gallery access at the moment the user saves a clip
+// moment save flow asks for gallery access at the moment the user saves a moment
 // or photo, because Android can deny the earlier onboarding grant. This guard
 // scans normal app source (not tests) and fails when a prompt call appears
 // anywhere else.
 
 const SRC_ROOT = resolve(import.meta.dir, "../../..");
 const ONBOARDING_PERMISSIONS = "features/onboarding/permissions.ts";
-const CLIP_SAVE = "services/clips/clip-service.ts";
+const MOMENT_SAVE = "services/moments/moment-service.ts";
 const FORBIDDEN = [
   {
     name: "Notifications.requestPermissionsAsync",
@@ -20,7 +20,7 @@ const FORBIDDEN = [
   {
     name: "MediaLibrary.requestPermissionsAsync",
     pattern: /\bMediaLibrary\s*\.\s*requestPermissionsAsync\b/,
-    allowed: [ONBOARDING_PERMISSIONS, CLIP_SAVE],
+    allowed: [ONBOARDING_PERMISSIONS, MOMENT_SAVE],
   },
   {
     name: "onboardingRequest*",
@@ -46,7 +46,7 @@ const appSourceFiles = (dir: string): string[] => {
   return files;
 };
 
-describe("permission prompts stay in onboarding and clip save", () => {
+describe("permission prompts stay in onboarding and moment save", () => {
   test("normal app code does not call permission request APIs", () => {
     const violations: string[] = [];
     for (const file of appSourceFiles(SRC_ROOT)) {
@@ -72,8 +72,8 @@ describe("permission prompts stay in onboarding and clip save", () => {
     expect(source).toMatch(FORBIDDEN[2].pattern);
   });
 
-  test("clip saving asks for gallery access when the device needs it", () => {
-    const source = readFileSync(join(SRC_ROOT, CLIP_SAVE), "utf8");
+  test("moment saving asks for gallery access when the device needs it", () => {
+    const source = readFileSync(join(SRC_ROOT, MOMENT_SAVE), "utf8");
     expect(source).toMatch(FORBIDDEN[1].pattern);
     expect(source).toMatch(/Platform\.OS/);
     expect(source).toMatch(/Platform\.Version/);

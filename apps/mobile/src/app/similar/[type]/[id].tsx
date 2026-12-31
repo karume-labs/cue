@@ -1,19 +1,15 @@
 import { useLocalSearchParams } from "expo-router";
-import { ChevronLeft } from "lucide-react-native";
 import { useMemo } from "react";
 import { FlatList, StatusBar, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MovieCard, SkeletonCard } from "@/components/core/MovieCard";
-import { Icon } from "@/components/ui/Icon";
+import { BackButton } from "@/components/ui/BackButton";
 import { Text } from "@/components/ui/Text";
 import {
   useMoreLikeThisQuery,
   useMovieDetailsQuery,
 } from "@/features/discover/services/queries";
-import { HelpTouchable } from "@/features/help";
-import { HELP } from "@/features/help/catalog";
 import { useAppStore } from "@/features/shared/store/use-app-store";
-import { router } from "@/lib/navigation";
 import { useResponsive } from "@/lib/responsive";
 import type { MediaType, Movie } from "@/types/movie";
 
@@ -62,14 +58,7 @@ const MoreLikeThisScreen = () => {
       <StatusBar translucent backgroundColor="transparent" />
       <SafeAreaView edges={["top", "left", "right"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <HelpTouchable
-            help={HELP.back}
-            onPress={() => router.back()}
-            accessibilityLabel="Back"
-            className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
-          >
-            <Icon as={ChevronLeft} size={20} className="text-foreground" />
-          </HelpTouchable>
+          <BackButton />
           <Text variant="title" className="text-foreground flex-1">
             More Like This
           </Text>

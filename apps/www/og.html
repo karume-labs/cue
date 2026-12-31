@@ -2,7 +2,7 @@
 <!--
   The source of the two default share cards in public/: og.png and twitter.png.
   Both are 1200x630 and match the brand card the share-card route draws when a
-  link has no TMDB poster. The shared movie, show, episode and clip cards are
+  link has no TMDB poster. The shared movie, show, episode and moment cards are
   drawn per request from src/lib/shareCard.ts with the same banner.
 
   To make them again: serve the apps/www directory, open `/og.html`, screenshot
@@ -12,7 +12,7 @@
   Colours and sizes are copied from src/lib/shareCard.ts on purpose: the static
   cards and the per-link cards must not disagree about what the brand looks
   like. The `Cue` and `Karume Labs` marks are the same files the share-card
-  route embeds, trimmed from the clip watermark logos.
+  route embeds, trimmed from the moment watermark logos.
 -->
 <html lang="en">
   <head>
@@ -121,7 +121,7 @@
       <div class="art">
         <p class="name">Cue</p>
         <p class="tagline">Your shows. Your sources. Your phone.</p>
-        <p class="meta">Open in Cue to watch shared movies, shows and clips.</p>
+        <p class="meta">Open in Cue to watch shared movies, shows and moments.</p>
       </div>
       <div class="banner">
         <div class="side">

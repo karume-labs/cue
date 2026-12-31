@@ -4,7 +4,7 @@ import OpenLinkLoader from "@/components/OpenLinkLoader.astro";
 import OpenLinkStatus from "@/components/OpenLinkStatus.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
-  type ClipPageInfo,
+  type MomentPageInfo,
   openLinkShareMeta,
 } from "@/lib/share-preview";
 import {
@@ -16,7 +16,7 @@ import {
 
 interface Props {
   meta?: ShareMeta | null;
-  clip?: ClipPageInfo | null;
+  moment?: MomentPageInfo | null;
   deepLink: string;
   valid: boolean;
   fallbackTitle?: string;
@@ -29,7 +29,7 @@ interface Props {
 
 const {
   meta = null,
-  clip = null,
+  moment = null,
   deepLink,
   valid,
   fallbackTitle,
@@ -40,8 +40,8 @@ const {
   canonical,
 } = Astro.props;
 
-const clipNote = clip?.note?.trim() || undefined;
-const clipTitle = clip?.title?.trim() || undefined;
+const momentNote = moment?.note?.trim() || undefined;
+const momentTitle = moment?.title?.trim() || undefined;
 
 const clock = (value: number): string => {
   const total = Math.max(0, Math.floor(value));
@@ -49,14 +49,14 @@ const clock = (value: number): string => {
   const seconds = total % 60;
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 };
-const moment =
-  clip && typeof clip.start === "number" && typeof clip.end === "number"
-    ? `${clock(clip.start)} → ${clock(clip.end)}`
+const range =
+  moment && typeof moment.start === "number" && typeof moment.end === "number"
+    ? `${clock(moment.start)} → ${clock(moment.end)}`
     : "";
 
 const heading = meta
   ? metaTitle(meta)
-  : clipTitle ||
+  : momentTitle ||
     (valid ? fallbackTitle || "Opening Cue…" : "This link is not valid.");
 const {
   title: shareTitle,
@@ -65,7 +65,7 @@ const {
   ogType: shareType,
 } = openLinkShareMeta({
   meta,
-  clip,
+  moment,
   valid,
   fallbackTitle,
   fallbackNote,
@@ -75,7 +75,7 @@ const facts = meta ? metaFacts(meta) : "";
 const genres = meta?.g ?? "";
 const overview = meta?.o ?? "";
 const poster = meta ? posterUrl(meta.p, "w342") : "";
-const eyebrow = clip ? "Shared clip" : "Open in Cue";
+const eyebrow = moment ? "Shared moment" : "Open in Cue";
 const statusText = valid ? "Checking for Cue…" : invalidMessage;
 ---
 
@@ -93,14 +93,14 @@ const statusText = valid ? "Checking for Cue…" : invalidMessage;
       meta={meta}
       poster={poster}
       eyebrow={eyebrow}
-      fallbackEyebrow={clip ? "Shared clip" : "Open in Cue"}
+      fallbackEyebrow={moment ? "Shared moment" : "Open in Cue"}
       heading={heading}
       facts={facts}
       genres={genres}
       overview={overview}
-      clipNote={clipNote}
+      momentNote={momentNote}
       fallbackNote={valid ? fallbackNote : undefined}
-      moment={moment}
+      range={range}
       statusText={statusText}
     />
 

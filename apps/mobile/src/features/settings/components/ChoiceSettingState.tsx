@@ -1,7 +1,7 @@
 import type { BottomSheetBackdropProps } from "@gorhom/bottom-sheet";
 import { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import type { LucideIcon } from "lucide-react-native";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { useStickyActiveList } from "@/components/ui/StickyActiveItem";
 import { useSheetSnapPoints } from "@/lib/responsive";
@@ -25,6 +25,8 @@ export interface ChoiceSettingProps<T extends string> {
   accessibilityLabel?: string;
   saveLabel?: string;
   bordered?: boolean;
+  /** Opens the options sheet when the screen appears. */
+  autoOpen?: boolean;
 }
 
 export const ChoiceSettingState = <T extends string>({
@@ -38,6 +40,7 @@ export const ChoiceSettingState = <T extends string>({
   accessibilityLabel,
   saveLabel = "Save",
   bordered = false,
+  autoOpen = false,
 }: ChoiceSettingProps<T>) => {
   const colors = useThemeColors();
   const sheetBottom = useBottomInset();
@@ -60,11 +63,24 @@ export const ChoiceSettingState = <T extends string>({
     [],
   );
 
-  const openSheet = () => {
+  const openSheet = useCallback(() => {
     setDraft(value);
     setSheetOpen(true);
     sheetRef.current?.present();
-  };
+  }, [value]);
+
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (!autoOpen) {
+      autoOpened.current = false;
+      return;
+    }
+    if (autoOpened.current) return;
+    autoOpened.current = true;
+    // Wait for the Settings screen to finish its push animation.
+    const timer = setTimeout(openSheet, 350);
+    return () => clearTimeout(timer);
+  }, [autoOpen, openSheet]);
 
   const save = () => {
     sheetRef.current?.dismiss();

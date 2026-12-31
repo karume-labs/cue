@@ -42,5 +42,10 @@ export const useGestureHud = () => {
     setVisible(true);
   }, []);
 
-  return { side, percent, visible, show, update, hide, awake };
+  const hideNow = useCallback(() => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    setVisible(false);
+  }, []);
+
+  return { side, percent, visible, show, update, hide, hideNow, awake };
 };

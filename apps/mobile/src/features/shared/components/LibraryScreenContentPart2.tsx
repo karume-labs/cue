@@ -19,6 +19,7 @@ import { pickFileToPlay } from "@/features/player/lib/play-file-from-device";
 import { PlaylistCarousel } from "@/features/playlists/components/PlaylistCarousel";
 import type { useLibraryScreenState } from "@/features/shared/components/LibraryScreenState";
 import { LibraryEmpty } from "@/features/shared/components/LibraryScreenState";
+import { showLongPressHint } from "@/lib/long-press-feedback";
 
 interface LibraryScreenContentPart2Props {
   state: ReturnType<typeof useLibraryScreenState>;
@@ -57,6 +58,9 @@ export const LibraryScreenContentPart2 = ({
         </HelpTouchable>
         <TouchableOpacity
           onPress={toggleSegment}
+          onLongPress={() =>
+            showLongPressHint(segment === "library" ? "Downloads" : "Library")
+          }
           accessibilityRole="button"
           accessibilityLabel={
             segment === "library" ? "Show your downloads" : "Show your library"

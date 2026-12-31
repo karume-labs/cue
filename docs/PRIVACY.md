@@ -9,7 +9,7 @@ short because the app does very little with it.
 ## The short version
 
 - There is no Cue account, no sign-up and no Cue server that stores your data.
-- Your library, watch history, downloads, clips and notes stay on your device.
+- Your library, watch history, downloads, moments and notes stay on your device.
 - The app does not contain analytics, advertising or tracking software.
 - The app contacts public metadata services (TMDB and TVmaze) for posters and
   episode lists, its built-in search sources to find results, and the peers
@@ -21,7 +21,7 @@ The app keeps the following in its own private storage on your phone:
 
 - Your library: bookmarks, playlists and the record of what you watched.
 - Download records and the downloaded files themselves.
-- Clips you create, their notes, and the still images made for their cards.
+- Moments you create, their notes, and the still images made for their cards.
 - Your settings, including the theme and your playback preferences.
 - The free TMDB API key you add, kept in the phone's encrypted storage.
 
@@ -36,12 +36,12 @@ poster, year, genres and episode list. For TV seasons, the app also sends the
 show's IMDb id or name to TVmaze, which adds the episodes TMDB does not list.
 Those requests carry the usual network information, such as your IP address, as
 any web request does. They do not include your library, your history or your
-clips.
+moments.
 
 **Built-in search sources.** When you search for a title or open a title, Cue
 asks its built-in search sources for results. Those requests carry the title and
 the usual network information, such as your IP address. They do not include
-your library, your history or your clips.
+your library, your history or your moments.
 
 **The source you pick.** When you play or download, your device connects
 directly to the peers described by that result. Those peers can see your IP
@@ -73,7 +73,7 @@ does not collect personal information from anyone.
 
 - You can clear the app's data at any time in Android settings, or by removing
   the app.
-- You can delete downloads and clips inside the app.
+- You can delete downloads and moments inside the app.
 - You can change or remove your TMDB key in Settings, which deletes it from the
   phone.
 - You can use the app with no network connection for anything already

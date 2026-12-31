@@ -5,7 +5,6 @@ import { selectDownloadStatesSignature } from "@/features/shared/store/selectors
 import { useAppStore } from "@/features/shared/store/use-app-store";
 import type { FilterState } from "@/lib/filtering";
 import { applyFilters, DEFAULT_FILTERS } from "@/lib/filtering";
-import { notifyOpening } from "@/lib/navigation-toast";
 import { useResponsive } from "@/lib/responsive";
 import { DownloadService } from "@/services/downloads/download-manager";
 
@@ -76,16 +75,13 @@ export const useLibraryScreenStatePart = () => {
     if (segment === "library") {
       setDownloadsMounted(true);
       setSegment("downloads");
-      notifyOpening("Downloads");
     } else {
       setSegment("library");
-      notifyOpening("Library");
     }
   };
   const openActiveDownloads = () => {
     setDownloadsMounted(true);
     setSegment("downloads");
-    notifyOpening("Downloads");
     setShowActiveRequest((value) => value + 1);
   };
   return {

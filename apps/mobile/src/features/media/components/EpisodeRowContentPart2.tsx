@@ -1,4 +1,4 @@
-import { Calendar, Check } from "lucide-react-native";
+import { Calendar } from "lucide-react-native";
 import { ActivityIndicator, Image, TouchableOpacity, View } from "react-native";
 import { RatingBadge } from "@/components/core/RatingBadge";
 import { Icon } from "@/components/ui/Icon";
@@ -13,7 +13,7 @@ interface EpisodeRowContentPart2Props {
 export const EpisodeRowContentPart2 = ({
   state,
 }: EpisodeRowContentPart2Props) => {
-  const { downloading, episode, loading, notAired, onPlay, watched } = state;
+  const { downloading, episode, loading, notAired, onPlay, showSeason } = state;
   return (
     <TouchableOpacity
       activeOpacity={0.75}
@@ -44,7 +44,9 @@ export const EpisodeRowContentPart2 = ({
         {/* Episode number on the thumbnail so a long list is easy to scan. */}
         <View className="absolute top-1 left-1 rounded-md bg-black/75 px-1.5 py-0.5">
           <Text className="text-white text-[13px] leading-[18px] font-bold">
-            E{episode.episodeNumber}
+            {showSeason
+              ? `S${episode.seasonNumber}E${episode.episodeNumber}`
+              : `E${episode.episodeNumber}`}
           </Text>
         </View>
       </View>
@@ -67,18 +69,6 @@ export const EpisodeRowContentPart2 = ({
             <View className="flex-row items-center gap-1">
               <Text className="text-muted-foreground text-[13px] leading-[18px] font-semibold">
                 Not aired yet
-              </Text>
-            </View>
-          )}
-          {watched && (
-            <View
-              className="flex-row items-center gap-1"
-              accessible
-              accessibilityLabel="Watched"
-            >
-              <Icon as={Check} size={12} className="text-primary" />
-              <Text className="text-primary text-[13px] leading-[18px] font-semibold">
-                Watched
               </Text>
             </View>
           )}

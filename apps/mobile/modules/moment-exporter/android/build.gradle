@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.momentexporter'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.momentexporter"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    consumerProguardFiles "consumer-rules.pro"
+  }
+}
+
+dependencies {
+  implementation "androidx.media3:media3-decoder:1.8.0"
+  implementation "io.github.anilbeesetti:nextlib-media3ext:1.8.0-0.9.0"
+}

@@ -13,16 +13,18 @@ export interface SeasonEpisodesSectionProps {
   season: number;
   episodes: TvEpisode[] | undefined;
   isLoading: boolean;
-  /** Episode number currently resolving a source (spinner on its play button). */
-  loadingEpisode?: number | null;
-  /** Episode number currently resolving a source for download. */
-  loadingDownloadEpisode?: number | null;
+  /** "season:episode" key currently resolving a source (spinner on play). */
+  loadingEpisode?: string | null;
+  /** "season:episode" key currently resolving a source for download. */
+  loadingDownloadEpisode?: string | null;
   onPlayEpisode: (episode: TvEpisode) => void;
   onDownloadEpisode?: (episode: TvEpisode) => void;
   onOpenSources?: (episode: TvEpisode) => void;
   searchQuery: string;
   sortBy: SortKey;
   status?: EpisodeStatusFilter;
+  /** Show SxEy on each row when results come from more than one season. */
+  showSeasonBadge?: boolean;
   /** Episode a deep link asked for: scroll there and flash the row. */
   targetEpisode?: { episode: number; focus: string } | null;
   /** Lets the screen scroll its scroll view to the target row. */

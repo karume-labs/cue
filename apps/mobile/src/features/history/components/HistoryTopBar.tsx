@@ -1,10 +1,9 @@
-import { ChevronLeft, History as HistoryIcon } from "lucide-react-native";
+import { History as HistoryIcon } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BackButton } from "@/components/ui/BackButton";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
-import { HelpTouchable } from "@/features/help";
-import { HELP } from "@/features/help/catalog";
 
 interface HistoryTopBarProps {
   enabled: boolean;
@@ -24,14 +23,7 @@ export const HistoryTopBar: React.FC<HistoryTopBarProps> = ({
   <>
     <SafeAreaView edges={["top", "left", "right"]}>
       <View className="flex-row items-center gap-3 px-4 py-3">
-        <HelpTouchable
-          help={HELP.back}
-          onPress={onBack}
-          accessibilityLabel="Back"
-          className="size-10 bg-muted/60 items-center justify-center rounded-md border border-border/10"
-        >
-          <Icon as={ChevronLeft} size={20} className="text-foreground" />
-        </HelpTouchable>
+        <BackButton onPress={onBack} />
         <Text variant="title" className="flex-1 text-foreground">
           Watch History
         </Text>

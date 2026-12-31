@@ -1,4 +1,4 @@
-import ClipExporter from "~/modules/clip-exporter";
+import MomentExporter from "~/modules/moment-exporter";
 
 // A small still at one moment, for the seek bar preview while scrubbing.
 // Every second keeps one file, and the same second is never read twice, so a
@@ -30,7 +30,7 @@ export const thumbnailAt = async ({
   const cached = cache.get(key);
   if (cached) return cached;
   try {
-    const result = await ClipExporter.frameAt(
+    const result = await MomentExporter.frameAt(
       sourceUri,
       Math.max(0, seconds) * 1000,
       `thumb-${Math.round(Math.max(0, seconds))}`,

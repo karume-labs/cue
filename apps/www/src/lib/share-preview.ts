@@ -1,13 +1,16 @@
 import { SITE_URL } from "@/lib/constants";
-import { type ClipTokenPayload, decodeClipToken } from "@/lib/share-clip-token";
 import { SHARE_CARD_VERSION } from "@/lib/share-meta";
+import {
+  decodeMomentToken,
+  type MomentTokenPayload,
+} from "@/lib/share-moment-token";
 
 import {
   parseEpisode,
   parseId,
   parseShowRef,
 } from "@/lib/share-preview-helpers";
-import type { ClipPageInfo } from "@/lib/share-preview-helpers-2";
+import type { MomentPageInfo } from "@/lib/share-preview-helpers-2";
 
 export type { CardTarget } from "@/lib/share-preview-helpers";
 export { cardTargetForSegments } from "@/lib/share-preview-helpers";
@@ -19,7 +22,7 @@ export {
   buildShareTags,
   openLinkShareMeta,
 } from "@/lib/share-preview-helpers-2";
-export type { ClipPageInfo };
+export type { MomentPageInfo };
 
 export interface MediaShareRoute {
   valid: boolean;
@@ -32,10 +35,10 @@ export interface MediaShareRoute {
   fallbackTitle?: string;
 }
 
-export interface ClipShareRoute {
+export interface MomentShareRoute {
   valid: boolean;
-  payload: ClipTokenPayload | null;
-  clip: ClipPageInfo | null;
+  payload: MomentTokenPayload | null;
+  moment: MomentPageInfo | null;
   token: string;
   imagePath?: string;
   canonicalPath?: string;
@@ -95,13 +98,13 @@ export const episodeShareRoute = (
   };
 };
 
-export const clipShareRoute = (
+export const momentShareRoute = (
   rawToken: string | undefined,
-): ClipShareRoute => {
+): MomentShareRoute => {
   const token = String(rawToken ?? "");
-  const payload = decodeClipToken(token);
+  const payload = decodeMomentToken(token);
   const valid = Boolean(payload);
-  const clip = payload
+  const moment = payload
     ? {
         title: payload.title,
         note: payload.note,
@@ -112,14 +115,14 @@ export const clipShareRoute = (
   return {
     valid,
     payload,
-    clip,
+    moment,
     token,
     imagePath: valid
-      ? `share-card/clip/${token}?v=${SHARE_CARD_VERSION}`
+      ? `share-card/moment/${token}?v=${SHARE_CARD_VERSION}`
       : undefined,
-    canonicalPath: valid ? `clip/${token}` : undefined,
+    canonicalPath: valid ? `moment/${token}` : undefined,
     deepLink: valid ? `cue://reel?shared=${encodeURIComponent(token)}` : "",
     invalidMessage:
-      "This clip link is not valid. Ask for a new link from the Cue app.",
+      "This moment link is not valid. Ask for a new link from the Cue app.",
   };
 };

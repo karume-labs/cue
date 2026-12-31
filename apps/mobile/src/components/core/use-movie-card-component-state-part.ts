@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import type { MovieCardProps } from "@/components/core/movie-card-types";
-import { episodeLabel } from "@/features/clips/group-by-media";
 import { isNewEpisode } from "@/features/cues/new-episode";
 import { useCueMenu } from "@/features/cues/use-cue-menu";
 import { watchKeyFor } from "@/features/media/services/pick-source/next-episode";
+import { episodeLabel } from "@/features/moments/group-by-media";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 import {
   CONTINUE_WATCHING_MAX_PERCENT,

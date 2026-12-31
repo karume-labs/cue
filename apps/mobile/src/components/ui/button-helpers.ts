@@ -42,7 +42,7 @@ export const buttonVariants = cva(
       },
       size: {
         // 48 minimum with radius 14, from the design system. A minimum, not a fixed
-        // height: the label grows with the system font size and must not clip.
+        // height: the label grows with the system font size and must not moment.
         default: cn(
           "min-h-12 px-5",
           Platform.select({ web: "has-[>svg]:px-4" }),

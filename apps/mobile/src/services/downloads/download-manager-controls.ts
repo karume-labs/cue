@@ -12,6 +12,7 @@ export const pauseDownload = async (
   downloadId: string,
 ) => {
   manager.pendingStarts.delete(downloadId);
+  manager.offlinePaused.delete(downloadId);
   await pauseDownloadControl(downloadId, manager.poller);
   manager.pump();
 };
@@ -20,6 +21,7 @@ export const resumeDownload = async (
   manager: DownloadManager,
   downloadId: string,
 ) => {
+  manager.offlinePaused.delete(downloadId);
   if (!manager.oneAtATime()) {
     await resumeDownloadControl(downloadId, manager.poller);
     return;
@@ -48,6 +50,7 @@ export const cancelDownload = async (
   downloadId: string,
 ) => {
   manager.pendingStarts.delete(downloadId);
+  manager.offlinePaused.delete(downloadId);
   await cancelDownloadControl(downloadId, manager.poller);
   manager.pump();
 };

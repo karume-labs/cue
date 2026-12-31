@@ -9,7 +9,7 @@ export const helpCatalogPart2 = {
   // Player: recording pill
   recordingOpen: help(
     "Open the recording",
-    "Opens the Clip sheet for the recording that is running. There you can write a note, mark the end, save the moment or export the clip. The recording stays live until you stop it or discard it.",
+    "Opens the Moment sheet for the recording that is running. There you can write a note, mark the end, save the moment or export the moment. The recording stays live until you stop it or discard it.",
   ),
   recordingPlayPause: (paused: boolean) =>
     help(
@@ -20,11 +20,11 @@ export const helpCatalogPart2 = {
     ),
   recordingStop: help(
     "Stop recording",
-    "Sets the end of the clip at the current moment and opens the Clip sheet. From there you can keep the note, save a photo or export a short clip.",
+    "Sets the end of the moment at the current moment and opens the Moment sheet. From there you can keep the note, save a photo or export a short moment.",
   ),
   recordingDiscard: help(
     "Discard recording",
-    "Throws away the clip range that is being recorded. Cue asks you to confirm first.",
+    "Throws away the moment range that is being recorded. Cue asks you to confirm first.",
   ),
   recordingExpand: (expanded: boolean) =>
     help(
@@ -33,9 +33,9 @@ export const helpCatalogPart2 = {
         ? "Hides the pause, stop and discard buttons. The recording keeps running while they are hidden; tap the arrow again to show them."
         : "Shows the pause, stop and discard buttons for the recording. Tap the arrow again to hide them while the recording keeps running.",
     ),
-  clipCancel: help(
-    "Cancel the clip",
-    "Stops any preview or recording, clears the clip range and closes the Clip sheet. Nothing is added to Clips.",
+  momentCancel: help(
+    "Cancel the moment",
+    "Stops any preview or recording, clears the moment range and closes the Moment sheet. Nothing is added to Moments.",
   ),
 
   // Player: Up Next card
@@ -49,40 +49,40 @@ export const helpCatalogPart2 = {
     "Hide this credit",
     "Hides this card about the developer's other projects for now. It can come back after the hidden period ends. Turn all credit cards off in Settings, About, Karume Labs, Credits at rest.",
   ),
-  // Clips list
-  clipPlay: (isPhoto: boolean) =>
+  // Moments list
+  momentPlay: (isPhoto: boolean) =>
     help(
-      isPhoto ? "Open photo" : "Play clip",
+      isPhoto ? "Open photo" : "Play moment",
       isPhoto
-        ? "Opens this photo in the viewer at once. Same as tapping the clip card or pressing Open photo in the actions sheet."
-        : "Plays this clip in the reel at once. Same as tapping the clip card or pressing Play clip in the actions sheet.",
+        ? "Opens this photo in the viewer at once. Same as tapping the moment card or pressing Open photo in the actions sheet."
+        : "Plays this moment in the reel at once. Same as tapping the moment card or pressing Play in the actions sheet.",
     ),
-  clipSave: help(
+  momentSave: help(
     "Save to device",
-    "Copies this clip or photo into your device gallery so other apps can open it. While the copy runs, a spinner replaces the button icon. Once the file is in your gallery, a tick replaces this button.",
+    "Copies this moment or photo into your device gallery so other apps can open it. While the copy runs, a spinner replaces the button icon. Once the file is in your gallery, the save action hides.",
   ),
-  clipMore: help(
+  momentMore: help(
     "More actions",
-    "Opens the clip actions sheet with Play, Save to device, Edit, Share, Category and Delete.",
+    "Opens the moment actions sheet with Play, Save to device, Edit, Share, Category and Delete.",
   ),
-  clipEdit: help(
-    "Edit clip",
-    "Opens the clip editor with the same controls as the clip sheet in the player. Change the range or note, preview, save a new video for the range, keep the moment without a new file, or save a photo from the clip.",
+  momentEdit: help(
+    "Edit moment",
+    "Opens the moment editor with the same controls as the moment sheet in the player. Change the range or note, preview, save a new video for the range, keep the moment without a new file, or save a photo from the moment.",
   ),
-  clipShare: help(
-    "Share clip",
-    "Opens the system share sheet for this clip. The message carries its title, note and a Cue web link that plays the clip in a browser.",
+  momentShare: help(
+    "Share moment",
+    "Opens the system share sheet for this moment. The message carries its title, note and a Cue web link that plays the moment in a browser.",
   ),
-  clipCategory: (categoryName?: string) =>
+  momentCategory: (categoryName?: string) =>
     help(
       categoryName ? `Category: ${categoryName}` : "Add a category",
       categoryName
-        ? `Opens the category list for this clip. The current category is ${categoryName}. Pick another category, clear it, or make a new one.`
-        : "Opens the category list for this clip. Pick a category, make a new one, or leave it uncategorized.",
+        ? `Opens the category list for this moment. The current category is ${categoryName}. Pick another category, clear it, or make a new one.`
+        : "Opens the category list for this moment. Pick a category, make a new one, or leave it uncategorized.",
     ),
-  clipDelete: help(
-    "Delete clip",
-    "Asks you to confirm, then deletes this clip from Cue. This cannot be undone. The original film or episode is not changed.",
+  momentDelete: help(
+    "Delete moment",
+    "Asks you to confirm, then deletes this moment from Cue. This cannot be undone. The original film or episode is not changed.",
   ),
 
   // Discover and search
@@ -101,6 +101,10 @@ export const helpCatalogPart2 = {
   filterCatalog: help(
     "Filters and sorting",
     "Opens filters for the Discover or Library lists. Turn on offline only, choose a sort order, and filter by download state or genre. Press Apply to use the choices; Reset clears them. The number on the corner shows how many filters are on.",
+  ),
+  searchFilters: help(
+    "Search filters and sorting",
+    "Opens filters for the search results. Choose what to search in, the type, genre, year range, minimum rating and language, or sort by relevance, rating, year or title. Press Apply to use the choices; Reset clears them. The number on the corner shows how many filters are on.",
   ),
   searchClear: help(
     "Clear search",

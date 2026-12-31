@@ -12,12 +12,13 @@ export const PRIMARY = "#A78BFA"; // Lavender: primary action on the dark theme
 export const ORCHID = "#F0ABFC"; // Rare highlight, e.g. a New badge
 export const MIDNIGHT = "#1E1038"; // Tinted selected states, banners, logo
 export const NOTIFICATION = "#e5484d"; // --color-notification
+export const WARNING = "#F59E0B"; // Warning amber for warnings that are not errors
 // Text-field hint. One neutral grey for both themes, because a theme-switched
 // placeholderTextColor does not repaint the native placeholder.
 export const PLACEHOLDER = "#8A8A93";
 
 export const SHADOW = "#000000"; // Shadows and scrims
-export const BOOST = "#7C3AED"; // Player long-press boost tint
+export const BOOST = "#5B21B6"; // Player boost range on level tracks
 export const SEEK_TRACK = "rgba(178,62,158,0.25)"; // Player seek track
 export const SWITCH_TRACK_OFF = "#3f1f4a"; // Switch track before it turns on
 export const SWITCH_TRACK_ON = "#b23e9e"; // Switch track when it is on

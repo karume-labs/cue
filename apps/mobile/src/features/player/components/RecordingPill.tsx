@@ -92,7 +92,7 @@ export const RecordingPill = ({
               onPress={onStop}
               help={HELP.recordingStop}
               accessibilityRole="button"
-              accessibilityLabel="Stop the recording and open the clip"
+              accessibilityLabel="Stop the recording and open the moment"
               className="size-10 items-center justify-center rounded-md bg-primary"
             >
               <Icon as={Square} size={18} className="text-primary-foreground" />

@@ -40,8 +40,8 @@ const episodeFromPath = (
  * - cue://media/tv/<id>?season=<n>&episode=<n> (or /s<n>e<n>) also selects the
  *   season and scrolls to the episode.
  * - cue://downloads?downloadId=<id> opens the Downloads view in the Library tab.
- * - cue://reel?shared=<token> opens the reels view on the shared clip. The
- *   token carries the clip timeframe, title and source.
+ * - cue://reel?shared=<token> opens the reels view on the shared moment. The
+ *   token carries the moment timeframe, title and source.
  * Returns null for links the app does not handle, so other handlers can run.
  */
 export const deepLinkRoute = (
@@ -99,7 +99,7 @@ export const deepLinkRoute = (
     return { pathname: "/(tabs)/library", params: queryFrom(queryPart) };
   }
 
-  // Shared clip links: cue://reel?shared=<token> opens the clip in the reel.
+  // Shared moment links: cue://reel?shared=<token> opens the moment in the reel.
   if (head === "reel" && rest.length === 0) {
     return { pathname: "/reel", params: queryFrom(queryPart) };
   }

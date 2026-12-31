@@ -9,6 +9,30 @@ interface EpisodeProgressContext {
   watchHistory: Record<string, WatchHistoryEntry>;
 }
 
+/** The season an episode belongs to, with the screen season as a fallback. */
+export const episodeSeasonOf = (
+  episode: TvEpisode,
+  fallback?: number,
+): number => episode.seasonNumber || fallback || 1;
+
+export const episodeKeyOf = (episode: TvEpisode, fallback?: number): string =>
+  `${episodeSeasonOf(episode, fallback)}:${episode.episodeNumber}`;
+
+export const episodeBadgeLabel = (
+  episode: TvEpisode,
+  fallback?: number,
+): string => `S${episodeSeasonOf(episode, fallback)}E${episode.episodeNumber}`;
+
+export const episodeWatchedToast = (
+  episode: TvEpisode,
+  fallback: number,
+  showSeason: boolean,
+  watched: boolean,
+): string =>
+  showSeason
+    ? `${episodeBadgeLabel(episode, fallback)} marked ${watched ? "watched" : "unwatched"}.`
+    : `Episode ${episode.episodeNumber} marked ${watched ? "watched" : "unwatched"}.`;
+
 interface ProcessEpisodesArgs extends EpisodeProgressContext {
   episodes: TvEpisode[] | undefined;
   searchQuery: string;
@@ -28,8 +52,9 @@ export const episodeProgressFor = (
 ): number | undefined => {
   const { mediaId, season, movie, watchHistory } = context;
   if (!mediaId) return undefined;
+  const episodeSeason = episodeSeasonOf(episode, season);
   const entry =
-    watchHistory[watchKeyFor(mediaId, season, episode.episodeNumber)];
+    watchHistory[watchKeyFor(mediaId, episodeSeason, episode.episodeNumber)];
   if (!entry?.currentTime) return undefined;
   const runtime = episodeRuntimeSeconds(episode, movie);
   if (runtime <= 0) return undefined;
@@ -42,8 +67,9 @@ export const episodeIsWatched = (
 ): boolean => {
   const { mediaId, season, watchHistory } = context;
   if (!mediaId) return false;
+  const episodeSeason = episodeSeasonOf(episode, season);
   const entry =
-    watchHistory[watchKeyFor(mediaId, season, episode.episodeNumber)];
+    watchHistory[watchKeyFor(mediaId, episodeSeason, episode.episodeNumber)];
   if (!entry) return false;
   if (entry.watched) return true;
   const runtime = episodeRuntimeSeconds(episode, context.movie);
@@ -74,7 +100,9 @@ export const processEpisodes = ({
   if (status !== "all" && mediaId) {
     result = result.filter((ep) => {
       const entry =
-        watchHistory[watchKeyFor(mediaId, season, ep.episodeNumber)];
+        watchHistory[
+          watchKeyFor(mediaId, episodeSeasonOf(ep, season), ep.episodeNumber)
+        ];
       let watched = false;
       if (entry) {
         if (entry.watched) {
@@ -87,19 +115,29 @@ export const processEpisodes = ({
       return status === "watched" ? watched : !watched;
     });
   }
+  const seasonOf = (episode: TvEpisode) => episodeSeasonOf(episode, season);
   switch (sortBy) {
     case "rating":
-      result.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+      result.sort(
+        (a, b) =>
+          (b.rating ?? 0) - (a.rating ?? 0) ||
+          seasonOf(a) - seasonOf(b) ||
+          a.episodeNumber - b.episodeNumber,
+      );
       break;
     case "date":
       result.sort(
         (a, b) =>
           (b.airDate ?? "").localeCompare(a.airDate ?? "") ||
+          seasonOf(b) - seasonOf(a) ||
           b.episodeNumber - a.episodeNumber,
       );
       break;
     default:
-      result.sort((a, b) => a.episodeNumber - b.episodeNumber);
+      result.sort(
+        (a, b) =>
+          seasonOf(a) - seasonOf(b) || a.episodeNumber - b.episodeNumber,
+      );
       break;
   }
   return result;

@@ -11,13 +11,13 @@ interface ReelSourceState {
   loading: boolean;
 }
 
-// Finds the file behind a reel entry: the cut clip itself, a finished
-// download, or the source the moment was saved from - which is what a clip
+// Finds the file behind a reel entry: the cut moment itself, a finished
+// download, or the source the moment was saved from - which is what a moment
 // with no file of its own plays. A moment saved before its source was stored
 // cannot be played, and says so instead of showing black.
 //
 // Throws with a user-facing message when the source is gone, so the same
-// resolver can be used by the reel and by "Save" in the Clips list.
+// resolver can be used by the reel and by "Save" in the Moments list.
 export const resolveReelEntryUri = async (
   entry: Pick<
     ReelEntry,

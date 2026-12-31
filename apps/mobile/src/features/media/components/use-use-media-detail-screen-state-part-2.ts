@@ -57,7 +57,8 @@ export const useMediaDetailScreenStatePart2 = () => {
   const revealEpisode = useCallback(
     (measureInWindow: (callback: (x: number, y: number) => void) => void) => {
       measureInWindow((_x, y) => {
-        const top = insets.top + 72;
+        // Leave room for the sticky episode controls above the target row.
+        const top = insets.top + 232;
         const next = Math.max(0, scrollY.current + y - top);
         scrollRef.current?.scrollTo({ y: next, animated: true });
       });

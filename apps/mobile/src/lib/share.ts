@@ -1,9 +1,12 @@
 import { Share } from "react-native";
-import { type ClipTokenPayload, encodeClipToken } from "@/lib/share-clip-token";
 import { ShareMetaPayload } from "@/lib/share-helpers-2";
-import type { Clip } from "@/stores/clips-store";
+import {
+  encodeMomentToken,
+  type MomentTokenPayload,
+} from "@/lib/share-moment-token";
+import type { Moment } from "@/stores/moments-store";
 
-export { decodeSharedClip, SharedClipPayload } from "@/lib/share-helpers";
+export { decodeSharedMoment, SharedMomentPayload } from "@/lib/share-helpers";
 export { shareMetaForMovie } from "@/lib/share-helpers-2";
 export { ShareMetaPayload };
 
@@ -11,7 +14,7 @@ export { ShareMetaPayload };
 // path into a link preview from TMDB metadata, then hands the link to the app
 // with the cue:// scheme.
 export const SHARE_ORIGIN = "https://cue.karume.one";
-const CLIP_PAGE = `${SHARE_ORIGIN}/clip/`;
+const MOMENT_PAGE = `${SHARE_ORIGIN}/moment/`;
 
 // Show URLs use a short readable slug plus the TMDB id. The id suffix keeps
 // every show's slug unique even when two shows have the same title, and the
@@ -84,36 +87,36 @@ export const shareMedia = async (options: {
   }
 };
 
-const clipTokenPayload = (clip: Clip): ClipTokenPayload => {
-  const start = Math.max(0, clip.startSeconds);
-  const isPhoto = clip.kind === "photo";
-  const end = isPhoto ? start + 2 : Math.max(start + 1, clip.endSeconds);
+const momentTokenPayload = (moment: Moment): MomentTokenPayload => {
+  const start = Math.max(0, moment.startSeconds);
+  const isPhoto = moment.kind === "photo";
+  const end = isPhoto ? start + 2 : Math.max(start + 1, moment.endSeconds);
   return {
-    title: clip.title,
-    note: clip.note?.trim() || undefined,
+    title: moment.title,
+    note: moment.note?.trim() || undefined,
     start,
     end,
-    mode: clip.mode,
-    hash: clip.hash,
-    downloadId: clip.downloadId,
-    fileIndex: clip.fileIndex,
-    mediaType: clip.mediaType,
-    tmdbId: clip.tmdbId,
-    season: clip.season,
-    episode: clip.episode,
+    mode: moment.mode,
+    hash: moment.hash,
+    downloadId: moment.downloadId,
+    fileIndex: moment.fileIndex,
+    mediaType: moment.mediaType,
+    tmdbId: moment.tmdbId,
+    season: moment.season,
+    episode: moment.episode,
   };
 };
 
-export const clipShareUrl = (clip: Clip): string =>
-  `${CLIP_PAGE}${encodeClipToken(clipTokenPayload(clip))}`;
+export const momentShareUrl = (moment: Moment): string =>
+  `${MOMENT_PAGE}${encodeMomentToken(momentTokenPayload(moment))}`;
 
-/** Opens the share sheet with a link that plays the clip in Cue. */
-export const shareClip = async (clip: Clip): Promise<void> => {
-  const message = [clip.title, clip.note?.trim(), clipShareUrl(clip)]
+/** Opens the share sheet with a link that plays the moment in Cue. */
+export const shareMoment = async (moment: Moment): Promise<void> => {
+  const message = [moment.title, moment.note?.trim(), momentShareUrl(moment)]
     .filter(Boolean)
     .join("\n");
   try {
-    await Share.share({ title: clip.title, message });
+    await Share.share({ title: moment.title, message });
   } catch (error) {
     console.warn("[share] could not open the share sheet", error);
   }

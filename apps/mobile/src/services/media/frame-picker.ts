@@ -1,6 +1,6 @@
-import ClipExporter from "~/modules/clip-exporter";
+import MomentExporter from "~/modules/moment-exporter";
 
-// A still for a clip. The native side tries several moments in
+// A still for a moment. The native side tries several moments in
 // the range and keeps the clearest one, so the card shows a picture of what the
 // user marked, not a black frame or a fade.
 //
@@ -32,7 +32,7 @@ export const pickFrame = async ({
   const end =
     endSeconds != null && endSeconds > start + 0.5 ? endSeconds : start + 5;
   try {
-    const result = await ClipExporter.pickFrame(
+    const result = await MomentExporter.pickFrame(
       sourceUri,
       start * 1000,
       end * 1000,

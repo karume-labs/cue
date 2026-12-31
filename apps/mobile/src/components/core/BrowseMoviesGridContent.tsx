@@ -13,6 +13,7 @@ export const BrowseMoviesGridContent = ({
 }: BrowseMoviesGridContentProps) => {
   const {
     Header,
+    Footer,
     bottomSpace,
     cellHeight,
     cellStyle,
@@ -86,6 +87,7 @@ export const BrowseMoviesGridContent = ({
               )}
             </View>
           ) : null}
+          {Footer}
           <View style={{ height: bottomSpace }} />
         </View>
       }

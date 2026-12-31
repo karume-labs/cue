@@ -28,7 +28,7 @@ export const usePlayerPresentation = ({ core, engines }: PresentationArgs) => {
   const artist = route.episodeSubtitle
     ? `${route.episodeSubtitle}${activeEpisodeName ? ` · ${activeEpisodeName}` : ""}`
     : "Cue";
-  const clipTitle = media.movie?.title ?? title;
+  const momentTitle = media.movie?.title ?? title;
 
   usePlayerLiveActivity({
     title,
@@ -47,5 +47,5 @@ export const usePlayerPresentation = ({ core, engines }: PresentationArgs) => {
       .padStart(2, "0")}000000`,
   };
 
-  return { title, metaTitle, artist, clipTitle, subtitleStyle };
+  return { title, metaTitle, artist, momentTitle, subtitleStyle };
 };

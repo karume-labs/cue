@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   RefreshControl as NativeRefreshControl,
   type RefreshControlProps as NativeRefreshControlProps,
@@ -9,7 +10,8 @@ import { PRIMARY } from "@/lib/colors";
 // top edge of the window.
 const TOP_GAP = 8;
 
-interface RefreshControlProps {
+interface RefreshControlProps
+  extends Omit<NativeRefreshControlProps, "refreshing" | "onRefresh"> {
   refreshing: boolean;
   onRefresh: NonNullable<NativeRefreshControlProps["onRefresh"]>;
   /**
@@ -17,6 +19,11 @@ interface RefreshControlProps {
    * the top cutout. Otherwise the spinner moves below the cutout.
    */
   belowSafeArea?: boolean;
+  /**
+   * Android ScrollView clones this element and passes the scroll view as its
+   * child, so the child and style must reach the native control.
+   */
+  children?: ReactNode;
 }
 
 // One pull-to-refresh look for the whole app: same colour, and the spinner
@@ -26,11 +33,13 @@ export const RefreshControl = ({
   refreshing,
   onRefresh,
   belowSafeArea = false,
+  ...rest
 }: RefreshControlProps) => {
   const insets = useSafeAreaInsets();
   const progressViewOffset = belowSafeArea ? 0 : insets.top + TOP_GAP;
   return (
     <NativeRefreshControl
+      {...rest}
       refreshing={refreshing}
       onRefresh={onRefresh}
       colors={[PRIMARY]}

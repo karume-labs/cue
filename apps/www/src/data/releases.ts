@@ -19,6 +19,17 @@ const tagUrl = (version: string) => `${REPO_URL}/releases/tag/v${version}`;
  */
 export const RELEASES: Release[] = [
   {
+    version: "1.0.15",
+    date: "2026-12-31",
+    title: "Black scroll areas fixed",
+    summary:
+      "Screens that use pull-to-refresh showed black scroll areas. They show their content again.",
+    highlights: [
+      "Fixed the scroll view bug that made screens with pull-to-refresh show black instead of their content.",
+    ],
+    githubUrl: tagUrl("1.0.15"),
+  },
+  {
     version: "1.0.14",
     date: "2026-12-29",
     title: "A cleaner back button and safe pull-to-refresh",

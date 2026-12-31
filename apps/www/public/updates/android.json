@@ -1,33 +1,32 @@
 {
   "app": "cue",
-  "version": "1.0.14",
-  "versionCode": 21,
+  "version": "1.0.15",
+  "versionCode": 23,
   "minimumVersionCode": 1,
-  "releasedAt": "2026-12-29T17:44:28.250Z",
+  "releasedAt": "2026-12-31T12:21:00.000Z",
   "notes": [
-    "Back closes modal layers before leaving a screen.",
-    "Pull-to-refresh spinners stay clear of the camera cutout on every screen."
+    "Fixed the scroll area bug that made screens with pull-to-refresh show black instead of their content."
   ],
   "apks": {
     "arm64-v8a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-arm64-v8a-release.apk",
-      "size": 104173925,
-      "sha256": "d97ead58acb4923fb9f62ca327dccb6a77b98e6fc18e9aa6a2f62ac48a2764b5"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.15/app-arm64-v8a-release.apk",
+      "size": 104174037,
+      "sha256": "8695f06e23eed2c9ef9f204bc0580748417524fe454f60ee51adfc0aba291906"
     },
     "armeabi-v7a": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-armeabi-v7a-release.apk",
-      "size": 41962501,
-      "sha256": "33c164d02eb9988e211f8bde88bdea9cc7c71b2e51efc0ca22fe3045ca345dac"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.15/app-armeabi-v7a-release.apk",
+      "size": 41962613,
+      "sha256": "73ccdaca23a95a57d2049f37e286a4a4574a97cb75885ca4bea2c8c4f0865047"
     },
     "x86_64": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-x86_64-release.apk",
-      "size": 111926216,
-      "sha256": "995c88e7fb6cf381ac87abdbfc0e73bb7916d604abcd1159d526b337fcb40df2"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.15/app-x86_64-release.apk",
+      "size": 111926328,
+      "sha256": "0554c89047bd05eb25dfe40386412446ac3c2281a3b2f50250ff2456764df211"
     },
     "universal": {
-      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-universal-release.apk",
-      "size": 240646155,
-      "sha256": "c061d6fd8904cb344a7e2b7c2af4e5d5359d8c9a408ccacb80eaa2aa04db5528"
+      "url": "https://github.com/karume-labs/cue/releases/download/v1.0.15/app-universal-release.apk",
+      "size": 240646267,
+      "sha256": "f5de01dad24413ee189e5b196b1ccd7a3f0e599cb305aa4ae54ba1c360dbdb30"
     }
   }
 }

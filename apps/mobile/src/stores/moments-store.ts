@@ -111,6 +111,14 @@ export const useMomentsStore = create<MomentsState>()(
               : moment,
           ),
         })),
+      incrementRewatch: (id) =>
+        set((state) => ({
+          moments: state.moments.map((moment) =>
+            moment.id === id
+              ? { ...moment, rewatchCount: (moment.rewatchCount ?? 0) + 1 }
+              : moment,
+          ),
+        })),
     }),
     {
       name: "moments-storage",

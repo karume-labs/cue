@@ -33,7 +33,7 @@ export const TabIcon: React.FC<TabIconProps> = ({
   if (!Glyph) return null;
   return (
     <View
-      className={`items-center justify-center rounded-sm ${
+      className={`items-center justify-center rounded-md ${
         vertical ? "w-8 py-3" : "h-8 px-3"
       } ${focused ? "bg-primary/15" : ""}`}
     >

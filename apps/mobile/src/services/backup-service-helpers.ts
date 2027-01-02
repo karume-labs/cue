@@ -2,8 +2,8 @@ import Constants from "expo-constants";
 import { storage } from "@/features/shared/store/storage";
 import { APP_STORAGE_NAME } from "@/lib/constants";
 import {
+  ensureCueDirectory,
   getBackupsDirectoryPath,
-  pickCueDirectory,
 } from "@/services/storage-location";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
@@ -48,12 +48,6 @@ export const collectBackup = (): BackupFile => ({
 export const getBackupDirectoryPath = (): string | null =>
   getBackupsDirectoryPath() ?? null;
 
-export const pickBackupDirectory = async (): Promise<string | null> => {
-  const cue = await pickCueDirectory();
-  if (!cue) return null;
-  return getBackupDirectoryPath();
-};
-
 export const writeBackupFile = async (
   backup: BackupFile,
   dirPath: string,
@@ -73,16 +67,15 @@ export const exportBackup = async (options?: {
 }): Promise<BackupResult> => {
   let dirPath = getBackupDirectoryPath();
   if (!dirPath) {
-    if (options?.silent) {
-      return { ok: false, text: "No backup folder configured yet." };
+    try {
+      await ensureCueDirectory();
+      dirPath = getBackupDirectoryPath();
+    } catch (error) {
+      if (!options?.silent) console.error("Backup folder setup failed:", error);
+      return { ok: false, text: "Could not prepare the backup folder." };
     }
-    dirPath = await pickBackupDirectory();
     if (!dirPath) {
-      return {
-        ok: false,
-        text: "Folder selection cancelled.",
-        cancelled: true,
-      };
+      return { ok: false, text: "Could not prepare the backup folder." };
     }
   }
 
@@ -104,7 +97,14 @@ export const exportBackup = async (options?: {
 };
 
 export const runDailyBackupIfDue = async (): Promise<void> => {
-  if (!getBackupDirectoryPath()) return;
+  if (!getBackupDirectoryPath()) {
+    try {
+      await ensureCueDirectory();
+    } catch {
+      return;
+    }
+    if (!getBackupDirectoryPath()) return;
+  }
 
   const last = storage.getString(LAST_BACKUP_KEY);
   if (last) {

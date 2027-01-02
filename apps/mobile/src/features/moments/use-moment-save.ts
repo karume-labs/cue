@@ -4,6 +4,7 @@ import {
   saveMomentFile,
 } from "@/features/moments/save-moment";
 import { toast } from "@/features/shared/store/toast-store";
+import { openAppSettings } from "@/lib/system-settings";
 import { saveFileToGallery } from "@/services/moments/moment-service";
 import { type Moment, useMomentsStore } from "@/stores/moments-store";
 
@@ -28,6 +29,7 @@ export const useMomentSave = () => {
           toast(
             "Photo access is off. Turn it on in Settings or in onboarding, then try again.",
             "error",
+            { label: "Open Settings", onPress: openAppSettings },
           );
         }
       } else {

@@ -1,6 +1,7 @@
 export type MediaType = "movie" | "tv";
 
 export type TorrentKind = "movie" | "series" | "season" | "episode";
+export type TorrentSource = "tpb" | "yts" | "eztv" | "nyaa";
 
 export interface MovieTorrent {
   url: string;
@@ -14,6 +15,15 @@ export interface MovieTorrent {
   size_bytes: number;
   date_uploaded: string;
   date_uploaded_unix: number;
+  /** Provider that returned this source, and its id there when known. */
+  source?: TorrentSource;
+  sourceId?: string;
+  uploader?: string;
+  /** Provider metadata used to judge source health. */
+  fileCount?: number;
+  downloads?: number;
+  comments?: number;
+  trusted?: boolean;
   // Structured metadata, populated by structureTorrents in services/torrents.ts
   kind?: TorrentKind;
   season?: number;

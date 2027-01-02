@@ -24,11 +24,7 @@ export const MediaDetailSkeletonContent = ({
         className="flex-1"
         style={{ paddingLeft: insets.left, paddingRight: insets.right }}
       >
-        <StatusBar
-          translucent
-          backgroundColor="transparent"
-          barStyle="light-content"
-        />
+        <StatusBar barStyle="light-content" />
 
         <MediaDetailSkeletonContentPart3 state={state} />
 

@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import type { useCuesScreenState } from "@/features/cues/components/use-cues-screen-state";
 import { HOW_IT_WORKS } from "@/features/cues/components/use-cues-screen-state";
-import { router } from "@/lib/navigation";
+import { openSettings } from "@/features/settings/settings-links";
 
 interface CuesScreenContentProps {
   state: ReturnType<typeof useCuesScreenState>;
@@ -82,7 +82,7 @@ export const CuesScreenContent = ({ state }: CuesScreenContentProps) => {
         )}
 
         <TouchableOpacity
-          onPress={() => router.push("/settings")}
+          onPress={() => openSettings("cues")}
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="Open Cues settings"

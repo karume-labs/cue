@@ -1,6 +1,7 @@
 import { Animated, Platform, StyleSheet, type ViewStyle } from "react-native";
 import Video, {
   type OnPictureInPictureStatusChangedData,
+  ViewType,
 } from "react-native-video";
 import type { usePlaybackSession } from "@/features/player/hooks/use-playback-session";
 import type { usePlaybackState } from "@/features/player/hooks/use-playback-state";
@@ -81,7 +82,7 @@ export const PlayerVideoLayer: React.FC<PlayerVideoLayerProps> = ({
         // Let taps through: on Android the video surface sat above the
         // gesture layer, so taps on the picture itself did nothing (D5).
         pointerEvents="none"
-        useTextureView
+        viewType={ViewType.TEXTURE}
         source={{
           uri: state.videoSource,
           // Title, artist and art for the lock screen and the media

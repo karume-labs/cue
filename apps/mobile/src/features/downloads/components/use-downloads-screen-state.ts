@@ -73,6 +73,7 @@ export const useDownloadsScreenState = (props: DownloadsScreenProps) => {
       setExportResult({
         title: result.ok ? "Saved to device" : "Could not save",
         message: result.message,
+        openSettings: result.openSettings,
       });
     } finally {
       exportingRef.current = null;

@@ -110,17 +110,10 @@ export const useRootLayoutStatePart = () => {
     Inter_800ExtraBold,
   });
 
-  // Never let boot wait on a font, a list or a route that never arrives: after
-  // this the app draws with what it has, so a cold start shows the screen with
-  // its skeletons instead of a black page.
-  const [bootTimedOut, setBootTimedOut] = useState(false);
-  useEffect(() => {
-    // Short: the bundled font loads in about 200 ms, so 900 ms only covers a
-    // slow device. The splash must not outstay the first screen.
-    const timer = setTimeout(() => setBootTimedOut(true), 900);
-    return () => clearTimeout(timer);
-  }, []);
-  const bootReady = fontsLoaded || Boolean(fontError) || bootTimedOut;
+  // Mount the screens only after Inter is registered, or after the font load
+  // fails. A timer could let a cold start draw the screens in the fallback
+  // font and then paint them in Inter without a re-measure, which clipped text.
+  const bootReady = fontsLoaded || Boolean(fontError);
 
   // Saved release reminders move to the native poster scheduler on Android, so
   // every reminder shows the title poster with the Cue badge when it fires.

@@ -16,9 +16,11 @@ export const TorrentSourceListContentPart2 = ({
     filteredGroups,
     hasRowAction,
     mode,
+    onMore,
     onOpenSeason,
     onSelect,
     onToggle,
+    recommendedId,
     selection,
     selectionMode,
   } = state;
@@ -39,6 +41,8 @@ export const TorrentSourceListContentPart2 = ({
               selected={selection.has(torrentId(torrent))}
               onToggle={onToggle}
               onOpenSeason={onOpenSeason}
+              onMore={onMore}
+              recommended={recommendedId === torrentId(torrent)}
               seasonAction={hasRowAction}
               busy={busyId === torrentId(torrent)}
             />
@@ -53,6 +57,8 @@ export const TorrentSourceListContentPart2 = ({
               selected={selection.has(torrentId(torrent))}
               onToggle={onToggle}
               onOpenSeason={onOpenSeason}
+              onMore={onMore}
+              recommended={recommendedId === torrentId(torrent)}
               seasonAction={hasRowAction}
               busy={busyId === torrentId(torrent)}
               indent

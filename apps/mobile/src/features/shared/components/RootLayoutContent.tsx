@@ -65,7 +65,7 @@ export const RootLayoutContent = ({ state }: RootLayoutContentProps) => {
                   launch gate below handles update prompts at app start. */}
                   {bootReady ? <UpdateGate splashDone={splashDone} /> : null}
                   {/* Launch gate for updates: a full-screen block when more than
-                  3 releases behind, or a prompt with Skip when within 3. */}
+                  10 releases behind, or a prompt with Skip when within 10. */}
                   {bootReady ? (
                     <ForceUpdateGate splashDone={splashDone} />
                   ) : null}

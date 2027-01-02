@@ -21,12 +21,14 @@ export const TorrentSourceListContent = ({
     hasRowAction,
     isLoading,
     mode,
+    onMore,
     onOpenSeason,
     onRetry,
     onSelect,
     onShowAll,
     onToggle,
     query,
+    recommendedId,
     results,
     selection,
     selectionMode,
@@ -102,6 +104,8 @@ export const TorrentSourceListContent = ({
                   selected={selection.has(torrentId(torrent))}
                   onToggle={onToggle}
                   onOpenSeason={onOpenSeason}
+                  onMore={onMore}
+                  recommended={recommendedId === torrentId(torrent)}
                   seasonAction={hasRowAction}
                   busy={busyId === torrentId(torrent)}
                 />

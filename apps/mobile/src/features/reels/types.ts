@@ -7,7 +7,10 @@ export interface ReelEntry {
   title: string;
   /** The words the user typed when they saved the moment. */
   note?: string;
+  categoryId?: string;
   categoryName?: string;
+  /** How many times the moment was played again after it ended. */
+  rewatchCount?: number;
   /** "S01E02" or the date, shown small above the title. */
   label?: string;
   /** Start of the moment inside the file, in seconds. */
@@ -46,6 +49,10 @@ export interface ReelSlideProps {
   paused: boolean;
   onTogglePaused: () => void;
   onLike: (entry: ReelEntry) => void;
+  /** Counts one more replay after the moment reached its end. */
+  onRewatch: (entry: ReelEntry) => void;
+  /** Opens the collections sheet so the moment can be bookmarked. */
+  onOpenCollections: (entry: ReelEntry) => void;
   onOpenPlayer: (entry: ReelEntry) => void;
   /** Opens the full screen photo viewer at the current carousel photo. */
   onPeep: (entry: ReelEntry, photoIndex: number) => void;

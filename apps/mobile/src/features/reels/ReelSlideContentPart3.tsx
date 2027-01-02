@@ -1,9 +1,10 @@
-import { Heart } from "lucide-react-native";
+import { Heart, Play } from "lucide-react-native";
 import { Animated, Image, Pressable, StyleSheet, View } from "react-native";
-import Video from "react-native-video";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
+import { ReelGestureLayer } from "@/features/reels/ReelGestureLayer";
 import { ReelSlidePhotoCarousel } from "@/features/reels/ReelSlidePhotoCarousel";
+import { ReelVideo } from "@/features/reels/ReelVideo";
 import type { useReelSlideState } from "@/features/reels/use-reel-slide-state";
 import { FOREGROUND } from "@/lib/colors";
 
@@ -16,36 +17,25 @@ export const ReelSlideContentPart3 = ({
 }: ReelSlideContentPart3Props) => {
   const {
     active,
-    duration,
     ended,
     entry,
     error,
-    fullLabel,
     handlePress,
+    handleTogglePlay,
     heartAnim,
     isPhoto,
     loading,
     paused,
     photoUri,
     photoUris,
-    rangeEnd,
-    rangeStart,
-    setDuration,
-    setEnded,
-    setPosition,
+    seek,
     uri,
-    videoRef,
   } = state;
   if (isPhoto && photoUris.length > 1) {
     return <ReelSlidePhotoCarousel state={state} />;
   }
   return (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel="Tap to play or pause, double tap to like"
-      className="flex-1 items-center justify-center"
-    >
+    <View className="flex-1 items-center justify-center">
       {(photoUri ?? entry.poster) && (isPhoto || !uri || loading) && (
         <Image
           source={{
@@ -57,47 +47,40 @@ export const ReelSlideContentPart3 = ({
           style={StyleSheet.absoluteFill}
         />
       )}
-      {!isPhoto && uri && (
-        <Video
-          ref={videoRef}
-          source={{ uri }}
-          style={StyleSheet.absoluteFill}
-          resizeMode="contain"
-          paused={!active || paused || ended}
-          progressUpdateInterval={250}
-          onLoad={(data) => {
-            setDuration(data.duration);
-            videoRef.current?.seek(rangeStart);
-          }}
-          onProgress={(data) => {
-            if (rangeEnd != null && data.currentTime >= rangeEnd) {
-              if (fullLabel) {
-                // The moment is done: hold the last frame for the button.
-                setPosition(rangeEnd);
-                setEnded(true);
-              } else {
-                videoRef.current?.seek(rangeStart);
-              }
-              return;
-            }
-            setPosition(data.currentTime);
-          }}
-          onEnd={() => {
-            if (fullLabel) {
-              setEnded(true);
-              setPosition(rangeEnd ?? duration);
-            } else {
-              videoRef.current?.seek(rangeStart);
-            }
-          }}
-        />
-      )}
+      {!isPhoto && uri && <ReelVideo state={state} uri={uri} />}
 
       {error && !isPhoto && (
         <View className="px-8">
           <Text className="text-center text-[15px] leading-[22px] text-white/80">
             {error}
           </Text>
+        </View>
+      )}
+
+      {isPhoto ? (
+        <Pressable
+          onPress={handlePress}
+          accessibilityRole="button"
+          accessibilityLabel="Double tap to like this photo"
+          className="absolute inset-0 items-center justify-center"
+        />
+      ) : active ? (
+        <ReelGestureLayer seeks={seek} onTogglePlay={handleTogglePlay} />
+      ) : null}
+
+      {!isPhoto && active && paused && !ended && (
+        <View
+          pointerEvents="none"
+          className="absolute inset-0 items-center justify-center"
+        >
+          <View className="size-20 items-center justify-center rounded-full bg-black/55">
+            <Icon
+              as={Play}
+              size={38}
+              className="text-white"
+              fill={FOREGROUND}
+            />
+          </View>
         </View>
       )}
 
@@ -117,6 +100,6 @@ export const ReelSlideContentPart3 = ({
       >
         <Icon as={Heart} size={96} className="text-white" fill={FOREGROUND} />
       </Animated.View>
-    </Pressable>
+    </View>
   );
 };

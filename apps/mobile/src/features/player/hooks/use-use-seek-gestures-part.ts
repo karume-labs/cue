@@ -8,11 +8,18 @@ import {
   TAP_READOUT_MS,
 } from "@/features/player/hooks/seek-gesture-values";
 import { castSeek } from "@/services/cast-service";
-
 export const useSeekGesturesPart = (options: SeekGesturesOptions) => {
-  const { duration, isCasting, castClient, state } = options;
+  const {
+    duration,
+    isCasting,
+    castClient,
+    state,
+    minTime,
+    maxTime,
+    doubleTapStep,
+    onSeek,
+  } = options;
   const { videoRef, currentTimeRef, setCurrentTime } = state;
-
   const [pillVisible, setPillVisible] = useState(false);
   const [seekDelta, setSeekDelta] = useState(0);
   const [seekDirection, setSeekDirection] = useState<SeekDirection>("forward");
@@ -31,10 +38,15 @@ export const useSeekGesturesPart = (options: SeekGesturesOptions) => {
   }>({ at: 0, delta: 0, direction: "forward" });
   const seekPillAnim = useRef(new Animated.Value(0)).current;
   const seekPillProgress = useRef(new Animated.Value(1)).current;
-  // Kept in a ref so the timer callbacks always see the newest duration.
+  // Kept in refs so the timer callbacks always see the newest range.
   const durationRef = useRef(duration);
   durationRef.current = duration;
-
+  const minTimeRef = useRef(minTime ?? 0);
+  minTimeRef.current = minTime ?? 0;
+  const maxTimeRef = useRef(maxTime ?? duration);
+  maxTimeRef.current = maxTime ?? duration;
+  const doubleTapStepRef = useRef(doubleTapStep ?? DOUBLE_TAP_STEP);
+  doubleTapStepRef.current = doubleTapStep ?? DOUBLE_TAP_STEP;
   const applySeek = useCallback(
     (time: number) => {
       if (isCasting && castClient) {
@@ -44,8 +56,9 @@ export const useSeekGesturesPart = (options: SeekGesturesOptions) => {
       }
       currentTimeRef.current = time;
       setCurrentTime(time);
+      onSeek?.(time);
     },
-    [isCasting, castClient, videoRef, currentTimeRef, setCurrentTime],
+    [isCasting, castClient, videoRef, currentTimeRef, setCurrentTime, onSeek],
   );
 
   const startCountdown = useCallback(
@@ -61,7 +74,6 @@ export const useSeekGesturesPart = (options: SeekGesturesOptions) => {
     },
     [seekPillProgress],
   );
-
   const holdPill = useCallback(
     (holdMs: number, countdown: boolean) => {
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
@@ -81,24 +93,25 @@ export const useSeekGesturesPart = (options: SeekGesturesOptions) => {
     },
     [seekPillProgress, startCountdown],
   );
-
   const seekByDoubleTap = useCallback(
     (direction: SeekDirection) => {
       const base = currentTimeRef.current;
-      const limit = durationRef.current > 0 ? durationRef.current : base;
+      const step = doubleTapStepRef.current;
+      const limit =
+        maxTimeRef.current > 0 ? maxTimeRef.current : durationRef.current;
       const target = Math.min(
         Math.max(
-          base + (direction === "forward" ? DOUBLE_TAP_STEP : -DOUBLE_TAP_STEP),
-          0,
+          base + (direction === "forward" ? step : -step),
+          minTimeRef.current,
         ),
-        limit,
+        limit > 0 ? limit : base,
       );
       applySeek(target);
       const now = Date.now();
       const chain = tapChainRef.current;
       const chained =
         now - chain.at < DOUBLE_TAP_CHAIN_MS && chain.direction === direction;
-      const delta = chained ? chain.delta + DOUBLE_TAP_STEP : DOUBLE_TAP_STEP;
+      const delta = chained ? chain.delta + step : step;
       tapChainRef.current = { at: now, delta, direction };
       setSeekDirection(direction);
       setSeekDelta(delta);
@@ -107,7 +120,6 @@ export const useSeekGesturesPart = (options: SeekGesturesOptions) => {
     },
     [applySeek, currentTimeRef, holdPill],
   );
-
   const seekForward = useCallback(() => {
     seekByDoubleTap("forward");
   }, [seekByDoubleTap]);
@@ -127,6 +139,8 @@ export const useSeekGesturesPart = (options: SeekGesturesOptions) => {
     seekPillAnim,
     seekPillProgress,
     durationRef,
+    minTimeRef,
+    maxTimeRef,
     applySeek,
     holdPill,
     seekByDoubleTap,

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { matchesText } from "@/features/advanced-search/text-match";
 import type { TorrentListTarget } from "@/features/media/hooks/torrent-source-list-types";
+import { sortSourcesByHealth } from "@/features/media/services/pick-source/source-health";
 import type { TorrentFilter } from "@/features/media/utils/torrent-groups";
 import {
   buildTorrentGroups,
@@ -47,9 +48,9 @@ export const useTorrentSourceListPart = (
         torrentMatchesEpisode(torrent, season, target.episode)
       );
     });
-    const matches = base
-      .filter((torrent) => matchesText(torrentSearchText(torrent), q))
-      .sort((a, b) => b.seeds - a.seeds);
+    const matches = sortSourcesByHealth(
+      base.filter((torrent) => matchesText(torrentSearchText(torrent), q)),
+    );
     if (hasSeasonTarget) return matches;
     if (filter === "seasons")
       return matches.filter((t) => t.kind === "season" || t.kind === "series");

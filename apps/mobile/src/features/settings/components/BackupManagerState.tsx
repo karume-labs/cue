@@ -11,8 +11,9 @@ import {
   getBackupDirectoryPath,
   getLastBackupDate,
 } from "@/services/backup-service";
+import { ensureCueDirectory } from "@/services/storage-location";
 
-export type Action = "folder" | "export" | "import";
+export type Action = "export" | "import";
 
 export const formatDate = (iso: string): string => {
   const date = new Date(iso);
@@ -31,7 +32,7 @@ export const BackupManagerState = () => {
   const snapPoints = useSheetSnapPoints("65%");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [busy, setBusy] = useState<Action | null>(null);
-  // A failure stays until the next try. A success and a cancelled picker are
+  // A failure stays until the next try. A success and a cancelled import are
   // said in the timed note instead, so the section never keeps an old line.
   const [error, setError] = useState<string | null>(null);
   const [backupDir, setBackupDir] = useState<string | null>(() =>
@@ -61,6 +62,11 @@ export const BackupManagerState = () => {
     clearNotice();
     setSheetOpen(true);
     sheetRef.current?.present();
+    if (!getBackupDirectoryPath()) {
+      void ensureCueDirectory()
+        .then(() => setBackupDir(getBackupDirectoryPath()))
+        .catch(() => {});
+    }
   };
 
   const run = useCallback(
@@ -68,22 +74,6 @@ export const BackupManagerState = () => {
       setBusy(action);
       setError(null);
       clearNotice();
-      if (action === "folder") {
-        const path = await BackupService.pickBackupDirectory();
-        setBusy(null);
-        if (!path) {
-          // Nothing failed: the user closed the picker. Plain text, gone in a few
-          // seconds, instead of a red error that stays.
-          showNotice("Folder selection cancelled.");
-          return;
-        }
-        setBackupDir(path);
-        showNotice(
-          "Cue folder set. Automatic backups now go to backups/ inside it.",
-          "success",
-        );
-        return;
-      }
       const outcome =
         action === "export"
           ? await BackupService.exportBackup()
@@ -95,7 +85,7 @@ export const BackupManagerState = () => {
         }
         showNotice(outcome.text, "success");
       } else if (outcome.cancelled) {
-        // The user closed the picker. Say it plainly and let it clear.
+        // The user closed the file picker. Say it plainly and let it clear.
         showNotice(outcome.text);
       } else {
         setError(outcome.text);
@@ -109,7 +99,7 @@ export const BackupManagerState = () => {
     ? lastBackup
       ? `Automatic backup on · Last backed up ${formatDate(lastBackup)}`
       : "Automatic backup on · No backup yet"
-    : "Automatic backup off · Choose your Cue folder";
+    : "Automatic backup off";
   return {
     backupDir,
     busy,

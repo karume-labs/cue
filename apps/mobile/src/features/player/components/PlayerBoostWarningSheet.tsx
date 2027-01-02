@@ -56,7 +56,6 @@ export const PlayerBoostWarningSheet = () => {
       dismissOnBack={false}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       onDismiss={() => {
         isPresented.current = false;
       }}
@@ -78,30 +77,30 @@ export const PlayerBoostWarningSheet = () => {
             risk.
           </Text>
         </View>
-        <View className="gap-2">
-          <TouchableOpacity
-            onPress={keepPlayerBoost}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="Keep boosted levels"
-            className="min-h-12 flex-row items-center justify-center gap-2 rounded-md bg-primary px-4"
-          >
-            <Text className="text-primary-foreground text-[15px] leading-[22px] font-bold">
-              Keep boost
-            </Text>
-            <Icon as={Check} size={18} className="text-primary-foreground" />
-          </TouchableOpacity>
+        <View className="flex-row items-stretch gap-2">
           <TouchableOpacity
             onPress={revertPlayerBoost}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Turn boost off and go back to 100 percent"
-            className="min-h-9 flex-row items-center justify-center gap-1.5 rounded-md border border-border/60 bg-muted/40 px-3"
+            className="min-h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-md border border-border/60 bg-muted/40 px-3"
           >
+            <Icon as={X} size={15} className="text-foreground" />
             <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
               Turn boost off
             </Text>
-            <Icon as={X} size={15} className="text-foreground" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={keepPlayerBoost}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Keep boosted levels"
+            className="min-h-12 flex-[1.5] flex-row items-center justify-center gap-2 rounded-md bg-primary px-4"
+          >
+            <Icon as={Check} size={18} className="text-primary-foreground" />
+            <Text className="text-primary-foreground text-[15px] leading-[22px] font-bold">
+              Keep boost
+            </Text>
           </TouchableOpacity>
         </View>
       </BottomSheetView>

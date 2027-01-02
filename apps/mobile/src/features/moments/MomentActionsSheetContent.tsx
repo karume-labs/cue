@@ -1,10 +1,6 @@
-import { BottomSheetScrollView, BottomSheetView } from "@gorhom/bottom-sheet";
+import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { View } from "react-native";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
-import {
-  dismissSheet,
-  SheetCloseButton,
-} from "@/components/ui/SheetCloseButton";
 import type { useMomentActionsSheetState } from "@/features/moments/MomentActionsSheetState";
 
 interface MomentActionsSheetContentProps {
@@ -16,7 +12,6 @@ export const MomentActionsSheetContent = ({
 }: MomentActionsSheetContentProps) => {
   const {
     actionsBlock,
-    actionsInScroll,
     colors,
     details,
     onClose,
@@ -31,44 +26,22 @@ export const MomentActionsSheetContent = ({
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose
       onDismiss={onClose}
     >
-      {actionsInScroll ? (
-        // A plain view keeps the scroll view active inside the sheet.
-        <View style={{ flex: 1, paddingBottom: sheetBottom }}>
-          <BottomSheetScrollView
-            contentContainerStyle={{
-              paddingHorizontal: 24,
-              paddingTop: 8,
-              paddingBottom: 16,
-            }}
-          >
-            {details}
-            {actionsBlock}
-            <View className="mt-2">
-              <SheetCloseButton onPress={() => dismissSheet(ref)} />
-            </View>
-          </BottomSheetScrollView>
-        </View>
-      ) : (
-        <BottomSheetView style={{ flex: 1, paddingBottom: sheetBottom }}>
-          <BottomSheetScrollView
-            contentContainerStyle={{
-              paddingHorizontal: 24,
-              paddingTop: 8,
-              paddingBottom: 12,
-            }}
-          >
-            {details}
-          </BottomSheetScrollView>
-          {actionsBlock}
-          <View className="px-6 pt-2">
-            <SheetCloseButton onPress={() => dismissSheet(ref)} />
-          </View>
-        </BottomSheetView>
-      )}
+      <BottomSheetScrollView
+        contentContainerStyle={{
+          paddingHorizontal: 24,
+          paddingTop: 4,
+          paddingBottom: sheetBottom + 20,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        {details}
+        {actionsBlock ? (
+          <View className="mt-5 gap-2.5">{actionsBlock}</View>
+        ) : null}
+      </BottomSheetScrollView>
     </BottomSheetModal>
   );
 };

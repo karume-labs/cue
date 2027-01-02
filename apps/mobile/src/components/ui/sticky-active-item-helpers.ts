@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useRef } from "react";
-import type {
-  LayoutChangeEvent,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  ScrollView,
+import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Platform,
+  type ScrollView,
 } from "react-native";
 import {
   scrollTo,
@@ -64,7 +65,7 @@ export const useStickyActiveList = (
       offset.value =
         axis === "vertical" ? event.contentOffset.y : event.contentOffset.x;
     },
-    [axis],
+    Platform.OS === "web" ? [axis] : undefined,
   );
 
   const attach = useCallback((handle: StickyActiveHandle) => {

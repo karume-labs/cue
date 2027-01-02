@@ -27,8 +27,10 @@ Android version is not a build split: one APK covers Android 7.0 and newer
 2. `bun run publish:android`. This copies the four APKs to
    `apps/www/public/updates/` and writes `apps/www/public/updates/android.json`
    with the version, the version code, the size and the SHA-256 of each file.
-   The download URLs in it point at the GitHub Release for that version, not at
-   the site.
+   The publish script carries the existing `releases` list forward and adds
+   the new release at the top, so the app can offer earlier builds too. The
+   download URLs in each entry point at the GitHub Release for that version,
+   not at the site.
 3. Upload the four APKs to that release. The script prints the ready
    `gh release create` command for the version in `apps/mobile/app.json`. Use
    `UPDATE_VERSION` and `UPDATE_VERSION_CODE` when the APKs were built before a
@@ -50,15 +52,23 @@ the builds; `android.json` is served by the site.
   `EXPO_PUBLIC_UPDATE_MANIFEST_URL`). It runs 0.8 s after the first screen, at
   most once every 6 hours. About > Check for updates runs it on demand and
   always shows an answer.
-- **Compare.** The published `versionCode` is compared with the code in the
-  running app. `minimumVersionCode` in the file marks a build that must be
-  installed before the app is used again: the dialog then has no "Later". A
-  build that is more than 3 version codes behind gets a full-screen block that
-  stays until the new APK is installed. The block is saved, so an offline
-  restart does not unlock the app.
+- **Compare.** The latest published `versionCode` is compared with the code in
+  the running app. `minimumVersionCode` in the file can still mark a build that
+  must be installed before the app is used again: the dialog then has no
+  "Later". A build that is more than 10 releases behind (all releases count,
+  including patch releases) gets a full-screen block that stays until the
+  latest APK is installed. The block is saved, so an offline restart does not
+  unlock the app. A build within 10 releases is never forced to update.
 - **Offer.** The dialog shows the version, the notes and the download size
   before any data is spent. "Later" hides it for 24 hours. "Skip this version"
   hides it until the next version code.
+- **Pick a release.** About > Check for updates opens the update sheet with a
+  taller scroll area listing every release in the manifest, newest first. The
+  installed build is marked "Installed" and the newest one "Latest". The user
+  can pick any release, then download and install it. An older release shows a
+  note that Android may ask to uninstall Cue first, because Android refuses to
+  install a lower version code over a higher one. A forced block only allows
+  the latest release.
 - **Pick the file.** `apkForDevice()` reads the phone's CPU types
   (`expo-device`) and takes the matching APK; the universal file is the fallback.
 - **Download.** Into the app cache, with a progress bar and Cancel. A cancelled

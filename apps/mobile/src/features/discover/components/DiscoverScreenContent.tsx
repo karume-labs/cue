@@ -1,6 +1,7 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BrowseMoviesGrid } from "@/components/core/BrowseMoviesGrid";
 import { MediaRow } from "@/components/core/MediaRow";
+import { useCreditProjects } from "@/features/credits/use-credit-projects";
 import { CuesSection } from "@/features/cues/components/CuesSection";
 import { ContinueWatchingCarousel } from "@/features/discover/components/ContinueWatchingCarousel";
 import { DiscoverScreenContentPart2 } from "@/features/discover/components/DiscoverScreenContentPart2";
@@ -15,6 +16,7 @@ interface DiscoverScreenContentProps {
 export const DiscoverScreenContent = ({
   state,
 }: DiscoverScreenContentProps) => {
+  const projects = useCreditProjects();
   const {
     debouncedQuery,
     error,
@@ -34,10 +36,7 @@ export const DiscoverScreenContent = ({
     trendingBlend,
   } = state;
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      className="flex-1 bg-background"
-    >
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
       <DiscoverScreenContentPart2 state={state} />
 
       <BrowseMoviesGrid
@@ -62,6 +61,7 @@ export const DiscoverScreenContent = ({
         refreshing={isRefetching}
         onRefresh={refetch}
         cueIds={gridBlend.cues}
+        sprinkles={debouncedQuery ? undefined : projects}
         Footer={!debouncedQuery ? <StarRepoNudge /> : undefined}
         Header={
           <>
@@ -74,14 +74,18 @@ export const DiscoverScreenContent = ({
               />
             )}
             {!debouncedQuery && <CuesSection />}
-            {!debouncedQuery && (
-              <MediaRow
-                title="Trending Now"
-                movies={trendingBlend.items}
-                loading={isTrendingLoading || isTrendingPending}
-                cueIds={trendingBlend.cues}
-              />
-            )}
+            {!debouncedQuery &&
+              !isError &&
+              (isTrendingLoading ||
+                isTrendingPending ||
+                trendingBlend.items.length > 0) && (
+                <MediaRow
+                  title="Trending Now"
+                  movies={trendingBlend.items}
+                  loading={isTrendingLoading || isTrendingPending}
+                  cueIds={trendingBlend.cues}
+                />
+              )}
           </>
         }
       />

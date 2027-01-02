@@ -55,7 +55,6 @@ export const ChoiceSettingContent = <T extends string>({
         snapPoints={snapPoints}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
         enablePanDownToClose
         onChange={(index) => {
           setSheetOpen(index >= 0);

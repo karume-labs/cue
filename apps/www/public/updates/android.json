@@ -28,5 +28,515 @@
       "size": 240646267,
       "sha256": "f5de01dad24413ee189e5b196b1ccd7a3f0e599cb305aa4ae54ba1c360dbdb30"
     }
-  }
+  },
+  "releases": [
+    {
+      "version": "1.0.15",
+      "versionCode": 23,
+      "releasedAt": "2026-12-31T12:21:00.000Z",
+      "notes": [
+        "Fixed the scroll area bug that made screens with pull-to-refresh show black instead of their content."
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.15/app-arm64-v8a-release.apk",
+          "size": 104174037,
+          "sha256": "8695f06e23eed2c9ef9f204bc0580748417524fe454f60ee51adfc0aba291906"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.15/app-armeabi-v7a-release.apk",
+          "size": 41962613,
+          "sha256": "73ccdaca23a95a57d2049f37e286a4a4574a97cb75885ca4bea2c8c4f0865047"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.15/app-x86_64-release.apk",
+          "size": 111926328,
+          "sha256": "0554c89047bd05eb25dfe40386412446ac3c2281a3b2f50250ff2456764df211"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.15/app-universal-release.apk",
+          "size": 240646267,
+          "sha256": "f5de01dad24413ee189e5b196b1ccd7a3f0e599cb305aa4ae54ba1c360dbdb30"
+        }
+      }
+    },
+    {
+      "version": "1.0.14",
+      "versionCode": 21,
+      "releasedAt": "2026-12-29T17:44:28.250Z",
+      "notes": [
+        "Back closes modal layers before leaving a screen.",
+        "Pull-to-refresh spinners stay clear of the camera cutout on every screen."
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-arm64-v8a-release.apk",
+          "size": 104173925,
+          "sha256": "d97ead58acb4923fb9f62ca327dccb6a77b98e6fc18e9aa6a2f62ac48a2764b5"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-armeabi-v7a-release.apk",
+          "size": 41962501,
+          "sha256": "33c164d02eb9988e211f8bde88bdea9cc7c71b2e51efc0ca22fe3045ca345dac"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-x86_64-release.apk",
+          "size": 111926216,
+          "sha256": "995c88e7fb6cf381ac87abdbfc0e73bb7916d604abcd1159d526b337fcb40df2"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.14/app-universal-release.apk",
+          "size": 240646155,
+          "sha256": "c061d6fd8904cb344a7e2b7c2af4e5d5359d8c9a408ccacb80eaa2aa04db5528"
+        }
+      }
+    },
+    {
+      "version": "1.0.13",
+      "versionCode": 20,
+      "releasedAt": "2026-12-27T18:23:31.711Z",
+      "notes": [
+        "Cue now searches its built-in sources. Type a title and play a result right away; adding a video file or your own media server is optional.",
+        "Buttons follow one rule on every screen and sheet: the main action is on the right and bigger, secondary actions sit on the left, and destructive actions use a dimmed primary tone instead of red.",
+        "Settings source rows put Play or Browse on the right as the main action, with small Check, Edit and Remove buttons on the left.",
+        "Episode actions start with Play and Download episode. The clip sheet keeps Keep moment and Save photo above the keyboard when you write a note.",
+        "Deleting a clip removes its file and frame from Cue storage, unless another clip uses the same file. On startup, Cue clears old clip and photo files with no clip left.",
+        "Settings has a cleaner layout for subtitle preferences, player fit, Cue detail level, theme, backup, storage and TMDB key.",
+        "The site and legal pages describe the built-in search sources, and the new open-source post explains how Cue works."
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.13/app-arm64-v8a-release.apk",
+          "size": 104043522,
+          "sha256": "079cd15cfeacefc2f139e2928407a6df47ec04eb5846d05af3ef00e247548e31"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.13/app-armeabi-v7a-release.apk",
+          "size": 41832098,
+          "sha256": "847f47257535b7e86d2f5eb9a5df57612f9954d8322352f5fd8ce9d2a0b3d2ab"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.13/app-x86_64-release.apk",
+          "size": 94723617,
+          "sha256": "fe07ed1af01ba2bd58e47c0bcee4b1341931399a9e037acaacbafe05fd2f437c"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.13/app-universal-release.apk",
+          "size": 223443556,
+          "sha256": "da83ce59eef13f185e78891efaad41303f57c040cdadea78f9a1b5df0bdfccb8"
+        }
+      }
+    },
+    {
+      "version": "1.0.12",
+      "versionCode": 19,
+      "releasedAt": "2026-12-26T22:26:09.053Z",
+      "notes": [
+        "Clips keep sound for AC3, EAC3, DTS, TrueHD and FLAC with AAC conversion and FFmpeg fallback.",
+        "Edit saved clips from the Clips tab: change the start and end time or the note.",
+        "Share movies, shows, episodes and clips with short links and TMDB preview cards on the site.",
+        "Starting an episode mid-show marks earlier episodes as watched.",
+        "The player seek bar shows a jump badge for double-tap and hold gestures, with a countdown outline.",
+        "Toasts and help tips show a countdown outline and a close button, and the help sheet has an Understood button.",
+        "Buttons show a spinner while they work and report a busy state to screen readers.",
+        "Tap a downloading or paused download card to pause or resume it, and tap a finished card to play it.",
+        "The star reminder and its guide moved to Settings, About, Support Cue.",
+        "Episode rows play with a tap anywhere on the row, and pull-to-refresh matches the Cue primary colour."
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.12/app-arm64-v8a-release.apk",
+          "size": 104002482,
+          "sha256": "d54ee4f68783561eee059d88aff463ce6f6254fbca4a6fba9da3b6c89b283c71"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.12/app-armeabi-v7a-release.apk",
+          "size": 41823826,
+          "sha256": "44a71d3315b3e8ec029d4ce12b373e0abdc761de9728d4d8850d3bde56c69e52"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.12/app-x86_64-release.apk",
+          "size": 94715345,
+          "sha256": "f9754ed48e49e5d409218797e31c68fb23422507ef2f3413e275dfcfd5f0e387"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.12/app-universal-release.apk",
+          "size": 223402516,
+          "sha256": "39e928a7d3ea042e3e987bded54ca6c603a7f41adaf56b2b90ac5775689b2fc5"
+        }
+      }
+    },
+    {
+      "version": "1.0.11",
+      "versionCode": 18,
+      "releasedAt": "2026-12-25T15:26:31.882Z",
+      "notes": [
+        "Long press any icon button to see its name and what it does.",
+        "Download settings: pick All at once or One at a time, and queued downloads start by themselves.",
+        "Download notifications show the poster, live speed, time left, and open the download when tapped.",
+        "Set a reminder for a title that is not out yet. It fires at 9:00 on release day, even after a restart.",
+        "Download cards share one clean layout, with Play, Download and Delete buttons on finished items.",
+        "Shared title links show a preview card with title, poster, rating and summary on the site, and cue:// links open the right screen.",
+        "A new Home card and guide show how to star Cue on GitHub.",
+        "Update downloads show speed and time left, and a new counter button opens active downloads.",
+        "The floating download counter on the Library tab opens the Downloads list.",
+        "Clips still save when the Cue album cannot be used, and the list tells you when a file stays in app storage."
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.11/app-arm64-v8a-release.apk",
+          "size": 103974650,
+          "sha256": "cacd6d7d9aa126cb4cf08b912c5e069e49a01d2be9a015a63a5d4b7798e7eab7"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.11/app-armeabi-v7a-release.apk",
+          "size": 41795994,
+          "sha256": "18c35134b2056e0f1b451503adfdf10108141569752c2dc25b30d8f1b6073ea8"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.11/app-x86_64-release.apk",
+          "size": 94687513,
+          "sha256": "b07c7856f7e26b024f6cee54ab4630af6aa9e9ccc7899a2856ba3733de3034f9"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.11/app-universal-release.apk",
+          "size": 223374684,
+          "sha256": "f19e7297ca493a4acce5237b49b0d6b855b16213439c205b1bb39d842728b186"
+        }
+      }
+    },
+    {
+      "version": "1.0.10",
+      "versionCode": 17,
+      "releasedAt": "2026-12-25T01:31:06.373Z",
+      "notes": [
+        "Saved clips and photos show https://cue.karume.one in the middle, and the Karume Labs logo sits straight on the picture with no tile behind it.",
+        "Share a clip with a link that carries the clip data, opens the reel on that clip and shows Add to my clips.",
+        "Filter Clips by source: All, Mine or From shared.",
+        "Save clips and photos to your device from the Clips list.",
+        "Onboarding asks for photo library access to save clips and photos, and Advanced search now comes after the Notifications step.",
+        "The You're offline bar no longer pushes tab headers down or leaves an empty gap under it."
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-arm64-v8a-release.apk",
+          "size": 103941754,
+          "sha256": "23dfe45e1f47923b3d908414ba21cbbf2cd771cdbf1c1edb970d77346e85940d"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-armeabi-v7a-release.apk",
+          "size": 41763098,
+          "sha256": "e66ca9e8336d81641c5ecd7a8306693c0408f42f0c1d3808a928cf80f4f9acb7"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-x86_64-release.apk",
+          "size": 94654617,
+          "sha256": "d08274ce570da7a75a3aefb33ad1e4847421b158d0b359a1bb298fa78b3396d1"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.10/app-universal-release.apk",
+          "size": 223341788,
+          "sha256": "c8af986645b664bd560fb717e9b1ebee4e3b52e9011a0f7f60adf7fb7a515e4d"
+        }
+      }
+    },
+    {
+      "version": "1.0.9",
+      "versionCode": 10,
+      "releasedAt": "2026-12-22T08:45:02.379Z",
+      "notes": [
+        "Player double-tap zones now follow the live screen size after the player turns sideways",
+        "Every icon-only player control now shows its name on long press, including the recording pill, cast mute, Up Next close and the paused credit close",
+        "New player guide with labelled screenshots: https://cue.karume.one/blog/the-player"
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.9/app-arm64-v8a-release.apk",
+          "size": 103822023,
+          "sha256": "79160308f23edefc0018401942cb5132d6c2f764472747a1a6bc419bc6649f0e"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.9/app-armeabi-v7a-release.apk",
+          "size": 41643367,
+          "sha256": "0f0eef2c4575c7ba897da403b42bba44a3a33b57f841dc07678053064ec98424"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.9/app-x86_64-release.apk",
+          "size": 94534886,
+          "sha256": "7350baeca1f0eb70ef5709664e98f999b8c0725e1fa7ab0d7026701172588a34"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.9/app-universal-release.apk",
+          "size": 223222057,
+          "sha256": "28eaab08dfdd68375f0004021931c238e084b50ab7d89ece92c193fbc5732a95"
+        }
+      }
+    },
+    {
+      "version": "1.0.8",
+      "versionCode": 9,
+      "releasedAt": "2026-12-22T06:39:38.628Z",
+      "notes": [
+        "Episode auto-play now checks real data and skips packs that deliver zero bytes",
+        "Episode auto-play skips packs the user already downloads or streams",
+        "Builds more than 3 updates behind open a full-screen update block until the new APK is installed",
+        "Guided onboarding slides for permissions and the TMDB key",
+        "New filter sheets and loading skeletons for search, episodes and season lists that fill the screen",
+        "Only the player turns landscape; media detail and other screens stay upright with auto-rotate on or off",
+        "Cleaner Karume Labs start screen with a clearer logo",
+        "YTS search and episode file name fixes"
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.8/app-arm64-v8a-release.apk",
+          "size": 103820943,
+          "sha256": "9b0f55bb81f3773ed49297f98ab33b27d2dff6d514e775be7abfe94ebd53f202"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.8/app-armeabi-v7a-release.apk",
+          "size": 41642287,
+          "sha256": "d4d390ccc2b936355bdf4b66ec712875dbd684cd2a52a9603fcb2e195339ccc5"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.8/app-x86_64-release.apk",
+          "size": 94533806,
+          "sha256": "c32e0cd0783c3ce261c4fa4bf6bd7c97fab63021bc34dc491d47e79f5167fa68"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.8/app-universal-release.apk",
+          "size": 223220977,
+          "sha256": "eb65b91cea3fd6dbf3d1395b5ba6b260946b50561a7c6031f79ca4efc90b2fac"
+        }
+      }
+    },
+    {
+      "version": "1.0.7",
+      "versionCode": 8,
+      "releasedAt": "2026-12-21T09:28:39.730Z",
+      "notes": [
+        "Watch History: group by show or franchise and view whole shows, seasons or episodes",
+        "Each title remembers its own Watch History view",
+        "New Karume Labs start screen and cleaner About page",
+        "The player returns to portrait after exit",
+        "Episode downloads and other slow actions show feedback at once",
+        "Pause all and resume all wait for their daemon work before another tap"
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.7/app-arm64-v8a-release.apk",
+          "size": 103801015,
+          "sha256": "a0e8ce37487b37205ec2772189202d97ab37d288bc2805516bdbae1618d07b68"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.7/app-armeabi-v7a-release.apk",
+          "size": 41622359,
+          "sha256": "2d2e8c1ed4813249a0e668d73963726e7f384db888ae25044a9867498a9dde5f"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.7/app-x86_64-release.apk",
+          "size": 94513878,
+          "sha256": "9421434c7fa9f16e266b7925bc276cadd8b7b10f8f22782f1e151a036a72471c"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.7/app-universal-release.apk",
+          "size": 223201049,
+          "sha256": "77fcbef5844d2acebd5ff75d1f1aed5df346794c2109df0ec0d0a66854b661c9"
+        }
+      }
+    },
+    {
+      "version": "1.0.6",
+      "versionCode": 7,
+      "releasedAt": "2026-12-14T11:15:00.000Z",
+      "notes": [
+        "The Cue folder no longer shows up in the phone gallery",
+        "Cast: the TV is told the real file type, so MKV and other files load",
+        "Cast from a season pack plays the episode you picked",
+        "Controls and sheets stay above the phone bars",
+        "New Subtitle Position setting"
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.6/app-arm64-v8a-release.apk",
+          "size": 103748571,
+          "sha256": "68ede55010440a388c583990cb7064e87fd5e53a38df9903c27e4c11f045b8cc"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.6/app-armeabi-v7a-release.apk",
+          "size": 41569915,
+          "sha256": "a2ef1b1939f32bcbfb7931bfe34ce1eebaa942e0801acc1b66c0bbaa1e9e573a"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.6/app-x86_64-release.apk",
+          "size": 94461434,
+          "sha256": "bed2477c72e77d647c731f9b5bc463a2ed854cd3b77795697d2aad2f6294d2bb"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.6/app-universal-release.apk",
+          "size": 223148605,
+          "sha256": "7307de3e9b8ec46a61a6cfb3b02aacf7d0203161b01d16256d70b1464a48ca24"
+        }
+      }
+    },
+    {
+      "version": "1.0.5",
+      "versionCode": 6,
+      "releasedAt": "2026-12-14T07:38:26.000Z",
+      "notes": [
+        "Cast: the TV is told the real file type, so MKV and other files load",
+        "Cast from a season pack plays the episode you picked",
+        "Tap the cast button again if a cast fails",
+        "Controls and sheets stay above the phone bars",
+        "New Subtitle Position setting",
+        "The app is 16 KB page safe, so Android shows no compatibility warning"
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.5/app-arm64-v8a-release.apk",
+          "size": 103747927,
+          "sha256": "5abfea294d6da47c0327a4fe4c7eab7376a5b6d6fbcc41374a4062354b843f3c"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.5/app-armeabi-v7a-release.apk",
+          "size": 41569271,
+          "sha256": "67f32b7983d021564c6f9414aaacf3c42d83aea34a60a8d3bc4ed73a8af40397"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.5/app-x86_64-release.apk",
+          "size": 94460790,
+          "sha256": "18f071fb9ea155d7d374ddac22b0c812b4001e3050e8034586875f2b6143d04f"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.5/app-universal-release.apk",
+          "size": 223147961,
+          "sha256": "ed9f96962729678851d0ff541bd60be03cc243459dd55d26990f0fc4f82df346"
+        }
+      }
+    },
+    {
+      "version": "1.0.4",
+      "versionCode": 5,
+      "releasedAt": "2026-12-13T15:55:36.252Z",
+      "notes": [
+        "Unreleased films and episodes no longer play",
+        "The update prompt is a bottom sheet that keeps working in the background",
+        "Fix a bug where the update sheet never drew"
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-arm64-v8a-release.apk",
+          "size": 46788387,
+          "sha256": "245e251389a725bf71b546fba99e540ffaeb99ccccd7e7341c332e6549241f24"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-armeabi-v7a-release.apk",
+          "size": 28504687,
+          "sha256": "fcc03ec5502ccf7f68c30868363821551d129a7c517b6df18e61351bfc53c5f8"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-x86_64-release.apk",
+          "size": 42506878,
+          "sha256": "285be4bfb6ce76aaaa681e6d0180b6f07da36833c49e8ff2db6353841098255f"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.4/app-universal-release.apk",
+          "size": 87549941,
+          "sha256": "ee2ae8defc4c56e91d33fd3ae77a17da2c6f9575deac090067d859d6d1c69493"
+        }
+      }
+    },
+    {
+      "version": "1.0.3",
+      "versionCode": 4,
+      "releasedAt": "2026-12-12T13:58:23.695Z",
+      "notes": [
+        "The Cue menu opens in a bottom sheet, not a system alert",
+        "Undo sits in the same sheet after \"Not interested\""
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.3/app-arm64-v8a-release.apk",
+          "size": 46784811,
+          "sha256": "fa447edf6ee01fb407ceaf73ece76acdd687fb138c1456b3c3baa4b5fc86790b"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.3/app-armeabi-v7a-release.apk",
+          "size": 28501111,
+          "sha256": "8a3b4a16c6fe4285f3a1db16998abbcc68276e80bde6c1ab70b5935b83ed4e84"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.3/app-x86_64-release.apk",
+          "size": 42503302,
+          "sha256": "ca41ed1a61118840c152aeb2f7553404883323e2ee39e796d08208c76d4cbfad"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.3/app-universal-release.apk",
+          "size": 87546369,
+          "sha256": "eff3be70d4a94b7df034cb7633c0e620e8a9763422340d3475a38cbc7384022f"
+        }
+      }
+    },
+    {
+      "version": "1.0.2",
+      "versionCode": 3,
+      "releasedAt": "2026-12-12T07:37:37.709Z",
+      "notes": [
+        "Films play the title you tap, because the year is checked too",
+        "The season screen shows its episodes again",
+        "The more button on an episode opens its actions",
+        "Loading placeholders have the right size and colour",
+        "Cast a video from the player to your TV"
+      ],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.2/app-arm64-v8a-release.apk",
+          "size": 46783339,
+          "sha256": "f8a78fdb72883e0c4158d808cbf445f4a31cc97f8c00e9fd7701c8ecd9d4c0c9"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.2/app-armeabi-v7a-release.apk",
+          "size": 28499643,
+          "sha256": "13701033709c90bc0c2a3843dff2aeb7865881cd5b72c53ff6bb044536ecd559"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.2/app-x86_64-release.apk",
+          "size": 42501830,
+          "sha256": "c031ca8512b6c461500230c2a4a4971f0e8606aaff5b0adbd5040d1615012118"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.2/app-universal-release.apk",
+          "size": 87544897,
+          "sha256": "c4f90e5977a31477fcab01a0334b963159330a0621852d1aa445284f63e05d19"
+        }
+      }
+    },
+    {
+      "version": "1.0.1",
+      "versionCode": 2,
+      "releasedAt": "2026-12-11T13:41:18.260Z",
+      "notes": [],
+      "apks": {
+        "arm64-v8a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.1/app-arm64-v8a-release.apk",
+          "size": 46777479,
+          "sha256": "14dfcd7f6508353c5f965c93996ea0ce991d99aee3117d2a5b3b0ee4c0814bc1"
+        },
+        "armeabi-v7a": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.1/app-armeabi-v7a-release.apk",
+          "size": 28493819,
+          "sha256": "dddf4b93bb75f97b2ea7dee33ece4d0cea40528a88d19de935378468073b2b9b"
+        },
+        "x86_64": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.1/app-x86_64-release.apk",
+          "size": 42496006,
+          "sha256": "c2d3ef7cc0d12c770dc6f1d0ddfa51a28c5e2d1f08a98e22cd0f76522b60fce4"
+        },
+        "universal": {
+          "url": "https://github.com/karume-labs/cue/releases/download/v1.0.1/app-universal-release.apk",
+          "size": 87539037,
+          "sha256": "fdd29a93cb28e887726a6019261b185ad346ccb1204bcd35b389ccf805aefa13"
+        }
+      }
+    }
+  ]
 }

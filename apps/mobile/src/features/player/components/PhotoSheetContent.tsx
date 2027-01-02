@@ -7,7 +7,7 @@ import { HELP } from "@/features/help/catalog";
 import { CarouselTray } from "@/features/photo-carousel/CarouselTray";
 import { PhotoSheetContentPart5 } from "@/features/player/components/PhotoSheetContentPart5";
 import type { usePhotoSheetState } from "@/features/player/components/PhotoSheetState";
-import { BORDER, POPOVER } from "@/lib/colors";
+import { POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlay-gate";
 
 interface PhotoSheetContentProps {
@@ -44,7 +44,6 @@ export const PhotoSheetContent = ({ state }: PhotoSheetContentProps) => {
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: POPOVER }}
-      handleIndicatorStyle={{ backgroundColor: BORDER }}
       enablePanDownToClose={false}
       keyboardBehavior="interactive"
       android_keyboardInputMode="adjustResize"
@@ -54,49 +53,54 @@ export const PhotoSheetContent = ({ state }: PhotoSheetContentProps) => {
       <View style={{ flex: 1, paddingBottom: sheetBottom }}>
         <PhotoSheetContentPart5 state={state} />
         <CarouselTray />
-        <View className="flex-row items-stretch gap-2 border-t border-border/40 px-5 pt-3">
-          <SheetCloseButton
-            label="Cancel"
-            className="flex-1 px-2"
-            onPress={() => sheetRef.current?.dismiss()}
-          />
+        <View className="gap-2 border-t border-border/40 px-5 pt-3">
           {onAddToCarousel ? (
-            <Button
-              variant="outline"
-              help={HELP.carouselAdd}
-              className="flex-[1.4] min-h-12 rounded-md px-2"
-              disabled={exporting}
-              onPress={() => onAddToCarousel(options)}
-            >
-              <Text
-                numberOfLines={1}
-                className="text-[14px] leading-[20px] font-semibold text-foreground"
+            <View className="flex-row items-stretch gap-2">
+              <SheetCloseButton
+                label="Cancel"
+                className="flex-1 px-2"
+                onPress={() => sheetRef.current?.dismiss()}
+              />
+              <Button
+                variant="outline"
+                help={HELP.carouselAdd}
+                className="flex-1 min-h-12 rounded-md px-2"
+                disabled={exporting}
+                onPress={() => onAddToCarousel(options)}
               >
-                Add to carousel
-              </Text>
-            </Button>
+                <Text
+                  numberOfLines={1}
+                  className="text-[14px] leading-[20px] font-semibold text-foreground"
+                >
+                  Add to carousel
+                </Text>
+              </Button>
+            </View>
           ) : null}
-          <Button
-            onPress={() => onSave(options)}
-            loading={exporting}
-            disabled={exporting}
-            accessibilityLabel="Save the photo"
-            className={
-              onAddToCarousel
-                ? "flex-[1.25] min-h-12 rounded-md px-2"
-                : "flex-[1.5] min-h-12 rounded-md"
-            }
-          >
-            <Text
+          <View className="flex-row items-stretch gap-2">
+            {!onAddToCarousel ? (
+              <SheetCloseButton
+                label="Cancel"
+                className="flex-1 px-2"
+                onPress={() => sheetRef.current?.dismiss()}
+              />
+            ) : null}
+            <Button
+              onPress={() => onSave(options)}
+              loading={exporting}
+              disabled={exporting}
+              accessibilityLabel="Save the photo"
               className={
                 onAddToCarousel
-                  ? "text-[14px] leading-[20px] font-bold"
-                  : "text-[16px] leading-[22px] font-bold"
+                  ? "flex-1 min-h-12 rounded-md"
+                  : "flex-[1.5] min-h-12 rounded-md"
               }
             >
-              Save photo
-            </Text>
-          </Button>
+              <Text className="text-[16px] leading-[22px] font-bold">
+                Save photo
+              </Text>
+            </Button>
+          </View>
         </View>
       </View>
     </BottomSheetModal>

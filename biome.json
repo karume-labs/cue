@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.7/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -29,7 +29,7 @@
         "noUnknownAtRules": "off"
       },
       "nursery": {
-        "useSortedClasses": "off"
+        "useTailwindSortedClasses": "off"
       }
     },
     "domains": {
@@ -40,6 +40,11 @@
     "parser": {
       "tailwindDirectives": true
     },
+    "formatter": {
+      "enabled": false
+    }
+  },
+  "markdown": {
     "formatter": {
       "enabled": false
     }

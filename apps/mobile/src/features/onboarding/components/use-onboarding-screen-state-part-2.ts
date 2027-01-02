@@ -1,7 +1,7 @@
 import * as MediaLibrary from "expo-media-library/legacy";
 import * as Notifications from "expo-notifications";
 import { useCallback, useEffect, useRef } from "react";
-import type { ViewToken } from "react-native";
+import type { ListViewToken } from "react-native";
 import { AppState } from "react-native";
 import type { PermissionState } from "@/features/onboarding/components/onboarding-slides";
 import type { PermissionSlideType } from "@/features/onboarding/components/PermissionSlide";
@@ -59,7 +59,7 @@ export const useOnboardingScreenStatePart2 = () => {
   }, [refreshPermissions]);
 
   const onViewableItemsChanged = useRef(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    ({ viewableItems }: { viewableItems: ListViewToken[] }) => {
       if (permissionLockRef.current !== null) return;
       if (
         viewableItems[0] &&

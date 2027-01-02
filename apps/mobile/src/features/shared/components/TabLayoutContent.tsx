@@ -15,6 +15,21 @@ interface TabLayoutContentProps {
   state: ReturnType<typeof useTabLayoutState>;
 }
 
+// Only these routes are tabs. Search and Downloads live in the (tabs) group
+// but are not tabs: they open as their own pages, so they draw no bar.
+const TAB_ROUTES = new Set(["discover", "library", "moments", "settings"]);
+
+// Expo Router 58 types the tab route without the nested stack state that the
+// navigator still attaches at run time. Read it only when it is present.
+const nestedStackIndex = (route: object) => {
+  if (!("state" in route)) return 0;
+  const nested = route.state;
+  if (typeof nested !== "object" || nested === null || !("index" in nested)) {
+    return 0;
+  }
+  return typeof nested.index === "number" ? nested.index : 0;
+};
+
 export const TabLayoutContent = ({ state }: TabLayoutContentProps) => {
   const { colors, insets, sideRail } = state;
   return (
@@ -26,7 +41,8 @@ export const TabLayoutContent = ({ state }: TabLayoutContentProps) => {
         // page pushed on top of it - Settings > About, Storage or Karume Labs
         // - and those pages get the screen to themselves.
         const focused = props.state.routes[props.state.index];
-        if ((focused.state?.index ?? 0) > 0) return null;
+        if (!focused || !TAB_ROUTES.has(focused.name)) return null;
+        if (nestedStackIndex(focused) > 0) return null;
         if (sideRail) return <SideRail {...props} />;
         return (
           // The slot floats over the screen with no background of its own, so

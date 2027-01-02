@@ -1,9 +1,9 @@
 import type React from "react";
-import { View, type ViewProps } from "react-native";
+import { View, type ViewInstance, type ViewProps } from "react-native";
 import { Text, TextClassContext } from "@/components/ui/Text";
 import { cn } from "@/lib/utils";
 
-const Card: React.FC<ViewProps & React.RefAttributes<View>> = ({
+const Card: React.FC<ViewProps & React.RefAttributes<ViewInstance>> = ({
   className,
   ...props
 }) => {
@@ -20,7 +20,7 @@ const Card: React.FC<ViewProps & React.RefAttributes<View>> = ({
   );
 };
 
-const CardHeader: React.FC<ViewProps & React.RefAttributes<View>> = ({
+const CardHeader: React.FC<ViewProps & React.RefAttributes<ViewInstance>> = ({
   className,
   ...props
 }) => {
@@ -56,14 +56,14 @@ const CardDescription: React.FC<
   );
 };
 
-const CardContent: React.FC<ViewProps & React.RefAttributes<View>> = ({
+const CardContent: React.FC<ViewProps & React.RefAttributes<ViewInstance>> = ({
   className,
   ...props
 }) => {
   return <View className={cn("px-6", className)} {...props} />;
 };
 
-const CardFooter: React.FC<ViewProps & React.RefAttributes<View>> = ({
+const CardFooter: React.FC<ViewProps & React.RefAttributes<ViewInstance>> = ({
   className,
   ...props
 }) => {

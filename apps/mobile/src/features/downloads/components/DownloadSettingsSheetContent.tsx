@@ -33,7 +33,6 @@ export const DownloadSettingsSheetContent = ({
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose
       onChange={(index) => {
         if (index >= 0) sticky.reset();

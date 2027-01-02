@@ -2,7 +2,6 @@ import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { FolderOpen } from "lucide-react-native";
 import { View } from "react-native";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
-import { Button } from "@/components/ui/Button";
 import { SheetCloseButton } from "@/components/ui/SheetCloseButton";
 import { Text } from "@/components/ui/Text";
 import type { useDownloadStorageState } from "@/features/settings/components/DownloadStorageState";
@@ -17,14 +16,11 @@ export const DownloadStorageContent = ({
   state,
 }: DownloadStorageContentProps) => {
   const {
-    busy,
     colors,
     cuePath,
     error,
-    handleChooseFolder,
     isShared,
     locationLabel,
-    notice,
     openSheet,
     renderBackdrop,
     setSheetOpen,
@@ -49,7 +45,6 @@ export const DownloadStorageContent = ({
         snapPoints={snapPoints}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
         enablePanDownToClose
         onChange={(index) => setSheetOpen(index >= 0)}
         onDismiss={() => setSheetOpen(false)}
@@ -67,8 +62,8 @@ export const DownloadStorageContent = ({
               Cue Folder
             </Text>
             <Text className="mt-2 text-[15px] leading-[22px] text-muted-foreground">
-              Downloads, moments, photos and backups stay in one folder on this
-              device. A folder on shared storage survives an uninstall.
+              Cue picks one folder on this device for downloads, moments, photos
+              and backups. A folder on shared storage survives an uninstall.
             </Text>
 
             <Text className="mt-4 mb-2 text-[13px] leading-[18px] text-muted-foreground">
@@ -93,20 +88,12 @@ export const DownloadStorageContent = ({
                 </Text>
               )}
               {!isShared && (
-                <Text className="text-[13px] leading-[18px] text-destructive mt-1">
-                  Downloads here are deleted when the app is uninstalled. Choose
-                  a folder on shared storage to keep them.
+                <Text className="text-[13px] leading-[18px] text-muted-foreground mt-1">
+                  Cue uses app storage while files access is not allowed.
+                  Downloads here are deleted when the app is uninstalled.
                 </Text>
               )}
             </View>
-
-            {notice && (
-              <Text
-                className={`mt-3 text-[15px] leading-[22px] ${notice.tone === "success" ? "text-primary" : "text-muted-foreground"}`}
-              >
-                {notice.text}
-              </Text>
-            )}
 
             {error && (
               <Text className="mt-3 text-[15px] leading-[22px] text-destructive">
@@ -114,19 +101,8 @@ export const DownloadStorageContent = ({
               </Text>
             )}
           </BottomSheetScrollView>
-          <View className="flex-row items-stretch gap-3 border-t border-border/40 px-6 pt-3">
-            <SheetCloseButton
-              className="flex-1"
-              onPress={() => sheetRef.current?.dismiss()}
-            />
-            <Button
-              className="flex-[1.5] min-h-12 rounded-md"
-              loading={busy}
-              disabled={busy}
-              onPress={handleChooseFolder}
-            >
-              <Text>Choose Cue folder</Text>
-            </Button>
+          <View className="border-t border-border/40 px-6 pt-3">
+            <SheetCloseButton onPress={() => sheetRef.current?.dismiss()} />
           </View>
         </View>
       </BottomSheetModal>

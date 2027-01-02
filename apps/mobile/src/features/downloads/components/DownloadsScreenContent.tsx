@@ -20,6 +20,7 @@ import {
   styles,
 } from "@/features/downloads/components/use-downloads-screen-state";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
+import { openAppSettings } from "@/lib/system-settings";
 
 interface DownloadsScreenContentProps {
   state: ReturnType<typeof useDownloadsScreenState>;
@@ -132,6 +133,8 @@ export const DownloadsScreenContent = ({
         open={exportResult != null}
         title={exportResult?.title ?? ""}
         message={exportResult?.message ?? ""}
+        actionLabel={exportResult?.openSettings ? "Open Settings" : "OK"}
+        onAction={exportResult?.openSettings ? openAppSettings : undefined}
         onOpenChange={(open) => {
           if (!open) setExportResult(null);
         }}

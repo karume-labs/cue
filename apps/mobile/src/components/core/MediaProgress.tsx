@@ -7,10 +7,7 @@ import { cn } from "@/lib/utils";
 import type { Movie } from "@/types/movie";
 
 export type MediaProgressState =
-  | "queued"
-  | "downloading"
-  | "paused"
-  | "complete";
+  "queued" | "downloading" | "paused" | "complete";
 
 interface MediaProgressProps {
   /** 0 to 1. */

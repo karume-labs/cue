@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Gesture } from "react-native-gesture-handler";
+import {
+  useExclusiveGestures,
+  usePanGesture,
+  usePinchGesture,
+  useSimultaneousGestures,
+  useTapGesture,
+} from "react-native-gesture-handler";
 import {
   useAnimatedStyle,
   useSharedValue,
@@ -14,13 +20,8 @@ export interface ZoomablePhotoGestureProps {
   onZoomChange: (zoomed: boolean) => void;
 }
 
-export const useZoomablePhotoState = ({
-  width,
-  height,
-  active,
-  onTap,
-  onZoomChange,
-}: ZoomablePhotoGestureProps) => {
+export const useZoomablePhotoState = (props: ZoomablePhotoGestureProps) => {
+  const { width, height, active, onTap, onZoomChange } = props;
   const [zoomed, setZoomed] = useState(false);
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
@@ -55,15 +56,15 @@ export const useZoomablePhotoState = ({
     savedY.value = translateY.value;
   };
 
-  const pinch = Gesture.Pinch()
-    .onStart(() => {
+  const pinch = usePinchGesture({
+    onActivate: () => {
       savedScale.value = scale.value;
       onZoomChange(true);
-    })
-    .onUpdate((event) => {
+    },
+    onUpdate: (event) => {
       scale.value = Math.min(4, Math.max(1, savedScale.value * event.scale));
-    })
-    .onEnd(() => {
+    },
+    onDeactivate: () => {
       savedScale.value = scale.value;
       const next = scale.value > 1.01;
       if (!next) {
@@ -76,16 +77,17 @@ export const useZoomablePhotoState = ({
       }
       setZoomed(next);
       onZoomChange(next);
-    })
-    .runOnJS(true);
+    },
+    runOnJS: true,
+  });
 
-  const pan = Gesture.Pan()
-    .enabled(zoomed)
-    .onStart(() => {
+  const pan = usePanGesture({
+    enabled: zoomed,
+    onActivate: () => {
       savedX.value = translateX.value;
       savedY.value = translateY.value;
-    })
-    .onUpdate((event) => {
+    },
+    onUpdate: (event) => {
       const boundX = (width * (Math.max(1, scale.value) - 1)) / 2;
       const boundY = (height * (Math.max(1, scale.value) - 1)) / 2;
       translateX.value = Math.min(
@@ -96,17 +98,18 @@ export const useZoomablePhotoState = ({
         boundY,
         Math.max(-boundY, savedY.value + event.translationY),
       );
-    })
-    .onEnd(() => {
+    },
+    onDeactivate: () => {
       savedX.value = translateX.value;
       savedY.value = translateY.value;
-    })
-    .runOnJS(true);
+    },
+    runOnJS: true,
+  });
 
-  const doubleTap = Gesture.Tap()
-    .numberOfTaps(2)
-    .maxDuration(280)
-    .onEnd(() => {
+  const doubleTap = useTapGesture({
+    numberOfTaps: 2,
+    maxDuration: 280,
+    onDeactivate: () => {
       if (scale.value > 1.01) {
         scale.value = withTiming(1);
         savedScale.value = 1;
@@ -122,19 +125,18 @@ export const useZoomablePhotoState = ({
       savedScale.value = 2.2;
       setZoomed(true);
       onZoomChange(true);
-    })
-    .runOnJS(true);
+    },
+    runOnJS: true,
+  });
 
-  const singleTap = Gesture.Tap()
-    .numberOfTaps(1)
-    .onEnd(() => onTap())
-    .runOnJS(true);
+  const singleTap = useTapGesture({
+    numberOfTaps: 1,
+    onDeactivate: () => onTap(),
+    runOnJS: true,
+  });
 
-  const composed = Gesture.Simultaneous(
-    pinch,
-    pan,
-    Gesture.Exclusive(doubleTap, singleTap),
-  );
+  const taps = useExclusiveGestures(doubleTap, singleTap);
+  const composed = useSimultaneousGestures(pinch, pan, taps);
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: translateX.value },

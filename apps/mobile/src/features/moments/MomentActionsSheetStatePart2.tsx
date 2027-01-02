@@ -1,10 +1,21 @@
-import { Download, Pencil, Share2, Tag, Trash2 } from "lucide-react-native";
+import {
+  Download,
+  Film,
+  Image as ImageIcon,
+  Pencil,
+  Share2,
+  Tag,
+  Trash2,
+} from "lucide-react-native";
 import type { ForwardedRef } from "react";
-import { View } from "react-native";
 import type { BottomSheetModal } from "@/components/ui/BottomSheetModal";
+import type { SheetActionRowItem } from "@/components/ui/SheetActionGroup";
+import { SheetActionHeader } from "@/components/ui/SheetActionHeader";
+import type { SheetActionTileItem } from "@/components/ui/SheetActionTiles";
 import { Text } from "@/components/ui/Text";
 import { useMomentActionsSheetStatePart } from "@/features/moments/MomentActionsSheetStatePart";
 import type { MomentActionsSheetProps } from "@/features/moments/moment-actions-sheet-props";
+import { useEpisodeInfo } from "@/features/moments/use-episode-info";
 
 export const MomentActionsSheetStatePart2 = (
   props: MomentActionsSheetProps,
@@ -29,60 +40,79 @@ export const MomentActionsSheetStatePart2 = (
   const { actionsInScroll, snapPoints, renderBackdrop } =
     useMomentActionsSheetStatePartResult;
   const { run, isPhoto, meta } = useMomentActionsSheetStatePartResult;
-  const { note, actions, destructiveActions } =
-    useMomentActionsSheetStatePartResult;
+  const { note } = useMomentActionsSheetStatePartResult;
+  const info = useEpisodeInfo(
+    moment?.mediaType,
+    moment?.tmdbId,
+    moment?.season,
+    moment?.episode,
+  );
+
+  const actions: SheetActionTileItem[] = [];
+  const groupActions: SheetActionRowItem[] = [];
   if (moment) {
     if (onSave && !moment.galleryUri && (moment.path || !isPhoto)) {
       actions.push({
         key: "save",
-        label: "Save to device",
+        label: "Save",
         icon: Download,
         onPress: () => run(onSave),
+        accessibilityLabel: "Save to device",
       });
     }
     actions.push({
-      key: "edit",
-      label: isPhoto ? "Edit photo" : "Edit moment",
-      icon: Pencil,
-      onPress: () => run(onEdit),
-    });
-    actions.push({
       key: "share",
-      label: "Share moment",
+      label: "Share",
       icon: Share2,
       onPress: () => run(onShare),
+      accessibilityLabel: "Share moment",
     });
     actions.push({
-      key: "category",
-      label: categoryName ? `Category: ${categoryName}` : "Add a category",
-      icon: Tag,
-      onPress: () => run(onTag),
+      key: "edit",
+      label: "Edit",
+      icon: Pencil,
+      onPress: () => run(onEdit),
+      accessibilityLabel: isPhoto ? "Edit photo" : "Edit moment",
     });
-    destructiveActions.push({
+    groupActions.push({
+      key: "category",
+      label: "Category",
+      icon: Tag,
+      value: categoryName ?? "Add",
+      showChevron: true,
+      onPress: () => run(onTag),
+      accessibilityLabel: categoryName
+        ? `Change category, ${categoryName}`
+        : "Add a category",
+    });
+    groupActions.push({
       key: "delete",
       label: "Delete moment",
       icon: Trash2,
+      destructive: true,
       onPress: () => run(onDelete),
     });
   }
 
+  const imageUri =
+    moment && isPhoto && moment.path
+      ? moment.path.startsWith("file://")
+        ? moment.path
+        : `file://${moment.path}`
+      : (moment?.frameUri ?? info.stillUrl);
+
   const details = moment ? (
     <>
-      <Text
-        numberOfLines={2}
-        className="text-[22px] leading-[28px] font-bold text-foreground"
-      >
-        {moment.title}
-      </Text>
-      <Text className="text-muted-foreground text-[13px] leading-[18px] mt-1 mb-4">
-        {meta}
-      </Text>
+      <SheetActionHeader
+        title={moment.title}
+        meta={meta}
+        imageUri={imageUri}
+        icon={isPhoto ? ImageIcon : Film}
+      />
       {note ? (
-        <View className="mb-2 rounded-md border border-border/60 bg-muted/40 p-3">
-          <Text className="text-foreground text-[14px] leading-[20px]">
-            {note}
-          </Text>
-        </View>
+        <Text className="mt-4 text-foreground text-[15px] leading-[22px]">
+          {note}
+        </Text>
       ) : null}
     </>
   ) : null;
@@ -102,7 +132,7 @@ export const MomentActionsSheetStatePart2 = (
     run,
     isPhoto,
     actions,
-    destructiveActions,
+    groupActions,
     details,
   };
 };

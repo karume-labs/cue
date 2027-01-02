@@ -7,11 +7,14 @@ import type { Movie, MovieTorrent } from "@/types/movie";
 
 // TV episodes: EZTV (queried by imdb id)
 interface EztvResult {
+  id?: number | string;
+  title?: string;
   hash: string;
   filename: string;
   seeds: number | string;
   peers: number | string;
   size_bytes: number | string;
+  date_released_unix?: number | string;
 }
 
 const fetchEztvTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
@@ -60,7 +63,9 @@ const fetchEztvTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
           size: formatSize(parseSizeBytes(torrent.size_bytes)),
           size_bytes: parseSizeBytes(torrent.size_bytes),
           date_uploaded: "",
-          date_uploaded_unix: 0,
+          date_uploaded_unix: Number(torrent.date_released_unix) || 0,
+          source: "eztv" as const,
+          sourceId: torrent.id != null ? String(torrent.id) : undefined,
         };
       });
     } catch {

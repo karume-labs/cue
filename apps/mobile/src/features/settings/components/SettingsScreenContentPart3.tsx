@@ -8,10 +8,16 @@ import type { useSettingsScreenState } from "@/features/settings/components/use-
 
 interface SettingsScreenContentPart3Props {
   state: ReturnType<typeof useSettingsScreenState>;
+  tmdbFlashKey?: number;
+  onTmdbKeyLayout?: (y: number) => void;
+  onTmdbKeyFlashEnd?: () => void;
 }
 
 export const SettingsScreenContentPart3 = ({
   state,
+  tmdbFlashKey,
+  onTmdbKeyLayout,
+  onTmdbKeyFlashEnd,
 }: SettingsScreenContentPart3Props) => (
   <>
     <SettingsSearchGroup ids={["backup-restore"]}>
@@ -23,9 +29,16 @@ export const SettingsScreenContentPart3 = ({
     </SettingsSearchGroup>
 
     <SettingsSearchGroup ids={["tmdb-key"]}>
-      <View className="mt-8 px-5">
+      <View
+        className="mt-8 px-5"
+        onLayout={(event) => onTmdbKeyLayout?.(event.nativeEvent.layout.y)}
+      >
         <View className="bg-card border border-border/50 rounded-md overflow-hidden">
-          <TmdbKeySettings />
+          <TmdbKeySettings
+            highlighted={Boolean(tmdbFlashKey)}
+            flashKey={tmdbFlashKey}
+            onFlashEnd={onTmdbKeyFlashEnd}
+          />
         </View>
       </View>
     </SettingsSearchGroup>

@@ -1,0 +1,7 @@
+{
+  "name": "SelectionColor",
+  "platforms": ["android"],
+  "android": {
+    "modules": ["expo.modules.selectioncolor.SelectionColorModule"]
+  }
+}

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { SourceFormFields } from "@/features/settings/components/SourceFormFields";
 import type { Draft } from "@/features/settings/components/sources-types";
-import { BORDER, POPOVER } from "@/lib/colors";
+import { POPOVER } from "@/lib/colors";
 import { useSheetSnapPoints } from "@/lib/responsive";
 
 interface SourceFormSheetProps {
@@ -66,7 +66,6 @@ export const SourceFormSheet: React.FC<SourceFormSheetProps> = ({
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: POPOVER }}
-      handleIndicatorStyle={{ backgroundColor: BORDER }}
       enablePanDownToClose={false}
       keyboardBehavior="interactive"
       android_keyboardInputMode="adjustResize"

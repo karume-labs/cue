@@ -8,6 +8,7 @@ import {
   EXAMPLES,
   enableAdvancedSearch,
 } from "@/features/advanced-search/components/AdvancedSearchSlideState";
+import { SettingsLink } from "@/features/settings/components/SettingsLink";
 
 interface AdvancedSearchSlideContentProps {
   state: ReturnType<typeof useAdvancedSearchSlideState>;
@@ -45,8 +46,14 @@ export const AdvancedSearchSlideContent = ({
       </View>
 
       <Text className="mt-5 text-[13px] leading-[18px] text-muted-foreground text-center">
-        One download of {sizeLabel}, once. You can turn it off in Settings, and
-        the model is deleted then.
+        One download of {sizeLabel}, once. You can turn it off in{" "}
+        <SettingsLink
+          focus="advanced-search"
+          label="Open Advanced search settings"
+        >
+          Settings › Advanced search
+        </SettingsLink>
+        , and the model is deleted then.
       </Text>
 
       {onCellular && (

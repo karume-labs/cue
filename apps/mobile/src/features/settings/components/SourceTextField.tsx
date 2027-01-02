@@ -1,5 +1,8 @@
 import { TextInput } from "react-native";
-import { PLACEHOLDER, PRIMARY } from "@/lib/colors";
+import { PLACEHOLDER } from "@/lib/colors";
+import { useInputFocus } from "@/lib/use-input-focus";
+import { useSelectionForeground } from "@/lib/use-selection-foreground";
+import { useThemeColors } from "@/lib/use-theme-colors";
 
 type TextInputProps = React.ComponentProps<typeof TextInput>;
 
@@ -29,21 +32,28 @@ export const SourceTextField: React.FC<SourceTextFieldProps> = ({
   autoCorrect,
   keyboardType,
   secureTextEntry,
-}) => (
-  <TextInput
-    value={value}
-    onChangeText={onChangeText}
-    onLayout={onLayout}
-    onFocus={onFocus}
-    placeholder={placeholder}
-    placeholderTextColor={PLACEHOLDER}
-    selectionColor={PRIMARY}
-    cursorColor={PRIMARY}
-    autoCapitalize={autoCapitalize}
-    autoCorrect={autoCorrect}
-    keyboardType={keyboardType}
-    secureTextEntry={secureTextEntry}
-    accessibilityLabel={accessibilityLabel}
-    className={`h-11 rounded-md bg-muted border border-border/60 px-3 text-foreground ${textClassName}`}
-  />
-);
+}) => {
+  const colors = useThemeColors();
+  const selectionHandlers = useSelectionForeground();
+  const focusHandlers = useInputFocus(onFocus, selectionHandlers.onBlur);
+  return (
+    <TextInput
+      value={value}
+      onChangeText={onChangeText}
+      onLayout={onLayout}
+      onFocus={focusHandlers.onFocus}
+      placeholder={placeholder}
+      placeholderTextColor={PLACEHOLDER}
+      selectionColor={colors.primary}
+      cursorColor={colors.primary}
+      onBlur={focusHandlers.onBlur}
+      onSelectionChange={selectionHandlers.onSelectionChange}
+      autoCapitalize={autoCapitalize}
+      autoCorrect={autoCorrect}
+      keyboardType={keyboardType}
+      secureTextEntry={secureTextEntry}
+      accessibilityLabel={accessibilityLabel}
+      className={`h-11 rounded-md bg-muted border ${focusHandlers.focused ? "border-primary" : "border-border/60"} px-3 text-foreground ${textClassName}`}
+    />
+  );
+};

@@ -3,7 +3,7 @@ import { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import { useCallback } from "react";
 import type { UpdateGateProps } from "@/features/updates/gate-types";
 import { currentVersion } from "@/features/updates/manifest";
-import { sizeLabel } from "@/features/updates/service";
+import { selectRelease, sizeLabel } from "@/features/updates/service";
 import { snooze } from "@/features/updates/store";
 import { useUpdateGateStatePart } from "@/features/updates/use-update-gate-state-part";
 import { useOverlayRegistration } from "@/lib/overlay-gate";
@@ -18,7 +18,7 @@ export type { UpdateGateProps } from "@/features/updates/gate-types";
 export const UpdateGateState = (props: UpdateGateProps) => {
   const useUpdateGateStatePartResult = useUpdateGateStatePart(props);
   const { colors, sheetBottom, snapPoints } = useUpdateGateStatePartResult;
-  const { sheetRef, phase, manifest } = useUpdateGateStatePartResult;
+  const { sheetRef, phase, releases, manifest } = useUpdateGateStatePartResult;
   const { progress, speed, error } = useUpdateGateStatePartResult;
   const { required, visible, remoteSize } = useUpdateGateStatePartResult;
   const { permissionNeeded, setPermissionNeeded, blocked } =
@@ -41,7 +41,11 @@ export const UpdateGateState = (props: UpdateGateProps) => {
     [required],
   );
 
-  const version = currentVersion().version;
+  const current = currentVersion();
+  const latestVersionCode = releases[0]?.versionCode ?? null;
+  const selectedVersionCode = manifest?.versionCode ?? null;
+  const isLatestSelected =
+    manifest != null && manifest.versionCode === latestVersionCode;
   const title =
     phase === "checking"
       ? "Checking for updates"
@@ -51,16 +55,26 @@ export const UpdateGateState = (props: UpdateGateProps) => {
           ? "Could not check for updates"
           : required
             ? "Update Cue to continue"
-            : `Cue ${manifest?.version ?? ""} is ready`;
+            : manifest
+              ? isLatestSelected
+                ? `Cue ${manifest.version} is ready`
+                : `Cue ${manifest.version} selected`
+              : "Cue releases";
 
   const body =
     phase === "checking"
       ? "Asking the update server for the newest build."
       : phase === "idle"
-        ? `You are on version ${version}, the newest one.`
+        ? releases.length > 0
+          ? `You are on version ${current.version} (build ${current.versionCode}). Pick any release below to install a different version.`
+          : `You are on version ${current.version}, the newest one.`
         : phase === "error"
           ? (error ?? "The update server did not answer.")
           : null;
+  const olderNote =
+    manifest != null && manifest.versionCode < current.versionCode
+      ? "This release is older than your installed build. Android may ask you to uninstall Cue first, which removes app data."
+      : null;
 
   const sizeLine =
     manifest && phase !== "idle"
@@ -83,19 +97,25 @@ export const UpdateGateState = (props: UpdateGateProps) => {
     buttonClass,
     close,
     colors,
+    current,
     error,
     filledClass,
     filledLabelClass,
     isPresented,
     labelClass,
     later,
+    latestVersionCode,
     manifest,
+    olderNote,
     outlineClass,
     permissionNeeded,
     phase,
     progress,
+    releases,
     remoteSize,
     renderBackdrop,
+    selectRelease,
+    selectedVersionCode,
     required,
     setPermissionNeeded,
     sheetBottom,

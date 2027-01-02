@@ -43,7 +43,7 @@ export const SourceRow: React.FC<SourceRowProps> = ({
           source.status === "ok"
             ? "bg-primary/15 border-primary/40"
             : source.status === "error"
-              ? "bg-destructive/15 border-destructive/40"
+              ? "bg-foreground/15 border-foreground/30"
               : "bg-muted border-border/60"
         }`}
       >
@@ -52,7 +52,7 @@ export const SourceRow: React.FC<SourceRowProps> = ({
             source.status === "ok"
               ? "text-primary"
               : source.status === "error"
-                ? "text-destructive"
+                ? "text-foreground"
                 : "text-muted-foreground"
           }`}
         >
@@ -68,7 +68,13 @@ export const SourceRow: React.FC<SourceRowProps> = ({
       {source.uri}
     </Text>
     {source.statusMessage && (
-      <Text className="text-muted-foreground text-[13px] leading-[18px]">
+      <Text
+        className={`text-[13px] leading-[18px] ${
+          source.status === "error"
+            ? "text-foreground"
+            : "text-muted-foreground"
+        }`}
+      >
         {source.statusMessage}
       </Text>
     )}

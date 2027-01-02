@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { ScrollView } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { useWindowDimensions } from "react-native";
 import type { SeasonEpisodesSectionHandle } from "@/features/media/components/SeasonEpisodesSection";
 import { useMediaDetailScreenStatePart } from "@/features/media/components/use-use-media-detail-screen-state-part";
@@ -42,7 +42,7 @@ export const useMediaDetailScreenStatePart2 = () => {
       focus: `${targetSeason}:${targetEpisodeNumber}:${focus ?? ""}`,
     };
   }, [targetSeason, targetEpisodeNumber, activeSeason, focus]);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollY = useRef(0);
   const { panes } = useResponsive();
   const { height: windowHeight } = useWindowDimensions();

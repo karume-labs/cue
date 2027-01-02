@@ -35,6 +35,8 @@ export const PINCH_TAP_GUARD_MS = 400;
 export type SwipeSide = "brightness" | "volume";
 
 export interface GestureLayerProps {
+  /** Keeps vertical swipes and pinch for a parent list or carousel. */
+  disableSwipe?: boolean;
   /** Single tap on free space: show or hide the controls. */
   onSingleTap: () => void;
   /** Double tap in the middle third of the screen (play/pause). */

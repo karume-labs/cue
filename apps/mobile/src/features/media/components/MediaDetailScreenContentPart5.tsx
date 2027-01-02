@@ -12,6 +12,7 @@ import { MediaDetailScrollContext } from "@/features/media/components/media-deta
 import type { useMediaDetailViewState } from "@/features/media/components/use-media-detail-view-state";
 import { MessageSheet } from "@/features/shared/components/MessageSheet";
 import { router } from "@/lib/navigation";
+import { openAppSettings } from "@/lib/system-settings";
 
 interface MediaDetailScreenContentPart5Props {
   state: ReturnType<typeof useMediaDetailViewState> & {
@@ -72,11 +73,7 @@ export const MediaDetailScreenContentPart5 = ({
       className="flex-1"
       style={{ paddingLeft: insets.left, paddingRight: insets.right }}
     >
-      <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle="light-content"
-      />
+      <StatusBar barStyle="light-content" />
 
       <MediaDetailScreenContentPart2 state={state} />
 
@@ -119,6 +116,8 @@ export const MediaDetailScreenContentPart5 = ({
         open={exportResult != null}
         title={exportResult?.title ?? ""}
         message={exportResult?.message ?? ""}
+        actionLabel={exportResult?.openSettings ? "Open Settings" : "OK"}
+        onAction={exportResult?.openSettings ? openAppSettings : undefined}
         onOpenChange={(open) => {
           if (!open) setExportResult(null);
         }}

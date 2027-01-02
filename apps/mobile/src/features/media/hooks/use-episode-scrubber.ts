@@ -2,7 +2,7 @@ import { useRef } from "react";
 import {
   type LayoutChangeEvent,
   useWindowDimensions,
-  type View,
+  type ViewInstance,
 } from "react-native";
 import type { TvEpisode } from "@/types/movie";
 
@@ -46,7 +46,7 @@ export const useEpisodeScrubber = ({
   onRangeChange,
 }: UseEpisodeScrubberOptions) => {
   const { height: windowHeight } = useWindowDimensions();
-  const listRef = useRef<View>(null);
+  const listRef = useRef<ViewInstance>(null);
   const rowLayouts = useRef(new Map<number, { y: number; height: number }>());
   const pendingIndex = useRef<number | null>(null);
   const optionsRef = useRef({

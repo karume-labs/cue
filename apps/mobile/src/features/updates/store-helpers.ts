@@ -1,7 +1,11 @@
 import { create } from "zustand";
 import { storage } from "@/features/shared/store/storage";
 import { apkForDevice, currentVersion } from "@/features/updates/manifest";
-import type { ApkKey, UpdateManifest } from "@/features/updates/types";
+import type {
+  ApkKey,
+  UpdateManifest,
+  UpdateRelease,
+} from "@/features/updates/types";
 
 export const SAVED_KEY = "cue.updates";
 
@@ -11,6 +15,8 @@ export interface Saved {
   skippedVersionCode: number;
   /** Latest update that forced a full-screen block, kept for offline starts. */
   hardBlockManifest?: UpdateManifest | null;
+  /** Last known release list, so the picker still opens when offline. */
+  cachedReleases: UpdateRelease[];
 }
 
 export const DEFAULTS: Saved = {
@@ -18,6 +24,7 @@ export const DEFAULTS: Saved = {
   snoozedUntil: 0,
   skippedVersionCode: 0,
   hardBlockManifest: null,
+  cachedReleases: [],
 };
 
 export const readSaved = (): Saved => {
@@ -35,15 +42,13 @@ export const writeSaved = (next: Saved): void => {
 };
 
 export type UpdatePhase =
-  | "idle"
-  | "checking"
-  | "available"
-  | "downloading"
-  | "ready"
-  | "error";
+  "idle" | "checking" | "available" | "downloading" | "ready" | "error";
 
 export interface UpdatesState {
   phase: UpdatePhase;
+  /** Latest release on the server, before the user picks another one. */
+  releases: UpdateRelease[];
+  /** The selected release, or the latest release found by a check. */
   manifest: UpdateManifest | null;
   apkKey: ApkKey | null;
   remoteSize: number;
@@ -53,7 +58,7 @@ export interface UpdatesState {
   error: string | null;
   /** The app must be updated before it is used again. */
   required: boolean;
-  /** The installed build is more than 3 releases behind: block the whole UI. */
+  /** The installed build is more than 10 releases behind: block the whole UI. */
   hardBlocked: boolean;
   /**
    * The hard block was known before the app left the splash screen. Only then
@@ -62,8 +67,8 @@ export interface UpdatesState {
    */
   launchBlocked: boolean;
   /**
-   * A newer build within 3 releases was found at startup. The app stays behind
-   * the splash until the user downloads, skips, or installs the update.
+   * A newer build within 10 releases was found at startup. The app stays
+   * behind the splash until the user downloads, skips, or installs it.
    */
   launchPrompt: boolean;
   /**
@@ -87,6 +92,7 @@ export const initialHardBlock = (): UpdateManifest | null => {
 };
 
 export const initialBlockManifest = initialHardBlock();
+export const initialReleases = readSaved().cachedReleases;
 
 export const initialPick = initialBlockManifest
   ? apkForDevice(initialBlockManifest)
@@ -94,6 +100,7 @@ export const initialPick = initialBlockManifest
 
 export const INITIAL: UpdatesState = {
   phase: initialBlockManifest ? "available" : "idle",
+  releases: initialReleases,
   manifest: initialBlockManifest,
   apkKey: initialPick?.key ?? null,
   remoteSize: initialPick?.apk.size ?? 0,

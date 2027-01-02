@@ -36,7 +36,6 @@ export const MomentEditSheetContent = ({
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       keyboardBehavior="interactive"
       android_keyboardInputMode="adjustResize"
       enablePanDownToClose

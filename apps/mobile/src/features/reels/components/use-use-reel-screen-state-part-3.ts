@@ -3,13 +3,15 @@ import { useReelScreenStatePart2 } from "@/features/reels/components/use-use-ree
 import type { ReelEntry } from "@/features/reels/types";
 import { stopReelStream } from "@/features/reels/use-reel-source";
 import { toast } from "@/features/shared/store/toast-store";
+import { useMomentsStore } from "@/stores/moments-store";
 
 export const useReelScreenStatePart3 = () => {
   const useReelScreenStatePart2Result = useReelScreenStatePart2();
   const { likedOnly, startId, sharedData } = useReelScreenStatePart2Result;
   const { height, insets, isFocused } = useReelScreenStatePart2Result;
   const { setMomentLiked, addMoment, entries } = useReelScreenStatePart2Result;
-  const { likedById, pages } = useReelScreenStatePart2Result;
+  const { pages } = useReelScreenStatePart2Result;
+  const incrementRewatch = useMomentsStore((store) => store.incrementRewatch);
   const initialIndex = Math.max(
     0,
     entries.findIndex((entry) => entry.id === startId),
@@ -72,10 +74,16 @@ export const useReelScreenStatePart3 = () => {
 
   const toggleLike = useCallback(
     (entry: ReelEntry) => {
-      const next = !(likedById.get(entry.id) ?? entry.liked);
-      setMomentLiked(entry.id, next);
+      setMomentLiked(entry.id, !entry.liked);
     },
-    [likedById, setMomentLiked],
+    [setMomentLiked],
+  );
+  const markRewatch = useCallback(
+    (entry: ReelEntry) => {
+      if (entry.id === "shared-moment") return;
+      incrementRewatch(entry.id);
+    },
+    [incrementRewatch],
   );
   return {
     likedOnly,
@@ -94,5 +102,6 @@ export const useReelScreenStatePart3 = () => {
     trackHash,
     stopAll,
     toggleLike,
+    markRewatch,
   };
 };

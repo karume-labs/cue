@@ -70,20 +70,45 @@ for (const { key, from } of FILES) {
   console.log(`${from.padEnd(34)} ${(size / 1024 / 1024).toFixed(1)} MB`);
 }
 
-const manifest = {
-  app: "cue",
-  version,
-  versionCode,
-  minimumVersionCode: Number(process.env.MINIMUM_VERSION_CODE ?? 1),
-  releasedAt: new Date().toISOString(),
-  notes: (process.env.UPDATE_NOTES ?? "").split("|").filter(Boolean),
-  apks,
+const releasedAt = new Date().toISOString();
+const notes = (process.env.UPDATE_NOTES ?? "").split("|").filter(Boolean);
+const release = { version, versionCode, releasedAt, notes, apks };
+const manifestPath = join(outDir, "android.json");
+
+// Carry the release history forward so the app can list older builds too.
+const previousReleases = () => {
+  if (!existsSync(manifestPath)) return [];
+  try {
+    const previous = JSON.parse(readFileSync(manifestPath, "utf8"));
+    if (Array.isArray(previous.releases)) return previous.releases;
+    if (previous.version && previous.apks) {
+      const {
+        version: v,
+        versionCode: c,
+        releasedAt: r,
+        notes: n,
+        apks: a,
+      } = previous;
+      return [{ version: v, versionCode: c, releasedAt: r, notes: n, apks: a }];
+    }
+    return [];
+  } catch {
+    return [];
+  }
 };
 
-writeFileSync(
-  join(outDir, "android.json"),
-  `${JSON.stringify(manifest, null, 2)}\n`,
-);
+const releases = [release, ...previousReleases()]
+  .filter((item) => item && item.versionCode !== versionCode)
+  .sort((a, b) => b.versionCode - a.versionCode);
+
+const manifest = {
+  app: "cue",
+  ...release,
+  minimumVersionCode: Number(process.env.MINIMUM_VERSION_CODE ?? 1),
+  releases,
+};
+
+writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(
   `\nwrote ${join("apps/www/public/updates", "android.json")} for ${version} (${versionCode})`,
 );

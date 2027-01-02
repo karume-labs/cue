@@ -62,6 +62,7 @@ const fetchYtsTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
     size_bytes: torrent.size_bytes,
     date_uploaded: torrent.date_uploaded,
     date_uploaded_unix: torrent.date_uploaded_unix,
+    source: "yts" as const,
   }));
 };
 

@@ -56,7 +56,7 @@ export const ForceUpdateGateContentPart2 = ({
       </Text>
       <Text className="mb-6 text-[14px] leading-[20px] text-muted-foreground">
         {forced
-          ? "Your library, downloads, watch history, and settings stay safe. After the update, Cue opens with everything in place."
+          ? "Cue requires the latest build when a build is more than 10 updates behind. Your library, downloads, watch history, and settings stay safe; after the update, Cue opens with everything in place."
           : "Your library, downloads, watch history, and settings stay safe. Skip this update to continue on the current build."}
       </Text>
 

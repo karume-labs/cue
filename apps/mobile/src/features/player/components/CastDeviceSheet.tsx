@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/SheetCloseButton";
 import { Text } from "@/components/ui/Text";
 import type { CastDeviceSheetProps } from "@/features/player/components/cast-device-sheet-helpers";
-import { BACKGROUND, BORDER, POPOVER } from "@/lib/colors";
+import { BACKGROUND, POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlay-gate";
 import { useSheetSnapPoints } from "@/lib/responsive";
 import { useBottomInset } from "@/lib/safe-area";
@@ -58,7 +58,6 @@ export const CastDeviceSheet = forwardRef<
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: POPOVER }}
-      handleIndicatorStyle={{ backgroundColor: BORDER }}
       enablePanDownToClose
       onChange={(index) => setOverlayOpen(overlayId, index >= 0)}
     >
@@ -133,11 +132,11 @@ export const CastDeviceSheet = forwardRef<
             accessibilityLabel="Stop casting"
             className="mt-3 flex-row items-center gap-3 rounded-md border border-primary/25 bg-primary/15 px-4 py-3.5"
           >
-            <Text className="text-[15px] leading-[22px] font-semibold text-primary/70">
+            <Icon as={Square} size={16} className="text-primary/70" />
+            <Text className="flex-1 text-[15px] leading-[22px] font-semibold text-primary/70">
               Stop casting
               {currentDeviceName ? ` to ${currentDeviceName}` : ""}
             </Text>
-            <Icon as={Square} size={16} className="text-primary/70" />
           </TouchableOpacity>
         )}
         <SheetCloseButton className="mt-3" onPress={() => dismissSheet(ref)} />

@@ -46,10 +46,10 @@ export const MomentSheetContentPart2 = ({
               accessibilityLabel="Minimise the moment and keep recording"
               className="flex-row items-center gap-1 rounded-md border border-border px-2 py-1"
             >
+              <Icon as={ChevronDown} size={14} className="text-foreground" />
               <Text className="text-foreground text-[13px] leading-[18px] font-semibold">
                 Minimise
               </Text>
-              <Icon as={ChevronDown} size={14} className="text-foreground" />
             </TouchableOpacity>
           )}
           <HelpTouchable

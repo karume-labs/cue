@@ -61,7 +61,6 @@ export const SearchScreenContentPart2 = ({
             alignSelf: "center",
             paddingHorizontal: 16,
             paddingTop: 20,
-            paddingBottom: tabContentBottom(insets.bottom, sideRail),
           }}
         >
           {history.length > 0 ? (
@@ -121,6 +120,7 @@ export const SearchScreenContentPart2 = ({
               </Text>
             </View>
           )}
+          <View style={{ height: tabContentBottom(insets.bottom, sideRail) }} />
         </ScrollView>
       )}
     </>

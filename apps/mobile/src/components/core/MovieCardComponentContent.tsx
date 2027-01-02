@@ -1,6 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { X } from "lucide-react-native";
-import { ImageBackground, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 import { MovieCardComponentContentPart3 } from "@/components/core/MovieCardComponentContentPart3";
 import type { useMovieCardComponentState } from "@/components/core/MovieCardComponentState";
 import { Icon } from "@/components/ui/Icon";
@@ -35,10 +35,8 @@ export const MovieCardComponentContent = ({
       delayLongPress={400}
       className="w-full"
     >
-      <ImageBackground
-        source={coverUri ? { uri: coverUri } : undefined}
+      <View
         className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted"
-        resizeMode="cover"
         onLayout={(event) => {
           const nextWidth = event.nativeEvent.layout.width;
           setCardWidth((current) =>
@@ -46,6 +44,11 @@ export const MovieCardComponentContent = ({
           );
         }}
       >
+        <Image
+          source={coverUri ? { uri: coverUri } : undefined}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
         {hasTopLeftBadge && (
           <View
             className={`absolute ${onRemove ? "top-12" : "top-2.5"} left-2.5 z-10 flex-row flex-wrap gap-1 max-w-[80%]`}
@@ -84,7 +87,7 @@ export const MovieCardComponentContent = ({
 
         {/* Watched badge */}
         <MovieCardComponentContentPart3 state={state} />
-      </ImageBackground>
+      </View>
     </TouchableOpacity>
   );
 };

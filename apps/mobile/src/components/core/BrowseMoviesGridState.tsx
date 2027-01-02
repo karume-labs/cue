@@ -3,6 +3,9 @@ import { useCallback, useMemo, useRef } from "react";
 import { type FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MovieCard } from "@/components/core/MovieCard";
+import { CreditMovieCard } from "@/features/credits/components/CreditMovieCard";
+import { type GridItem, sprinkleProjects } from "@/features/credits/sprinkle";
+import type { CreditItem } from "@/features/credits/types";
 import { useSettings } from "@/features/settings/contexts/SettingsProvider";
 import {
   isMediaDownloaded,
@@ -30,11 +33,15 @@ export interface BrowseMoviesGridProps {
   cueIds?: Set<string>;
   /** Shown instead of the default "No titles found" line. */
   emptyComponent?: ReactElement;
+  /** Project cards mixed into the movie grid at a few slots. */
+  sprinkles?: CreditItem[];
 }
 
 interface GridItemProps {
-  item: Movie;
+  item: GridItem;
 }
+
+const NO_SPRINKLES: CreditItem[] = [];
 
 export const BrowseMoviesGridState = ({
   Header,
@@ -50,6 +57,7 @@ export const BrowseMoviesGridState = ({
   onRefresh,
   cueIds,
   emptyComponent,
+  sprinkles = NO_SPRINKLES,
 }: BrowseMoviesGridProps) => {
   const { isOfflineMode } = useSettings();
   const completedSignature = useAppStore(selectCompletedDownloadsSignature);
@@ -62,6 +70,11 @@ export const BrowseMoviesGridState = ({
     // completedSignature changes only when a download completes or is removed.
   }, [movies, isOfflineMode, completedSignature]);
 
+  const gridItems = useMemo(
+    () => sprinkleProjects(filteredMovies, isOfflineMode ? [] : sprinkles),
+    [filteredMovies, isOfflineMode, sprinkles],
+  );
+
   const safeAreaInsets = useSafeAreaInsets();
   const tabScroll = useTabBarScroll();
   // A wide screen fits more posters in a row: 2 on a phone, 3 on a tablet or a
@@ -72,11 +85,15 @@ export const BrowseMoviesGridState = ({
     () => ({ width: `${100 / columns}%` }) as const,
     [columns],
   );
-  const keyExtractor = useCallback((item: Movie) => item.id.toString(), []);
+  const keyExtractor = useCallback((item: GridItem) => item.key, []);
   const renderItem = useCallback(
     ({ item }: GridItemProps) => (
       <View style={cellStyle} className="p-2">
-        <MovieCard isCue={cueIds?.has(item.id)} movie={item} />
+        {item.kind === "credit" ? (
+          <CreditMovieCard item={item.item} />
+        ) : (
+          <MovieCard isCue={cueIds?.has(item.movie.id)} movie={item.movie} />
+        )}
       </View>
     ),
     [cellStyle, cueIds],
@@ -97,7 +114,7 @@ export const BrowseMoviesGridState = ({
   // A rotate or a resize changes the column count, and the list needs a new
   // key for the new cells. Keep the reader's place: remember the offset and
   // scroll back to it when the new grid has its rows.
-  const listRef = useRef<FlatList<Movie>>(null);
+  const listRef = useRef<FlatList<GridItem>>(null);
   const offsetRef = useRef(0);
   const restoreOffsetRef = useRef<number | null>(null);
   const lastColumnsRef = useRef(columns);
@@ -122,7 +139,7 @@ export const BrowseMoviesGridState = ({
     emptyComponent,
     errorMessage,
     fallbackHeight,
-    filteredMovies,
+    gridItems,
     isError,
     isFetchingNextPage,
     isLoading,

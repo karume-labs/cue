@@ -3,12 +3,7 @@
 // ─────────────────────────────────────────
 
 export type DownloadState =
-  | "idle"
-  | "queued"
-  | "downloading"
-  | "complete"
-  | "error"
-  | "paused";
+  "idle" | "queued" | "downloading" | "complete" | "error" | "paused";
 
 export interface TMDBMovie {
   id: number;

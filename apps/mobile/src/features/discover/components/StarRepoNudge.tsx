@@ -5,6 +5,7 @@ import { Text } from "@/components/ui/Text";
 import { toast } from "@/features/shared/store/toast-store";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 import { REPO_URL, STAR_GUIDE_URL } from "@/lib/constants";
+import { router } from "@/lib/navigation";
 
 // A gentle card on Home that asks for a GitHub star. It leaves for good once
 // the user says they starred the repo, or when the Settings switch is off.
@@ -85,9 +86,21 @@ export const StarRepoNudge = () => {
             How to star
           </Text>
         </TouchableOpacity>
-        <Text className="flex-1 text-right text-muted-foreground text-[12px] leading-[16px]">
-          You can turn this off in Settings.
-        </Text>
+        <TouchableOpacity
+          onPress={() => router.push("/(tabs)/settings/about")}
+          activeOpacity={0.7}
+          accessibilityRole="link"
+          accessibilityLabel="Open Settings to turn off the star reminder"
+          className="flex-1 items-end py-1"
+        >
+          <Text className="text-right text-muted-foreground text-[12px] leading-[16px]">
+            You can turn this off in{" "}
+            <Text className="font-semibold text-primary underline">
+              Settings
+            </Text>
+            .
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );

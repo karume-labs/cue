@@ -5,8 +5,10 @@ import type { PlayerGestureHudHandle } from "@/features/player/components/Player
 import type { useControlsVisibility } from "@/features/player/hooks/use-controls-visibility";
 import type { usePlaybackSession } from "@/features/player/hooks/use-playback-session";
 import type { useSeekGestures } from "@/features/player/hooks/use-seek-gestures";
+import { toast } from "@/features/shared/store/toast-store";
 import type { useAppStore } from "@/features/shared/store/use-app-store";
 import type { useTimedNotice } from "@/lib/hooks/use-timed-notice";
+import { openWriteSettingsPage } from "@/lib/system-settings";
 
 type UpdateSettings = ReturnType<typeof useAppStore.getState>["updateSettings"];
 
@@ -67,8 +69,10 @@ export const PlayerGestureLayer: React.FC<PlayerGestureLayerProps> = ({
         );
       }}
       onBrightnessBlocked={() =>
-        playerNote.showNotice(
+        toast(
           'To change brightness, allow "Modify system settings" for Cue in Android Settings.',
+          "warning",
+          { label: "Open Settings", onPress: openWriteSettingsPage },
         )
       }
     />

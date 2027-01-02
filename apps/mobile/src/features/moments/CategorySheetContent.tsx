@@ -6,6 +6,8 @@ import { CategorySheetContentPart3 } from "@/features/moments/CategorySheetConte
 import type { useCategorySheetState } from "@/features/moments/CategorySheetState";
 import { ConfirmSheet } from "@/features/shared/components/ConfirmSheet";
 import { PLACEHOLDER } from "@/lib/colors";
+import { useInputFocus } from "@/lib/use-input-focus";
+import { useSelectionForeground } from "@/lib/use-selection-foreground";
 
 interface CategorySheetContentProps {
   state: ReturnType<typeof useCategorySheetState>;
@@ -30,6 +32,10 @@ export const CategorySheetContent = ({ state }: CategorySheetContentProps) => {
     snapPoints,
     sticky,
   } = state;
+  const selectionHandlers = useSelectionForeground();
+  const focusHandlers = useInputFocus(() => {
+    focusedRowY.current = null;
+  }, selectionHandlers.onBlur);
   return (
     <>
       <BottomSheetModal
@@ -38,7 +44,6 @@ export const CategorySheetContent = ({ state }: CategorySheetContentProps) => {
         snapPoints={snapPoints}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
         keyboardBehavior="interactive"
         android_keyboardInputMode="adjustResize"
         enablePanDownToClose
@@ -62,16 +67,16 @@ export const CategorySheetContent = ({ state }: CategorySheetContentProps) => {
               <TextInput
                 value={newName}
                 onChangeText={setNewName}
-                onFocus={() => {
-                  focusedRowY.current = null;
-                }}
+                onFocus={focusHandlers.onFocus}
                 onSubmitEditing={create}
                 placeholder="New category name"
                 placeholderTextColor={PLACEHOLDER}
                 accessibilityLabel="New category name"
                 selectionColor={colors.primary}
                 cursorColor={colors.primary}
-                className="flex-1 h-11 rounded-xs bg-muted border border-border/60 px-3 text-foreground text-[15px] leading-[22px]"
+                onBlur={focusHandlers.onBlur}
+                onSelectionChange={selectionHandlers.onSelectionChange}
+                className={`flex-1 h-11 rounded-xs bg-muted border ${focusHandlers.focused ? "border-primary" : "border-border/60"} px-3 text-foreground text-[15px] leading-[22px]`}
               />
               <TouchableOpacity
                 onPress={create}

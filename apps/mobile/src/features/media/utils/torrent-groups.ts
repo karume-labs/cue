@@ -1,4 +1,7 @@
-import { qualityRank } from "@/features/media/services/pick-source/source-ranking";
+import {
+  compareSourceHealth,
+  sortSourcesByHealth,
+} from "@/features/media/services/pick-source/source-health";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
 export type TorrentFilter = "all" | "seasons" | "episodes";
@@ -23,9 +26,7 @@ export const buildTorrentGroups = (movie: Movie | null): TorrentGroup[] => {
       {
         title: "Available",
         season: null,
-        seasonPacks: [...torrents].sort(
-          (a, b) => qualityRank(a.quality) - qualityRank(b.quality),
-        ),
+        seasonPacks: sortSourcesByHealth(torrents),
         episodes: [],
       },
     ];
@@ -33,7 +34,9 @@ export const buildTorrentGroups = (movie: Movie | null): TorrentGroup[] => {
 
   const groups: TorrentGroup[] = [];
 
-  const series = torrents.filter((t) => t.kind === "series");
+  const series = sortSourcesByHealth(
+    torrents.filter((t) => t.kind === "series"),
+  );
   if (series.length > 0)
     groups.push({
       title: "Full series",
@@ -64,8 +67,11 @@ export const buildTorrentGroups = (movie: Movie | null): TorrentGroup[] => {
   const seasonKeys = [...bySeason.keys()].sort((a, b) => a - b);
   for (const season of seasonKeys) {
     const entry = bySeason.get(season) ?? { packs: [], episodes: [] };
+    entry.packs.sort(compareSourceHealth);
     entry.episodes.sort(
-      (a, b) => (a.episode ?? Infinity) - (b.episode ?? Infinity),
+      (a, b) =>
+        (a.episode ?? Infinity) - (b.episode ?? Infinity) ||
+        compareSourceHealth(a, b),
     );
     groups.push({
       title: `Season ${season}`,
@@ -79,8 +85,10 @@ export const buildTorrentGroups = (movie: Movie | null): TorrentGroup[] => {
     groups.push({
       title: "Other",
       season: null,
-      seasonPacks: other.filter((t) => t.kind !== "episode"),
-      episodes: other.filter((t) => t.kind === "episode"),
+      seasonPacks: sortSourcesByHealth(
+        other.filter((t) => t.kind !== "episode"),
+      ),
+      episodes: sortSourcesByHealth(other.filter((t) => t.kind === "episode")),
     });
   }
 

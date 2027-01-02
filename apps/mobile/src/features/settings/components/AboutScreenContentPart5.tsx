@@ -32,6 +32,9 @@ export const AboutScreenContentPart5 = ({
   return (
     <>
       <TouchableOpacity
+        testID="about-check-updates"
+        accessibilityRole="button"
+        accessibilityLabel="Check for updates and choose a release"
         onPress={async () => {
           if (checking || phase === "downloading") return;
           setChecking(true);
@@ -62,7 +65,7 @@ export const AboutScreenContentPart5 = ({
                     ? "Tap to install it"
                     : phase === "error"
                       ? (updateError ?? "The server did not answer.")
-                      : `You are on ${version} (${versionCode}). Cue checks at each start.`}
+                      : `You are on ${version} (${versionCode}). Tap to see releases.`}
           </Text>
         </View>
         <View className="size-10 rounded-md bg-primary/10 items-center justify-center">

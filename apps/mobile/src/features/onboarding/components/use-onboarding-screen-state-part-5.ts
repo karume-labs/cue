@@ -3,7 +3,7 @@ import {
   retryAdvancedSearch,
 } from "@/features/advanced-search/components/AdvancedSearchSlide";
 import { useOnboardingScreenStatePart4 } from "@/features/onboarding/components/use-onboarding-screen-state-part-4";
-import { setDefaultCueDirectory } from "@/services/storage-location";
+import { ensureCueDirectory } from "@/services/storage-location";
 
 export const useOnboardingScreenStatePart5 = () => {
   const useOnboardingScreenStatePart4Result = useOnboardingScreenStatePart4();
@@ -63,7 +63,7 @@ export const useOnboardingScreenStatePart5 = () => {
           }
         }
       } else if (slide.type === "storage" && !folderPathRef.current) {
-        const defaultPath = await setDefaultCueDirectory();
+        const defaultPath = await ensureCueDirectory();
         updateFolderPath(defaultPath);
       }
 

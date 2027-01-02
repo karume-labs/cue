@@ -1,6 +1,6 @@
 import { SearchIcon, X as XIcon } from "lucide-react-native";
 import { useEffect, useRef } from "react";
-import { type TextInput, View } from "react-native";
+import { type TextInputInstance, View } from "react-native";
 import { useUniwind } from "uniwind";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
@@ -31,7 +31,7 @@ export const SearchField = ({
   // A theme switch does not repaint the native placeholder, so the field is
   // rebuilt when the theme changes.
   const { theme } = useUniwind();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   // Focus after the first layout so the keyboard opens with the screen.
   useEffect(() => {
     if (!autoFocus) return;

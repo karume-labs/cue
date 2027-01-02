@@ -23,7 +23,8 @@ export const AttributionsScreenContentPart2 = ({
             Show credits for my other projects
           </Text>
           <Text className="text-[13px] leading-[18px] text-muted-foreground">
-            One quiet card at rest moments. Off stops the check for new ones.
+            A few movie cards while browsing, and one quiet card at rest. Off
+            stops the check for new ones.
           </Text>
         </View>
         <View className="flex-row items-center gap-2">

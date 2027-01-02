@@ -1,7 +1,10 @@
-import { useCallback } from "react";
+import * as Haptics from "expo-haptics";
+import { useCallback, useRef } from "react";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { useReelScreenStatePart3 } from "@/features/reels/components/use-use-reel-screen-state-part-3";
+import { announceReelEnd } from "@/features/reels/reel-end-notice";
 import type { ReelEntry } from "@/features/reels/types";
+import { useReelCollections } from "@/features/reels/use-reel-collections";
 import { useReelPhotoViewer } from "@/features/reels/use-reel-photo-viewer";
 import { watchFullTarget } from "@/features/reels/watch-full";
 import { router } from "@/lib/navigation";
@@ -12,9 +15,11 @@ export const useReelScreenState = () => {
   const { likedOnly, sharedData, height } = useReelScreenStatePart3Result;
   const { insets, isFocused, pages } = useReelScreenStatePart3Result;
   const { initialIndex, index, setIndex } = useReelScreenStatePart3Result;
+  const indexRef = useRef(index);
   const { paused, setPaused, sharedAdded } = useReelScreenStatePart3Result;
   const { handleAddShared, trackHash, stopAll } = useReelScreenStatePart3Result;
-  const { toggleLike } = useReelScreenStatePart3Result;
+  const { toggleLike, markRewatch } = useReelScreenStatePart3Result;
+  const collections = useReelCollections(pages);
   const openPlayer = useCallback((entry: ReelEntry) => {
     if (entry.path) {
       router.push({
@@ -83,16 +88,23 @@ export const useReelScreenState = () => {
 
   const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = Math.round(event.nativeEvent.contentOffset.y / height);
-    if (next !== index) {
+    if (next !== indexRef.current) {
+      indexRef.current = next;
       setIndex(next);
       setPaused(false);
       const entry = pages[next];
       if (entry) trackHash(entry);
+      announceReelEnd(pages.length, next, () => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      });
     }
   };
 
   const current = pages[index];
   return {
+    closeCollections: collections.closeCollections,
+    collectionsOpen: collections.collectionsOpen,
+    collectionsSelectedId: collections.collectionsSelectedId,
     current,
     handleAddShared,
     handleScrollEnd,
@@ -102,6 +114,8 @@ export const useReelScreenState = () => {
     insets,
     isFocused,
     likedOnly,
+    markRewatch,
+    openCollections: collections.openCollections,
     openPeep: photoViewer.openPeep,
     openPlayer,
     openWatchFull,
@@ -109,6 +123,7 @@ export const useReelScreenState = () => {
     photoViewer: photoViewer.viewer,
     closePeep: photoViewer.closePeep,
     paused,
+    selectCollection: collections.selectCollection,
     setPaused,
     sharedAdded,
     sharedData,

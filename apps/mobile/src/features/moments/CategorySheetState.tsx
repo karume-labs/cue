@@ -6,6 +6,7 @@ import { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard } from "react-native";
 import { useStickyActiveList } from "@/components/ui/StickyActiveItem";
+import { mergeCategories } from "@/features/moments/predefined-categories";
 import { useKeyboardVisible } from "@/lib/hooks/use-keyboard-visible";
 import { useOverlayRegistration } from "@/lib/overlay-gate";
 import { useSheetSnapPoints } from "@/lib/responsive";
@@ -18,6 +19,8 @@ export interface CategorySheetProps {
   visible: boolean;
   /** The category the item has now, so the row shows a check. */
   selectedId?: string;
+  /** Sheet heading. The reel calls these collections. */
+  title?: string;
   onSelect: (categoryId: string | null) => void;
   onClose: () => void;
 }
@@ -25,6 +28,7 @@ export interface CategorySheetProps {
 export const CategorySheetState = ({
   visible,
   selectedId,
+  title = "Category",
   onSelect,
   onClose,
 }: CategorySheetProps) => {
@@ -39,7 +43,8 @@ export const CategorySheetState = ({
   const { sheetRef, handleDismiss } = useControlledSheet(visible);
   // The category that is in use now stays in view while the list scrolls.
   const sticky = useStickyActiveList("vertical", { surface: "popover" });
-  const categories = useCategoriesStore((store) => store.categories);
+  const userCategories = useCategoriesStore((store) => store.categories);
+  const categories = mergeCategories(userCategories);
   const addCategory = useCategoriesStore((store) => store.addCategory);
   const renameCategory = useCategoriesStore((store) => store.renameCategory);
   const removeCategory = useCategoriesStore((store) => store.removeCategory);
@@ -119,6 +124,7 @@ export const CategorySheetState = ({
     sheetRef,
     snapPoints,
     sticky,
+    title,
   };
 };
 

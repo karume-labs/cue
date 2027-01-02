@@ -1,9 +1,10 @@
-import { Modal, ScrollView, View } from "react-native";
+import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/Text";
 import { ForceUpdateGateContentPart2 } from "@/features/updates/ForceUpdateGateContentPart2";
 import type { useForceUpdateGateState } from "@/features/updates/ForceUpdateGateState";
 import { skipLaunchUpdate } from "@/features/updates/service";
+import { openInstallAppsPage } from "@/lib/system-settings";
 
 interface ForceUpdateGateContentProps {
   state: ReturnType<typeof useForceUpdateGateState>;
@@ -53,6 +54,17 @@ export const ForceUpdateGateContent = ({
                 App installs are off. Turn them on in Settings or in onboarding,
                 then tap Install update again.
               </Text>
+              <TouchableOpacity
+                onPress={openInstallAppsPage}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Open settings to allow app installs"
+                className="mt-3 min-h-10 items-center justify-center rounded-md bg-primary px-4"
+              >
+                <Text className="text-[13px] leading-[18px] font-bold text-primary-foreground">
+                  Open Settings
+                </Text>
+              </TouchableOpacity>
             </View>
           ) : null}
         </ScrollView>

@@ -91,11 +91,13 @@ export const ToastRowState = ({
       : toast.kind === "error"
         ? "text-destructive"
         : "text-foreground";
+  // The error icon keeps the error colour; the timer outline stays dim so it
+  // does not read as a destructive action.
   const progressColor =
     toast.kind === "success"
       ? colors.primary
       : toast.kind === "error"
-        ? colors.notification
+        ? colors.mutedForeground
         : colors.foreground;
 
   const statusIcon = <Icon as={icon} size={16} className={iconClass} />;

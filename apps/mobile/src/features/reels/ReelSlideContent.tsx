@@ -1,4 +1,10 @@
-import { Download, Heart, Maximize, Share2 } from "lucide-react-native";
+import {
+  Bookmark,
+  Download,
+  Heart,
+  Maximize,
+  Share2,
+} from "lucide-react-native";
 import { ActivityIndicator, View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
 import { HelpTouchable } from "@/features/help";
@@ -21,6 +27,7 @@ export const ReelSlideContent = ({ state }: ReelSlideContentProps) => {
     height,
     isPhoto,
     onLike,
+    onOpenCollections,
     onOpenPlayer,
     onPeep,
     photoIndex,
@@ -75,6 +82,23 @@ export const ReelSlideContent = ({ state }: ReelSlideContentProps) => {
             size={22}
             className={entry.liked ? "text-primary" : "text-white"}
             fill={entry.liked ? PRIMARY : "transparent"}
+          />
+        </HelpTouchable>
+        <HelpTouchable
+          help={HELP.reelBookmark(Boolean(entry.categoryId))}
+          onPress={() => onOpenCollections(entry)}
+          accessibilityRole="button"
+          accessibilityLabel={
+            entry.categoryId ? "Change collection" : "Bookmark in a collection"
+          }
+          accessibilityState={{ selected: Boolean(entry.categoryId) }}
+          className="size-11 items-center justify-center rounded-md bg-black/50"
+        >
+          <Icon
+            as={Bookmark}
+            size={20}
+            className={entry.categoryId ? "text-primary" : "text-white"}
+            fill={entry.categoryId ? PRIMARY : "transparent"}
           />
         </HelpTouchable>
         {!isPhoto && (

@@ -35,7 +35,9 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
   const { hideTimerRef, holdingRef, tapChainRef } = useSeekGesturesPartResult;
   const { seekPillAnim, seekPillProgress, durationRef } =
     useSeekGesturesPartResult;
+  const { minTimeRef, maxTimeRef } = useSeekGesturesPartResult;
   const { applySeek, holdPill, seekByDoubleTap } = useSeekGesturesPartResult;
+  const holdStep = options.holdStep ?? HOLD_SEEK_STEP;
   const { seekForward } = useSeekGesturesPartResult;
   const seekBackward = useCallback(() => {
     seekByDoubleTap("backward");
@@ -51,18 +53,21 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
       tapChainRef.current = { at: 0, delta: 0, direction };
       setSeekDirection(direction);
       setSeekDelta(0);
-      const step = direction === "forward" ? HOLD_SEEK_STEP : -HOLD_SEEK_STEP;
+      const step = direction === "forward" ? holdStep : -holdStep;
       let seekTime = currentTimeRef.current;
       let total = 0;
       setSeekTarget(seekTime);
       const tick = () => {
-        seekTime = Math.min(
-          Math.max(seekTime + step, 0),
-          durationRef.current > 0 ? durationRef.current : seekTime + step,
+        const limit =
+          maxTimeRef.current > 0 ? maxTimeRef.current : durationRef.current;
+        const next = Math.min(
+          Math.max(seekTime + step, minTimeRef.current),
+          limit > 0 ? limit : seekTime + step,
         );
+        total += next - seekTime;
+        seekTime = next;
         applySeek(seekTime);
-        total += step;
-        setSeekDelta(total);
+        setSeekDelta(Math.round(total));
         setSeekTarget(seekTime);
         // Keep the badge up and its outline full while the finger stays down.
         holdPill(HOLD_READOUT_MS, false);
@@ -71,7 +76,7 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
       tick();
       longPressIntervalRef.current = setInterval(tick, HOLD_SEEK_INTERVAL_MS);
     },
-    [applySeek, currentTimeRef, holdPill],
+    [applySeek, currentTimeRef, holdPill, holdStep, minTimeRef, maxTimeRef],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refs and state setters are stable; the dependency list is intentional.

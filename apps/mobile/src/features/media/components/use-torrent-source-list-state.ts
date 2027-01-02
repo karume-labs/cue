@@ -1,4 +1,8 @@
-import type { TorrentGroup } from "@/features/media/utils/torrent-groups";
+import { sortSourcesByHealth } from "@/features/media/services/pick-source/source-health";
+import {
+  type TorrentGroup,
+  torrentId,
+} from "@/features/media/utils/torrent-groups";
 import type { MovieTorrent } from "@/types/movie";
 
 export interface TorrentSourceListProps {
@@ -16,6 +20,7 @@ export interface TorrentSourceListProps {
   onSelect: (torrent: MovieTorrent, mode: "stream" | "download") => void;
   onToggle: (torrent: MovieTorrent) => void;
   onOpenSeason?: (torrent: MovieTorrent) => void;
+  onMore?: (torrent: MovieTorrent) => void;
   /** Torrent id whose download is starting. */
   busyId?: string | null;
   /** Source rows carry the chevron button on the right (TV lists). */
@@ -37,6 +42,7 @@ export const useTorrentSourceListState = ({
   onSelect,
   onToggle,
   onOpenSeason,
+  onMore,
   busyId,
   hasRowAction = false,
 }: TorrentSourceListProps) => {
@@ -51,6 +57,17 @@ export const useTorrentSourceListState = ({
   const hasAnyTorrent = groups.some(
     (group) => group.seasonPacks.length > 0 || group.episodes.length > 0,
   );
+
+  // The best source in the current list is marked once, never per group.
+  const candidates = query.trim()
+    ? results
+    : filteredGroups.flatMap((group) => [
+        ...group.seasonPacks,
+        ...group.episodes,
+      ]);
+  const best = sortSourcesByHealth(candidates)[0];
+  const recommendedId = best ? torrentId(best) : null;
+
   return {
     busyId,
     filteredGroups,
@@ -58,12 +75,14 @@ export const useTorrentSourceListState = ({
     hasRowAction,
     isLoading,
     mode,
+    onMore,
     onOpenSeason,
     onRetry,
     onSelect,
     onShowAll,
     onToggle,
     query,
+    recommendedId,
     results,
     selection,
     selectionMode,

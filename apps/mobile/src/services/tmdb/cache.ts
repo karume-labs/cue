@@ -30,7 +30,7 @@ const evictIfNeeded = (): void => {
       .filter((entry): entry is File => entry instanceof File);
     let total = files.reduce((sum, file) => sum + (file.size ?? 0), 0);
     if (total <= MAX_CACHE_BYTES) return;
-    files.sort((a, b) => (a.modificationTime ?? 0) - (b.modificationTime ?? 0));
+    files.sort((a, b) => (a.lastModified ?? 0) - (b.lastModified ?? 0));
     // Stop with headroom, so the next few writes skip this check entirely.
     const target = MAX_CACHE_BYTES * 0.8;
     for (const file of files) {

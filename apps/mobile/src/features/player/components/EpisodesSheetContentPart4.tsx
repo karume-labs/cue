@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/SheetCloseButton";
 import { EpisodesSheetContentPart3 } from "@/features/player/components/EpisodesSheetContentPart3";
 import type { useEpisodesSheetState } from "@/features/player/components/EpisodesSheetState";
-import { BORDER, POPOVER } from "@/lib/colors";
+import { POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlay-gate";
 
 interface EpisodesSheetContentPart4Props {
@@ -36,9 +36,6 @@ export const EpisodesSheetContentPart4 = ({
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: POPOVER /* --color-popover */ }}
-      handleIndicatorStyle={{
-        backgroundColor: BORDER /* --color-border */,
-      }}
       enablePanDownToClose
       enableContentPanningGesture={false}
       enableHandlePanningGesture={!scrubbing}

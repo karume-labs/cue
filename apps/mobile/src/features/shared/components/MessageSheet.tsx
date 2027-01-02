@@ -5,6 +5,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import type React from "react";
 import { useCallback } from "react";
+import { View } from "react-native";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -19,6 +20,8 @@ interface MessageSheetProps {
   message: string;
   onOpenChange: (open: boolean) => void;
   actionLabel?: string;
+  /** Optional action that runs after the sheet closes. */
+  onAction?: () => void;
 }
 
 /**
@@ -31,6 +34,7 @@ export const MessageSheet: React.FC<MessageSheetProps> = ({
   message,
   onOpenChange,
   actionLabel = "OK",
+  onAction,
 }) => {
   const colors = useThemeColors();
   const sheetBottom = useBottomInset();
@@ -57,7 +61,6 @@ export const MessageSheet: React.FC<MessageSheetProps> = ({
       enableDynamicSizing
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose={false}
       onDismiss={() => {
         handleDismiss();
@@ -77,9 +80,21 @@ export const MessageSheet: React.FC<MessageSheetProps> = ({
         <Text className="mt-2 text-[15px] leading-[22px] text-muted-foreground">
           {message}
         </Text>
-        <Button className="mt-6" onPress={() => onOpenChange(false)}>
-          <Text>{actionLabel}</Text>
-        </Button>
+        <View className="mt-6 gap-2">
+          {onAction ? (
+            <Button variant="outline" onPress={() => onOpenChange(false)}>
+              <Text>Close</Text>
+            </Button>
+          ) : null}
+          <Button
+            onPress={() => {
+              onOpenChange(false);
+              onAction?.();
+            }}
+          >
+            <Text>{actionLabel}</Text>
+          </Button>
+        </View>
       </BottomSheetView>
     </BottomSheetModal>
   );

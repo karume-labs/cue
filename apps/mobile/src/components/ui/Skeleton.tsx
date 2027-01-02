@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Animated, Easing, View } from "react-native";
+import { Animated, Easing, View, type ViewInstance } from "react-native";
 import { cn } from "@/lib/utils";
 
 const duration = 1000;
@@ -11,7 +11,7 @@ const duration = 1000;
 // when skeleton nodes unmount in a screen with SVG icons, which froze the
 // season screen on Android.
 const Skeleton: React.FC<
-  React.ComponentProps<typeof View> & React.RefAttributes<View>
+  React.ComponentProps<typeof View> & React.RefAttributes<ViewInstance>
 > = ({ className, style, ...props }) => {
   const opacity = React.useRef(new Animated.Value(1)).current;
 

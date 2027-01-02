@@ -4,7 +4,8 @@ import type {
   ForceUpdateGateProps,
   GateAction,
 } from "@/features/updates/gate-types";
-import { currentVersion, versionsBehind } from "@/features/updates/manifest";
+import { currentVersion } from "@/features/updates/manifest";
+import { updatesBehind } from "@/features/updates/release-history";
 import {
   cancelDownload,
   checkForUpdates,
@@ -26,6 +27,7 @@ export const useForceUpdateGateStatePart = (props: ForceUpdateGateProps) => {
   const launchBlocked = useUpdatesStore((s) => s.launchBlocked);
   const launchPrompt = useUpdatesStore((s) => s.launchPrompt);
   const manifest = useUpdatesStore((s) => s.manifest);
+  const releases = useUpdatesStore((s) => s.releases);
   const phase = useUpdatesStore((s) => s.phase);
   const progress = useUpdatesStore((s) => s.progress);
   const speed = useUpdatesStore((s) => s.speed);
@@ -35,7 +37,7 @@ export const useForceUpdateGateStatePart = (props: ForceUpdateGateProps) => {
   const [permissionNeeded, setPermissionNeeded] = useState(false);
   const blocked = launchBlocked && hardBlocked;
   const show = (blocked || launchPrompt) && splashDone;
-  // Only a build within 3 releases may be skipped. A required build or a
+  // Only a build within 10 releases may be skipped. A required build or a
   // hard block keeps the app closed until it is updated.
   const forced = blocked || required;
   const skippable = !forced;
@@ -67,7 +69,8 @@ export const useForceUpdateGateStatePart = (props: ForceUpdateGateProps) => {
   useOverlayRegistration(show);
 
   const current = currentVersion();
-  const behind = manifest ? versionsBehind(manifest, current) : 0;
+  const history = releases.length > 0 ? releases : manifest ? [manifest] : [];
+  const behind = manifest ? updatesBehind(history, current) : 0;
   const behindText =
     behind === 1 ? "1 update behind" : `${behind} updates behind`;
   const sizeLine =

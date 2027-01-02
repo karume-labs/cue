@@ -3,7 +3,7 @@ import { View } from "react-native";
 import type { MovieCardProps } from "@/components/core/movie-card-types";
 import { useMovieCardComponentStatePart2 } from "@/components/core/use-movie-card-component-state-part-2";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { toast } from "@/features/shared/store/toast-store";
+import { toastUndoRedo } from "@/features/shared/store/toast-undo-redo";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 
 export type {
@@ -84,11 +84,16 @@ export const MovieCardComponentState = (props: MovieCardProps) => {
       .getState()
       .bookmarks.some((item) => item.id === movie.id);
     toggleBookmark(movie);
-    toast(
-      saved ? "Removed from your library." : "Added to your library.",
-      saved ? "info" : "success",
-      { label: "Undo", onPress: () => toggleBookmark(movie) },
-    );
+    toastUndoRedo({
+      message: saved ? "Removed from your library." : "Added to your library.",
+      kind: saved ? "info" : "success",
+      undoneMessage: saved
+        ? "Added to your library."
+        : "Removed from your library.",
+      undoneKind: saved ? "success" : "info",
+      onUndo: () => toggleBookmark(movie),
+      onRedo: () => toggleBookmark(movie),
+    });
   };
   return {
     colors,

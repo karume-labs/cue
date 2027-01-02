@@ -10,10 +10,13 @@ import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import type { useCredit } from "@/features/credits/gate";
+import { MomentsEmptyButton } from "@/features/moments/components/MomentsEmptyButton";
 import type {
   MomentKindFilter,
   MomentOriginFilter,
 } from "@/features/moments/components/MomentsFilterButton";
+import { router } from "@/lib/navigation";
+import { useMomentsStore } from "@/stores/moments-store";
 
 interface MomentsListEmptyProps {
   query: string;
@@ -22,6 +25,7 @@ interface MomentsListEmptyProps {
   kind: MomentKindFilter;
   origin: MomentOriginFilter;
   credit: ReturnType<typeof useCredit>;
+  onShowAll: () => void;
 }
 
 const filteredEmptyText = (
@@ -33,20 +37,22 @@ const filteredEmptyText = (
   }
   if (kind === "video") return "No video moments yet.";
   if (origin === "shared") {
-    return "No shared moments yet. Open a shared moment link and tap Add to my moments.";
+    return "No shared moments yet. When someone sends you a shared moment link, open it and tap Add to my moments.";
   }
   if (origin === "mine") return "No moments of your own yet.";
   return "Nothing liked yet. Double tap a moment in the reel to like it.";
 };
 
-export const MomentsListEmpty: React.FC<MomentsListEmptyProps> = ({
+export const MomentsListEmpty = ({
   query,
   hasSearch,
   likedOnly,
   kind,
   origin,
   credit,
-}) => {
+  onShowAll,
+}: MomentsListEmptyProps) => {
+  const hasMoments = useMomentsStore((state) => state.moments.length > 0);
   if (hasSearch) {
     return (
       <View className="px-5 py-10 items-center">
@@ -76,6 +82,28 @@ export const MomentsListEmpty: React.FC<MomentsListEmptyProps> = ({
         <Text className="mt-3 text-muted-foreground text-[15px] leading-[22px] text-center">
           {filteredEmptyText(kind, origin)}
         </Text>
+        {(likedOnly || kind === "photo") && (
+          <MomentsEmptyButton
+            label={likedOnly && hasMoments ? "Open the reel" : "Open Home"}
+            accessibilityLabel={
+              likedOnly && hasMoments
+                ? "Open the reel with all moments"
+                : "Open Home to find a title to watch"
+            }
+            onPress={() =>
+              router.push(
+                likedOnly && hasMoments ? "/reel" : "/(tabs)/discover",
+              )
+            }
+          />
+        )}
+        {origin === "shared" && (
+          <MomentsEmptyButton
+            label="Show all moments"
+            accessibilityLabel="Show all moments"
+            onPress={onShowAll}
+          />
+        )}
       </View>
     );
   }
@@ -93,6 +121,12 @@ export const MomentsListEmpty: React.FC<MomentsListEmptyProps> = ({
         export it as a short video, or save a photo with subtitles. Moments save
         to your gallery.
       </Text>
+      <MomentsEmptyButton
+        className="mt-1"
+        label="Open Home"
+        accessibilityLabel="Open Home to find a title to watch"
+        onPress={() => router.push("/(tabs)/discover")}
+      />
       {credit.item && (
         <View className="mt-6 w-full max-w-[420px]">
           <CreditLine item={credit.item} onDismiss={credit.dismiss} />

@@ -1,6 +1,10 @@
-import { clearUpdateFiles } from "@/features/updates/downloader";
+import {
+  clearResumeRecord,
+  clearUpdateFile,
+  clearUpdateFiles,
+} from "@/features/updates/downloader";
 import { runInstaller } from "@/features/updates/installer";
-import { formatSize } from "@/features/updates/manifest";
+import { apkForDevice, formatSize } from "@/features/updates/manifest";
 import { runUpdateCheck } from "@/features/updates/service-check";
 import { cancelDownload } from "@/features/updates/service-download";
 
@@ -44,6 +48,50 @@ export const skipLaunchUpdate = (): void => {
   } else if (state.phase === "ready") {
     void discardDownload();
   }
+};
+/** Choose one published release, older or newer. A forced block only allows latest. */
+export const selectRelease = (versionCode: number): void => {
+  const state = useUpdatesStore.getState();
+  if (state.phase === "checking" || state.phase === "downloading") return;
+  const release = state.releases.find((r) => r.versionCode === versionCode);
+  if (!release) return;
+  if (state.required && state.releases[0]?.versionCode !== versionCode) return;
+  if (
+    state.manifest?.versionCode === versionCode &&
+    (state.phase === "ready" || state.phase === "available")
+  )
+    return;
+  const pick = apkForDevice(release);
+  const oldPath = state.downloadedPath;
+  if (oldPath) {
+    clearResumeRecord();
+    void clearUpdateFile(oldPath);
+  }
+  if (!pick) {
+    setUpdatesState({
+      manifest: release,
+      apkKey: null,
+      remoteSize: 0,
+      phase: "error",
+      error: "This release has no file for this phone.",
+      downloadedPath: null,
+      progress: 0,
+      speed: 0,
+      visible: true,
+    });
+    return;
+  }
+  setUpdatesState({
+    manifest: release,
+    apkKey: pick.key,
+    remoteSize: pick.apk.size,
+    phase: "available",
+    error: null,
+    progress: 0,
+    speed: 0,
+    downloadedPath: null,
+    visible: true,
+  });
 };
 export const installUpdate = async (onPermissionNeeded: () => void) => {
   const { downloadedPath } = useUpdatesStore.getState();

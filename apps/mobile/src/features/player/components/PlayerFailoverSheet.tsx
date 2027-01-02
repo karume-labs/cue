@@ -71,7 +71,6 @@ export const PlayerFailoverSheet: React.FC<PlayerFailoverSheetProps> = ({
       enableDynamicSizing
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose={false}
       onDismiss={() => {
         handleDismiss();

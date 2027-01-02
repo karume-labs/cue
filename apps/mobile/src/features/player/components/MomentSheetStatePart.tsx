@@ -78,14 +78,14 @@ export const MomentSheetStatePart = (props: MomentSheetProps) => {
         previewing ? "Stop the preview" : "Preview the moment"
       }
     >
-      <Text className="text-[15px] leading-[22px] font-semibold">
-        {previewing ? "Stop" : "Preview"}
-      </Text>
       <Icon
         as={previewing ? RotateCcw : Play}
         size={14}
         className="text-foreground"
       />
+      <Text className="text-[15px] leading-[22px] font-semibold">
+        {previewing ? "Stop" : "Preview"}
+      </Text>
     </Button>
   );
   return {

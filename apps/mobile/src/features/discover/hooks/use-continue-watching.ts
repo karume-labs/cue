@@ -3,7 +3,7 @@ import { buildContinueWatching } from "@/features/discover/continue-watching";
 import { useDiscoverMoviesQuery } from "@/features/discover/services/queries";
 import { useSettings } from "@/features/settings/contexts/SettingsProvider";
 import { selectCompletedDownloadsSignature } from "@/features/shared/store/selectors";
-import { toast } from "@/features/shared/store/toast-store";
+import { toastUndoRedo } from "@/features/shared/store/toast-undo-redo";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 
 // Subscribes to the Continue Watching inputs and returns the latest in-progress
@@ -49,9 +49,13 @@ export const useContinueWatching = () => {
   const remove = useCallback(
     (mediaId: string) => {
       hideFromContinueWatching(mediaId);
-      toast("Removed from Continue Watching.", "info", {
-        label: "Undo",
-        onPress: () => unhideFromContinueWatching(mediaId),
+      toastUndoRedo({
+        message: "Removed from Continue Watching.",
+        kind: "info",
+        undoneMessage: "Restored to Continue Watching.",
+        undoneKind: "success",
+        onUndo: () => unhideFromContinueWatching(mediaId),
+        onRedo: () => hideFromContinueWatching(mediaId),
       });
     },
     [hideFromContinueWatching, unhideFromContinueWatching],

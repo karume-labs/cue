@@ -1,6 +1,6 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import {
   episodeIsWatched,
   episodeProgressFor,
@@ -34,7 +34,7 @@ export const useSeasonEpisodesSectionStatePart = (
     null,
   );
   const handledTarget = useRef<string | null>(null);
-  const targetRowRef = useRef<View>(null);
+  const targetRowRef = useRef<ViewInstance>(null);
   const clearHighlight = useCallback((episodeNumber: number) => {
     setHighlightedEpisode((current) =>
       current === episodeNumber ? null : current,

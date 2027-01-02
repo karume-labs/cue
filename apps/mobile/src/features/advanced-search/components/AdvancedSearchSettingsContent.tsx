@@ -42,7 +42,6 @@ export const AdvancedSearchSettingsContent = ({
         enableDynamicSizing
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
         enablePanDownToClose
         onDismiss={() => {
           handleDismiss();

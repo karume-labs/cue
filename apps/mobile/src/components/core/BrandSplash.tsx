@@ -27,8 +27,8 @@ interface BrandSplashProps {
 }
 
 // The start screen after the Android splash: the Cue mark in the middle and a
-// quiet "from Karume Labs" line with the Karume Labs logo at the bottom, like
-// the maker line on the WhatsApp start screen.
+// compact two-line maker note at the bottom, with a dimmed "from" above
+// "Karume Labs" and its mark, like a studio start screen.
 export const BrandSplash: React.FC<BrandSplashProps> = ({
   ready,
   skipFade = false,
@@ -105,20 +105,23 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: insets.bottom + 32,
+          bottom: insets.bottom + 28,
           alignItems: "center",
         }}
       >
-        <View className="flex-row items-center gap-2">
+        <Text className="text-[12px] leading-[16px] font-medium text-white/45">
+          from
+        </Text>
+        <View className="flex-row items-center gap-1.5">
           {/* The actual Karume Labs mark in its own colours, straight on the
               black splash with no tile or white background behind it. */}
           <Image
             source={KARUME_LOGO}
-            style={{ width: 30, height: 30 }}
+            style={{ width: 22, height: 22 }}
             resizeMode="contain"
           />
-          <Text className="text-[13px] leading-[18px] font-semibold tracking-[0.3px] text-white">
-            Made by Karume Labs
+          <Text className="text-[16px] leading-[22px] font-bold tracking-[0.2px] text-primary">
+            Karume Labs
           </Text>
         </View>
       </View>

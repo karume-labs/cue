@@ -65,7 +65,7 @@ export const CastOverlay: React.FC<CastOverlayProps> = ({
           <Icon
             as={muted ? VolumeX : Volume2}
             size={14}
-            className={muted ? "text-red-400" : "text-white/50"}
+            className={muted ? "text-white" : "text-white/50"}
           />
         </HelpTouchable>
         <Slider

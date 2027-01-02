@@ -8,6 +8,8 @@ import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import { BulkDownloadBar } from "@/features/media/components/BulkDownloadBar";
+import { SourceActionsSheet } from "@/features/media/components/SourceActionsSheet";
+import { SourceInspectSheet } from "@/features/media/components/SourceInspectSheet";
 import { SourcesScreenContentPart2 } from "@/features/media/components/SourcesScreenContentPart2";
 import type { useSourcesScreenState } from "@/features/media/components/use-sources-screen-state";
 
@@ -20,16 +22,23 @@ export const SourcesScreenContent = ({ state }: SourcesScreenContentProps) => {
     bulkBusy,
     canSelect,
     clearSelection,
+    handleActionsSelect,
     handleBulkDownload,
     handleClearTarget,
+    handleCloseInspect,
+    handleCloseSourceActions,
+    handleInspectSource,
+    handleOpenSeason,
     handleToggleSelectionMode,
     hasTorrents,
+    inspectSource,
     isLoading,
     mode,
     movie,
     selectAllVisible,
     selectedTorrents,
     selectionMode,
+    sourceActions,
     target,
     visibleTorrents,
   } = state;
@@ -111,6 +120,22 @@ export const SourcesScreenContent = ({ state }: SourcesScreenContentProps) => {
           onDownload={handleBulkDownload}
         />
       )}
+      <SourceActionsSheet
+        open={sourceActions != null}
+        torrent={sourceActions}
+        mode={mode}
+        isTv={movie?.mediaType === "tv"}
+        onClose={handleCloseSourceActions}
+        onSelect={handleActionsSelect}
+        onOpenSeason={handleOpenSeason}
+        onInspect={handleInspectSource}
+      />
+      <SourceInspectSheet
+        open={inspectSource != null}
+        torrent={inspectSource}
+        title={movie?.title ?? "Source"}
+        onClose={handleCloseInspect}
+      />
     </SafeAreaView>
   );
 };

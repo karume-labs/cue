@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 import { ScrollEndView } from "@/components/layout/ScrollEndView";
 import { Text } from "@/components/ui/Text";
 import { EpisodesSearchToolbar } from "@/features/media/components/EpisodesSearchToolbar";
+import { OpenSourcesButton } from "@/features/media/components/OpenSourcesButton";
 import { SeasonEpisodesSection } from "@/features/media/components/SeasonEpisodesSection";
 import type { useEpisodeSeasonScreenState } from "@/features/media/components/use-episode-season-screen-state";
 
@@ -78,6 +79,9 @@ export const EpisodeSeasonScreenContentPart2 = ({
             TMDB didn't return episode metadata for Season {season}. The Sources
             screen still lists this season's torrents.
           </Text>
+          {movie && (
+            <OpenSourcesButton movie={movie} season={season} className="mt-3" />
+          )}
         </View>
       ) : (
         <ScrollEndView

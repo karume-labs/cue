@@ -1,12 +1,13 @@
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { RefreshCw } from "lucide-react-native";
 import { View } from "react-native";
-import { MediaProgress } from "@/components/core/MediaProgress";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
+import { UpdateGateContentDetails } from "@/features/updates/UpdateGateContentDetails";
 import { UpdateGateContentPart2 } from "@/features/updates/UpdateGateContentPart2";
 import type { useUpdateGateState } from "@/features/updates/UpdateGateState";
+import { UpdateReleaseList } from "@/features/updates/UpdateReleaseList";
 
 interface UpdateGateContentProps {
   state: ReturnType<typeof useUpdateGateState>;
@@ -18,20 +19,18 @@ export const UpdateGateContent = ({ state }: UpdateGateContentProps) => {
     body,
     close,
     colors,
-    error,
+    current,
     isPresented,
-    manifest,
-    permissionNeeded,
+    latestVersionCode,
     phase,
-    progress,
-    remoteSize,
+    releases,
     renderBackdrop,
     required,
+    selectRelease,
+    selectedVersionCode,
     sheetBottom,
     sheetRef,
-    sizeLine,
     snapPoints,
-    speed,
     title,
   } = state;
   return (
@@ -40,7 +39,6 @@ export const UpdateGateContent = ({ state }: UpdateGateContentProps) => {
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose={!required}
       dismissOnBack={!required}
       // A drag down or back closes the sheet, unless the update is required.
@@ -54,73 +52,52 @@ export const UpdateGateContent = ({ state }: UpdateGateContentProps) => {
         <BottomSheetScrollView
           contentContainerStyle={{
             paddingHorizontal: 24,
-            paddingBottom: 16,
+            paddingBottom: 24,
           }}
         >
-          <View>
-            <View className="mb-3 flex-row items-center gap-3">
-              <View className="size-10 items-center justify-center rounded-md bg-primary/15">
-                <Icon as={RefreshCw} className="text-primary" size={20} />
-              </View>
-              <Text className="flex-1 text-[20px] leading-[26px] font-bold text-foreground">
-                {title}
-              </Text>
+          <View className="mb-3 flex-row items-center gap-3">
+            <View className="size-10 items-center justify-center rounded-md bg-primary/15">
+              <Icon as={RefreshCw} className="text-primary" size={20} />
             </View>
-
-            {body ? (
-              <Text className="mb-3 text-[14px] leading-[20px] text-muted-foreground">
-                {body}
-              </Text>
-            ) : null}
-
-            {phase !== "idle" && phase !== "checking" && phase !== "error" ? (
-              <View className="gap-3">
-                {manifest?.notes?.length ? (
-                  <View className="gap-1">
-                    {manifest.notes.map((note) => (
-                      <Text
-                        key={note}
-                        className="text-[14px] leading-[20px] text-muted-foreground"
-                      >
-                        • {note}
-                      </Text>
-                    ))}
-                  </View>
-                ) : null}
-                <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                  {sizeLine}
-                </Text>
-                {phase === "downloading" ? (
-                  <MediaProgress
-                    progress={progress}
-                    state="downloading"
-                    speed={speed}
-                    totalBytes={remoteSize}
-                    note="Keeps going if you close this sheet"
-                  />
-                ) : null}
-                {error ? (
-                  <Text className="text-[14px] leading-[20px] text-destructive">
-                    {error}
-                  </Text>
-                ) : null}
-                {permissionNeeded ? (
-                  <View className="rounded-md bg-muted/50 p-3">
-                    <Text className="text-[14px] leading-[20px] text-foreground">
-                      App installs are off. Turn them on in Settings or in
-                      onboarding, then tap Install again.
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            ) : null}
-
-            {phase === "checking" ? (
-              <Text className="text-[13px] leading-[18px] text-muted-foreground">
-                This takes a second.
-              </Text>
-            ) : null}
+            <Text className="flex-1 text-[20px] leading-[26px] font-bold text-foreground">
+              {title}
+            </Text>
           </View>
+
+          {body ? (
+            <Text className="mb-3 text-[14px] leading-[20px] text-muted-foreground">
+              {body}
+            </Text>
+          ) : null}
+
+          <UpdateGateContentDetails state={state} />
+
+          {phase === "checking" ? (
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
+              This takes a second.
+            </Text>
+          ) : null}
+
+          {!required && releases.length > 0 && phase !== "downloading" ? (
+            <View className="mt-5" testID="update-release-list">
+              <Text className="mb-1 text-[13px] leading-[18px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Choose a release
+              </Text>
+              <Text className="mb-3 text-[13px] leading-[18px] text-muted-foreground">
+                {phase === "idle"
+                  ? "Select any build to download and install."
+                  : "Tap another build to switch."}
+              </Text>
+              <UpdateReleaseList
+                releases={releases}
+                currentVersionCode={current.versionCode}
+                latestVersionCode={latestVersionCode}
+                selectedVersionCode={selectedVersionCode}
+                disabled={phase === "checking"}
+                onSelect={selectRelease}
+              />
+            </View>
+          ) : null}
         </BottomSheetScrollView>
         <View
           style={{ paddingBottom: sheetBottom }}

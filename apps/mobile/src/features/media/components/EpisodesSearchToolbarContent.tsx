@@ -63,7 +63,6 @@ export const EpisodesSearchToolbarContent = ({
         index={0}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
       >
         <EpisodesSearchToolbarContentPart2 state={state} />
       </BottomSheetModal>

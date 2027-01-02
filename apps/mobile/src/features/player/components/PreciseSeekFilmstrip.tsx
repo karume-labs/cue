@@ -1,6 +1,6 @@
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { Animated } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PreciseSeekHeader } from "@/features/player/components/PreciseSeekHeader";
 import {
@@ -44,31 +44,28 @@ export const PreciseSeekFilmstrip: React.FC<PreciseSeekFilmstripProps> = ({
   const latest = useRef(precise);
   latest.current = precise;
 
-  const pan = useMemo(
-    () =>
-      Gesture.Pan()
-        .activeOffsetY(12)
-        .failOffsetX([-40, 40])
-        .onUpdate((event) => {
-          swipeY.setValue(Math.max(0, event.translationY));
-        })
-        .onEnd((event) => {
-          if (
-            event.translationY > SWIPE_CLOSE_PX ||
-            event.velocityY > SWIPE_CLOSE_VELOCITY
-          ) {
-            latest.current.close();
-          }
-          Animated.spring(swipeY, {
-            toValue: 0,
-            useNativeDriver: true,
-            damping: 22,
-            stiffness: 220,
-          }).start();
-        })
-        .runOnJS(true),
-    [swipeY],
-  );
+  const pan = usePanGesture({
+    activeOffsetY: 12,
+    failOffsetX: [-40, 40],
+    onUpdate: (event) => {
+      swipeY.setValue(Math.max(0, event.translationY));
+    },
+    onDeactivate: (event) => {
+      if (
+        event.translationY > SWIPE_CLOSE_PX ||
+        event.velocityY > SWIPE_CLOSE_VELOCITY
+      ) {
+        latest.current.close();
+      }
+      Animated.spring(swipeY, {
+        toValue: 0,
+        useNativeDriver: true,
+        damping: 22,
+        stiffness: 220,
+      }).start();
+    },
+    runOnJS: true,
+  });
 
   const panelTranslate = shift.interpolate({
     inputRange: [-stripHeight, 0],

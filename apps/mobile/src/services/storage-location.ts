@@ -2,8 +2,8 @@ import { Directory, Paths } from "expo-file-system";
 import { storage } from "@/features/shared/store/storage";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
-// The user picks one "Cue" folder on shared/external storage. All app data
-// lives in fixed subfolders so it survives uninstalls:
+// Cue picks one "Cue" folder on shared/external storage. All app data lives in
+// fixed subfolders so it survives uninstalls:
 //   media/    downloaded movies and shows
 //   moments/    saved video moments
 //   photos/   saved photos
@@ -126,10 +126,8 @@ export const getDownloadsDirectory = (): Directory => {
 export const getDownloadsStoragePath = (): string =>
   getDownloadsDirectory().uri.replace("file://", "");
 
-export const pickCueDirectory = async (): Promise<string | null> => {
-  const result = await TorrentDaemon.pickStorageDirectory();
-  const path = result?.path;
-  if (!path) return null;
-  await setCueDirectory(path);
-  return path;
+export const ensureCueDirectory = async (): Promise<string> => {
+  const existing = getCueDirectoryPath();
+  if (existing) return existing;
+  return setDefaultCueDirectory();
 };

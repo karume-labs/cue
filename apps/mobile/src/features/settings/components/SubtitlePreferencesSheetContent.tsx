@@ -33,7 +33,6 @@ export const SubtitlePreferencesSheetContent = ({
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose
       onChange={(index) => onOpenChange?.(index >= 0)}
       onDismiss={() => onOpenChange?.(false)}

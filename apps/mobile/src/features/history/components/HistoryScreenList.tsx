@@ -77,7 +77,7 @@ export const HistoryScreenList: React.FC<HistoryScreenListProps> = ({
             </TouchableOpacity>
           )}
         </View>
-      ) : null
+      ) : undefined
     }
     ListEmptyComponent={
       <HistoryEmptyState

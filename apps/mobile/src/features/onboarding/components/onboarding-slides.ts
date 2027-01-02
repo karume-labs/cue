@@ -47,6 +47,15 @@ export interface PermissionState {
 // starts right after it.
 export const ADVANCED_SLIDE_INDEX = 5;
 
+export const TMDB_KEY_SLIDE: OnboardingSlide = {
+  id: "tmdbKey",
+  title: "Add your TMDB key.",
+  description:
+    "Cue needs a free TMDB API key to load movie and show info. Get one at themoviedb.org, then paste it here. It is stored encrypted on this device.",
+  type: "tmdbKey",
+  icon: Settings,
+};
+
 export const BASE_SLIDES: OnboardingSlide[] = [
   {
     id: "welcome",
@@ -55,14 +64,7 @@ export const BASE_SLIDES: OnboardingSlide[] = [
     type: "welcome",
     icon: Sparkles,
   },
-  {
-    id: "tmdbKey",
-    title: "Add your TMDB key.",
-    description:
-      "Cue needs a free TMDB API key to load movie and show info. Get one at themoviedb.org, then paste it here. It is stored encrypted on this device.",
-    type: "tmdbKey",
-    icon: Settings,
-  },
+  TMDB_KEY_SLIDE,
   {
     id: "sourcePick",
     title: "Play starts the right episode.",
@@ -110,7 +112,7 @@ export const BASE_SLIDES: OnboardingSlide[] = [
     id: "storage",
     title: "Where your files live.",
     description:
-      "Cue saves downloads, moments, photos and backups in one Cue folder on this device. Cue picks the folder for you. You can still allow saving to your gallery so a moment can leave the app, and change both later.",
+      "Cue saves downloads, moments, photos and backups in one Cue folder on this device. Cue picks the folder for you. You can still allow saving to your gallery so a moment can leave the app, and change the gallery setting later.",
     type: "storage",
     icon: HardDriveDownload,
   },

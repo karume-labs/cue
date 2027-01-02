@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
-import { FlatList, StatusBar, useWindowDimensions, View } from "react-native";
+import { FlatList, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MovieCard, SkeletonCard } from "@/components/core/MovieCard";
 import { BackButton } from "@/components/ui/BackButton";
@@ -55,7 +55,6 @@ const MoreLikeThisScreen = () => {
 
   return (
     <View className="flex-1 bg-background">
-      <StatusBar translucent backgroundColor="transparent" />
       <SafeAreaView edges={["top", "left", "right"]}>
         <View className="flex-row items-center gap-3 px-4 py-3">
           <BackButton />
@@ -111,7 +110,7 @@ const MoreLikeThisScreen = () => {
                 </View>
               ))}
             </View>
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => (
           <View style={{ width: cardWidth }}>

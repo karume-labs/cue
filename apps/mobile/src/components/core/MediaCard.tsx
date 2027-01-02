@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { ImageBackground, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 import { RatingBadge } from "@/components/core/RatingBadge";
 import { Text } from "@/components/ui/Text";
 import { CueBadge, NewEpisodeBadge } from "@/features/cues/CueBadge";
@@ -28,11 +28,12 @@ export const MediaCard = ({ movie, isCue }: MediaCardProps) => {
       style={{ width: CARD_WIDTH }}
       className="mr-3"
     >
-      <ImageBackground
-        source={coverUri ? { uri: coverUri } : undefined}
-        className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted"
-        resizeMode="cover"
-      >
+      <View className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted">
+        <Image
+          source={coverUri ? { uri: coverUri } : undefined}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
         <LinearGradient
           colors={["transparent", `${BACKGROUND}99`, BACKGROUND]}
           locations={[0, 0.55, 1]}
@@ -73,7 +74,7 @@ export const MediaCard = ({ movie, isCue }: MediaCardProps) => {
             <RatingBadge rating={movie.rating} />
           </View>
         </View>
-      </ImageBackground>
+      </View>
     </TouchableOpacity>
   );
 };

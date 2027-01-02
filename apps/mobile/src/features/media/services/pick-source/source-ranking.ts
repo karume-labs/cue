@@ -28,6 +28,18 @@ const PREFERRED_QUALITY_BONUS = 5_000;
 const SEED_POINTS = 100;
 const MAX_SEED_POINTS_COUNTED = 100;
 
+// Small tie-breakers from provider metadata. They stay below one quality
+// step, so a trusted or well-commented source wins between similar swarms
+// without beating a much better seeded one.
+const sourceMetadataBonus = (torrent: MovieTorrent): number => {
+  const trusted = torrent.trusted ? 400 : 0;
+  const comments = Math.min(10, torrent.comments ?? 0) * 20;
+  const downloads = torrent.downloads
+    ? Math.min(200, Math.round(Math.log10(torrent.downloads + 1) * 60))
+    : 0;
+  return trusted + comments + downloads;
+};
+
 export const scoreTorrent = (
   torrent: MovieTorrent,
   preferredQuality?: string,
@@ -45,7 +57,8 @@ export const scoreTorrent = (
   const health =
     seeds <= 0
       ? -DEAD_SOURCE_PENALTY
-      : Math.min(seeds, MAX_SEED_POINTS_COUNTED) * SEED_POINTS;
+      : Math.min(seeds, MAX_SEED_POINTS_COUNTED) * SEED_POINTS +
+        sourceMetadataBonus(torrent);
   return (
     fitsBonus +
     preferredBonus +

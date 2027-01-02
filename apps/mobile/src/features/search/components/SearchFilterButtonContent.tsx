@@ -77,7 +77,6 @@ export const SearchFilterButtonContent = ({
         index={0}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
       >
         <View style={{ flex: 1, paddingBottom: sheetBottom }}>
           <BottomSheetScrollView

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import { PanResponder } from "react-native";
 import {
   MIN_ITEMS,
@@ -14,7 +14,7 @@ export const useQuickScrollBarStatePart = (props: QuickScrollBarProps) => {
   const [railHeight, setRailHeight] = useState(0);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
-  const railRef = useRef<View>(null);
+  const railRef = useRef<ViewInstance>(null);
   const railTop = useRef(0);
   const railHeightRef = useRef(0);
   const dragRef = useRef<number | null>(null);

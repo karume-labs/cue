@@ -13,6 +13,7 @@ import { useMovieCardComponentStatePart } from "@/components/core/use-movie-card
 import { findLocalEpisodeDownload } from "@/features/media/services/pick-source/next-episode";
 import { pushToPlayer } from "@/features/media/services/pick-source/route-builder";
 import { toast } from "@/features/shared/store/toast-store";
+import { toastUndoRedo } from "@/features/shared/store/toast-undo-redo";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 
 export const useMovieCardComponentStatePart2 = (props: MovieCardProps) => {
@@ -103,11 +104,16 @@ export const useMovieCardComponentStatePart2 = (props: MovieCardProps) => {
       .getState()
       .likedShows.some((item) => item.id === movie.id);
     toggleLiked(movie);
-    toast(
-      wasLiked ? "Removed from liked shows." : "Added to liked shows.",
-      wasLiked ? "info" : "success",
-      { label: "Undo", onPress: () => toggleLiked(movie) },
-    );
+    toastUndoRedo({
+      message: wasLiked ? "Removed from liked shows." : "Added to liked shows.",
+      kind: wasLiked ? "info" : "success",
+      undoneMessage: wasLiked
+        ? "Added to liked shows."
+        : "Removed from liked shows.",
+      undoneKind: wasLiked ? "success" : "info",
+      onUndo: () => toggleLiked(movie),
+      onRedo: () => toggleLiked(movie),
+    });
   };
   return {
     movie,

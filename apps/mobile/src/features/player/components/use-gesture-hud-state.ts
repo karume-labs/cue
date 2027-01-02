@@ -1,4 +1,4 @@
-import { Gesture } from "react-native-gesture-handler";
+import { usePanGesture } from "react-native-gesture-handler";
 import type {
   GestureHudProps,
   GestureHudSide,
@@ -44,16 +44,17 @@ export const useGestureHudState = (props: GestureHudProps) => {
   const { knobBottom, LevelIcon, isMutedOrDim } = useGestureHudStatePartResult;
   const { inBoost, handleInteraction, toggleMuteOrDim } =
     useGestureHudStatePartResult;
-  const pan = Gesture.Pan()
+  const pan = usePanGesture({
     // Wait for a real drag so a tap on the icon reaches its button.
-    .minDistance(4)
-    .onStart((e) => {
+    minDistance: 4,
+    onActivate: (e) => {
       handleInteraction(e.y);
-    })
-    .onUpdate((e) => {
+    },
+    onUpdate: (e) => {
       handleInteraction(e.y);
-    })
-    .runOnJS(true);
+    },
+    runOnJS: true,
+  });
 
   const buttonLabel = isBrightness
     ? isMutedOrDim

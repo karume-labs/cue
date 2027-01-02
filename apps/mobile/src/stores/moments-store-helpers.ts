@@ -43,6 +43,8 @@ export interface Moment {
   /** Set when the moment is liked, so the reel can show only liked moments. */
   liked?: boolean;
   likedAt?: string;
+  /** How many times the moment was played again after it reached its end. */
+  rewatchCount?: number;
   /**
    * Enough of the player route to play the moment from its source, which is
    * what a moment without a file of its own falls back to.
@@ -63,6 +65,8 @@ export interface MomentsState {
   setPath: (id: string, path: string, galleryUri?: string) => void;
   setCategory: (id: string, categoryId?: string) => void;
   setLiked: (id: string, liked: boolean) => void;
+  /** Counts one more replay after the moment reached its end. */
+  incrementRewatch: (id: string) => void;
   /** Changes the marked range or note without cutting a new file. */
   updateMoment: (
     id: string,

@@ -20,7 +20,14 @@ export const helpCatalogPart5 = {
       liked ? "Remove from liked" : "Like this moment",
       liked
         ? "Removes this moment from your liked moments and turns the heart white. A double tap does nothing to a moment that is already liked."
-        : "Adds this moment to your liked moments and fills the heart. Double-tapping the video also likes it.",
+        : "Adds this moment to your liked moments and fills the heart. The Moments filter can then show only liked moments.",
+    ),
+  reelBookmark: (bookmarked: boolean) =>
+    help(
+      bookmarked ? "Change collection" : "Bookmark in a collection",
+      bookmarked
+        ? "Opens the collections sheet with the current collection selected. Pick another collection, or choose No category to remove the bookmark."
+        : "Opens the collections sheet. Pick a preset or custom category to bookmark this moment in it. A new category can be made in the sheet too.",
     ),
   reelSave: (saved: boolean) =>
     help(
@@ -28,6 +35,13 @@ export const helpCatalogPart5 = {
       saved
         ? "This moment is already saved from the reel. The button is disabled and shows the download icon."
         : "Saves this moment to your device gallery and keeps it in Moments. The button spins while Cue cuts the moment, then shows the download icon again.",
+    ),
+  reelPlayPause: (paused: boolean) =>
+    help(
+      paused ? "Play this moment" : "Pause this moment",
+      paused
+        ? "Plays this moment again from where it stopped. At the end of the moment, it plays the moment from the start."
+        : "Pauses this moment on the current frame. Tap the video to continue.",
     ),
   reelOpenPlayer: help(
     "Open in the player",

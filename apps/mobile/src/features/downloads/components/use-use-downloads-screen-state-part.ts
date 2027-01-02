@@ -1,7 +1,7 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ScrollView } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppStore } from "@/features/shared/store/use-app-store";
 import { useResponsive } from "@/lib/responsive";
@@ -37,11 +37,12 @@ export const useDownloadsScreenStatePart = () => {
   const [exportResult, setExportResult] = useState<{
     title: string;
     message: string;
+    openSettings?: boolean;
   } | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const settingsSheetRef = useRef<BottomSheetModal>(null);
-  const activeScrollRef = useRef<ScrollView>(null);
-  const completedScrollRef = useRef<ScrollView>(null);
+  const activeScrollRef = useRef<ScrollViewInstance>(null);
+  const completedScrollRef = useRef<ScrollViewInstance>(null);
   const itemOffsets = useRef<Record<string, number>>({});
   const scrolledFor = useRef<string | null>(null);
 

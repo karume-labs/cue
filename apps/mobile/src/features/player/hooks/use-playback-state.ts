@@ -28,7 +28,7 @@ export const usePlaybackState = (
     (state) => state.settings.playbackRate,
   );
 
-  const videoRef = useRef<React.ElementRef<typeof Video>>(null);
+  const videoRef = useRef<React.ComponentRef<typeof Video>>(null);
   const currentTimeRef = useRef<number>(0);
   const lastSavedTime = useRef<number>(0);
 

@@ -1,4 +1,4 @@
-import type { BottomTabBar } from "expo-router/build/react-navigation/bottom-tabs";
+import type { BottomTabBarProps } from "expo-router/js-tabs";
 import type React from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,10 +20,11 @@ interface TabOptions {
 // The floating bottom bar: a compact pill centred in the window, with four
 // equal icon slots. The hidden Search and Downloads routes are left out so
 // there are no empty slots and the icons sit in the middle of the pill.
-export const BottomBar: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
+export const BottomBar: React.FC<BottomTabBarProps> = ({
   state,
   descriptors,
-  navigation,
+  emitter,
+  navigateToTab,
 }) => {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -68,13 +69,13 @@ export const BottomBar: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
             <Pressable
               key={route.key}
               onPress={() => {
-                const event = navigation.emit({
+                const event = emitter.emit({
                   type: "tabPress",
                   target: route.key,
                   canPreventDefault: true,
                 });
                 if (!focused && !event.defaultPrevented) {
-                  navigation.navigate(route.name as never);
+                  navigateToTab(route.key);
                 }
               }}
               onLongPress={() => announceTabLabel(route.name)}

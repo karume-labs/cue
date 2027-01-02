@@ -18,6 +18,7 @@ export {
 
 import { View } from "react-native";
 import { Text } from "@/components/ui/Text";
+import { OpenSourcesButton } from "@/features/media/components/OpenSourcesButton";
 import {
   EpisodeRowSkeleton,
   SKELETON_ROWS,
@@ -28,7 +29,7 @@ export const SeasonEpisodesSection = forwardRef<
   SeasonEpisodesSectionProps
 >((props, ref) => {
   const state = useSeasonEpisodesSectionState(props, ref);
-  const { episodes, isLoading, season } = state;
+  const { episodes, isLoading, movie, season } = state;
   if (isLoading) {
     return (
       <View>
@@ -48,6 +49,7 @@ export const SeasonEpisodesSection = forwardRef<
           TMDB didn't return episode metadata for Season {season}. You can still
           pick a source from the full list.
         </Text>
+        {movie && <OpenSourcesButton movie={movie} season={season} />}
       </View>
     );
   }

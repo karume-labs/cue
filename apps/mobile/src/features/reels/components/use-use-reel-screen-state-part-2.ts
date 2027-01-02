@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { episodeLabel } from "@/features/moments/group-by-media";
 import { useReelScreenStatePart } from "@/features/reels/components/use-use-reel-screen-state-part";
 import type { ReelEntry } from "@/features/reels/types";
@@ -14,7 +14,8 @@ export const useReelScreenStatePart2 = () => {
   const { sharedData, height, insets } = useReelScreenStatePartResult;
   const { isFocused, moments, setMomentLiked } = useReelScreenStatePartResult;
   const { addMoment, categoryNameById } = useReelScreenStatePartResult;
-  const [entries] = useState<ReelEntry[]>(() => {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the list stays fixed while the reel is open; changing filters rebuilds it.
+  const entries = useMemo<ReelEntry[]>(() => {
     const searchText = normalizeQuery(query);
     const name = (id?: string) => (id ? categoryNameById.get(id) : undefined);
     const matches = (text: string) =>
@@ -24,7 +25,9 @@ export const useReelScreenStatePart2 = () => {
       id: item.id,
       title: item.title,
       note: item.note?.trim() || undefined,
+      categoryId: item.categoryId,
       categoryName: name(item.categoryId),
+      rewatchCount: item.rewatchCount,
       label: [
         episodeLabel(item.season, item.episode),
         item.kind === "photo"
@@ -97,24 +100,34 @@ export const useReelScreenStatePart2 = () => {
       list.unshift(sharedEntry);
     }
     return list;
-  });
+  }, [
+    query,
+    categoryFilter,
+    likedOnly,
+    kindFilter,
+    originFilter,
+    sharedData,
+    categoryNameById,
+  ]);
 
-  // The like shown on each page comes from the store, so the heart is right
-  // even when the same moment was liked from the list.
-  const likedById = useMemo(() => {
-    const map = new Map<string, boolean>();
-    for (const item of moments) map.set(item.id, Boolean(item.liked));
-    return map;
-  }, [moments]);
-
-  const pages = useMemo(
-    () =>
-      entries.map((entry) => ({
+  // Like, category and rewatch count come from the store, so the page follows
+  // a change made from the heart, the bookmark sheet or a replay.
+  const pages = useMemo(() => {
+    const byId = new Map(moments.map((item) => [item.id, item]));
+    return entries.map((entry) => {
+      const moment = byId.get(entry.id);
+      if (!moment) return entry;
+      return {
         ...entry,
-        liked: likedById.get(entry.id) ?? entry.liked,
-      })),
-    [entries, likedById],
-  );
+        liked: Boolean(moment.liked),
+        categoryId: moment.categoryId,
+        categoryName: moment.categoryId
+          ? categoryNameById.get(moment.categoryId)
+          : undefined,
+        rewatchCount: moment.rewatchCount,
+      };
+    });
+  }, [entries, moments, categoryNameById]);
   return {
     likedOnly,
     startId,
@@ -125,7 +138,6 @@ export const useReelScreenStatePart2 = () => {
     setMomentLiked,
     addMoment,
     entries,
-    likedById,
     pages,
   };
 };

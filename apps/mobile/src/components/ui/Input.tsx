@@ -1,21 +1,36 @@
 import type React from "react";
-import { Platform, TextInput, type TextInputProps } from "react-native";
+import {
+  Platform,
+  TextInput,
+  type TextInputInstance,
+  type TextInputProps,
+} from "react-native";
+import { useInputFocus } from "@/lib/use-input-focus";
+import { useSelectionForeground } from "@/lib/use-selection-foreground";
 import { useThemeColors } from "@/lib/use-theme-colors";
 import { cn } from "@/lib/utils";
 
-const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
+const Input: React.FC<
+  TextInputProps & React.RefAttributes<TextInputInstance>
+> = ({
   className,
   placeholderClassName,
   selectionColor,
   cursorColor,
+  onFocus,
+  onBlur,
+  onSelectionChange,
   ...props
 }) => {
   const colors = useThemeColors();
+  const selectionHandlers = useSelectionForeground(onSelectionChange, onBlur);
+  const focusHandlers = useInputFocus(onFocus, selectionHandlers.onBlur);
   const primary = colors.primary;
   return (
     <TextInput
       className={cn(
         "bg-input/30 border-input text-foreground flex min-h-12 w-full min-w-0 flex-row items-center rounded-xs border px-3 py-1 text-[15px] leading-[22px] shadow-sm shadow-black/5",
+        focusHandlers.focused && "border-primary",
         props.editable === false &&
           cn(
             "opacity-50",
@@ -39,6 +54,9 @@ const Input: React.FC<TextInputProps & React.RefAttributes<TextInput>> = ({
       // text field in the app.
       selectionColor={selectionColor ?? primary}
       cursorColor={cursorColor ?? primary}
+      onFocus={focusHandlers.onFocus}
+      onBlur={focusHandlers.onBlur}
+      onSelectionChange={selectionHandlers.onSelectionChange}
       {...props}
     />
   );

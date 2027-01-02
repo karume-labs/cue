@@ -59,7 +59,6 @@ export const HistoryFilterButtonContent = ({
         index={0}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
       >
         <View style={{ flex: 1, paddingBottom: sheetBottom }}>
           <HistoryFilterButtonContentPart2 state={state} />

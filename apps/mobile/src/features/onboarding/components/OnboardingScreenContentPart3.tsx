@@ -6,6 +6,8 @@ import type {
   OnboardingSlide,
   useOnboardingScreenState,
 } from "@/features/onboarding/components/OnboardingScreenState";
+import { SettingsLink } from "@/features/settings/components/SettingsLink";
+import { openAppSettings } from "@/lib/system-settings";
 
 interface OnboardingScreenContentPart3Props {
   state: ReturnType<typeof useOnboardingScreenState>;
@@ -48,7 +50,24 @@ export const OnboardingScreenContentPart3 = ({
             ? "Allowed. Moments go to a Cue album."
             : "Not allowed. You can allow it later when you save a moment."}
         </Text>
+        {!galleryAllowed && (
+          <Text
+            onPress={openAppSettings}
+            accessibilityRole="link"
+            accessibilityLabel="Open Android Settings for photo access"
+            className="mt-1 text-[13px] leading-[18px] font-semibold text-primary underline"
+          >
+            Open phone Settings
+          </Text>
+        )}
       </View>
+      <Text className="mt-3 text-center text-[13px] leading-[18px] text-muted-foreground">
+        Change gallery access later in{" "}
+        <SettingsLink focus="storage" label="Open Storage settings">
+          Settings › Storage
+        </SettingsLink>
+        .
+      </Text>
     </PageScroll>
   );
 };

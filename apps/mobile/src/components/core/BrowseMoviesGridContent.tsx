@@ -19,7 +19,7 @@ export const BrowseMoviesGridContent = ({
     cellStyle,
     columns,
     emptyComponent,
-    filteredMovies,
+    gridItems,
     isFetchingNextPage,
     keyExtractor,
     listRef,
@@ -49,7 +49,7 @@ export const BrowseMoviesGridContent = ({
       }}
       // A new column count needs a new list: the old one keeps its cell layout.
       key={`grid-${columns}`}
-      data={filteredMovies}
+      data={gridItems}
       keyExtractor={keyExtractor}
       numColumns={columns}
       renderItem={renderItem}

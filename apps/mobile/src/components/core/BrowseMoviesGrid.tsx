@@ -1,12 +1,11 @@
-import { AlertCircle } from "lucide-react-native";
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { BrowseMoviesGridContent } from "@/components/core/BrowseMoviesGridContent";
+import { BrowseMoviesGridError } from "@/components/core/BrowseMoviesGridError";
 import {
   type BrowseMoviesGridProps,
   useBrowseMoviesGridState,
 } from "@/components/core/BrowseMoviesGridState";
 import { SkeletonCard } from "@/components/core/MovieCard";
-import { Icon } from "@/components/ui/Icon";
 import { RefreshControl } from "@/components/ui/RefreshControl";
 import { Text } from "@/components/ui/Text";
 
@@ -42,9 +41,6 @@ export const BrowseMoviesGrid = (props: BrowseMoviesGridProps) => {
               />
             ) : undefined
           }
-          contentContainerStyle={{
-            paddingBottom: bottomSpace,
-          }}
         >
           {Header}
           <Text variant="title" className="text-foreground my-4 px-4">
@@ -59,35 +55,19 @@ export const BrowseMoviesGrid = (props: BrowseMoviesGridProps) => {
               ),
             )}
           </View>
+          <View style={{ height: bottomSpace }} />
         </ScrollView>
       </View>
     );
   }
   if (isError) {
     return (
-      <View style={{ flex: 1, minHeight: fallbackHeight }}>
-        {Header}
-        <View
-          className="items-center justify-center gap-4 px-8"
-          style={{ flex: 1, minHeight: fallbackHeight }}
-        >
-          <Icon as={AlertCircle} size={40} className="text-destructive" />
-          <Text className="text-foreground font-bold text-[22px] leading-[28px] text-center">
-            Could not load titles
-          </Text>
-          <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
-            {errorMessage ?? "Check your connection and try again."}
-          </Text>
-          {onRetry && (
-            <TouchableOpacity
-              onPress={onRetry}
-              className="bg-primary rounded-md px-6 py-3 mt-2"
-            >
-              <Text className="text-primary-foreground font-bold">Retry</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      </View>
+      <BrowseMoviesGridError
+        Header={Header}
+        errorMessage={errorMessage}
+        fallbackHeight={fallbackHeight}
+        onRetry={onRetry}
+      />
     );
   }
   return <BrowseMoviesGridContent state={state} />;

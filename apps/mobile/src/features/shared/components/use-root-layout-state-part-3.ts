@@ -77,14 +77,16 @@ export const useRootLayoutStatePart3 = () => {
       openRoute(route);
     };
 
-    // Cold start: the app launched from a notification tap.
-    Notifications.getLastNotificationResponseAsync()
-      .then((response) => {
-        if (response) {
-          handleData(response.notification.request.content.data);
-        }
-      })
-      .catch(() => {});
+    // Cold start: the app launched from a notification tap. The sync lookup
+    // can throw when the native notification module is unavailable.
+    try {
+      const lastResponse = Notifications.getLastNotificationResponse();
+      if (lastResponse) {
+        handleData(lastResponse.notification.request.content.data);
+      }
+    } catch {
+      // Startup must continue even when notification routing is unavailable.
+    }
 
     const subscription = Notifications.addNotificationResponseReceivedListener(
       (response) => {

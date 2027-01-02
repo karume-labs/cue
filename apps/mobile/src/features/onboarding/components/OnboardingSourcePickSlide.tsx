@@ -5,6 +5,7 @@ import type {
   OnboardingSlide,
   useOnboardingScreenState,
 } from "@/features/onboarding/components/OnboardingScreenState";
+import { SettingsLink } from "@/features/settings/components/SettingsLink";
 
 interface OnboardingSourcePickSlideProps {
   state: ReturnType<typeof useOnboardingScreenState>;
@@ -58,7 +59,14 @@ export const OnboardingSourcePickSlide = ({
         </Text>
         <Text className="text-[13px] leading-[18px] text-muted-foreground">
           Cue opens the source list for the episode it chose so you pick a
-          source yourself. Change this any time in Settings, Source picking.
+          source yourself. Change this any time in{" "}
+          <SettingsLink
+            focus="source-picking"
+            label="Open Source picking settings"
+          >
+            Settings › Source picking
+          </SettingsLink>
+          .
         </Text>
       </View>
     </PageScroll>

@@ -1,4 +1,9 @@
-import { Gesture } from "react-native-gesture-handler";
+import {
+  useCompetingGestures,
+  useLongPressGesture,
+  usePinchGesture,
+  useSimultaneousGestures,
+} from "react-native-gesture-handler";
 import type { GestureLayerProps } from "@/features/player/components/gesture-layer-helpers";
 import {
   DOUBLE_TAP_WINDOW_MS,
@@ -27,6 +32,7 @@ export {
 } from "@/features/player/components/gesture-layer-helpers";
 
 export const useGestureLayerState = (props: GestureLayerProps) => {
+  const disableSwipe = props.disableSwipe ?? false;
   const useGestureLayerStatePart2Result = useGestureLayerStatePart2(props);
   const { onSingleTap, onCenterTap, onDoubleTapLeft } =
     useGestureLayerStatePart2Result;
@@ -69,58 +75,61 @@ export const useGestureLayerState = (props: GestureLayerProps) => {
     }, DOUBLE_TAP_WINDOW_MS);
   };
 
-  const longPress = Gesture.LongPress()
-    .minDuration(350)
-    .maxDistance(Number.MAX_SAFE_INTEGER)
-    .onStart((e) => {
+  const longPress = useLongPressGesture({
+    minDuration: 350,
+    maxDistance: disableSwipe ? 12 : Number.MAX_SAFE_INTEGER,
+    onActivate: (e) => {
       // A resting second finger must not refuse a one-finger rewind, but a
       // pinch that has already begun must not seek while it zooms.
       if (pinchActiveRef.current) return;
       longPressActiveRef.current = true;
       onLongPressStart(e.x < width / 2 ? "backward" : "forward");
-    })
-    .onEnd(() => {
+    },
+    onDeactivate: () => {
       if (!longPressActiveRef.current) return;
       longPressActiveRef.current = false;
       onLongPressEnd();
-    })
-    .onFinalize(() => {
+    },
+    onFinalize: () => {
       if (!longPressActiveRef.current) return;
       longPressActiveRef.current = false;
       onLongPressEnd();
-    })
-    .runOnJS(true);
+    },
+    runOnJS: true,
+  });
 
   // Spread the fingers and the picture fills the screen, squeeze them and it
   // fits inside it again - the same setting as the Fit/Fill button, so the two
   // never disagree. The direction decides; a pinch that ends where it started
   // changes nothing.
-  const pinch = Gesture.Pinch()
-    .onStart(() => {
+  const pinch = usePinchGesture({
+    enabled: !disableSwipe,
+    onActivate: () => {
       pinchActiveRef.current = true;
       pinchAt.current = Date.now();
       // A hold-to-seek that is already running stops here: the second finger
       // joined to zoom, not to keep skipping through the video.
       onLongPressEnd();
       onControlsInteract();
-    })
-    .onUpdate(() => {
+    },
+    onUpdate: () => {
       // Keep the tap guard fresh for as long as the fingers are moving.
       pinchAt.current = Date.now();
-    })
-    .onEnd((e) => {
+    },
+    onDeactivate: (e) => {
       pinchAt.current = Date.now();
       if (e.scale >= PINCH_FILL_SCALE) onPinch("fill");
       else if (e.scale <= PINCH_FIT_SCALE) onPinch("fit");
-    })
-    .onFinalize(() => {
+    },
+    onFinalize: () => {
       // Only a pinch that really ran owns the taps that follow it. A handler
       // that gave up before it began must not swallow a normal tap, so the
       // guard is set only when this pinch had claimed the contact.
       if (pinchActiveRef.current) pinchAt.current = Date.now();
       pinchActiveRef.current = false;
-    })
-    .runOnJS(true);
+    },
+    runOnJS: true,
+  });
 
   // pan and longPress race each other: whichever activates first wins, so a
   // swipe (movement) never also triggers hold-to-seek, and a hold (time) never
@@ -131,6 +140,7 @@ export const useGestureLayerState = (props: GestureLayerProps) => {
   // them: a swipe can be well underway when the second finger lands, and a
   // race would hand the contact to whichever noticed first. It claims the
   // contact through `pinchActiveRef`, which the other two give way to.
-  const composed = Gesture.Simultaneous(Gesture.Race(pan, longPress), pinch);
+  const competing = useCompetingGestures(pan, longPress);
+  const composed = useSimultaneousGestures(competing, pinch);
   return { composed, handlePress };
 };

@@ -5,7 +5,7 @@ import { Text } from "@/components/ui/Text";
 import { CreditLine } from "@/features/credits/components/CreditLine";
 import { AttributionsScreenContentPart2 } from "@/features/settings/components/AttributionsScreenContentPart2";
 import type { useAttributionsScreenState } from "@/features/settings/components/use-attributions-screen-state";
-import { PORTFOLIO_URL } from "@/lib/constants";
+import { ATTRIBUTION_URL, PORTFOLIO_URL } from "@/lib/constants";
 
 interface AttributionsScreenContentPart3Props {
   state: ReturnType<typeof useAttributionsScreenState>;
@@ -36,6 +36,18 @@ export const AttributionsScreenContentPart3 = ({
         >
           <Text className="text-[13px] leading-[18px] font-semibold text-primary">
             karume.one
+          </Text>
+          <Icon as={ArrowUpRight} size={14} className="text-primary" />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => Linking.openURL(ATTRIBUTION_URL)}
+          activeOpacity={0.7}
+          accessibilityRole="link"
+          accessibilityLabel="Attribution"
+          className="mt-2 min-h-9 flex-row items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-4"
+        >
+          <Text className="text-[13px] leading-[18px] font-semibold text-primary">
+            Attribution
           </Text>
           <Icon as={ArrowUpRight} size={14} className="text-primary" />
         </TouchableOpacity>

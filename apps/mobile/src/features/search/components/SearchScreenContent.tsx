@@ -15,10 +15,7 @@ interface SearchScreenContentProps {
 export const SearchScreenContent = ({ state }: SearchScreenContentProps) => {
   const { filters, query, setFilters, setQuery, submit } = state;
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      className="flex-1 bg-background"
-    >
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
       <View
         className="w-full self-center"
         style={{ maxWidth: MAX_CONTENT_WIDTH }}

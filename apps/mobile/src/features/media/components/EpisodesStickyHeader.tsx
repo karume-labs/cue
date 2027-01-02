@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { type LayoutChangeEvent, View } from "react-native";
+import { type LayoutChangeEvent, View, type ViewInstance } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
@@ -28,7 +28,7 @@ export const EpisodesStickyHeader = ({
   const insets = useSafeAreaInsets();
   const fallbackScroll = useSharedValue(0);
   const scrollOffset = useMediaDetailScroll() ?? fallbackScroll;
-  const headerRef = useRef<View>(null);
+  const headerRef = useRef<ViewInstance>(null);
   const headerTop = useSharedValue(0);
   const headerHeight = useSharedValue(0);
   const ready = useSharedValue(0);

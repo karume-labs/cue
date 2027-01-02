@@ -106,6 +106,7 @@ export const useReelSlideStatePart = (props: ReelSlideProps) => {
     uri,
     error,
     loading,
+    position,
     setPosition,
     duration,
     setDuration,

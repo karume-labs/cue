@@ -10,7 +10,7 @@ import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { useMarkPromptStore } from "@/features/media/mark-previous-prompt";
-import { router } from "@/lib/navigation";
+import { SettingsLink } from "@/features/settings/components/SettingsLink";
 import { useBottomInset } from "@/lib/safe-area";
 import { useThemeColors } from "@/lib/use-theme-colors";
 
@@ -55,9 +55,8 @@ export const MarkPreviousEpisodesSheet = () => {
     }
   }, [visible]);
 
-  const openSettings = () => {
+  const markSettingsEditing = () => {
     useMarkPromptStore.getState().editSettings();
-    router.push("/settings");
   };
 
   const renderBackdrop = useCallback(
@@ -79,7 +78,6 @@ export const MarkPreviousEpisodesSheet = () => {
       enablePanDownToClose={false}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       onDismiss={() => {
         isPresented.current = false;
         // Back closes the sheet without a choice, so the player does not open.
@@ -100,42 +98,41 @@ export const MarkPreviousEpisodesSheet = () => {
             {pending ? promptBody(pending.season, pending.episode) : ""}
           </Text>
         </View>
-        <View className="gap-2">
-          <TouchableOpacity
-            onPress={() => resolve(true)}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="Mark earlier episodes as watched"
-            className="min-h-12 flex-row items-center justify-center gap-2 rounded-md bg-primary px-4"
-          >
-            <Text className="text-primary-foreground text-[15px] leading-[22px] font-bold">
-              Mark as watched
-            </Text>
-            <Icon as={Check} size={18} className="text-primary-foreground" />
-          </TouchableOpacity>
+        <View className="flex-row items-stretch gap-2">
           <TouchableOpacity
             onPress={() => resolve(false)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Do not mark earlier episodes"
-            className="min-h-12 flex-row items-center justify-center gap-2 rounded-md border border-border/60 bg-muted/40 px-4"
+            className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-md border border-border/60 bg-muted/40 px-3"
           >
+            <Icon as={X} size={18} className="text-foreground" />
             <Text className="text-foreground text-[15px] leading-[22px] font-semibold">
               Don&apos;t mark
             </Text>
-            <Icon as={X} size={18} className="text-foreground" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => resolve(true)}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Mark earlier episodes as watched"
+            className="min-h-12 flex-[1.5] flex-row items-center justify-center gap-2 rounded-md bg-primary px-4"
+          >
+            <Icon as={Check} size={18} className="text-primary-foreground" />
+            <Text className="text-primary-foreground text-[15px] leading-[22px] font-bold">
+              Mark as watched
+            </Text>
           </TouchableOpacity>
         </View>
         <Text className="text-[12px] leading-[16px] text-muted-foreground">
           You can set Cue to always or never mark them in{" "}
-          <Text
-            onPress={openSettings}
-            accessibilityRole="link"
-            accessibilityLabel="Open Earlier episodes settings"
-            className="font-semibold text-primary underline"
+          <SettingsLink
+            focus="earlier-episodes"
+            label="Open Earlier episodes settings"
+            onBeforeOpen={markSettingsEditing}
           >
             Settings › Earlier episodes
-          </Text>
+          </SettingsLink>
           .
         </Text>
       </BottomSheetView>

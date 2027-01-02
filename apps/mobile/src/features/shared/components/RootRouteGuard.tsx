@@ -66,7 +66,12 @@ export const RootRouteGuard: React.FC = () => {
       if (hasSeenOnboarding) router.replace("/(tabs)/discover");
       return;
     }
-    if (!hasSeenOnboarding && segments[0] !== "index") {
+    const inOnboardingSettings = segments[0] === "onboarding-settings";
+    if (
+      !hasSeenOnboarding &&
+      segments[0] !== "index" &&
+      !inOnboardingSettings
+    ) {
       router.replace("/");
     }
   }, [hasSeenOnboarding, segments, initialLink]);

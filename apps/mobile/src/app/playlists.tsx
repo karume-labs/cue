@@ -2,7 +2,8 @@ import { ListVideo, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import {
   FlatList,
-  ImageBackground,
+  Image,
+  StyleSheet,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -73,11 +74,13 @@ const PlaylistsScreen = () => {
               className="flex-row items-start gap-3 py-3"
             >
               {cover ? (
-                <ImageBackground
-                  source={{ uri: cover }}
-                  className="size-16 rounded-md overflow-hidden"
-                  imageStyle={{ borderRadius: 6 }}
-                />
+                <View className="size-16 rounded-md overflow-hidden">
+                  <Image
+                    source={{ uri: cover }}
+                    style={StyleSheet.absoluteFill}
+                    resizeMode="cover"
+                  />
+                </View>
               ) : (
                 <View className="size-16 rounded-md bg-muted/40 items-center justify-center">
                   <Icon

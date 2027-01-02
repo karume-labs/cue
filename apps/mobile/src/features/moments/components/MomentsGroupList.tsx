@@ -1,6 +1,5 @@
 import { FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text } from "@/components/ui/Text";
 import { MomentCard } from "@/features/moments/components/MomentCard";
 import type { MediaGroup } from "@/features/moments/group-by-media";
 import { tabContentBottom } from "@/lib/constants";
@@ -36,14 +35,13 @@ export const MomentsGroupList: React.FC<MomentsGroupListProps> = ({
         maxWidth: 900,
         alignSelf: "center",
         paddingHorizontal: 20,
-        paddingBottom: tabContentBottom(insets.bottom, sideRail),
       }}
+      ListFooterComponent={
+        <View style={{ height: tabContentBottom(insets.bottom, sideRail) }} />
+      }
       showsVerticalScrollIndicator={false}
       renderItem={({ item: group }) => (
-        <View className="mb-6">
-          <Text className="text-[15px] leading-[22px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-            {group.title}
-          </Text>
+        <View className="mb-2">
           <View className="gap-2">
             {group.items.map((moment) => (
               <MomentCard

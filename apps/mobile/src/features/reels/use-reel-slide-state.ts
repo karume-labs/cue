@@ -1,6 +1,9 @@
 import { useCallback } from "react";
 import { Animated } from "react-native";
+import { toggleReelPlayback } from "@/features/reels/reel-playback";
 import type { ReelSlideProps } from "@/features/reels/types";
+import { useReelSeek } from "@/features/reels/use-reel-seek";
+import { useShowPoster } from "@/features/reels/use-show-poster";
 import { useReelSlideStatePart } from "@/features/reels/use-use-reel-slide-state-part";
 
 export type { ReelSlideProps } from "@/features/reels/types";
@@ -13,6 +16,8 @@ export const useReelSlideState = (props: ReelSlideProps) => {
     paused,
     onTogglePaused,
     onLike,
+    onRewatch,
+    onOpenCollections,
     onOpenPlayer,
     onPeep,
     onWatchFull,
@@ -23,12 +28,23 @@ export const useReelSlideState = (props: ReelSlideProps) => {
     useReelSlideStatePartResult;
   const { handlePhotoScrollEnd } = useReelSlideStatePartResult;
   const { uri, error } = useReelSlideStatePartResult;
-  const { loading, setPosition, duration } = useReelSlideStatePartResult;
+  const { loading, position, setPosition, duration } =
+    useReelSlideStatePartResult;
   const { setDuration, saving, saved } = useReelSlideStatePartResult;
   const { ended, setEnded, heartAnim } = useReelSlideStatePartResult;
   const { lastTapAt, handleSave, handleShare } = useReelSlideStatePartResult;
   const { rangeStart, rangeEnd, total } = useReelSlideStatePartResult;
   const { elapsed, fullLabel } = useReelSlideStatePartResult;
+  const seek = useReelSeek({
+    videoRef,
+    position,
+    duration,
+    rangeStart,
+    rangeEnd,
+    setPosition,
+    setEnded,
+  });
+  const showPoster = useShowPoster(entry);
   const showHeart = useCallback(() => {
     heartAnim.setValue(0);
     Animated.sequence([
@@ -46,15 +62,26 @@ export const useReelSlideState = (props: ReelSlideProps) => {
     ]).start();
   }, [heartAnim]);
 
-  // A double tap likes; a single tap waits out the double-tap window and then
-  // plays or pauses. At the end, a tap plays the moment again from its start.
+  // A tap anywhere on the page plays or pauses. At the end it plays the moment
+  // again from the start and counts one rewatch.
+  const handleTogglePlay = () =>
+    toggleReelPlayback({
+      ended,
+      entry,
+      isPhoto,
+      onRewatch,
+      onTogglePaused,
+      paused,
+      rangeStart,
+      setEnded,
+      setPosition,
+      videoRef,
+    });
+
+  // Photos keep the double-tap like; video pages use the player gesture layer.
   const handlePress = () => {
     if (ended) {
-      lastTapAt.current = 0;
-      setEnded(false);
-      setPosition(rangeStart);
-      videoRef.current?.seek(rangeStart);
-      if (paused) onTogglePaused();
+      handleTogglePlay();
       return;
     }
     const now = Date.now();
@@ -80,6 +107,7 @@ export const useReelSlideState = (props: ReelSlideProps) => {
     error,
     fullLabel,
     handlePress,
+    handleTogglePlay,
     handleSave,
     handleShare,
     heartAnim,
@@ -87,7 +115,9 @@ export const useReelSlideState = (props: ReelSlideProps) => {
     isPhoto,
     loading,
     onLike,
+    onOpenCollections,
     onOpenPlayer,
+    onRewatch,
     onPeep,
     onWatchFull,
     paused,
@@ -101,9 +131,11 @@ export const useReelSlideState = (props: ReelSlideProps) => {
     rangeStart,
     saved,
     saving,
+    seek,
     setDuration,
     setEnded,
     setPosition,
+    showPoster,
     total,
     uri,
     videoRef,

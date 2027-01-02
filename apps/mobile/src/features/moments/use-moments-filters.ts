@@ -9,13 +9,18 @@ import type {
 } from "@/features/moments/components/MomentsFilterButton";
 import type { MomentsFilterValues } from "@/features/moments/components/MomentsToolbar";
 import { groupByMedia } from "@/features/moments/group-by-media";
+import { mergeCategories } from "@/features/moments/predefined-categories";
 import { normalizeQuery } from "@/features/search/engine";
 import { useCategoriesStore } from "@/stores/categories-store";
 import { useMomentsStore } from "@/stores/moments-store";
 
 export const useMomentsFilters = () => {
   const moments = useMomentsStore((store) => store.moments);
-  const categories = useCategoriesStore((store) => store.categories);
+  const userCategories = useCategoriesStore((store) => store.categories);
+  const categories = useMemo(
+    () => mergeCategories(userCategories),
+    [userCategories],
+  );
   // Filter by category, and tag an item from its card.
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
   // Text search over the title, the note and the category name.

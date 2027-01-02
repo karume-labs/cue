@@ -13,6 +13,10 @@ interface TpbResult {
   leechers: string;
   size: string;
   category: string;
+  num_files?: string;
+  username?: string;
+  status?: string;
+  added?: string;
 }
 
 // TPB splits TV in two categories: 205 (TV shows, mostly SD) and 208 (TV
@@ -75,7 +79,15 @@ const queryTpb = async (
         size: formatSize(parseSizeBytes(torrent.size)),
         size_bytes: parseSizeBytes(torrent.size),
         date_uploaded: "",
-        date_uploaded_unix: 0,
+        date_uploaded_unix: Number(torrent.added) || 0,
+        source: "tpb" as const,
+        sourceId: torrent.id,
+        uploader:
+          torrent.username && torrent.username !== "No_Username"
+            ? torrent.username
+            : undefined,
+        fileCount: Number(torrent.num_files) || undefined,
+        trusted: torrent.status === "trusted" || torrent.status === "vip",
       };
     });
 };

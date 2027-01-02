@@ -55,7 +55,6 @@ export const TorrentFilterButtonContent = ({
         index={0}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
       >
         <TorrentFilterButtonContentPart2 state={state} />
       </BottomSheetModal>

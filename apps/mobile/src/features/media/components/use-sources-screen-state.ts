@@ -1,8 +1,9 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useSourcesScreenStatePart3 } from "@/features/media/components/use-use-sources-screen-state-part-3";
 import { isUnreleased } from "@/features/media/utils/release";
 import { toast } from "@/features/shared/store/toast-store";
 import { DownloadService } from "@/services/downloads/download-manager";
+import type { MovieTorrent } from "@/types/movie";
 
 export { parseTargetNumber } from "@/features/media/components/sources-screen-params";
 
@@ -28,6 +29,28 @@ export const useSourcesScreenState = () => {
   const { showFilters, handleRetry, handleClearTarget } =
     useSourcesScreenStatePart3Result;
   const { handleOpenSeason, handleSelect } = useSourcesScreenStatePart3Result;
+  const [sourceActions, setSourceActions] = useState<MovieTorrent | null>(null);
+  const [inspectSource, setInspectSource] = useState<MovieTorrent | null>(null);
+  const handleSourceMore = useCallback((torrent: MovieTorrent) => {
+    setSourceActions(torrent);
+  }, []);
+  const handleCloseSourceActions = useCallback(() => {
+    setSourceActions(null);
+  }, []);
+  const handleCloseInspect = useCallback(() => {
+    setInspectSource(null);
+  }, []);
+  const handleInspectSource = useCallback((torrent: MovieTorrent) => {
+    setSourceActions(null);
+    setInspectSource(torrent);
+  }, []);
+  const handleSourceActionSelect = useCallback(
+    (torrent: MovieTorrent, selectedMode: "stream" | "download") => {
+      setSourceActions(null);
+      handleSelect(torrent, selectedMode);
+    },
+    [handleSelect],
+  );
   // biome-ignore lint/correctness/useExhaustiveDependencies: refs and state setters are stable; the dependency list is intentional.
   const handleBulkDownload = useCallback(() => {
     if (!movie || isUnreleased(movie) || selectedTorrents.length === 0) return;
@@ -79,9 +102,14 @@ export const useSourcesScreenState = () => {
     groups,
     handleBulkDownload,
     handleClearTarget,
+    handleActionsSelect: handleSourceActionSelect,
+    handleCloseInspect,
+    handleCloseSourceActions,
+    handleInspectSource,
     handleOpenSeason,
     handleRetry,
     handleSelect,
+    handleSourceMore,
     handleToggleSelectionMode,
     hasCollapsedTorrents,
     hasTorrents,
@@ -100,7 +128,9 @@ export const useSourcesScreenState = () => {
     setQuery,
     setShowAllTorrents,
     showAllTorrents,
+    inspectSource,
     showFilters,
+    sourceActions,
     startingId,
     target,
     toggleTorrent,

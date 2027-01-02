@@ -1,7 +1,12 @@
-import * as Slot from "@rn-primitives/slot";
+import { Slot } from "@rn-primitives/slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import type React from "react";
-import { Platform, View, type ViewProps } from "react-native";
+import {
+  Platform,
+  View,
+  type ViewInstance,
+  type ViewProps,
+} from "react-native";
 import { TextClassContext } from "@/components/ui/Text";
 import { cn } from "@/lib/utils";
 
@@ -26,8 +31,8 @@ const badgeVariants = cva(
           Platform.select({ web: "[a&]:hover:bg-secondary/90" }),
         ),
         destructive: cn(
-          "bg-destructive border-transparent",
-          Platform.select({ web: "[a&]:hover:bg-destructive/90" }),
+          "bg-primary/10 border-primary/20",
+          Platform.select({ web: "[a&]:hover:bg-primary/20" }),
         ),
         outline: Platform.select({
           web: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
@@ -45,7 +50,7 @@ const badgeTextVariants = cva("text-[13px] leading-[18px] font-medium", {
     variant: {
       default: "text-primary-foreground",
       secondary: "text-secondary-foreground",
-      destructive: "text-white",
+      destructive: "text-primary",
       outline: "text-foreground",
     },
   },
@@ -55,7 +60,7 @@ const badgeTextVariants = cva("text-[13px] leading-[18px] font-medium", {
 });
 
 type BadgeProps = ViewProps &
-  React.RefAttributes<View> & {
+  React.RefAttributes<ViewInstance> & {
     asChild?: boolean;
   } & VariantProps<typeof badgeVariants>;
 
@@ -65,7 +70,7 @@ const Badge: React.FC<BadgeProps> = ({
   asChild,
   ...props
 }) => {
-  const Component = asChild ? Slot.View : View;
+  const Component = asChild ? Slot : View;
   return (
     <TextClassContext.Provider value={badgeTextVariants({ variant })}>
       <Component

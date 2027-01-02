@@ -7,10 +7,7 @@ import { PanResponder } from "react-native";
 import type { OnboardingSlide } from "@/features/onboarding/components/onboarding-slides";
 import { useOnboardingScreenStatePart2 } from "@/features/onboarding/components/use-onboarding-screen-state-part-2";
 import { router } from "@/lib/navigation";
-import {
-  getCueDirectoryPath,
-  setDefaultCueDirectory,
-} from "@/services/storage-location";
+import { ensureCueDirectory } from "@/services/storage-location";
 
 export const useOnboardingScreenStatePart3 = () => {
   const useOnboardingScreenStatePart2Result = useOnboardingScreenStatePart2();
@@ -77,16 +74,13 @@ export const useOnboardingScreenStatePart3 = () => {
   );
 
   const handleFinishOnboarding = async () => {
-    // Ensure the Cue folder exists even if the user never picked one on the
-    // storage slide. It never opens a settings page from here: files access
-    // has its own slide.
-    if (!folderPath && !getCueDirectoryPath()) {
-      try {
-        const defaultPath = await setDefaultCueDirectory();
-        updateFolderPath(defaultPath);
-      } catch (error) {
-        console.error("Failed to create default Cue directory:", error);
-      }
+    // Cue chooses the Cue folder itself. It never opens a folder picker or a
+    // settings page here: files access has its own slide.
+    try {
+      const defaultPath = await ensureCueDirectory();
+      updateFolderPath(defaultPath);
+    } catch (error) {
+      console.error("Failed to create default Cue directory:", error);
     }
     completeOnboarding(selectedTags);
     router.replace("/(tabs)/discover");

@@ -77,6 +77,7 @@ export const FLOATING_BUTTON_STACK_OFFSET =
   FLOATING_BUTTON_HEIGHT + FLOATING_BUTTON_GAP;
 
 export const PORTFOLIO_URL = "https://karume.one";
+export const ATTRIBUTION_URL = "https://labs.karume.one/attribution";
 export const GITHUB_URL = "https://github.com/karume-labs";
 // The Cue repository. Stars help other people find the app.
 export const REPO_URL = "https://github.com/karume-labs/cue";

@@ -8,8 +8,11 @@ import { SheetCloseButton } from "@/components/ui/SheetCloseButton";
 import { Text } from "@/components/ui/Text";
 import { MomentSheetContentPart2 } from "@/features/player/components/MomentSheetContentPart2";
 import type { useMomentSheetState } from "@/features/player/components/MomentSheetState";
-import { BORDER, PLACEHOLDER, POPOVER, PRIMARY } from "@/lib/colors";
+import { PLACEHOLDER, POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlay-gate";
+import { useInputFocus } from "@/lib/use-input-focus";
+import { useSelectionForeground } from "@/lib/use-selection-foreground";
+import { useThemeColors } from "@/lib/use-theme-colors";
 
 interface MomentSheetContentProps {
   state: ReturnType<typeof useMomentSheetState>;
@@ -36,13 +39,15 @@ export const MomentSheetContent = ({ state }: MomentSheetContentProps) => {
     sheetBottom,
     snapPoints,
   } = state;
+  const colors = useThemeColors();
+  const selectionHandlers = useSelectionForeground();
+  const focusHandlers = useInputFocus(undefined, selectionHandlers.onBlur);
   return (
     <BottomSheetModal
       ref={ref}
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: POPOVER }}
-      handleIndicatorStyle={{ backgroundColor: BORDER }}
       enablePanDownToClose={false}
       keyboardBehavior="interactive"
       android_keyboardInputMode="adjustResize"
@@ -78,9 +83,12 @@ export const MomentSheetContent = ({ state }: MomentSheetContentProps) => {
             placeholder="What happens here?"
             placeholderTextColor={PLACEHOLDER}
             multiline
-            selectionColor={PRIMARY}
-            cursorColor={PRIMARY}
-            className="mt-3 bg-muted border border-border/60 rounded-md px-3 py-2 text-foreground text-[15px] leading-[22px] min-h-20"
+            selectionColor={colors.primary}
+            cursorColor={colors.primary}
+            onFocus={focusHandlers.onFocus}
+            onBlur={focusHandlers.onBlur}
+            onSelectionChange={selectionHandlers.onSelectionChange}
+            className={`mt-3 bg-muted border ${focusHandlers.focused ? "border-primary" : "border-border/60"} rounded-md px-3 py-2 text-foreground text-[15px] leading-[22px] min-h-20`}
             style={{ textAlignVertical: "top" }}
             accessibilityLabel="Moment note"
           />

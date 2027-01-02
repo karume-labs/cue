@@ -16,6 +16,7 @@ import {
 import { BackHandler } from "react-native";
 import { useOverlayRegistration } from "@/lib/overlay-gate";
 import { registerSheetCloser } from "@/lib/sheet-back";
+import { useThemeColors } from "@/lib/use-theme-colors";
 
 type BottomSheetModal<T = never> = BottomSheetModalMethods<T>;
 
@@ -35,11 +36,13 @@ const SheetModalComponent = <T = never>(
     onDismiss,
     enablePanDownToClose,
     dismissOnBack = true,
+    handleIndicatorStyle,
     ...rest
   }: SheetModalProps<T>,
   ref: ForwardedRef<BottomSheetModal<T>>,
 ) => {
   const innerRef = useRef<BottomSheetModal<T> | null>(null);
+  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   useOverlayRegistration(open);
 
@@ -117,6 +120,10 @@ const SheetModalComponent = <T = never>(
   return (
     <GorhomBottomSheetModal
       {...rest}
+      handleIndicatorStyle={[
+        handleIndicatorStyle,
+        { backgroundColor: colors.primary },
+      ]}
       // v5 turns dynamic sizing on by default, which adds a content-height
       // detent on top of the snap points and opens the sheet momentped to a
       // tiny strip. A sheet with snap points uses them; a sheet without any

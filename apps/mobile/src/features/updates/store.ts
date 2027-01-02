@@ -1,11 +1,16 @@
 import { readSaved, writeSaved } from "@/features/updates/store-helpers";
-import type { UpdateManifest } from "@/features/updates/types";
+import type { UpdateManifest, UpdateRelease } from "@/features/updates/types";
 
 export {
   setUpdatesState,
   UpdatePhase,
   useUpdatesStore,
 } from "@/features/updates/store-helpers";
+
+/** Keep the last release list so the picker still has entries when offline. */
+export const rememberReleases = (releases: UpdateRelease[]): void => {
+  writeSaved({ ...readSaved(), cachedReleases: releases });
+};
 
 /** Save the hard block so a restart while still on the old build stays blocked. */
 export const rememberHardBlock = (manifest: UpdateManifest): void => {

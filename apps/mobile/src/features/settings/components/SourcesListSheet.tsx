@@ -13,7 +13,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SheetCloseButton } from "@/components/ui/SheetCloseButton";
 import { Text } from "@/components/ui/Text";
 import { SourceRow } from "@/features/settings/components/SourceRow";
-import { BORDER, POPOVER } from "@/lib/colors";
+import { POPOVER } from "@/lib/colors";
 import { useSheetSnapPoints } from "@/lib/responsive";
 import { useBottomInset } from "@/lib/safe-area";
 import type { MediaSource } from "@/stores/sources-store";
@@ -66,7 +66,6 @@ export const SourcesListSheet: React.FC<SourcesListSheetProps> = ({
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: POPOVER }}
-      handleIndicatorStyle={{ backgroundColor: BORDER }}
       enablePanDownToClose
       onChange={(index) => onOpenChange(index >= 0)}
       onDismiss={onDismiss}
@@ -117,8 +116,8 @@ export const SourcesListSheet: React.FC<SourcesListSheetProps> = ({
             onPress={() => sheetRef.current?.dismiss()}
           />
           <Button className="flex-[1.5] min-h-12 rounded-md" onPress={onAdd}>
-            <Text>Add a file or server</Text>
             <Icon as={Plus} size={16} className="text-primary-foreground" />
+            <Text>Add a file or server</Text>
           </Button>
         </View>
       </View>

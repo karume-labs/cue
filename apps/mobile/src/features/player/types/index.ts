@@ -6,12 +6,7 @@ import type { VideoRef } from "react-native-video";
 import type { SubtitleCue, SubtitleTrack } from "@/features/downloads/types";
 
 export type PlaybackStatus =
-  | "idle"
-  | "loading"
-  | "playing"
-  | "paused"
-  | "ended"
-  | "error";
+  "idle" | "loading" | "playing" | "paused" | "ended" | "error";
 
 export type ResizeMode = "contain" | "cover" | "stretch";
 

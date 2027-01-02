@@ -72,6 +72,7 @@ export const useMediaDetailScreenStatePart = () => {
   const [exportResult, setExportResult] = useState<{
     title: string;
     message: string;
+    openSettings?: boolean;
   } | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
   const exportingRef = useRef<string | null>(null);

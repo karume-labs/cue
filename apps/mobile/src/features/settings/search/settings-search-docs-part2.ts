@@ -66,8 +66,8 @@ export const SETTINGS_SEARCH_DOCS_PART2: SettingsSearchDoc[] = [
     "cue-folder",
     "Storage",
     "Cue Folder",
-    "Choose where Cue keeps its files",
-    "download folder, folder location, storage location, shared storage, choose folder, path, files, sdcard",
+    "See where Cue keeps its files",
+    "download folder, folder location, storage location, shared storage, path, files, sdcard",
   ),
   doc(
     "own-files-servers",

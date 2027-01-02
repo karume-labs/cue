@@ -2,6 +2,7 @@ import type React from "react";
 import type { ReactNode, RefObject } from "react";
 import {
   ScrollView,
+  type ScrollViewInstance,
   type ScrollViewProps,
   StyleSheet,
   View,
@@ -24,7 +25,7 @@ interface ResponsivePanesProps {
   side?: ReactNode;
   /** Scroll props for the main pane (on narrow screens, for the one scroll). */
   mainScrollProps?: ScrollViewProps;
-  mainRef?: RefObject<ScrollView | null>;
+  mainRef?: RefObject<ScrollViewInstance | null>;
   /** Writes the main scroll offset on the UI thread for sticky headers. */
   mainScrollOffset?: SharedValue<number>;
   /** Plain-number scroll callback for JS work beside the UI offset. */

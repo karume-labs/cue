@@ -8,15 +8,19 @@ import {
   fetchUpdateManifest,
   isNewer,
   isRequired,
-  isTooFarBehind,
   STARTUP_FETCH_TIMEOUT_MS,
 } from "@/features/updates/manifest";
+import {
+  isTooFarBehind,
+  manifestReleases,
+} from "@/features/updates/release-history";
 import { messageOf } from "@/features/updates/service-helpers";
 import {
   forgetHardBlock,
   isSnoozed,
   markChecked,
   rememberHardBlock,
+  rememberReleases,
   setUpdatesState,
   shouldCheckNow,
   useUpdatesStore,
@@ -52,15 +56,19 @@ export const runUpdateCheck = async (
     const manifest = await fetchUpdateManifest(
       startupCheck ? STARTUP_FETCH_TIMEOUT_MS : undefined,
     );
+    const releases = manifestReleases(manifest);
+    const latest = releases[0];
     markChecked();
+    rememberReleases(releases);
     const current = currentVersion();
-    if (!isNewer(manifest, current)) {
-      // The running build is no longer behind (for example after installing
-      // the update). Drop any saved hard block.
+    if (!isNewer(latest, current)) {
+      // The running build is up to date. Drop any saved hard block, but keep
+      // the release list so an earlier version can still be chosen.
       forgetHardBlock();
       setUpdatesState({
         phase: "idle",
         manifest: null,
+        releases,
         apkKey: null,
         remoteSize: 0,
         progress: 0,
@@ -75,17 +83,16 @@ export const runUpdateCheck = async (
       });
       return;
     }
-    const pick = apkForDevice(manifest);
+    const pick = apkForDevice(latest);
     if (!pick) throw new Error("The update file has no file for this phone.");
-    const hardBlocked = isTooFarBehind(manifest, current);
-    const required = isRequired(manifest, current) || hardBlocked;
+    const hardBlocked = isTooFarBehind(latest, current, releases);
+    const required = isRequired(latest, current) || hardBlocked;
     if (hardBlocked) {
-      rememberHardBlock(manifest);
+      rememberHardBlock(latest);
     } else {
       forgetHardBlock();
     }
-    const quiet =
-      !required && (isSnoozed() || wasSkipped(manifest.versionCode));
+    const quiet = !required && (isSnoozed() || wasSkipped(latest.versionCode));
     const previous = useUpdatesStore.getState();
     const launchPrompt = nextLaunchPrompt({
       promptable: !hardBlocked && !quiet,
@@ -94,7 +101,8 @@ export const runUpdateCheck = async (
     });
     setUpdatesState({
       phase: "available",
-      manifest,
+      manifest: latest,
+      releases,
       apkKey: pick.key,
       remoteSize: pick.apk.size,
       progress: 0,
@@ -103,8 +111,7 @@ export const runUpdateCheck = async (
       required,
       hardBlocked,
       // A block found by the startup check opens the gate as soon as the
-      // splash ends. A block found by a later check waits for the next start
-      // (it is saved as the hard block manifest).
+      // splash ends. A block found later waits for the next start.
       launchBlocked: nextLaunchBlocked({
         hardBlocked,
         wasLaunchBlocked: previous.launchBlocked,

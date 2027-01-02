@@ -2,6 +2,7 @@ import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { mergeCategories } from "@/features/moments/predefined-categories";
 import { decodeSharedMoment } from "@/lib/share";
 import { useCategoriesStore } from "@/stores/categories-store";
 import { useMomentsStore } from "@/stores/moments-store";
@@ -50,8 +51,11 @@ export const useReelScreenStatePart = () => {
   const moments = useMomentsStore((store) => store.moments);
   const setMomentLiked = useMomentsStore((store) => store.setLiked);
   const addMoment = useMomentsStore((store) => store.addMoment);
-  const categories = useCategoriesStore((store) => store.categories);
-
+  const userCategories = useCategoriesStore((store) => store.categories);
+  const categories = useMemo(
+    () => mergeCategories(userCategories),
+    [userCategories],
+  );
   const categoryNameById = useMemo(
     () => new Map(categories.map((category) => [category.id, category.name])),
     [categories],

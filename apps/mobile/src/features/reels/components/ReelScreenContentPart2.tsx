@@ -5,8 +5,10 @@ import { Text } from "@/components/ui/Text";
 import { HelpTouchable } from "@/features/help";
 import { HELP } from "@/features/help/catalog";
 import type { useReelScreenState } from "@/features/reels/components/use-reel-screen-state";
+import { showAllMoments } from "@/features/reels/reel-show-all";
 import { PRIMARY } from "@/lib/colors";
 import { router } from "@/lib/navigation";
+import { useMomentsStore } from "@/stores/moments-store";
 
 interface ReelScreenContentPart2Props {
   state: ReturnType<typeof useReelScreenState>;
@@ -26,6 +28,7 @@ export const ReelScreenContentPart2 = ({
     sharedData,
     stopAll,
   } = state;
+  const hasMoments = useMomentsStore((store) => store.moments.length > 0);
   return (
     <>
       <View
@@ -107,11 +110,23 @@ export const ReelScreenContentPart2 = ({
       )}
 
       {pages.length === 0 && (
-        <View className="absolute inset-0 items-center justify-center px-8">
+        <View className="absolute inset-0 items-center justify-center px-8 gap-4">
           <Text className="text-center text-[15px] leading-[22px] text-white/80">
-            Nothing to show here yet. Like a moment, or clear the filter, to see
-            it in the reel.
+            {hasMoments
+              ? "Nothing to show here yet. Like a moment, or clear the filter, to see it in the reel."
+              : "No moments yet. Mark a moment in the player to see it in the reel."}
           </Text>
+          <TouchableOpacity
+            onPress={() => showAllMoments(hasMoments, stopAll)}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={hasMoments ? "Show all moments" : "Open Home"}
+            className="min-h-10 items-center justify-center rounded-md bg-primary px-4"
+          >
+            <Text className="text-[13px] leading-[18px] font-bold text-primary-foreground">
+              {hasMoments ? "Show all moments" : "Open Home"}
+            </Text>
+          </TouchableOpacity>
         </View>
       )}
     </>

@@ -12,7 +12,7 @@ import { Text } from "@/components/ui/Text";
 import { HELP } from "@/features/help/catalog";
 import { SubtitleSheetContentPart2 } from "@/features/player/components/SubtitleSheetContentPart2";
 import type { useSubtitleSheetState } from "@/features/player/components/SubtitleSheetState";
-import { BORDER, FOREGROUND, POPOVER } from "@/lib/colors";
+import { FOREGROUND, POPOVER } from "@/lib/colors";
 import { setOverlayOpen } from "@/lib/overlay-gate";
 
 interface SubtitleSheetContentProps {
@@ -39,9 +39,6 @@ export const SubtitleSheetContent = ({ state }: SubtitleSheetContentProps) => {
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: POPOVER /* --color-popover */ }}
-      handleIndicatorStyle={{
-        backgroundColor: BORDER /* --color-border */,
-      }}
       enablePanDownToClose
       onChange={(index) => {
         setOverlayOpen(overlayId, index >= 0);

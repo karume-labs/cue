@@ -22,6 +22,7 @@ export const SourcesScreenContentPart2 = ({
     handleClearTarget,
     handleOpenSeason,
     handleRetry,
+    handleSourceMore,
     handleSelect,
     hasCollapsedTorrents,
     hasTorrents,
@@ -122,6 +123,7 @@ export const SourcesScreenContentPart2 = ({
           onSelect={handleSelect}
           onToggle={toggleTorrent}
           onOpenSeason={handleOpenSeason}
+          onMore={handleSourceMore}
           busyId={startingId}
           hasRowAction={mediaType === "tv"}
         />

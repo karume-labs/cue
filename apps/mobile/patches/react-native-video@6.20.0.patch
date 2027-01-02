@@ -1,0 +1,56 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index 748b799..208b6a1 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -240,6 +240,8 @@ dependencies {
+         implementation "androidx.media3:media3-exoplayer:$media3_version"
+     }
+ 
++    implementation "io.github.anilbeesetti:nextlib-media3ext:1.8.0-0.9.0"
++
+     if (ExoplayerDependencies["useExoplayerSmoothStreaming"]) {
+         // For Smooth Streaming playback support with ExoPlayer
+         if (media3_buildFromSource) {
+diff --git a/android/src/main/java/com/brentvatne/common/api/SubtitleStyle.kt b/android/src/main/java/com/brentvatne/common/api/SubtitleStyle.kt
+index 1ac0fd0..3a9cdd0 100644
+--- a/android/src/main/java/com/brentvatne/common/api/SubtitleStyle.kt
++++ b/android/src/main/java/com/brentvatne/common/api/SubtitleStyle.kt
+@@ -21,6 +21,14 @@ class SubtitleStyle public constructor() {
+         private set
+     var subtitlesFollowVideo = true
+         private set
++    var hasColor = false
++        private set
++    var color = android.graphics.Color.TRANSPARENT
++        private set
++    var hasBackgroundColor = false
++        private set
++    var backgroundColor = android.graphics.Color.TRANSPARENT
++        private set
+ 
+     companion object {
+         private const val PROP_FONT_SIZE_TRACK = "fontSize"
+@@ -30,6 +38,8 @@ class SubtitleStyle public constructor() {
+         private const val PROP_PADDING_RIGHT = "paddingRight"
+         private const val PROP_OPACITY = "opacity"
+         private const val PROP_SUBTITLES_FOLLOW_VIDEO = "subtitlesFollowVideo"
++        private const val PROP_COLOR = "color"
++        private const val PROP_BACKGROUND_COLOR = "backgroundColor"
+ 
+         @JvmStatic
+         fun parse(src: ReadableMap?): SubtitleStyle {
+@@ -41,6 +51,14 @@ class SubtitleStyle public constructor() {
+             subtitleStyle.paddingRight = ReactBridgeUtils.safeGetInt(src, PROP_PADDING_RIGHT, 0)
+             subtitleStyle.opacity = ReactBridgeUtils.safeGetFloat(src, PROP_OPACITY, 1f)
+             subtitleStyle.subtitlesFollowVideo = ReactBridgeUtils.safeGetBool(src, PROP_SUBTITLES_FOLLOW_VIDEO, true)
++            src?.getString(PROP_COLOR)?.let {
++                subtitleStyle.color = android.graphics.Color.parseColor(it)
++                subtitleStyle.hasColor = true
++            }
++            src?.getString(PROP_BACKGROUND_COLOR)?.let {
++                subtitleStyle.backgroundColor = android.graphics.Color.parseColor(it)
++                subtitleStyle.hasBackgroundColor = true
++            }
+             return subtitleStyle
+         }
+     }

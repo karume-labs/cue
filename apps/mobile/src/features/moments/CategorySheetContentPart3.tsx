@@ -24,6 +24,7 @@ export const CategorySheetContentPart3 = ({
     selectedId,
     setEditing,
     sticky,
+    title,
   } = state;
   return (
     <BottomSheetScrollView
@@ -39,7 +40,7 @@ export const CategorySheetContentPart3 = ({
     >
       <View className="flex-row items-center justify-between mb-3">
         <Text className="text-foreground font-bold text-[17px] leading-[24px]">
-          {editing ? "Edit categories" : "Category"}
+          {editing ? "Edit categories" : title}
         </Text>
         <View className="flex-row items-center gap-3">
           <HelpTouchable

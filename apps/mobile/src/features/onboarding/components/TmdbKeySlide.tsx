@@ -59,7 +59,7 @@ export interface TmdbKeySlideHandle {
 }
 
 interface TmdbKeySlideProps {
-  onValidKey: (key: string) => void;
+  onValidKey: (key: string) => Promise<void> | void;
   /** True while a check is running, so the onboarding CTA can show it. */
   onCheckingChange: (checking: boolean) => void;
   onKeyChange?: () => void;
@@ -81,7 +81,7 @@ export const TmdbKeySlide = forwardRef<TmdbKeySlideHandle, TmdbKeySlideProps>(
         try {
           const result = await checkTmdbKey(value);
           if (result.ok) {
-            onValidKey(value.trim());
+            await onValidKey(value.trim());
             return true;
           }
           setError(result.message);

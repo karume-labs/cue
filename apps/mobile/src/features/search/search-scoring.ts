@@ -7,11 +7,7 @@ import {
 import type { Movie } from "@/types/movie";
 
 export type SearchScope =
-  | "all"
-  | "title"
-  | "keywords"
-  | "episodes"
-  | "description";
+  "all" | "title" | "keywords" | "episodes" | "description";
 
 export interface SearchDocument {
   movie: Movie;

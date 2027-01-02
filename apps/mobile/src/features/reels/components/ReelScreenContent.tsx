@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { FlatList, View } from "react-native";
+import { CategorySheet } from "@/features/moments/CategorySheet";
 import { FullscreenPhotoViewer } from "@/features/photo-viewer/FullscreenPhotoViewer";
 import { ReelScreenContentPart2 } from "@/features/reels/components/ReelScreenContentPart2";
 import type { useReelScreenState } from "@/features/reels/components/use-reel-screen-state";
@@ -16,18 +17,24 @@ export const ReelScreenContent = ({ state }: ReelScreenContentProps) => {
   // system bars hidden when it closes back onto the reel.
   useEffect(() => () => setImmersive(false), []);
   const {
+    closeCollections,
     closePeep,
+    collectionsOpen,
+    collectionsSelectedId,
     handleScrollEnd,
     height,
     index,
     initialIndex,
     isFocused,
+    markRewatch,
+    openCollections,
     openPeep,
     openPlayer,
     openWatchFull,
     pages,
     paused,
     photoViewer,
+    selectCollection,
     setPaused,
     toggleLike,
   } = state;
@@ -57,6 +64,8 @@ export const ReelScreenContent = ({ state }: ReelScreenContentProps) => {
             paused={paused}
             onTogglePaused={() => setPaused((value) => !value)}
             onLike={toggleLike}
+            onRewatch={markRewatch}
+            onOpenCollections={openCollections}
             onOpenPlayer={openPlayer}
             onPeep={openPeep}
             onWatchFull={openWatchFull}
@@ -72,6 +81,13 @@ export const ReelScreenContent = ({ state }: ReelScreenContentProps) => {
         initialIndex={photoViewer?.index ?? 0}
         restoreSystemBars={false}
         onClose={closePeep}
+      />
+      <CategorySheet
+        visible={collectionsOpen}
+        selectedId={collectionsSelectedId}
+        title="Collections"
+        onSelect={selectCollection}
+        onClose={closeCollections}
       />
     </View>
   );

@@ -1,5 +1,5 @@
+import * as Notifications from "expo-notifications";
 import { useEffect, useRef, useState } from "react";
-import { PermissionsAndroid, Platform } from "react-native";
 import {
   CastState,
   useCastDevice,
@@ -88,11 +88,10 @@ export const usePlayerCastPart = (options: PlayerCastOptions) => {
       // Android 13 and later hide the card until the user allows
       // notifications. The grant belongs to onboarding, so only check it here:
       // no permission dialog opens while the user is casting.
-      if (Platform.OS === "android" && Number(Platform.Version) >= 33) {
-        await PermissionsAndroid.check(
-          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-        ).catch(() => false);
-      }
+      // Android 13 and later hide the card until the user allows
+      // notifications. The grant belongs to onboarding, so only check it here:
+      // no permission dialog opens while the user is casting.
+      await Notifications.getPermissionsAsync().catch(() => null);
       await TorrentDaemon.startCastNotification(
         movie?.title ?? "Cue",
         castDevice?.friendlyName ?? "TV",

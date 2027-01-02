@@ -25,11 +25,7 @@ export const MediaDetailError = ({
 
   return (
     <View className="flex-1 bg-background">
-      <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle="light-content"
-      />
+      <StatusBar barStyle="light-content" />
 
       <HelpTouchable
         help={HELP.back}

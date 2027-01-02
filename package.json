@@ -23,7 +23,8 @@
     "publish:android": "node scripts/publish-update.mjs"
   },
   "patchedDependencies": {
-    "react-native-video@6.19.2": "apps/mobile/patches/react-native-video@6.19.2.patch",
+    "@gorhom/bottom-sheet@5.2.14": "apps/mobile/patches/gorhom-bottom-sheet@5.2.14.patch",
+    "react-native-video@6.20.0": "apps/mobile/patches/react-native-video@6.20.0.patch",
     "react-native-palette@1.2.3": "apps/mobile/patches/react-native-palette@1.2.3.patch"
   },
   "trustedDependencies": [

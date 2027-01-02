@@ -25,7 +25,7 @@ export const CreditLine = (props: CreditLineProps) => {
         className={`rounded-md border border-primary/25 bg-card/95 ${className}`}
       >
         <View className="overflow-hidden rounded-md">
-          <View className="flex-row items-center justify-between pl-2.5 pr-1 pt-1 pb-0">
+          <View className="flex-row items-center justify-end px-2.5 pt-1 pb-0">
             {onDismiss && (
               <HelpTouchable
                 onPress={onDismiss}

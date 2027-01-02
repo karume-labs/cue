@@ -1,5 +1,4 @@
 import { View } from "react-native";
-import { Text } from "@/components/ui/Text";
 import { EpisodeRow } from "@/features/media/components/EpisodeRow";
 import { EpisodesSearchToolbar } from "@/features/media/components/EpisodesSearchToolbar";
 import { EpisodeRowSkeleton } from "@/features/media/components/SeasonEpisodesSection";
@@ -9,6 +8,7 @@ import {
   episodeWatchedToast,
 } from "@/features/media/components/season-episode-helpers";
 import { watchKeyFor } from "@/features/media/services/pick-source/next-episode";
+import { EpisodesSheetEmpty } from "@/features/player/components/EpisodesSheetEmpty";
 import type { useEpisodesSheetState } from "@/features/player/components/EpisodesSheetState";
 import { toast } from "@/features/shared/store/toast-store";
 
@@ -31,6 +31,7 @@ export const EpisodesSheetContentPart2 = ({
     pick,
     picking,
     progressFor,
+    ref,
     rows,
     scrubber,
     searching,
@@ -66,16 +67,12 @@ export const EpisodesSheetContentPart2 = ({
           ))}
         </View>
       ) : rows.length === 0 ? (
-        <View className="items-center px-6 py-10 gap-2">
-          <Text className="text-foreground font-bold text-[17px] leading-[24px]">
-            {searchQuery ? "No matching episodes" : "No episode info"}
-          </Text>
-          <Text className="text-muted-foreground text-[15px] leading-[22px] text-center">
-            {searchQuery
-              ? `Nothing matches "${searchQuery}". Clear the search to see the season.`
-              : `TMDB did not return episodes for Season ${activeSeason}. You can still pick a source from the full list.`}
-          </Text>
-        </View>
+        <EpisodesSheetEmpty
+          movie={movie}
+          season={activeSeason}
+          searchQuery={searchQuery}
+          sheetRef={ref}
+        />
       ) : (
         <View
           ref={scrubber.listRef}

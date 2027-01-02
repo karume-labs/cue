@@ -1,10 +1,14 @@
 import { forwardRef, useCallback } from "react";
-import type { ScrollView, ScrollViewProps } from "react-native";
+import {
+  Platform,
+  type ScrollViewInstance,
+  type ScrollViewProps,
+} from "react-native";
 import Animated, {
-  runOnJS,
   type SharedValue,
   useAnimatedScrollHandler,
 } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import {
   ScrollEndProvider,
   useScrollEndSignal,
@@ -18,7 +22,7 @@ interface AnimatedScrollEndViewProps extends Omit<ScrollViewProps, "onScroll"> {
 }
 
 const AnimatedReportedScrollView = forwardRef<
-  ScrollView,
+  ScrollViewInstance,
   AnimatedScrollEndViewProps
 >(({ scrollOffset, onScrollOffset, scrollEventThrottle, ...rest }, ref) => {
   const signal = useScrollEndSignal();
@@ -37,14 +41,15 @@ const AnimatedReportedScrollView = forwardRef<
       onScroll: (event) => {
         "worklet";
         scrollOffset.value = event.contentOffset.y;
-        runOnJS(handleScrollOnJS)(
+        scheduleOnRN(
+          handleScrollOnJS,
           event.contentOffset.y,
           event.contentSize.height,
           event.layoutMeasurement.height,
         );
       },
     },
-    [handleScrollOnJS, scrollOffset],
+    Platform.OS === "web" ? [handleScrollOnJS, scrollOffset] : undefined,
   );
   return (
     <Animated.ScrollView
@@ -58,7 +63,7 @@ const AnimatedReportedScrollView = forwardRef<
 AnimatedReportedScrollView.displayName = "AnimatedReportedScrollView";
 
 export const AnimatedScrollEndView = forwardRef<
-  ScrollView,
+  ScrollViewInstance,
   AnimatedScrollEndViewProps
 >((props, ref) => (
   <ScrollEndProvider>

@@ -17,14 +17,19 @@ export interface ApkFile {
   sha256: string;
 }
 
-export interface UpdateManifest {
+export interface UpdateRelease {
   version: string;
   versionCode: number;
-  /** Below this code the app must install the update before it is used again. */
-  minimumVersionCode?: number;
   releasedAt?: string;
   notes?: string[];
   apks: Partial<Record<ApkKey, ApkFile>>;
+}
+
+export interface UpdateManifest extends UpdateRelease {
+  /** Below this code the app must install the update before it is used again. */
+  minimumVersionCode?: number;
+  /** Published releases, newest first, so the user can pick an earlier build. */
+  releases?: UpdateRelease[];
 }
 
 export interface AppVersion {

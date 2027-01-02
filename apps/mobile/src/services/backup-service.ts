@@ -12,7 +12,6 @@ import {
   LAST_BACKUP_KEY,
   ONBOARDED_KEY,
   ONBOARDING_STORAGE_KEY,
-  pickBackupDirectory,
   runDailyBackupIfDue,
 } from "@/services/backup-service-helpers";
 import { useOnboardingStore } from "@/stores/onboarding-store";
@@ -21,7 +20,6 @@ export {
   BackupResult,
   exportBackup,
   getBackupDirectoryPath,
-  pickBackupDirectory,
   runDailyBackupIfDue,
 };
 
@@ -82,7 +80,6 @@ export const BackupService = {
   exportBackup,
   importBackup,
   runDailyBackupIfDue,
-  pickBackupDirectory,
   getBackupDirectoryPath,
   getLastBackupDate,
 };

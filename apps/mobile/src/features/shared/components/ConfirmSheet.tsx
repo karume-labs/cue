@@ -95,7 +95,6 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
       enableDynamicSizing
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       enablePanDownToClose={false}
       onDismiss={() => {
         handleDismiss();

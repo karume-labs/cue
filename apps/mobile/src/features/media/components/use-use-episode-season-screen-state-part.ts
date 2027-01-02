@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { ScrollView } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useMovieDetailsQuery,
@@ -74,7 +74,7 @@ export const useEpisodeSeasonScreenStatePart = () => {
   const [sortBy, setSortBy] = useState<SortKey>("episode");
   const [status, setStatus] = useState<EpisodeStatusFilter>("all");
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollY = useRef(0);
   const episodesRef = useRef<SeasonEpisodesSectionHandle>(null);
   const [episodeCount, setEpisodeCount] = useState(0);

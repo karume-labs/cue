@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PanResponder, type View } from "react-native";
+import { PanResponder, type ViewInstance } from "react-native";
 import { quickScrollIndexAt } from "@/lib/quick-scroll";
 
 export type ScrubPhase = "start" | "move" | "end";
@@ -49,7 +49,7 @@ export const useQuickScrollBarState = ({
   const [railHeight, setRailHeight] = useState(0);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
-  const railRef = useRef<View>(null);
+  const railRef = useRef<ViewInstance>(null);
   const railTop = useRef(0);
   const railHeightRef = useRef(0);
   const dragRef = useRef<number | null>(null);

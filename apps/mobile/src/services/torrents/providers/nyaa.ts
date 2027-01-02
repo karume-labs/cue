@@ -11,6 +11,11 @@ interface NyaaItem {
   seeders: number;
   leechers: number;
   size: string;
+  comments: number;
+  downloads: number;
+  trusted: boolean;
+  sourceId: string;
+  uploadedAt: number;
 }
 
 const ALL_ZERO_HASH = /^0+$/;
@@ -29,13 +34,30 @@ const parseNyaaRss = (xml: string): NyaaItem[] => {
     const seeders = Number(text(block, "nyaa:seeders")) || 0;
     const leechers = Number(text(block, "nyaa:leechers")) || 0;
     const size = text(block, "nyaa:size");
+    const comments = Number(text(block, "nyaa:comments")) || 0;
+    const downloads = Number(text(block, "nyaa:downloads")) || 0;
+    const trusted = text(block, "nyaa:trusted") === "Yes";
+    const guid = block.match(/<guid[^>]*>([^<]*)<\/guid>/)?.[1] ?? "";
+    const sourceId = guid.match(/\/view\/(\d+)/)?.[1] ?? "";
+    const uploadedAt = Date.parse(text(block, "pubDate")) / 1000 || 0;
     if (
       title &&
       infoHash &&
       title !== "No results returned" &&
       !ALL_ZERO_HASH.test(infoHash)
     ) {
-      items.push({ title, infoHash, seeders, leechers, size });
+      items.push({
+        title,
+        infoHash,
+        seeders,
+        leechers,
+        size,
+        comments,
+        downloads,
+        trusted,
+        sourceId,
+        uploadedAt,
+      });
     }
   }
   return items;
@@ -63,7 +85,12 @@ const fetchNyaaTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
       size: item.size,
       size_bytes: 0,
       date_uploaded: "",
-      date_uploaded_unix: 0,
+      date_uploaded_unix: item.uploadedAt,
+      source: "nyaa" as const,
+      sourceId: item.sourceId || undefined,
+      downloads: item.downloads,
+      comments: item.comments,
+      trusted: item.trusted,
     }));
 };
 

@@ -47,7 +47,6 @@ export const BackupManagerContent = ({ state }: BackupManagerContentProps) => {
         snapPoints={snapPoints}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
         enablePanDownToClose
         onChange={(index) => setSheetOpen(index >= 0)}
         onDismiss={() => setSheetOpen(false)}
@@ -66,8 +65,8 @@ export const BackupManagerContent = ({ state }: BackupManagerContentProps) => {
             </Text>
             <Text className="mt-2 text-[15px] leading-[22px] text-muted-foreground">
               Back up your library, watch history, bookmarks, and settings to
-              backups/ inside your Cue folder, and restore them after a
-              reinstall.
+              backups/ inside the Cue folder Cue picks for you, and restore them
+              after a reinstall.
             </Text>
 
             <View className="mt-4 bg-muted/30 border border-border/60 rounded-md p-4">
@@ -77,7 +76,7 @@ export const BackupManagerContent = ({ state }: BackupManagerContentProps) => {
               <Text className="text-[13px] leading-[18px] text-muted-foreground">
                 {backupDir
                   ? `Folder: ${backupDir}`
-                  : "Pick your Cue folder to enable daily automatic backups."}
+                  : "Cue is setting up the backups folder."}
               </Text>
               {lastBackup && (
                 <Text className="text-[13px] leading-[18px] text-muted-foreground mt-1">
@@ -100,7 +99,7 @@ export const BackupManagerContent = ({ state }: BackupManagerContentProps) => {
               </Text>
             )}
           </BottomSheetScrollView>
-          <View className="border-t border-border/40 px-6 pt-3 gap-3">
+          <View className="border-t border-border/40 px-6 pt-3">
             <View className="flex-row items-stretch gap-3">
               <Button
                 variant="outline"
@@ -120,16 +119,10 @@ export const BackupManagerContent = ({ state }: BackupManagerContentProps) => {
                 <Text>Back up now</Text>
               </Button>
             </View>
-            <Button
-              variant="outline"
-              className="border-border/50"
-              loading={busy === "folder"}
-              disabled={busy !== null}
-              onPress={() => run("folder")}
-            >
-              <Text>{backupDir ? "Change folder" : "Choose Cue folder"}</Text>
-            </Button>
-            <SheetCloseButton onPress={() => sheetRef.current?.dismiss()} />
+            <SheetCloseButton
+              className="mt-3"
+              onPress={() => sheetRef.current?.dismiss()}
+            />
           </View>
         </View>
       </BottomSheetModal>

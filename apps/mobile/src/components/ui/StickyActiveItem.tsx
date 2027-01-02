@@ -1,5 +1,10 @@
 import { type ReactNode, useCallback, useEffect, useRef } from "react";
-import type { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";
+import {
+  type LayoutChangeEvent,
+  Platform,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -86,21 +91,26 @@ export const StickyActiveItem = ({
   }, [active, handle, list]);
 
   const { axis, inset, offset, viewport } = list;
-  const animatedStyle = useAnimatedStyle(() => {
-    const shift = active
-      ? stickyShift(
-          { start: start.value, size: size.value },
-          offset.value,
-          viewport.value,
-          inset,
-        )
-      : 0;
-    return {
-      transform: [
-        axis === "vertical" ? { translateY: shift } : { translateX: shift },
-      ],
-    };
-  }, [active, axis, inset, offset, size, start, viewport]);
+  const animatedStyle = useAnimatedStyle(
+    () => {
+      const shift = active
+        ? stickyShift(
+            { start: start.value, size: size.value },
+            offset.value,
+            viewport.value,
+            inset,
+          )
+        : 0;
+      return {
+        transform: [
+          axis === "vertical" ? { translateY: shift } : { translateX: shift },
+        ],
+      };
+    },
+    Platform.OS === "web"
+      ? [active, axis, inset, offset, size, start, viewport]
+      : undefined,
+  );
 
   const surfaceColor =
     list.surface === "card"

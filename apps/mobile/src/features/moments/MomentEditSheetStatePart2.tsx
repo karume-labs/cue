@@ -53,8 +53,8 @@ export const MomentEditSheetStatePart2 = (props: MomentEditSheetProps) => {
       disabled={!canSave}
       accessibilityLabel="Preview the moment"
     >
-      <Text className="text-[15px] leading-[22px] font-semibold">Preview</Text>
       <Icon as={Play} size={14} className="text-foreground" />
+      <Text className="text-[15px] leading-[22px] font-semibold">Preview</Text>
     </Button>
   );
   const saveButton = (
@@ -80,10 +80,10 @@ export const MomentEditSheetStatePart2 = (props: MomentEditSheetProps) => {
       disabled={!canSave}
       accessibilityLabel="Save a photo of this moment"
     >
+      <Icon as={Camera} size={15} className="text-foreground" />
       <Text className="text-[15px] leading-[22px] font-semibold">
         Save photo
       </Text>
-      <Icon as={Camera} size={15} className="text-foreground" />
     </Button>
   ) : null;
   return {

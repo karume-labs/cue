@@ -18,9 +18,10 @@ export const useUpdateGateStatePart = (props: UpdateGateProps) => {
   const colors = useThemeColors();
   // The action buttons clear the phone's navigation bar.
   const sheetBottom = useBottomInset();
-  const snapPoints = useSheetSnapPoints("58%");
+  const snapPoints = useSheetSnapPoints("86%");
   const sheetRef = useRef<BottomSheetModal>(null);
   const phase = useUpdatesStore((s) => s.phase);
+  const releases = useUpdatesStore((s) => s.releases);
   const manifest = useUpdatesStore((s) => s.manifest);
   const progress = useUpdatesStore((s) => s.progress);
   const speed = useUpdatesStore((s) => s.speed);
@@ -108,6 +109,7 @@ export const useUpdateGateStatePart = (props: UpdateGateProps) => {
     snapPoints,
     sheetRef,
     phase,
+    releases,
     manifest,
     progress,
     speed,

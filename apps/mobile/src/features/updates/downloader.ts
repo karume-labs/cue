@@ -18,6 +18,9 @@ export const clearUpdateFiles = async (): Promise<void> => {
   await deleteAsync(UPDATE_DIR, { idempotent: true }).catch(() => {});
 };
 
+export const clearUpdateFile = (path: string): Promise<void> =>
+  deleteAsync(path, { idempotent: true }).catch(() => {});
+
 // A download that was cut off (app closed, screen left, network drop) keeps
 // its partial file and its resume data, so the next start picks it up instead
 // of downloading the whole APK again.

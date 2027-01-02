@@ -34,7 +34,7 @@ export const EpisodeActionsSheetStatePart = (
   const compact = windowHeight < 760;
   const actionsInScroll = windowHeight < SHORT_WINDOW_HEIGHT;
   const snapPoints = useMemo(
-    () => (windowHeight < 600 ? ["92%"] : ["72%", "92%"]),
+    () => (windowHeight < SHORT_WINDOW_HEIGHT ? ["92%"] : ["60%", "85%"]),
     [windowHeight],
   );
 

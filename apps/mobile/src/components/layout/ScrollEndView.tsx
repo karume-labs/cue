@@ -12,6 +12,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   ScrollView,
+  type ScrollViewInstance,
   type ScrollViewProps,
 } from "react-native";
 
@@ -65,7 +66,7 @@ export const ScrollEndProvider = ({ children }: ScrollEndProviderProps) => {
 
 export const useScrollEndSignal = () => useContext(ScrollEndContext);
 
-const ReportedScrollView = forwardRef<ScrollView, ScrollViewProps>(
+const ReportedScrollView = forwardRef<ScrollViewInstance, ScrollViewProps>(
   ({ onScroll, scrollEventThrottle, ...rest }, ref) => {
     const signal = useContext(ScrollEndContext);
     const handleScroll = useCallback(
@@ -98,7 +99,7 @@ ReportedScrollView.displayName = "ReportedScrollView";
  * list inside the page loads more rows as the reader scrolls (see
  * useLoadMoreOnScrollEnd). Other scroll handlers on the same view keep working.
  */
-export const ScrollEndView = forwardRef<ScrollView, ScrollViewProps>(
+export const ScrollEndView = forwardRef<ScrollViewInstance, ScrollViewProps>(
   ({ onScroll, ...rest }, ref) => (
     <ScrollEndProvider>
       <ReportedScrollView ref={ref} onScroll={onScroll} {...rest} />

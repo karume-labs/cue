@@ -24,11 +24,7 @@ export const EpisodeSeasonScreenContent = ({
         style={{ flex: 1 }}
         className="bg-background"
       >
-        <StatusBar
-          barStyle="light-content"
-          backgroundColor="transparent"
-          translucent
-        />
+        <StatusBar barStyle="light-content" />
 
         {/* Header. The title block sets its own height: the subtitle was being
           drawn under the search bar below it. */}

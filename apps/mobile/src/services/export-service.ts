@@ -9,6 +9,8 @@ export const CUE_ALBUM_NAME = "Cue";
 export interface ExportResult {
   ok: boolean;
   message: string;
+  /** True when the user must allow photo access in Settings. */
+  openSettings?: boolean;
 }
 
 const exportDownload = async (downloadId: string): Promise<ExportResult> => {
@@ -36,6 +38,7 @@ const exportDownload = async (downloadId: string): Promise<ExportResult> => {
       ok: false,
       message:
         "Photo access is off. Turn it on in Settings or in onboarding, then try again.",
+      openSettings: true,
     };
   }
 

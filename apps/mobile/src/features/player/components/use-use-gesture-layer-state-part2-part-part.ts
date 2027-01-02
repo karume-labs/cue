@@ -1,4 +1,4 @@
-import { Gesture } from "react-native-gesture-handler";
+import { usePanGesture } from "react-native-gesture-handler";
 import type { GestureLayerProps } from "@/features/player/components/gesture-layer-helpers";
 import {
   clamp,
@@ -22,15 +22,17 @@ export const useGestureLayerStatePart2PartPart = (props: GestureLayerProps) => {
     onSwipeEnd,
     onPinch,
     onBrightnessBlocked,
+    disableSwipe,
   } = props;
   const state = useGestureLayerStatePart();
   const { width, insets, dragBaseRef, dragTravelRef, travelToDelta } = state;
   const { brightnessGrantedRef, activeSideRef, pinchActiveRef } = state;
   const { longPressActiveRef, applyNative } = state;
 
-  const pan = Gesture.Pan()
-    .minDistance(8)
-    .onStart((e) => {
+  const pan = usePanGesture({
+    enabled: !disableSwipe,
+    minDistance: 8,
+    onActivate: (e) => {
       dragTravelRef.current = 0;
       if (pinchActiveRef.current) {
         activeSideRef.current = null;
@@ -52,8 +54,8 @@ export const useGestureLayerStatePart2PartPart = (props: GestureLayerProps) => {
       dragBaseRef.current =
         side === "brightness" ? levels.brightnessPercent : levels.volumePercent;
       onSwipeStart(side, dragBaseRef.current);
-    })
-    .onUpdate((e) => {
+    },
+    onUpdate: (e) => {
       const side = activeSideRef.current;
       if (!side) return;
       if (pinchActiveRef.current) {
@@ -70,13 +72,14 @@ export const useGestureLayerStatePart2PartPart = (props: GestureLayerProps) => {
       );
       applyNative(side, percent);
       onSwipeUpdate(percent);
-    })
-    .onFinalize(() => {
+    },
+    onFinalize: () => {
       if (!activeSideRef.current) return;
       activeSideRef.current = null;
       onSwipeEnd();
-    })
-    .runOnJS(true);
+    },
+    runOnJS: true,
+  });
 
   return {
     onSingleTap,

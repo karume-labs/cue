@@ -5,8 +5,11 @@ import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import type { useMomentEditSheetState } from "@/features/moments/MomentEditSheetState";
 import { RangeRow } from "@/features/moments/MomentEditSheetState";
-import { PLACEHOLDER, PRIMARY } from "@/lib/colors";
+import { PLACEHOLDER } from "@/lib/colors";
 import { formatTime } from "@/lib/format";
+import { useInputFocus } from "@/lib/use-input-focus";
+import { useSelectionForeground } from "@/lib/use-selection-foreground";
+import { useThemeColors } from "@/lib/use-theme-colors";
 
 interface MomentEditSheetContentPart2Props {
   state: ReturnType<typeof useMomentEditSheetState>;
@@ -30,6 +33,9 @@ export const MomentEditSheetContentPart2 = ({
     setNote,
     start,
   } = state;
+  const colors = useThemeColors();
+  const selectionHandlers = useSelectionForeground();
+  const focusHandlers = useInputFocus(undefined, selectionHandlers.onBlur);
   return (
     <>
       <View className="flex-row items-center justify-between mb-1">
@@ -91,9 +97,12 @@ export const MomentEditSheetContentPart2 = ({
             placeholder="What happens here?"
             placeholderTextColor={PLACEHOLDER}
             multiline
-            selectionColor={PRIMARY}
-            cursorColor={PRIMARY}
-            className="mt-3 bg-muted border border-border/60 rounded-md px-3 py-2 text-foreground text-[15px] leading-[22px] min-h-20"
+            selectionColor={colors.primary}
+            cursorColor={colors.primary}
+            onFocus={focusHandlers.onFocus}
+            onBlur={focusHandlers.onBlur}
+            onSelectionChange={selectionHandlers.onSelectionChange}
+            className={`mt-3 bg-muted border ${focusHandlers.focused ? "border-primary" : "border-border/60"} rounded-md px-3 py-2 text-foreground text-[15px] leading-[22px] min-h-20`}
             style={{ textAlignVertical: "top" }}
             accessibilityLabel="Moment note"
           />

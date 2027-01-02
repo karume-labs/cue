@@ -16,6 +16,7 @@ import {
 import { SourcesManager } from "@/features/settings/components/SourcesManager";
 import { StorageManager } from "@/features/settings/components/StorageManager";
 import { SubtitlePreferencesSheet } from "@/features/settings/components/SubtitlePreferencesSheet";
+import { useSettingsReveal } from "@/features/settings/components/use-settings-reveal";
 import type { useSettingsScreenState } from "@/features/settings/components/use-settings-screen-state";
 import { THEMES } from "@/features/settings/components/use-settings-screen-state";
 import { applyAppTheme } from "@/lib/app-theme";
@@ -40,9 +41,10 @@ export const SettingsScreenContent = ({
     themeLabel,
     updateSettings,
   } = state;
+  const tmdbReveal = useSettingsReveal(search.setQuery);
   return (
     <SettingsSearchProvider active={search.active} ids={search.matchedIds}>
-      <SafeAreaView edges={["left", "right"]} className="flex-1 bg-background">
+      <SafeAreaView edges={["left", "right"]} style={{ flex: 1 }}>
         <View
           className="w-full self-center"
           style={{ maxWidth: MAX_CONTENT_WIDTH }}
@@ -50,15 +52,15 @@ export const SettingsScreenContent = ({
           <SettingsSearchBar search={search} />
         </View>
         <ScrollView
+          ref={tmdbReveal.scrollRef}
           {...tabScroll}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             width: "100%",
             maxWidth: MAX_CONTENT_WIDTH,
             alignSelf: "center",
-            paddingBottom: tabContentBottom(insets.bottom, sideRail),
           }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
           <SettingsSearchEmpty search={search} />
 
@@ -117,7 +119,12 @@ export const SettingsScreenContent = ({
             </View>
           </SettingsSearchGroup>
 
-          <SettingsScreenContentPart3 state={state} />
+          <SettingsScreenContentPart3
+            state={state}
+            tmdbFlashKey={tmdbReveal.flashKey}
+            onTmdbKeyLayout={tmdbReveal.onTmdbKeyLayout}
+            onTmdbKeyFlashEnd={tmdbReveal.onTmdbKeyFlashEnd}
+          />
 
           {/* Extra files and media servers are optional. Cue already has its own
               sources, so this stays at the bottom of Settings. */}
@@ -128,6 +135,7 @@ export const SettingsScreenContent = ({
               </View>
             </View>
           </SettingsSearchGroup>
+          <View style={{ height: tabContentBottom(insets.bottom, sideRail) }} />
         </ScrollView>
 
         <SubtitlePreferencesSheet

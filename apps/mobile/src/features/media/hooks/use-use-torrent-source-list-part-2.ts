@@ -1,6 +1,11 @@
 import { useMemo } from "react";
 import type { TorrentListTarget } from "@/features/media/hooks/torrent-source-list-types";
 import { useTorrentSourceListPart } from "@/features/media/hooks/use-use-torrent-source-list-part";
+import {
+  compareSourceHealth,
+  evaluateSourceHealth,
+  sortSourcesByHealth,
+} from "@/features/media/services/pick-source/source-health";
 import { torrentMatchesEpisode } from "@/features/media/utils/torrent-groups";
 import type { Movie, MovieTorrent } from "@/types/movie";
 
@@ -42,6 +47,7 @@ export const useTorrentSourceListPart2 = (
     })();
 
     const season = target.season;
+    const targetEpisode = target.episode;
     if (season != null) {
       // Keep this season's packs and series packs alongside exact episode
       // releases. A pack can be opened to pick any episode in the season.
@@ -50,11 +56,14 @@ export const useTorrentSourceListPart2 = (
           if (group.season === season) {
             return {
               ...group,
-              episodes: group.episodes.filter((torrent) =>
-                target.episode == null
-                  ? true
-                  : torrentMatchesEpisode(torrent, season, target.episode),
-              ),
+              episodes:
+                targetEpisode == null
+                  ? group.episodes
+                  : sortSourcesByHealth(
+                      group.episodes.filter((torrent) =>
+                        torrentMatchesEpisode(torrent, season, targetEpisode),
+                      ),
+                    ),
             };
           }
           if (group.season == null) {
@@ -72,9 +81,7 @@ export const useTorrentSourceListPart2 = (
         // TV: keep only the best season pack per group.
         result = result.map((group) => {
           if (group.seasonPacks.length <= 1) return group;
-          const best = group.seasonPacks.reduce((a, b) =>
-            b.seeds > a.seeds ? b : a,
-          );
+          const best = sortSourcesByHealth(group.seasonPacks)[0];
           return { ...group, seasonPacks: [best] };
         });
       } else {
@@ -83,16 +90,28 @@ export const useTorrentSourceListPart2 = (
           const byQuality = new Map<string, MovieTorrent>();
           for (const torrent of group.seasonPacks) {
             const existing = byQuality.get(torrent.quality);
-            if (!existing || torrent.seeds > existing.seeds) {
+            if (!existing || compareSourceHealth(torrent, existing) < 0) {
               byQuality.set(torrent.quality, torrent);
             }
           }
-          return { ...group, seasonPacks: [...byQuality.values()] };
+          return {
+            ...group,
+            seasonPacks: sortSourcesByHealth([...byQuality.values()]),
+          };
         });
       }
     }
 
-    return result;
+    return result.sort((a, b) => {
+      const best = (group: typeof a) =>
+        Math.max(
+          0,
+          ...[...group.seasonPacks, ...group.episodes].map(
+            (torrent) => evaluateSourceHealth(torrent).score,
+          ),
+        );
+      return best(b) - best(a);
+    });
   }, [
     groups,
     filter,

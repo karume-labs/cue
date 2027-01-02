@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRight, EllipsisVertical } from "lucide-react-native";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Icon } from "@/components/ui/Icon";
@@ -17,6 +17,8 @@ export interface TorrentRowProps {
   selected?: boolean;
   onToggle?: (torrent: MovieTorrent) => void;
   onOpenSeason?: (torrent: MovieTorrent) => void;
+  onMore?: (torrent: MovieTorrent) => void;
+  recommended?: boolean;
   /** True in TV source lists: every row keeps the season chevron. */
   seasonAction?: boolean;
   indent?: boolean;
@@ -32,6 +34,8 @@ export const TorrentRow = ({
   selected,
   onToggle,
   onOpenSeason,
+  onMore,
+  recommended = false,
   seasonAction = false,
   indent = false,
   busy = false,
@@ -66,6 +70,11 @@ export const TorrentRow = ({
       }
       disabled={busy}
       activeOpacity={0.7}
+      accessibilityLabel={
+        recommended
+          ? `${torrent.label ?? torrent.quality}, recommended source`
+          : undefined
+      }
       className={`flex-row items-center justify-between py-4 border-b border-border/40 ${indent ? "pl-4" : ""}`}
     >
       {selectionMode && (
@@ -74,12 +83,21 @@ export const TorrentRow = ({
         </View>
       )}
       <View className="flex-1 pr-3">
-        <Text
-          className={`text-[15px] leading-[22px] font-semibold ${indent ? "text-foreground/90" : "text-foreground"}`}
-          numberOfLines={1}
-        >
-          {torrent.label}
-        </Text>
+        <View className="flex-row items-center gap-2">
+          <Text
+            className={`flex-shrink text-[15px] leading-[22px] font-semibold ${indent ? "text-foreground/90" : "text-foreground"}`}
+            numberOfLines={1}
+          >
+            {torrent.label}
+          </Text>
+          {recommended && (
+            <View className="shrink-0 rounded-xs border border-primary/40 bg-primary/10 px-1.5 py-0.5">
+              <Text className="text-[11px] leading-[14px] font-bold text-primary">
+                Recommended
+              </Text>
+            </View>
+          )}
+        </View>
         {meta.length > 0 && (
           <Text
             className="text-muted-foreground text-[13px] leading-[18px] mt-0.5"
@@ -89,47 +107,68 @@ export const TorrentRow = ({
           </Text>
         )}
       </View>
-      {busy && <ActivityIndicator size="small" color={PRIMARY} />}
-      {seasonAction && onOpenSeason && (
-        <HelpTouchable
-          help={HELP.torrentSeason}
-          onPress={() => {
-            if (seasonEnabled) {
-              onOpenSeason(torrent);
-              return;
-            }
-            toast(
-              selectionMode
-                ? "Selection is on. Tap Done, then open the season episodes."
-                : "This source is one episode. Only a season pack has an episode list.",
-              "info",
-            );
-          }}
-          activeOpacity={seasonEnabled ? 0.7 : 1}
-          accessibilityRole="button"
-          accessibilityLabel={
-            seasonEnabled
-              ? `View Season ${seasonNumber} episodes`
-              : "View season episodes"
-          }
-          accessibilityState={{ disabled: !seasonEnabled }}
-          className={`size-11 rounded-md border items-center justify-center ${
-            seasonEnabled
-              ? "bg-muted border-border/60"
-              : "bg-muted/40 border-border/30"
-          }`}
-        >
-          <Icon
-            as={ChevronRight}
-            size={18}
-            className={
+      <View className="flex-row items-center gap-2">
+        {busy && <ActivityIndicator size="small" color={PRIMARY} />}
+        {seasonAction && onOpenSeason && (
+          <HelpTouchable
+            help={HELP.torrentSeason}
+            onPress={() => {
+              if (seasonEnabled) {
+                onOpenSeason(torrent);
+                return;
+              }
+              toast(
+                selectionMode
+                  ? "Selection is on. Tap Done, then open the season episodes."
+                  : "This source is one episode. Only a season pack has an episode list.",
+                "info",
+              );
+            }}
+            activeOpacity={seasonEnabled ? 0.7 : 1}
+            accessibilityRole="button"
+            accessibilityLabel={
               seasonEnabled
-                ? "text-muted-foreground"
-                : "text-muted-foreground/40"
+                ? `View Season ${seasonNumber} episodes`
+                : "View season episodes"
             }
-          />
-        </HelpTouchable>
-      )}
+            accessibilityState={{ disabled: !seasonEnabled }}
+            className={`size-11 rounded-md border items-center justify-center ${
+              seasonEnabled
+                ? recommended
+                  ? "bg-primary/10 border-primary/60"
+                  : "bg-muted border-border/60"
+                : "bg-muted/40 border-border/30"
+            }`}
+          >
+            <Icon
+              as={ChevronRight}
+              size={18}
+              className={
+                seasonEnabled
+                  ? recommended
+                    ? "text-primary"
+                    : "text-muted-foreground"
+                  : "text-muted-foreground/40"
+              }
+            />
+          </HelpTouchable>
+        )}
+        {onMore && (
+          <TouchableOpacity
+            onPress={() => onMore(torrent)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`More actions for ${torrent.label ?? torrent.quality}`}
+            className="size-11 rounded-md border border-border/60 bg-muted items-center justify-center"
+          >
+            <Icon
+              as={EllipsisVertical}
+              size={18}
+              className="text-muted-foreground"
+            />
+          </TouchableOpacity>
+        )}
+      </View>
     </TouchableOpacity>
   );
 };

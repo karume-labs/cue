@@ -1,7 +1,8 @@
 import { ArrowRight, ListVideo } from "lucide-react-native";
 import {
   FlatList,
-  ImageBackground,
+  Image,
+  StyleSheet,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -26,11 +27,12 @@ const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist }) => {
       className="w-40"
     >
       {cover ? (
-        <ImageBackground
-          source={{ uri: cover }}
-          className="h-24 rounded-md overflow-hidden justify-end"
-          imageStyle={{ borderRadius: 6 }}
-        >
+        <View className="h-24 rounded-md overflow-hidden justify-end">
+          <Image
+            source={{ uri: cover }}
+            style={StyleSheet.absoluteFill}
+            resizeMode="cover"
+          />
           <View className="bg-black/60 px-2.5 py-1.5 rounded-b-md">
             <Text
               className="text-foreground text-[15px] leading-[22px] font-semibold"
@@ -42,7 +44,7 @@ const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist }) => {
               {count} episode{count === 1 ? "" : "s"}
             </Text>
           </View>
-        </ImageBackground>
+        </View>
       ) : (
         <View className="h-24 rounded-md bg-muted/40 items-center justify-center gap-1.5 px-2">
           <Icon as={ListVideo} size={22} className="text-muted-foreground" />

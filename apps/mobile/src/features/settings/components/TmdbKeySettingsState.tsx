@@ -8,6 +8,7 @@ import { Keyboard } from "react-native";
 import type { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import type { KeyCheckStatus } from "@/features/onboarding/components/KeyCheckButton";
 import { checkTmdbKey } from "@/features/onboarding/components/TmdbKeySlide";
+import { queryClient } from "@/features/shared/components/root-query-client";
 import { useKeyboardVisible } from "@/lib/hooks/use-keyboard-visible";
 import { useSheetSnapPoints } from "@/lib/responsive";
 import { useBottomInset } from "@/lib/safe-area";
@@ -78,6 +79,8 @@ export const TmdbKeySettingsState = () => {
     }
     setStatus("accepted");
     await saveTmdbKey(value.trim());
+    // Failed title loads on other tabs can recover as soon as the key works.
+    void queryClient.invalidateQueries();
     // J6: a valid key is the trigger to fill the curated cache.
     void preloadCues("key saved");
     setHasKey(true);

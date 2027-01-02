@@ -46,7 +46,6 @@ export const StorageManagerContent = ({
         snapPoints={snapPoints}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.popover }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}
         enablePanDownToClose
         onChange={(index) => setSheetOpen(index >= 0)}
         onDismiss={() => setSheetOpen(false)}

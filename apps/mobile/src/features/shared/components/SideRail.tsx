@@ -1,4 +1,4 @@
-import type { BottomTabBar } from "expo-router/build/react-navigation/bottom-tabs";
+import type { BottomTabBarProps } from "expo-router/js-tabs";
 import type React from "react";
 import { Animated, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -27,10 +27,11 @@ interface TabOptions {
 // from a bottom bar to a side rail on the left. The rail is the same floating
 // card, turned on its side and centred vertically. It floats over the screen
 // content too, so screens keep the full width and stay centred like a phone.
-export const SideRail: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
+export const SideRail: React.FC<BottomTabBarProps> = ({
   state,
   descriptors,
-  navigation,
+  emitter,
+  navigateToTab,
 }) => {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -85,13 +86,13 @@ export const SideRail: React.FC<React.ComponentProps<typeof BottomTabBar>> = ({
             <Pressable
               key={route.key}
               onPress={() => {
-                const event = navigation.emit({
+                const event = emitter.emit({
                   type: "tabPress",
                   target: route.key,
                   canPreventDefault: true,
                 });
                 if (!focused && !event.defaultPrevented) {
-                  navigation.navigate(route.name as never);
+                  navigateToTab(route.key);
                 }
               }}
               onLongPress={() => announceTabLabel(route.name)}

@@ -30,6 +30,7 @@ export const startDownload = (): Promise<void> => {
   });
   const run = (async () => {
     let lastNotice = 0;
+    let lastProgress = 0;
     const rate = new DownloadRate();
     try {
       const uri = await downloadApk(
@@ -39,7 +40,12 @@ export const startDownload = (): Promise<void> => {
           const clamped = Math.min(1, Math.max(0, fraction));
           const now = Date.now();
           const speed = rate.observe(written, now);
-          setUpdatesState({ progress: clamped, speed });
+          // A fast local download can fire many progress ticks in one frame.
+          // Updating the store on every tick floods React and can crash it.
+          if (now - lastProgress >= 500 || clamped === 1) {
+            lastProgress = now;
+            setUpdatesState({ progress: clamped, speed });
+          }
           // Status bar progress while Cue is in the background, at most one
           // update a second.
           if (now - lastNotice >= 1000) {

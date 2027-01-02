@@ -73,7 +73,6 @@ export const PlaylistNameSheet: React.FC<PlaylistNameSheetProps> = ({
       enableDynamicSizing
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.popover }}
-      handleIndicatorStyle={{ backgroundColor: colors.border }}
       keyboardBehavior="interactive"
       android_keyboardInputMode="adjustResize"
       enablePanDownToClose={false}

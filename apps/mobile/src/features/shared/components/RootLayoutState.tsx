@@ -75,6 +75,11 @@ export const RootLayoutState = () => {
             headerShown: false,
           }}
         />
+        <Stack.Screen name="tmdb-guide" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="onboarding-settings"
+          options={{ headerTitle: "Settings" }}
+        />
         <Stack.Screen
           name="advanced-search"
           options={{

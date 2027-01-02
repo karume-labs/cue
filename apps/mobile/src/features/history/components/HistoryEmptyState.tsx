@@ -2,6 +2,7 @@ import { History as HistoryIcon } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
+import { router } from "@/lib/navigation";
 
 interface HistoryEmptyStateProps {
   hasGroups: boolean;
@@ -32,6 +33,19 @@ export const HistoryEmptyState: React.FC<HistoryEmptyStateProps> = ({
           ? "Start a movie or an episode and it will appear here with its progress."
           : "Turn on tracking to save the movies and episodes you watch."}
     </Text>
+    {!hasGroups && enabled && (
+      <TouchableOpacity
+        onPress={() => router.push("/(tabs)/discover")}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Open Home to start a movie or an episode"
+        className="mt-2 min-h-10 px-4 justify-center rounded-md bg-primary"
+      >
+        <Text className="text-[13px] leading-[18px] font-bold text-primary-foreground">
+          Open Home
+        </Text>
+      </TouchableOpacity>
+    )}
     {!hasGroups && !enabled && (
       <TouchableOpacity
         onPress={onEnableTracking}

@@ -41,4 +41,12 @@ export const router: typeof expoRouter = {
   dismissTo: (href, options) =>
     guard(() => expoRouter.dismissTo(href, options)),
   dismissAll: () => guard(() => expoRouter.dismissAll()),
+  // Expo Router replaces its router methods after the first render, so these
+  // have to look them up at call time instead of copying the startup stubs.
+  canDismiss: () => expoRouter.canDismiss(),
+  canGoBack: () => expoRouter.canGoBack(),
+  prefetch: (href, options) => expoRouter.prefetch(href, options),
+  reload: () => expoRouter.reload(),
+  setParams: (params) => expoRouter.setParams(params),
+  setTransitionMode: (mode) => expoRouter.setTransitionMode(mode),
 };

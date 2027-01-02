@@ -1,21 +1,35 @@
+import type { RefObject } from "react";
 import { View } from "react-native";
 import { PageScroll } from "@/components/layout/PageScroll";
 import { Text } from "@/components/ui/Text";
-import type {
-  OnboardingSlide,
-  useOnboardingScreenState,
-} from "@/features/onboarding/components/OnboardingScreenState";
-import { TmdbKeySlide } from "@/features/onboarding/components/TmdbKeySlide";
+import type { OnboardingSlide } from "@/features/onboarding/components/onboarding-slides";
+import {
+  TmdbKeySlide,
+  type TmdbKeySlideHandle,
+} from "@/features/onboarding/components/TmdbKeySlide";
 import { saveTmdbKey } from "@/services/tmdb-key-store";
 
+export interface OnboardingTmdbStepState {
+  bottomControlsHeight: number;
+  colors: { primary: string };
+  gutter: number;
+  insets: { top: number };
+  keyRef: RefObject<TmdbKeySlideHandle | null>;
+  keyValid: boolean;
+  setCheckingKey: (checking: boolean) => void;
+  setKeyValid: (valid: boolean) => void;
+}
+
 interface OnboardingScreenContentPart4Props {
-  state: ReturnType<typeof useOnboardingScreenState>;
+  state: OnboardingTmdbStepState;
   item: OnboardingSlide;
+  topPadding?: number;
 }
 
 export const OnboardingScreenContentPart4 = ({
   state,
   item,
+  topPadding,
 }: OnboardingScreenContentPart4Props) => {
   const {
     bottomControlsHeight,
@@ -28,7 +42,7 @@ export const OnboardingScreenContentPart4 = ({
   } = state;
   return (
     <PageScroll
-      topPadding={insets.top + 24}
+      topPadding={topPadding ?? insets.top + 24}
       bottomPadding={bottomControlsHeight}
       sidePadding={gutter + 12}
     >

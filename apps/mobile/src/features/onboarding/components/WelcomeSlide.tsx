@@ -5,6 +5,7 @@ import { Text } from "@/components/ui/Text";
 import { CueBadge } from "@/features/cues/CueBadge";
 import { useCuesRow } from "@/features/cues/use-cues";
 import { TagSelectionSlide } from "@/features/onboarding/components/TagSelectionSlide";
+import { SettingsLink } from "@/features/settings/components/SettingsLink";
 import { MAX_CONTENT_WIDTH } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/use-theme-colors";
 
@@ -122,7 +123,11 @@ export const WelcomeSlide: React.FC<WelcomeSlideProps> = ({
           </View>
           <Text variant="caption" className="mt-2">
             Cues are my handpicked titles. The shelf grows over time, and you
-            can turn Cues off any time in Settings.
+            can turn Cues off any time in{" "}
+            <SettingsLink focus="cues" label="Open Cues settings">
+              Settings
+            </SettingsLink>
+            .
           </Text>
         </View>
       )}

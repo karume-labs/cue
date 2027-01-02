@@ -81,6 +81,14 @@ const MomentsScreen = () => {
             kind={filters.filterKind}
             origin={filters.filterOrigin}
             credit={credit}
+            onShowAll={() =>
+              filters.changeFilters({
+                likedOnly: false,
+                categoryId: null,
+                kind: "all",
+                origin: "all",
+              })
+            }
           />
         )}
 
